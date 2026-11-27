@@ -451,6 +451,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
 <title>CPE 49 題 LLM Wiki｜隨身複習手冊</title>
 <style>
   :root {
@@ -515,12 +517,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     max-width: 820px; margin: 0 auto;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand-badge {
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
-    color: #fff; font-weight: 800; font-size: 13px;
-    padding: 6px 10px; border-radius: 10px; letter-spacing: .5px; flex-shrink: 0;
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+    transition: transform .18s ease;
   }
+  .brand:hover .brand-logo { transform: rotate(-5deg) scale(1.05); }
   .brand-title { font-size: 16px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 12px; color: var(--muted); }
   .icon-btn {
@@ -703,16 +707,132 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; }
   .footer-meta { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+  /* Q版 AI 小電腦導覽管家（小C管家） */
+  @keyframes botFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes botBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .mascot-fab-wrap {
+    position: fixed; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  }
+  .mascot-tip {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    box-shadow: var(--shadow); border-radius: 14px 14px 4px 14px;
+    padding: 6px 11px; font-size: 12px; font-weight: 700; max-width: 210px;
+    cursor: pointer; animation: popIn .3s ease;
+  }
+  .mascot-tip.hidden { display: none; }
+  .mascot-fab {
+    width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--accent-soft);
+    background: var(--surface); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
+    cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;
+    animation: botFloat 3.2s ease-in-out infinite;
+    transition: transform .15s ease;
+  }
+  .mascot-fab:active { transform: scale(0.92); }
+  .mascot-fab .bot-eyes { transform-origin: 60px 52px; animation: botBlink 4.2s infinite; }
+
+  .bot-panel {
+    position: fixed; right: 12px; bottom: calc(140px + env(safe-area-inset-bottom));
+    width: min(350px, calc(100vw - 24px)); max-height: 68vh;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.24);
+    z-index: 50; display: none; flex-direction: column; overflow: hidden;
+    animation: popIn .2s ease;
+  }
+  .bot-panel.open { display: flex; }
+  .bot-head {
+    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
+    padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .bot-head-left { display: flex; align-items: center; gap: 9px; }
+  .bot-avatar-sm { width: 34px; height: 34px; background: rgba(255,255,255,0.18); border-radius: 10px; padding: 2px; }
+  .bot-name { font-size: 14px; font-weight: 800; line-height: 1.2; }
+  .bot-mood { font-size: 11px; opacity: 0.9; }
+  .bot-close {
+    border: none; background: rgba(255,255,255,0.2); color: #fff;
+    width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 700;
+  }
+  .bot-body {
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+    background: var(--bg);
+  }
+  .bot-msg {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55;
+  }
+  .bot-msg.user {
+    align-self: flex-end; background: var(--accent); color: #fff; border-color: var(--accent);
+    border-radius: 14px 14px 4px 14px; max-width: 82%;
+  }
+  .bot-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .bot-link-btn {
+    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .bot-quick {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+    border-top: 1px solid var(--border); background: var(--surface);
+  }
+  .bot-qbtn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .bot-qbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .bot-input-row {
+    display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border); background: var(--surface);
+  }
+  .bot-input {
+    flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 13px; background: var(--bg); color: var(--text); outline: none;
+  }
+  .bot-input:focus { border-color: var(--accent); }
+  .bot-send {
+    border: none; background: var(--accent); color: #fff; border-radius: 10px;
+    padding: 0 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="top-row">
-    <div class="brand">
-      <div class="brand-badge">CPE 49</div>
+    <div class="brand" onclick="switchTab('problems')" title="回到首頁">
+      <div class="brand-logo">
+        <svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true">
+          <defs>
+            <linearGradient id="lgBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#60a5fa"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#lgBody)" opacity="0.16"/>
+          <line x1="60" y1="26" x2="60" y2="15" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="13" r="6" fill="#fbbf24"/>
+          <rect x="18" y="25" width="84" height="62" rx="16" fill="url(#lgBody)"/>
+          <rect x="26" y="33" width="68" height="44" rx="10" fill="#0f172a"/>
+          <path d="M40 53 Q45 46 50 53" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+          <path d="M70 53 Q75 46 80 53" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="37" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.8"/>
+          <ellipse cx="83" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.8"/>
+          <path d="M54 61 Q60 67 66 61" fill="none" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="48" y="87" width="24" height="7" rx="3" fill="#6366f1"/>
+          <rect x="35" y="93" width="50" height="8" rx="4" fill="url(#lgBody)"/>
+          <path d="M99 20 L101 26 L107 28 L101 30 L99 36 L97 30 L91 28 L97 26 Z" fill="#fbbf24"/>
+        </svg>
+      </div>
       <div>
-        <div class="brand-title">CPE 隨身複習 Wiki</div>
+        <div class="brand-title">CPE 49 隨身複習 Wiki</div>
         <div class="brand-sub" id="updatedText">載入中...</div>
       </div>
     </div>
@@ -728,6 +848,68 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 </header>
 
 <main class="container" id="app"></main>
+
+<!-- Q版 AI 小電腦導覽管家 -->
+<div class="mascot-fab-wrap">
+  <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">嗨！點我抽題或導覽 ✨</div>
+  <button class="mascot-fab" onclick="toggleBot()" aria-label="開啟小C導覽管家" title="點我呼叫小C管家！">
+    <svg viewBox="0 0 120 120" width="48" height="48" aria-hidden="true">
+      <defs>
+        <linearGradient id="fabGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+      </defs>
+      <line x1="60" y1="26" x2="60" y2="13" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="60" cy="11" r="6.5" fill="#fbbf24"/>
+      <rect x="16" y="25" width="88" height="66" rx="18" fill="url(#fabGrad)"/>
+      <rect x="25" y="34" width="70" height="46" rx="11" fill="#0f172a"/>
+      <g class="bot-eyes">
+        <circle cx="44" cy="53" r="5.5" fill="#67e8f9"/>
+        <circle cx="46" cy="51" r="2" fill="#fff"/>
+        <circle cx="76" cy="53" r="5.5" fill="#67e8f9"/>
+        <circle cx="78" cy="51" r="2" fill="#fff"/>
+      </g>
+      <ellipse cx="36" cy="63" rx="5" ry="2.8" fill="#fb7185" opacity="0.8"/>
+      <ellipse cx="84" cy="63" rx="5" ry="2.8" fill="#fb7185" opacity="0.8"/>
+      <path d="M53 63 Q60 70 67 63" fill="none" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="46" y="91" width="28" height="7" rx="3.5" fill="#6366f1"/>
+      <rect x="33" y="97" width="54" height="9" rx="4.5" fill="url(#fabGrad)"/>
+    </svg>
+  </button>
+</div>
+
+<section class="bot-panel" id="botPanel" aria-label="小C AI 導覽管家">
+  <div class="bot-head">
+    <div class="bot-head-left">
+      <div class="bot-avatar-sm">
+        <svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true">
+          <rect x="16" y="24" width="88" height="68" rx="18" fill="#fff"/>
+          <rect x="26" y="34" width="68" height="46" rx="10" fill="#0f172a"/>
+          <path d="M40 54 Q45 47 50 54" fill="none" stroke="#67e8f9" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M70 54 Q75 47 80 54" fill="none" stroke="#67e8f9" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M53 64 Q60 70 67 64" fill="none" stroke="#67e8f9" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="bot-name">小C 導覽管家</div>
+        <div class="bot-mood" id="botMood">線上陪你衝 CPE 穩拿 2 題 ⚡</div>
+      </div>
+    </div>
+    <button class="bot-close" onclick="toggleBot()" aria-label="關閉">✕</button>
+  </div>
+  <div class="bot-body" id="botMessages"></div>
+  <div class="bot-quick">
+    <button class="bot-qbtn" onclick="botAction('next')">🎯 推薦下一題</button>
+    <button class="bot-qbtn" onclick="botAction('quiz')">🎲 隨機默背測驗</button>
+    <button class="bot-qbtn" onclick="botAction('tip')">💡 考場口訣</button>
+    <button class="bot-qbtn" onclick="botAction('tour')">🧭 網頁導覽</button>
+  </div>
+  <form class="bot-input-row" onsubmit="botSubmit(event)">
+    <input class="bot-input" id="botInput" type="text" placeholder="輸入題號或關鍵字（如 sort、10035、進度）">
+    <button class="bot-send" type="submit">送出</button>
+  </form>
+</section>
 
 <nav class="bottom-nav">
   <button class="nav-btn active" data-tab="problems" onclick="switchTab('problems')">
@@ -857,7 +1039,7 @@ function onSearch(val) {
   if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
 }
 
-function openProblem(slug) {
+function openProblem(slug, autoMask = false) {
   const p = DATA.problems.find(x => x.slug === slug);
   if (!p) return;
   setNavActive('problems');
@@ -888,6 +1070,9 @@ function openProblem(slug) {
       ${next ? `<button class="back-btn" onclick="openProblem('${next.slug}')">#${String(next.order).padStart(2,'0')} ${next.ykl} →</button>` : '<span></span>'}
     </div>
   `;
+  if (autoMask) {
+    document.querySelectorAll('.mask-btn').forEach(btn => toggleMask(btn));
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -1006,6 +1191,161 @@ function copyCode(btn) {
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ===== Q版 AI 小電腦導覽管家（小C管家）邏輯 =====
+const CPE_TIPS = [
+  '看到題目寫 2^31、2^32 或 10 位數以上 ➔ 無腦換 <code>long long</code> 就對了！',
+  '負數判斷奇數不能寫 <code>x % 2 == 1</code>（因為 -3 % 2 是 -1），永遠寫 <code>x % 2 != 0</code>！',
+  '<code>cin >> n</code> 後面如果要接 <code>getline(cin, s)</code>，中間一定要夾一行 <code>cin.ignore();</code>！',
+  '累加用的 <code>sum = 0</code> 和計數陣列，記得放在每組測資的迴圈<strong>裡面</strong>歸零！',
+  '送出前掃一眼 <code>%</code> 和 <code>&</code>：打錯編譯不會報錯但答案會全亂掉喔！',
+  '輸出 <code>Case 1: 答案</code> 時，檢查 C 有沒有大寫、冒號前後的空白有沒有少！',
+  'C++ 的 <code>int</code> 相除會直接砍掉小數（<code>7 / 2 == 3</code>），要檢查整除先用 <code>%</code>！',
+  '數字超過 18 位（如 1000 位判 11 或 9 的倍數）➔ 用 <code>string</code> 讀進來逐字算！',
+  '不用再手寫最大公因數啦！內建 <code>__gcd(a, b)</code>（前面兩條底線）一行搞定！',
+  '考場目標穩拿 2 題：先挑 10～20 行的數學/統計保底題收下來，複雜模擬題先放旁邊！'
+];
+let botInitialized = false;
+let tipIdx = Math.floor(Math.random() * CPE_TIPS.length);
+
+// 5 秒後自動淡出小氣泡提示，不擋閱讀
+setTimeout(() => {
+  const tip = document.getElementById('mascotTip');
+  if (tip) tip.classList.add('hidden');
+}, 6000);
+
+function toggleBot() {
+  const panel = document.getElementById('botPanel');
+  const tip = document.getElementById('mascotTip');
+  if (tip) tip.classList.add('hidden');
+  const isOpen = panel.classList.toggle('open');
+  if (isOpen && !botInitialized) {
+    botInitialized = true;
+    const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
+    const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
+    addBotMsg(
+      `嗨～我是你的 <strong>小C 導覽管家</strong>！🖥️✨<br>` +
+      `目前進度 <strong>${DATA.ac_count} / ${DATA.total_count} AC</strong>，距 12/8 考試還有 <strong>${days} 天</strong>。<br>` +
+      `點下方按鈕讓我帶你複習，或直接打題號／關鍵字問我喔！`
+    );
+  }
+}
+
+function addBotMsg(htmlContent, links = [], isUser = false) {
+  const box = document.getElementById('botMessages');
+  const div = document.createElement('div');
+  div.className = 'bot-msg' + (isUser ? ' user' : '');
+  div.innerHTML = htmlContent;
+  if (links.length) {
+    const row = document.createElement('div');
+    row.className = 'bot-links';
+    links.forEach(item => {
+      const b = document.createElement('button');
+      b.className = 'bot-link-btn';
+      b.textContent = item.label;
+      b.onclick = () => { item.fn(); toggleBot(); };
+      row.appendChild(b);
+    });
+    div.appendChild(row);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function botAction(act) {
+  if (act === 'next') {
+    const wip = DATA.problems.find(p => p.state === 'wip') || DATA.problems.find(p => p.state !== 'ac');
+    if (!wip) {
+      addBotMsg('天啊！你已經 49 題全制霸了 🎉🎉 考場穩爆！');
+      return;
+    }
+    addBotMsg(
+      `小C幫你查好了！下一題輪到 <strong>#${String(wip.order).padStart(2,'0')} ${wip.ykl} / UVa ${wip.uva}</strong>（${escapeHtml(wip.title)}）✨<br>要直接打開預習，還是先遮住程式碼挑戰？`,
+      [
+        { label: `📘 打開 ${wip.ykl}`, fn: () => openProblem(wip.slug, false) },
+        { label: '🙈 遮碼挑戰', fn: () => openProblem(wip.slug, true) }
+      ]
+    );
+  } else if (act === 'quiz') {
+    const acList = DATA.problems.filter(p => p.state === 'ac');
+    const pool = acList.length >= 2 && Math.random() < 0.6 ? acList : DATA.problems;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const modeLabel = pick.state === 'ac' ? '已AC 複習抽考' : '全題庫預習抽考';
+    addBotMsg(
+      `🎲 <strong>${modeLabel}</strong> 抽中：<br><strong>#${String(pick.order).padStart(2,'0')} ${pick.ykl} / UVa ${pick.uva}</strong> — ${escapeHtml(pick.title)}<br>點下面我會自動幫你把程式碼先遮起來喔！`,
+      [
+        { label: '🙈 開始默背測驗', fn: () => openProblem(pick.slug, true) },
+        { label: '👀 直接看解答', fn: () => openProblem(pick.slug, false) }
+      ]
+    );
+  } else if (act === 'tip') {
+    const tip = CPE_TIPS[tipIdx % CPE_TIPS.length];
+    tipIdx++;
+    addBotMsg(`💡 <strong>小C 考場救命口訣：</strong><br>${tip}`, [
+      { label: '⚡ 看完整速查/雷區', fn: () => switchTab('cheat') }
+    ]);
+  } else if (act === 'tour') {
+    addBotMsg(
+      `🧭 <strong>10 秒逛完你的 CPE 隨身站：</strong><br>` +
+      `• <strong>📚 49題庫</strong>：全部 49 題詳解，點進去可按「🙈 遮住程式碼」通勤默背<br>` +
+      `• <strong>🧱 概念積木</strong>：8 張跨題 C++ 語法卡，題目跟概念可互跳<br>` +
+      `• <strong>⚡ 速查/雷區</strong>：4 行起手式＋你自己的踩坑紀錄<br>` +
+      `• <strong>📋 49題進度</strong>：照瘋狂程設截圖順序追蹤進度`,
+      [
+        { label: '📚 去 49 題庫', fn: () => switchTab('problems') },
+        { label: '🧱 看概念積木', fn: () => switchTab('concepts') },
+        { label: '📋 看 49 題進度', fn: () => switchTab('roadmap') }
+      ]
+    );
+  }
+}
+
+function botSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById('botInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  addBotMsg(escapeHtml(q), [], true);
+  const ql = q.toLowerCase();
+
+  if (ql.includes('進度') || ql.includes('倒數') || ql.includes('剩幾天')) {
+    const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
+    const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
+    addBotMsg(`📊 目前已完成 <strong>${DATA.ac_count} / ${DATA.total_count} 題</strong>，距 12/8 考試還有 <strong>${days} 天</strong>！每天穩穩刷 4～5 題超穩的 💪`, [
+      { label: '📋 查看 49 題進度', fn: () => switchTab('roadmap') }
+    ]);
+    return;
+  }
+  if (ql.includes('起手') || ql.includes('雷') || ql.includes('速查') || ql.includes('坑')) {
+    addBotMsg('⚡ 幫你準備好 4 行極簡起手式跟個人踩坑雷區囉！', [
+      { label: '⚡ 打開速查/雷區', fn: () => switchTab('cheat') }
+    ]);
+    return;
+  }
+  if (ql.includes('加油') || ql.includes('累') || ql.includes('緊張') || ql.includes('嗨') || ql.includes('你好')) {
+    addBotMsg('拍拍你～目標是穩拿 2 題，不需要背完 49 題也能穩過！累了就休息 5 分鐘，小C隨時在這裡陪你 🖥️💙');
+    return;
+  }
+
+  // 搜尋題目與概念
+  const hitProbs = DATA.problems.filter(p =>
+    `${p.order} ${p.ykl} ${p.uva} ${p.title} ${p.tags.join(' ')}`.toLowerCase().includes(ql)
+  ).slice(0, 4);
+  const hitConcepts = DATA.concepts.filter(c =>
+    `${c.title} ${c.tags.join(' ')}`.toLowerCase().includes(ql)
+  ).slice(0, 2);
+
+  if (hitProbs.length || hitConcepts.length) {
+    const links = [
+      ...hitProbs.map(p => ({ label: `📘 #${String(p.order).padStart(2,'0')} ${p.ykl} (${p.uva})`, fn: () => openProblem(p.slug) })),
+      ...hitConcepts.map(c => ({ label: `🧱 ${c.title.split('（')[0]}`, fn: () => openConcept(c.slug) }))
+    ];
+    addBotMsg(`🔍 幫你找到 <strong>${hitProbs.length} 題</strong>和 <strong>${hitConcepts.length} 張概念卡</strong>，直接點下面就能跳過去：`, links);
+  } else {
+    addBotMsg(`找不到跟「${escapeHtml(q)}」完全符合的題目耶 🤔 試試看輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或關鍵字（如 <code>sort</code>、<code>gcd</code>、<code>進度</code>）！`);
+  }
 }
 
 // 支援網址 hash（方便手機加書籤直接開某頁）

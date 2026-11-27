@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景圓角底 -->
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="#eff6ff"/>
+  <!-- 可愛小天線 -->
+  <line x1="60" y1="26" x2="60" y2="15" stroke="#7c3aed" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="60" cy="13" r="5.5" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
+  <!-- Q版小電腦機身 -->
+  <rect x="20" y="25" width="80" height="62" rx="16" fill="url(#bodyGrad)"/>
+  <!-- 螢幕 -->
+  <rect x="28" y="33" width="64" height="44" rx="10" fill="url(#screenGrad)"/>
+  <!-- 螢幕反光 -->
+  <path d="M34 38 L46 38" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <!-- 可愛笑眼 ^ ^ -->
+  <path d="M41 53 Q46 46 51 53" fill="none" stroke="#67e8f9" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M69 53 Q74 46 79 53" fill="none" stroke="#67e8f9" stroke-width="3.8" stroke-linecap="round"/>
+  <!-- 腮紅 -->
+  <ellipse cx="38" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.75"/>
+  <ellipse cx="82" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.75"/>
+  <!-- 微笑嘴巴 -->
+  <path d="M54 61 Q60 67 66 61" fill="none" stroke="#67e8f9" stroke-width="3" stroke-linecap="round"/>
+  <!-- 電腦底座 -->
+  <rect x="49" y="87" width="22" height="7" rx="3" fill="#6366f1"/>
+  <rect x="36" y="93" width="48" height="8" rx="4" fill="url(#bodyGrad)"/>
+  <!-- 右上角小星星裝飾 -->
+  <path d="M98 22 L100 27 L105 29 L100 31 L98 36 L96 31 L91 29 L96 27 Z" fill="#fbbf24"/>
+</svg>
