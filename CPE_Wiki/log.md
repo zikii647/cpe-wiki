@@ -1,0 +1,28 @@
+# CPE LLM Wiki — Ingest 更新日誌
+
+> 每次 AC 一題後，由 AI 整理題目精髓、AC 程式碼、語法概念與個人踩坑紀錄並同步更新 `index.md`。
+
+---
+
+## [2026-11-27] 初始化 CPE LLM Wiki ＋ Ingest 第 1 題 `YKL49 / UVa 11321`
+- **建立架構**：`index.md`、`log.md`、`problems/`、`concepts/`。
+- **收錄題目**：[01-YKL49-UVA11321.md](problems/01-YKL49-UVA11321.md)（已於瘋狂程設通過 AC，同時確認 `#include <bits/stdc++.h>` 與省略 `return 0;` 可正常編譯通過）。
+- **新增概念卡**：[custom-sort.md](concepts/custom-sort.md)（全域變數黑板、`cmp` 裁判規則、負數奇偶判斷 `!= 0`）。
+- **收錄個人除錯經驗**：`a % m` 誤打為 `a & m`（合法運算符不會觸發編譯錯誤，需特別留意）。
+
+## [2026-11-27] Ingest 第 2 題 `YKL01 / UVa 10055`
+- **收錄題目**：[02-YKL01-UVA10055.md](problems/02-YKL01-UVA10055.md)（6 行極簡 AC！）。
+- **新增概念卡**：[io-and-types.md](concepts/io-and-types.md)（三大輸入外框與 `int` / `long long` 選擇口訣）。
+
+## [2026-11-27] Ingest 第 3 題 `YKL02 / UVa 10783`
+- **收錄題目**：[03-YKL02-UVA10783.md](problems/03-YKL02-UVA10783.md)（T 組外框、`Case` 格式、存錢筒歸零）。
+
+## [2026-11-27] Ingest 第 4 題 `YKL03 / UVa 10812`
+- **收錄題目**：[04-YKL03-UVA10812.md](problems/04-YKL03-UVA10812.md)（聯立方程式＋兩種無解判斷）。
+- **新增概念卡**：[math-formula.md](concepts/math-formula.md)（先推公式再寫程式、整數除法砍小數地雷）。
+- **更新概念卡**：[io-and-types.md](concepts/io-and-types.md) 補上 `while (t--)` 寫法，並補連結第 03、04 題。
+
+## [2026-11-28] 補齊全 49 題完整詳解與解答 ＋ 建置手機版隨身複習網頁
+- **完整題庫預習**：將剩餘 45 題（第 05～49 題）全部補齊「題目一句話、10 秒速記精髓、極簡 AC 程式碼、地雷紀錄」（維持真實進度：`4 / 49 已AC`，其餘標記 `📖 待練預習`）。
+- **新增 5 張概念積木卡**：`string-and-char`、`number-theory-and-base`、`array-and-frequency`、`simulation-and-2d`、`sorting-and-median`（合計 8 張）。
+- **建置網頁與部署**：產出單頁手機複習網頁 `docs/index.html`（含搜尋、狀態篩選、深色模式、考前默背程式碼遮罩），並推送至 GitHub Pages（`zikii647/cpe-wiki`）。

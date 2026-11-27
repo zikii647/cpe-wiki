@@ -1,0 +1,50 @@
+---
+title: CPE 49 題 LLM Wiki 總目錄
+updated: 2026-11-27
+exam_date: 2026-12-08
+goal: CPE 穩拿 2 題以上
+---
+
+# CPE 49 題個人知識庫（LLM Wiki）
+
+> 專為 **2026/12/8 CPE 考試** 打造的極簡 C++ 複習筆記本。
+> 所有頁面皆採標準 Markdown + YAML Frontmatter 與雙向連結設計，日後可直接轉換成靜態複習網站（如 VitePress / MkDocs / Quartz）。
+
+---
+
+## 一、已收錄題目（4 / 49）
+
+| 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| 01 | YKL49 / UVa 11321 | Sort! Sort!! and Sort!!! | [自訂排序 `sort + cmp`](concepts/custom-sort.md) | 負數奇數 `!= 0`、結尾印 `0 0`、`%` 勿打成 `&` | [查看筆記](problems/01-YKL49-UVA11321.md) |
+| 02 | YKL01 / UVa 10055 | Hashmat the brave warrior | [EOF ＋ `long long`](concepts/io-and-types.md) | 數字到 $2^{32}$ 不可用 `int` | [查看筆記](problems/02-YKL01-UVA10055.md) |
+| 03 | YKL02 / UVa 10783 | Odd Sum | [T 組外框 ＋ `Case` 輸出](concepts/io-and-types.md) | `sum` 每組歸零、`Case c: ` 空白格式 | [查看筆記](problems/03-YKL02-UVA10783.md) |
+| 04 | YKL03 / UVa 10812 | Beat the Spread! | [數學公式（聯立方程式）](concepts/math-formula.md) | `s < d` 或 `(s+d)` 奇數 ➔ `impossible` | [查看筆記](problems/04-YKL03-UVA10812.md) |
+
+---
+
+## 二、核心概念與語法積木（Concepts）
+
+* [自訂排序：`sort` ＋ `cmp` 裁判規則](concepts/custom-sort.md)
+* [輸入外框與型別選擇（EOF / T 組 / `long long`）](concepts/io-and-types.md)
+* [數學公式題解法（先推公式再寫程式）](concepts/math-formula.md)
+* [字串讀取與字元處理（`getline` / 大小寫 / 查表）](concepts/string-and-char.md)
+* [進制轉換、拆位數、質數與 `__gcd`](concepts/number-theory-and-base.md)
+* [陣列標記、頻率統計與 `map` 記帳本](concepts/array-and-frequency.md)
+* [2D 網格、方向陣列與步步模擬](concepts/simulation-and-2d.md)
+* [`vector` 排序、中位數與兩層迴圈計數](concepts/sorting-and-median.md)
+
+---
+
+## 三、個人踩坑雷區總整理（考前必掃）
+
+| 日期 | 題號 | 踩坑內容 | 避雷口訣 |
+| :--- | :--- | :--- | :--- |
+| 2026-11-27 | YKL49 (11321) | `a % m` 不小心打成 `a & m`（編譯會過但答案全錯） | 餘數是 `%`（Shift+5），送出前掃一眼運算符號 |
+
+---
+
+## 四、其他系統檔案
+* [Ingest 更新日誌](log.md)
+* [49 題總進度追蹤](../00_進度追蹤.md)
+* [極簡起手式與速查表](../00_極簡起手式與速查表.md)
