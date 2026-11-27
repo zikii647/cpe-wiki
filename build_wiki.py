@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CPE 49 題 LLM Wiki 靜態網頁產生器
+CPE 49 題 LLM Wiki 靜態網頁產生器（暖陽手帳 × Ahbi 輕遊戲化複習版）
 讀取 CPE_Practice/ 下的 Markdown 筆記，產出零依賴、手機優先的單頁網頁：
     CPE_Practice/docs/index.html
 
@@ -130,7 +130,6 @@ def render_inline(text: str) -> str:
     text = html.escape(text)
     text = render_inline_math(text)
 
-    # Wiki 內部連結轉成前端單頁跳轉
     def link_repl(m: re.Match) -> str:
         label, target = m.group(1), m.group(2)
         if "concepts/" in target and target.endswith(".md"):
@@ -168,13 +167,11 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             i += 1
             continue
 
-        # 分隔線
         if re.fullmatch(r"-{3,}|\*{3,}", stripped):
             out.append("<hr>")
             i += 1
             continue
 
-        # 程式碼區塊
         if stripped.startswith("```"):
             lang = stripped[3:].strip().lower()
             i += 1
@@ -182,7 +179,7 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             while i < len(lines) and not lines[i].strip().startswith("```"):
                 buf.append(lines[i])
                 i += 1
-            i += 1  # skip closing ```
+            i += 1
             raw_code = "\n".join(buf)
             rendered = highlight_cpp(raw_code) if lang in ("cpp", "c++", "c") else html.escape(raw_code)
             code_id = f"cb-{code_block_idx}"
@@ -205,7 +202,6 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             )
             continue
 
-        # 標題
         hm = re.match(r"^(#{1,4})\s+(.*)$", stripped)
         if hm:
             lvl = len(hm.group(1))
@@ -217,7 +213,6 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             i += 1
             continue
 
-        # 引言區塊
         if stripped.startswith(">"):
             q_lines: list[str] = []
             while i < len(lines) and lines[i].strip().startswith(">"):
@@ -226,10 +221,9 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             out.append("<blockquote>" + "<br>".join(render_inline(x) for x in q_lines) + "</blockquote>")
             continue
 
-        # 表格
         if "|" in stripped and i + 1 < len(lines) and re.match(r"^\|?[\s:\-|]+\|?$", lines[i + 1].strip()):
             header_cells = [c.strip() for c in stripped.strip("|").split("|")]
-            i += 2  # skip header and separator
+            i += 2
             rows: list[list[str]] = []
             while i < len(lines) and "|" in lines[i] and lines[i].strip():
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
@@ -242,7 +236,6 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             out.append(f'<div class="table-wrap"><table><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table></div>')
             continue
 
-        # 無序列表（支援簡單縮排子項）
         if re.match(r"^[-*]\s+", stripped):
             items: list[str] = []
             while i < len(lines):
@@ -259,7 +252,6 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             out.append("<ul>" + "".join(items) + "</ul>")
             continue
 
-        # 有序列表
         if re.match(r"^\d+\.\s+", stripped):
             items = []
             while i < len(lines):
@@ -275,7 +267,6 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             out.append("<ol>" + "".join(items) + "</ol>")
             continue
 
-        # 一般段落
         p_lines: list[str] = []
         while (
             i < len(lines)
@@ -361,8 +352,28 @@ def extract_summary(body: str) -> str:
     return ""
 
 
+def extract_flashcard_back(body: str) -> str:
+    """抽取「二、解題精髓」＋「三、極簡 AC 程式碼」給閃卡背面使用。"""
+    parts: list[str] = []
+    m_ess = re.search(r"##\s*二、[^\n]*\n(.*?)(?=\n---|\n##\s*三、)", body, re.S)
+    if m_ess:
+        parts.append("<h3>⚡ 10 秒速記精髓</h3>" + md_to_html(m_ess.group(1).strip(), hide_first_h1=False))
+    m_code = re.search(r"```(?:cpp|c\+\+)\n(.*?)```", body, re.S)
+    if m_code:
+        raw_code = m_code.group(1).strip("\n")
+        rendered = highlight_cpp(raw_code)
+        parts.append(
+            f'<div class="code-wrap">'
+            f'<div class="code-head"><span class="code-lang">極簡 AC 程式碼</span>'
+            f'<div class="code-actions"><button class="code-btn copy-btn" onclick="copyCode(this)">📋 複製</button></div></div>'
+            f'<pre class="code-pre"><code>{rendered}</code></pre>'
+            f'<textarea class="code-raw" aria-hidden="true">{html.escape(raw_code)}</textarea>'
+            f"</div>"
+        )
+    return "\n".join(parts)
+
+
 def collect_data() -> dict:
-    # 1. Problems
     problems: list[dict] = []
     prob_by_ykl: dict[str, str] = {}
     prob_dir = WIKI_DIR / "problems"
@@ -386,12 +397,12 @@ def collect_data() -> dict:
                     "tags": meta.get("tags", []),
                     "concepts": meta.get("concepts", []),
                     "summary": extract_summary(body),
+                    "flash_back": extract_flashcard_back(body),
                     "html": md_to_html(body, hide_first_h1=True, allow_code_mask=True),
                 }
             )
     problems.sort(key=lambda x: x["order"])
 
-    # 2. Concepts
     concepts: list[dict] = []
     concept_dir = WIKI_DIR / "concepts"
     if concept_dir.exists():
@@ -407,7 +418,6 @@ def collect_data() -> dict:
                 }
             )
 
-    # 3. Roadmap (49 題總進度) — 作為狀態的單一真相來源
     roadmap = parse_progress_table(BASE_DIR / "00_進度追蹤.md")
     state_by_ykl: dict[str, tuple[str, str]] = {}
     for row in roadmap:
@@ -415,11 +425,10 @@ def collect_data() -> dict:
         state_by_ykl[row["ykl"]] = (row["state"], row["status_text"])
 
     for p in problems:
-        st, st_text = state_by_ykl.get(p["ykl"], ("todo", "⬜ 待練"))
+        st, _ = state_by_ykl.get(p["ykl"], ("todo", "⬜ 待練"))
         p["state"] = st
         p["status_text"] = "✅ AC" if st == "ac" else ("🔄 進行中" if st == "wip" else "📖 待練預習")
 
-    # 4. Cheat Sheet & Log & Pitfalls
     cheat_path = BASE_DIR / "00_極簡起手式與速查表.md"
     cheat_html = md_to_html(cheat_path.read_text(encoding="utf-8"), hide_first_h1=True) if cheat_path.exists() else ""
 
@@ -427,7 +436,6 @@ def collect_data() -> dict:
     log_html = md_to_html(log_path.read_text(encoding="utf-8"), hide_first_h1=True) if log_path.exists() else ""
 
     pitfalls = extract_pitfalls(WIKI_DIR / "index.md")
-
     ac_count = sum(1 for r in roadmap if r["state"] == "ac")
     total_count = len(roadmap) or 49
 
@@ -446,72 +454,117 @@ def collect_data() -> dict:
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="cream">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#faf6ef">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo.svg">
-<title>CPE 49 題 LLM Wiki｜隨身複習手冊</title>
+<title>CPE 49 題隨身手帳｜Ahbi 陪讀 Wiki</title>
 <style>
-  :root {
-    --bg: #f8fafc;
+  /* ===== 三款療癒質感主題 ===== */
+  :root, [data-theme="cream"] {
+    --bg: #faf6ef;
+    --bg-dot: rgba(180, 157, 127, 0.16);
     --surface: #ffffff;
-    --surface-2: #f1f5f9;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --accent: #2563eb;
-    --accent-soft: #dbeafe;
+    --surface-2: #f4ede2;
+    --text: #2d2620;
+    --muted: #7c6f64;
+    --border: #e8dfd1;
+    --accent: #4f6ef7;
+    --accent-dark: #3851c9;
+    --accent-soft: #e8edff;
+    --warm: #f59e0b;
+    --warm-dark: #c97a06;
+    --warm-soft: #fef3c7;
     --green: #16a34a;
+    --green-dark: #15803d;
     --green-soft: #dcfce7;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --red: #dc2626;
-    --red-soft: #fee2e2;
-    --code-bg: #0f172a;
-    --code-text: #e2e8f0;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-    --radius: 14px;
+    --red: #e11d48;
+    --red-soft: #ffe4e6;
+    --hero-bg: linear-gradient(135deg, #fff8ec 0%, #eef2ff 55%, #ecfdf5 100%);
+    --hero-border: #e4d8c5;
+    --code-bg: #1e2433;
+    --code-text: #eef2ff;
+    --shadow: 0 4px 14px rgba(105, 84, 58, 0.07);
+    --radius: 18px;
   }
-  [data-theme="dark"] {
-    --bg: #0b1120;
-    --surface: #111827;
-    --surface-2: #1e293b;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --border: #1f2937;
-    --accent: #60a5fa;
-    --accent-soft: rgba(96, 165, 250, 0.16);
+  [data-theme="midnight"] {
+    --bg: #0e1320;
+    --bg-dot: rgba(148, 163, 184, 0.08);
+    --surface: #161e30;
+    --surface-2: #1f2a42;
+    --text: #f3f4f8;
+    --muted: #9aa7bd;
+    --border: #26324b;
+    --accent: #7aa2ff;
+    --accent-dark: #4f73d9;
+    --accent-soft: rgba(122, 162, 255, 0.16);
+    --warm: #fbbf24;
+    --warm-dark: #d97706;
+    --warm-soft: rgba(251, 191, 36, 0.15);
     --green: #4ade80;
-    --green-soft: rgba(74, 222, 128, 0.14);
-    --amber: #fbbf24;
-    --amber-soft: rgba(251, 191, 36, 0.14);
-    --red: #f87171;
-    --red-soft: rgba(248, 113, 113, 0.14);
-    --code-bg: #020617;
+    --green-dark: #22c55e;
+    --green-soft: rgba(74, 222, 128, 0.15);
+    --red: #fb7185;
+    --red-soft: rgba(251, 113, 133, 0.15);
+    --hero-bg: linear-gradient(135deg, #1b2540 0%, #231f3d 60%, #152b34 100%);
+    --hero-border: #314063;
+    --code-bg: #090d16;
     --code-text: #e2e8f0;
-    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    --radius: 18px;
   }
+  [data-theme="berry"] {
+    --bg: #fff5f8;
+    --bg-dot: rgba(236, 72, 153, 0.11);
+    --surface: #ffffff;
+    --surface-2: #fce9f0;
+    --text: #35232b;
+    --muted: #8a6a78;
+    --border: #f3d6e2;
+    --accent: #ec4899;
+    --accent-dark: #be185d;
+    --accent-soft: #fce7f3;
+    --warm: #f59e0b;
+    --warm-dark: #d97706;
+    --warm-soft: #fef3c7;
+    --green: #10b981;
+    --green-dark: #059669;
+    --green-soft: #d1fae5;
+    --red: #e11d48;
+    --red-soft: #ffe4e6;
+    --hero-bg: linear-gradient(135deg, #fff0f6 0%, #f5f3ff 55%, #fffbeb 100%);
+    --hero-border: #f2cde0;
+    --code-bg: #231b2e;
+    --code-text: #f5efff;
+    --shadow: 0 4px 16px rgba(219, 39, 119, 0.08);
+    --radius: 18px;
+  }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    background: var(--bg);
+    font-family: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+    background-size: 20px 20px;
     color: var(--text);
     line-height: 1.65;
-    padding-bottom: 86px;
+    padding-bottom: 92px;
+    transition: background-color .25s ease, color .25s ease;
   }
   a { color: var(--accent); text-decoration: none; }
 
-  /* 頂部儀表板 */
+  /* ===== 頂部手帳導覽列 ===== */
   .topbar {
     position: sticky; top: 0; z-index: 30;
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
     border-bottom: 1px solid var(--border);
-    padding: 12px 16px 10px;
-    backdrop-filter: blur(10px);
+    padding: 11px 15px 10px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
   .top-row {
     max-width: 820px; margin: 0 auto;
@@ -519,202 +572,335 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
   .brand-logo {
-    width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+    width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
-    transition: transform .18s ease;
+    box-shadow: 0 3px 10px rgba(79, 110, 247, 0.2);
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1);
   }
-  .brand:hover .brand-logo { transform: rotate(-5deg) scale(1.05); }
-  .brand-title { font-size: 16px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .brand-sub { font-size: 12px; color: var(--muted); }
-  .icon-btn {
-    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-    border-radius: 10px; padding: 7px 11px; font-size: 14px; cursor: pointer; flex-shrink: 0;
+  .brand:hover .brand-logo { transform: rotate(-6deg) scale(1.07); }
+  .brand-title { font-size: 16px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .theme-pill {
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 99px; padding: 6px 12px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+    transition: transform .12s ease;
   }
+  .theme-pill:active { transform: scale(0.94); }
+
   .stats-bar {
-    max-width: 820px; margin: 10px auto 0;
+    max-width: 820px; margin: 9px auto 0;
     display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
   }
   .prog-track {
-    height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden;
+    height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden;
+    border: 1px solid var(--border);
   }
   .prog-fill {
-    height: 100%; background: linear-gradient(90deg, #22c55e, #2563eb);
-    border-radius: 99px; transition: width .35s ease;
+    height: 100%; background: linear-gradient(90deg, #34d399, #4f6ef7, #f59e0b);
+    border-radius: 99px; transition: width .45s cubic-bezier(.22,1,.36,1);
   }
-  .stat-pills { display: flex; gap: 6px; font-size: 12px; font-weight: 700; flex-wrap: wrap; }
-  .pill {
-    padding: 3px 9px; border-radius: 99px;
-    background: var(--surface-2); color: var(--text); white-space: nowrap;
-  }
+  .stat-pills { display: flex; gap: 6px; font-size: 11.5px; font-weight: 800; flex-wrap: wrap; }
+  .pill { padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--text); white-space: nowrap; }
   .pill-ac { background: var(--green-soft); color: var(--green); }
-  .pill-exam { background: var(--amber-soft); color: var(--amber); }
+  .pill-exam { background: var(--warm-soft); color: var(--warm-dark); }
+  [data-theme="midnight"] .pill-exam { color: var(--warm); }
 
-  /* 主內容區 */
-  .container { max-width: 820px; margin: 0 auto; padding: 14px 14px 24px; }
+  .container { max-width: 820px; margin: 0 auto; padding: 14px 14px 20px; }
 
-  /* 搜尋框 & 篩選 */
-  .search-box {
-    width: 100%; padding: 12px 14px; font-size: 15px;
-    border: 1px solid var(--border); border-radius: 12px;
-    background: var(--surface); color: var(--text); outline: none;
-    margin-bottom: 12px;
+  /* ===== Ahbi 陪讀 Hero 儀表卡 ===== */
+  .hero-card {
+    background: var(--hero-bg);
+    border: 1.5px solid var(--hero-border);
+    border-radius: 22px; padding: 16px 16px 15px;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+    position: relative; overflow: hidden;
   }
-  .search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .hero-ahbi { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .hero-avatar {
+    width: 54px; height: 54px; border-radius: 18px; background: var(--surface);
+    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .hero-lv {
+    display: inline-block; font-size: 11px; font-weight: 900;
+    background: var(--accent-soft); color: var(--accent);
+    padding: 2px 8px; border-radius: 99px; margin-bottom: 3px;
+  }
+  .hero-greet { font-size: 14.5px; font-weight: 800; line-height: 1.35; }
+  .hero-metrics {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-top: 12px; padding: 9px 12px; border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    border: 1px solid var(--border); font-size: 12.5px; font-weight: 800;
+  }
+  .paws { display: inline-flex; gap: 4px; align-items: center; }
+  .paw { font-size: 15px; opacity: 0.25; filter: grayscale(1); transition: all .25s ease; }
+  .paw.lit { opacity: 1; filter: none; transform: scale(1.12); }
+
+  /* Duolingo 風格立體按壓按鈕 */
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .btn-3d {
+    border: none; border-radius: 14px; padding: 11px 12px;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .08s ease, box-shadow .08s ease;
+    text-align: center;
+  }
+  .btn-3d-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 4px 0 var(--accent-dark);
+  }
+  .btn-3d-warm {
+    background: var(--warm); color: #fff;
+    box-shadow: 0 4px 0 var(--warm-dark);
+  }
+  .btn-3d-green {
+    background: var(--green); color: #fff;
+    box-shadow: 0 4px 0 var(--green-dark);
+  }
+  .btn-3d-ghost {
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--border);
+    box-shadow: 0 4px 0 var(--border);
+  }
+  .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+
+  /* ===== 搜尋與篩選 ===== */
+  .search-box {
+    width: 100%; padding: 12px 15px; font-size: 14.5px; font-weight: 600;
+    border: 1.5px solid var(--border); border-radius: 15px;
+    background: var(--surface); color: var(--text); outline: none;
+    margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .search-box:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .filter-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
   .chip {
-    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-    padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600;
-    cursor: pointer; white-space: nowrap;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--muted);
+    padding: 6px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap; transition: all .15s ease;
   }
   .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* 卡片 */
-  .card-list { display: flex; flex-direction: column; gap: 10px; }
+  /* ===== 題目卡片 ===== */
+  .card-list { display: flex; flex-direction: column; gap: 11px; }
   .card {
-    background: var(--surface); border: 1px solid var(--border);
+    background: var(--surface); border: 1.5px solid var(--border);
     border-radius: var(--radius); padding: 14px 16px;
     box-shadow: var(--shadow); cursor: pointer;
-    transition: transform .12s ease, border-color .15s ease;
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), border-color .15s ease;
   }
-  .card:active { transform: scale(0.99); }
-  .card:hover { border-color: var(--accent); }
-  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-  .card-id { font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; }
-  .card-stars { font-size: 12px; color: var(--amber); font-weight: 700; }
-  .card-title { font-size: 16px; font-weight: 800; margin: 4px 0 4px; }
-  .card-summary { font-size: 13.5px; color: var(--muted); margin: 0 0 8px; }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card:active { transform: scale(0.985); }
+  .card.mastered { border-left: 5px solid var(--warm); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .card-id { font-size: 12px; font-weight: 900; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 8px; }
+  .card-stars { font-size: 12px; color: var(--warm); font-weight: 800; }
+  .card-title { font-size: 16px; font-weight: 900; margin: 4px 0 4px; }
+  .card-summary { font-size: 13.5px; color: var(--muted); margin: 0 0 9px; }
   .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
-  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+  .star-pill { font-size: 11.5px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: var(--warm-soft); color: var(--warm-dark); }
+  [data-theme="midnight"] .star-pill { color: var(--warm); }
 
-  /* 詳細閱讀頁 */
+  /* ===== 翻牌快刷閃卡模式 ===== */
+  .flash-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .flash-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 13px; font-weight: 800; color: var(--muted);
+  }
+  .flash-card {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 24px; padding: 20px 18px; min-height: 290px;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; position: relative;
+    transition: transform .22s ease, border-color .2s ease;
+    animation: cardPop .25s ease;
+  }
+  .flash-card.flipped { border-color: var(--accent); cursor: default; }
+  @keyframes cardPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .flash-front-center {
+    text-align: center; padding: 18px 6px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .flash-title { font-size: 21px; font-weight: 900; line-height: 1.3; margin: 0; }
+  .flash-q {
+    font-size: 15px; background: var(--surface-2); padding: 14px 16px; border-radius: 16px;
+    border: 1px solid var(--border); width: 100%; text-align: left; line-height: 1.7;
+  }
+  .flash-hint {
+    font-size: 13px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); padding: 8px 16px; border-radius: 99px;
+    animation: gentlePulse 2s infinite;
+  }
+  @keyframes gentlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .flash-back h3 { font-size: 15px; margin: 6px 0 8px; color: var(--accent); }
+  .flash-back ul, .flash-back ol { padding-left: 19px; margin: 6px 0 10px; font-size: 14px; }
+  .flash-back li { margin: 4px 0; }
+  .flash-btns { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; }
+
+  /* ===== 詳細閱讀頁 ===== */
   .back-btn {
     display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    padding: 7px 13px; border-radius: 10px; font-size: 14px; font-weight: 700;
-    cursor: pointer; margin-bottom: 12px;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 7px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; margin-bottom: 12px; box-shadow: var(--shadow);
   }
   .article {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow);
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 22px; padding: 18px 16px; box-shadow: var(--shadow);
   }
-  .article-header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
-  .article h1 { font-size: 20px; margin: 6px 0 8px; line-height: 1.35; }
-  .article h2 { font-size: 16.5px; margin: 20px 0 8px; padding-left: 10px; border-left: 4px solid var(--accent); }
-  .article h3 { font-size: 15px; margin: 14px 0 6px; }
+  .article-header { border-bottom: 1.5px dashed var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+  .article h1 { font-size: 20px; font-weight: 900; margin: 7px 0 9px; line-height: 1.35; }
+  .article h2 { font-size: 16.5px; font-weight: 900; margin: 20px 0 8px; padding-left: 10px; border-left: 4px solid var(--accent); }
+  .article h3 { font-size: 15px; font-weight: 800; margin: 14px 0 6px; }
   .article p { margin: 8px 0; font-size: 14.5px; }
   .article ul, .article ol { padding-left: 20px; margin: 8px 0; font-size: 14.5px; }
   .article li { margin: 5px 0; }
   .article li.sub-li { margin-left: 16px; list-style-type: circle; color: var(--muted); font-size: 13.5px; }
   .article blockquote {
-    margin: 10px 0; padding: 10px 12px; border-radius: 10px;
+    margin: 10px 0; padding: 11px 13px; border-radius: 13px;
     background: var(--surface-2); border-left: 4px solid var(--green); font-size: 13.5px;
   }
-  .article hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .article hr { border: none; border-top: 1.5px dashed var(--border); margin: 16px 0; }
   .article code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9em; background: var(--surface-2); padding: 2px 5px; border-radius: 5px;
+    font-size: 0.9em; background: var(--surface-2); padding: 2px 6px; border-radius: 6px;
   }
-  .math { font-family: Georgia, serif; font-weight: 600; }
+  .math { font-family: Georgia, serif; font-weight: 700; }
   .wiki-link {
-    display: inline-block; padding: 1px 7px; border-radius: 6px;
-    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+    display: inline-block; padding: 2px 8px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 800;
+  }
+  .review-checkin {
+    margin-top: 16px; padding: 14px; border-radius: 18px;
+    background: var(--hero-bg); border: 1.5px solid var(--hero-border);
+    display: flex; flex-direction: column; gap: 9px; align-items: stretch; text-align: center;
   }
 
-  /* 程式碼區塊 + 默背遮罩 */
+  /* ===== 程式碼區塊 + 默背遮罩 ===== */
   .code-wrap {
-    margin: 12px 0; border-radius: 12px; overflow: hidden;
-    background: var(--code-bg); border: 1px solid #1e293b;
+    margin: 12px 0; border-radius: 15px; overflow: hidden;
+    background: var(--code-bg); border: 1px solid rgba(148,163,184,0.2);
   }
   .code-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 7px 12px; background: #1e293b; color: #94a3b8; font-size: 12px; font-weight: 700;
+    padding: 8px 12px; background: rgba(255,255,255,0.06); color: #94a3b8; font-size: 12px; font-weight: 800;
   }
   .code-actions { display: flex; gap: 6px; }
   .code-btn {
-    border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
-    border-radius: 7px; padding: 4px 9px; font-size: 12px; cursor: pointer; font-weight: 600;
+    border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.7); color: #f1f5f9;
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 700;
   }
-  .code-btn:active { opacity: .8; }
   .code-pre {
     margin: 0; padding: 14px; overflow-x: auto;
-    color: var(--code-text); font-size: 13.5px; line-height: 1.55;
+    color: var(--code-text); font-size: 13.5px; line-height: 1.58;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    transition: filter .2s ease;
+    transition: filter .22s ease;
   }
   .code-pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
-  .code-wrap.masked .code-pre { filter: blur(8px); user-select: none; cursor: pointer; }
+  .code-wrap.masked .code-pre { filter: blur(9px); user-select: none; cursor: pointer; }
   .code-raw { position: absolute; left: -9999px; }
-  .tok-kw { color: #93c5fd; font-weight: 600; }
-  .tok-pre { color: #c084fc; }
+  .tok-kw { color: #93c5fd; font-weight: 700; }
+  .tok-pre { color: #d8b4fe; }
   .tok-str { color: #86efac; }
   .tok-num { color: #fcd34d; }
-  .tok-cmt { color: #64748b; font-style: italic; }
+  .tok-cmt { color: #94a3b8; font-style: italic; }
 
-  /* 表格 */
-  .table-wrap { overflow-x: auto; margin: 10px 0; border-radius: 10px; border: 1px solid var(--border); }
+  /* ===== 表格 & 進度列 ===== */
+  .table-wrap { overflow-x: auto; margin: 10px 0; border-radius: 12px; border: 1px solid var(--border); }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 360px; }
   th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
-  th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+  th { background: var(--surface-2); font-weight: 800; white-space: nowrap; }
   tr:last-child td { border-bottom: none; }
 
-  /* 進度總表列 */
   .road-item {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 11px 13px; margin-bottom: 8px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 15px; padding: 11px 13px; margin-bottom: 8px;
+    box-shadow: var(--shadow); transition: transform .12s ease, border-color .15s ease;
   }
   .road-item.clickable { cursor: pointer; }
-  .road-item.clickable:hover { border-color: var(--accent); }
+  .road-item.clickable:hover { border-color: var(--accent); transform: translateY(-1px); }
   .road-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .road-num {
-    width: 28px; height: 28px; border-radius: 8px;
+    width: 30px; height: 30px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 800; background: var(--surface-2); color: var(--muted); flex-shrink: 0;
+    font-size: 12px; font-weight: 900; background: var(--surface-2); color: var(--muted); flex-shrink: 0;
   }
   .road-item.state-ac .road-num { background: var(--green-soft); color: var(--green); }
-  .road-item.state-wip .road-num { background: var(--amber-soft); color: var(--amber); }
+  .road-item.state-wip .road-num { background: var(--warm-soft); color: var(--warm-dark); }
   .road-info { min-width: 0; }
-  .road-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .road-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .road-sub { font-size: 12px; color: var(--muted); }
-  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; white-space: nowrap; flex-shrink: 0; }
+  .badge { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
   .badge-ac { background: var(--green-soft); color: var(--green); }
-  .badge-wip { background: var(--amber-soft); color: var(--amber); }
+  .badge-wip { background: var(--warm-soft); color: var(--warm-dark); }
+  [data-theme="midnight"] .badge-wip { color: var(--warm); }
   .badge-todo { background: var(--surface-2); color: var(--muted); }
 
-  /* 踩坑紅框 */
   .pitfall-card {
-    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--red);
-    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    background: var(--surface); border: 1.5px solid var(--border); border-left: 5px solid var(--red);
+    border-radius: 15px; padding: 13px 15px; margin-bottom: 10px; box-shadow: var(--shadow);
   }
-  .pitfall-title { font-weight: 800; font-size: 14px; color: var(--red); margin-bottom: 4px; }
-  .pitfall-tip { margin-top: 6px; font-size: 13px; color: var(--green); font-weight: 700; }
+  .pitfall-title { font-weight: 900; font-size: 14px; color: var(--red); margin-bottom: 4px; }
+  .pitfall-tip { margin-top: 6px; font-size: 13px; color: var(--green); font-weight: 800; }
 
-  /* 底部導覽列（單手好按） */
+  /* ===== 5 格底部導覽列 ===== */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-    background: var(--surface); border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(7px + env(safe-area-inset-bottom));
   }
   .nav-btn {
     border: none; background: transparent; color: var(--muted);
     display: flex; flex-direction: column; align-items: center; gap: 2px;
-    padding: 6px 4px; border-radius: 10px; cursor: pointer; font-size: 11.5px; font-weight: 700;
+    padding: 6px 2px; border-radius: 12px; cursor: pointer; font-size: 11px; font-weight: 800;
+    transition: all .15s ease;
   }
   .nav-btn .nav-ico { font-size: 19px; line-height: 1.1; }
   .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
 
-  .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; }
-  .footer-meta { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+  .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; font-weight: 700; }
+  .footer-meta { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
   .site-footer {
     max-width: 820px; margin: 12px auto 0; padding: 14px 16px 8px;
-    border-top: 1px dashed var(--border);
-    text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.7;
+    border-top: 1.5px dashed var(--border);
+    text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.75;
   }
-  .site-footer a { font-weight: 700; }
+  .site-footer a { font-weight: 800; }
 
-  /* Q版雪納瑞導覽管家（Ahbi） */
+  /* ===== 彩紙慶祝動畫 ===== */
+  .confetti-piece {
+    position: fixed; width: 9px; height: 9px; border-radius: 3px;
+    pointer-events: none; z-index: 999;
+    animation: confettiFall .95s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.5); }
+  }
+  .toast {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    background: var(--text); color: var(--surface);
+    padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 120;
+    opacity: 0; pointer-events: none; transition: all .25s ease; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== Q版雪納瑞導覽管家（Ahbi） ===== */
   @keyframes botFloat {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-5px); }
@@ -728,46 +914,46 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .mascot-fab-wrap {
-    position: fixed; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom));
+    position: fixed; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom));
     z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
   }
   .mascot-tip {
-    background: var(--surface); color: var(--text); border: 1px solid var(--border);
-    box-shadow: var(--shadow); border-radius: 14px 14px 4px 14px;
-    padding: 6px 11px; font-size: 12px; font-weight: 700; max-width: 210px;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--border);
+    box-shadow: var(--shadow); border-radius: 15px 15px 4px 15px;
+    padding: 7px 12px; font-size: 12px; font-weight: 800; max-width: 220px;
     cursor: pointer; animation: popIn .3s ease;
   }
   .mascot-tip.hidden { display: none; }
   .mascot-fab {
-    width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--accent-soft);
-    background: var(--surface); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
+    width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid var(--accent-soft);
+    background: var(--surface); box-shadow: 0 6px 22px rgba(79, 110, 247, 0.25);
     cursor: pointer; padding: 3px; display: flex; align-items: center; justify-content: center;
     animation: botFloat 3.2s ease-in-out infinite;
     transition: transform .15s ease;
   }
-  .mascot-fab:active { transform: scale(0.92); }
+  .mascot-fab:active { transform: scale(0.9); }
   .mascot-fab .bot-eyes { transform-origin: 60px 55px; animation: botBlink 4.2s infinite; }
 
   .bot-panel {
-    position: fixed; right: 12px; bottom: calc(140px + env(safe-area-inset-bottom));
-    width: min(350px, calc(100vw - 24px)); max-height: 68vh;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.24);
+    position: fixed; right: 12px; bottom: calc(146px + env(safe-area-inset-bottom));
+    width: min(355px, calc(100vw - 24px)); max-height: 68vh;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px;
+    box-shadow: 0 14px 38px rgba(15, 23, 42, 0.24);
     z-index: 50; display: none; flex-direction: column; overflow: hidden;
-    animation: popIn .2s ease;
+    animation: popIn .22s ease;
   }
   .bot-panel.open { display: flex; }
   .bot-head {
-    background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
-    padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: linear-gradient(135deg, var(--accent), #7c3aed); color: #fff;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .bot-head-left { display: flex; align-items: center; gap: 9px; }
-  .bot-avatar-sm { width: 34px; height: 34px; background: rgba(255,255,255,0.18); border-radius: 10px; padding: 2px; }
-  .bot-name { font-size: 14px; font-weight: 800; line-height: 1.2; }
-  .bot-mood { font-size: 11px; opacity: 0.9; }
+  .bot-avatar-sm { width: 36px; height: 36px; background: rgba(255,255,255,0.22); border-radius: 12px; padding: 3px; }
+  .bot-name { font-size: 14.5px; font-weight: 900; line-height: 1.2; }
+  .bot-mood { font-size: 11px; opacity: 0.92; }
   .bot-close {
-    border: none; background: rgba(255,255,255,0.2); color: #fff;
-    width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 700;
+    border: none; background: rgba(255,255,255,0.22); color: #fff;
+    width: 28px; height: 28px; border-radius: 9px; cursor: pointer; font-size: 15px; font-weight: 800;
   }
   .bot-body {
     padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
@@ -775,16 +961,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .bot-msg {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px 14px 14px 4px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55;
+    border-radius: 15px 15px 15px 4px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55;
   }
   .bot-msg.user {
     align-self: flex-end; background: var(--accent); color: #fff; border-color: var(--accent);
-    border-radius: 14px 14px 4px 14px; max-width: 82%;
+    border-radius: 15px 15px 4px 15px; max-width: 82%;
   }
   .bot-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .bot-link-btn {
-    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
-    border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
   }
   .bot-quick {
     display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
@@ -792,30 +978,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .bot-qbtn {
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-    border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
   }
   .bot-qbtn:hover { border-color: var(--accent); color: var(--accent); }
   .bot-input-row {
     display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border); background: var(--surface);
   }
   .bot-input {
-    flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 10px;
+    flex: 1; min-width: 0; border: 1.5px solid var(--border); border-radius: 11px;
     padding: 8px 10px; font-size: 13px; background: var(--bg); color: var(--text); outline: none;
   }
   .bot-input:focus { border-color: var(--accent); }
   .bot-send {
-    border: none; background: var(--accent); color: #fff; border-radius: 10px;
-    padding: 0 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+    border: none; background: var(--accent); color: #fff; border-radius: 11px;
+    padding: 0 13px; font-size: 13px; font-weight: 800; cursor: pointer;
   }
 </style>
 </head>
 <body>
 
+<div class="toast" id="toast"></div>
+
 <header class="topbar">
   <div class="top-row">
     <div class="brand" onclick="switchTab('problems')" title="回到首頁">
       <div class="brand-logo">
-        <svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="42" height="42" aria-hidden="true">
           <defs>
             <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#e0f2fe"/>
@@ -845,11 +1033,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </svg>
       </div>
       <div>
-        <div class="brand-title">CPE 49 隨身複習 Wiki</div>
+        <div class="brand-title">CPE 49 隨身手帳</div>
         <div class="brand-sub" id="updatedText">載入中...</div>
       </div>
     </div>
-    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切換深淺色">🌙</button>
+    <button class="theme-pill" id="themeBtn" onclick="cycleTheme()" aria-label="切換風格主題">☕ 奶油</button>
   </div>
   <div class="stats-bar">
     <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
@@ -864,12 +1052,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <footer class="site-footer">
   <div>🐶 網頁製作者：<a href="https://github.com/zikii647/cpe-wiki" target="_blank" rel="noopener">zikii647</a> × 雪納瑞管家 <strong>Ahbi</strong></div>
-  <div>CPE 49 題衝刺個人知識庫（LLM Wiki）｜祝 2026/12/8 考試順利 AC！</div>
+  <div>CPE 49 題衝刺個人手帳（LLM Wiki）｜祝 2026/12/8 考試穩拿 2 題以上！</div>
 </footer>
 
 <!-- Q版雪納瑞導覽管家（Ahbi） -->
 <div class="mascot-fab-wrap">
-  <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">汪！點 Ahbi 抽題或導覽 🐶✨</div>
+  <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">汪！點 Ahbi 抽閃卡或陪讀 🐶✨</div>
   <button class="mascot-fab" onclick="toggleBot()" aria-label="開啟雪納瑞管家 Ahbi" title="點我呼叫雪納瑞管家 Ahbi！">
     <svg viewBox="0 0 120 120" width="52" height="52" aria-hidden="true">
       <circle cx="60" cy="60" r="56" fill="#eff6ff"/>
@@ -923,29 +1111,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
   <div class="bot-body" id="botMessages"></div>
   <div class="bot-quick">
-    <button class="bot-qbtn" onclick="botAction('next')">🎯 推薦下一題</button>
-    <button class="bot-qbtn" onclick="botAction('quiz')">🎲 隨機默背測驗</button>
+    <button class="bot-qbtn" onclick="botAction('flash')">🃏 10秒閃卡</button>
+    <button class="bot-qbtn" onclick="botAction('next')">🎯 下一題</button>
     <button class="bot-qbtn" onclick="botAction('tip')">💡 考場口訣</button>
-    <button class="bot-qbtn" onclick="botAction('tour')">🧭 網頁導覽</button>
+    <button class="bot-qbtn" onclick="botAction('tour')">🧭 導覽</button>
   </div>
   <form class="bot-input-row" onsubmit="botSubmit(event)">
-    <input class="bot-input" id="botInput" type="text" placeholder="問 Ahbi 題號或關鍵字（如 sort、10035、進度）">
+    <input class="bot-input" id="botInput" type="text" placeholder="問 Ahbi 題號或關鍵字（如 sort、10035）">
     <button class="bot-send" type="submit">送出</button>
   </form>
 </section>
 
 <nav class="bottom-nav">
   <button class="nav-btn active" data-tab="problems" onclick="switchTab('problems')">
-    <span class="nav-ico">📚</span><span>49題庫</span>
+    <span class="nav-ico">📚</span><span>題庫</span>
+  </button>
+  <button class="nav-btn" data-tab="flash" onclick="switchTab('flash')">
+    <span class="nav-ico">🃏</span><span>閃卡</span>
   </button>
   <button class="nav-btn" data-tab="concepts" onclick="switchTab('concepts')">
-    <span class="nav-ico">🧱</span><span>概念積木</span>
+    <span class="nav-ico">🧱</span><span>積木</span>
   </button>
   <button class="nav-btn" data-tab="cheat" onclick="switchTab('cheat')">
-    <span class="nav-ico">⚡</span><span>速查/雷區</span>
+    <span class="nav-ico">⚡</span><span>速查</span>
   </button>
   <button class="nav-btn" data-tab="roadmap" onclick="switchTab('roadmap')">
-    <span class="nav-ico">📋</span><span>49題進度</span>
+    <span class="nav-ico">📋</span><span>進度</span>
   </button>
 </nav>
 
@@ -956,40 +1147,130 @@ let currentTab = 'problems';
 let searchQuery = '';
 let probFilter = 'all';
 let roadFilter = 'all';
+let flashMode = 'all';
+let flashIdx = 0;
+let flashFlipped = false;
 
-// 主題初始化
-(function initTheme() {
-  const saved = localStorage.getItem('cpe_theme');
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = saved || (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
-  document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
-})();
-
-function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('cpe_theme', next);
-  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+// ===== 本地遊戲化複習記憶（Streak / XP / 已熟記題目） =====
+const STORE_KEY = 'ahbi_cpe_study_v1';
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function loadStudy() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return {
+      xp: raw.xp || 0,
+      streak: raw.streak || 0,
+      lastDay: raw.lastDay || '',
+      todayCount: raw.lastDay === todayStr() ? (raw.todayCount || 0) : 0,
+      mastered: raw.mastered || {}
+    };
+  } catch {
+    return { xp: 0, streak: 0, lastDay: '', todayCount: 0, mastered: {} };
+  }
+}
+function saveStudy(st) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(st));
+}
+function recordReview(slug) {
+  const st = loadStudy();
+  const today = todayStr();
+  if (st.lastDay !== today) {
+    const yest = new Date(Date.now() - 86400000);
+    const yStr = `${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,'0')}-${String(yest.getDate()).padStart(2,'0')}`;
+    st.streak = (st.lastDay === yStr) ? (st.streak + 1) : 1;
+    st.lastDay = today;
+    st.todayCount = 0;
+  }
+  const firstTime = !st.mastered[slug];
+  st.mastered[slug] = (st.mastered[slug] || 0) + 1;
+  st.todayCount += 1;
+  const gain = firstTime ? 10 : 5;
+  st.xp += gain;
+  saveStudy(st);
+  fireConfetti();
+  showToast(st.todayCount === 3 ? '🎉 今日 3 題小狗掌達成！Ahbi 超開心 🐶✨' : `⭐ 複習打卡成功！+${gain} XP（Ahbi 搖尾巴中 🐾）`);
+  return st;
+}
+function getAhbiLevel(xp) {
+  if (xp >= 250) return { lv: 5, title: '傳說滿分神犬 👑' };
+  if (xp >= 150) return { lv: 4, title: 'CPE 兩題穩過大師 🔥' };
+  if (xp >= 80)  return { lv: 3, title: '考場保底守護神 🛡️' };
+  if (xp >= 30)  return { lv: 2, title: '認真啃題小雪納瑞 🦴' };
+  return { lv: 1, title: '元氣陪讀小雪納瑞 🐾' };
 }
 
-// 頂部儀表板初始化
+// ===== 彩紙與提示 =====
+function fireConfetti() {
+  const colors = ['#4f6ef7', '#f59e0b', '#22c55e', '#ec4899', '#38bdf8', '#a855f7'];
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.45;
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.background = colors[i % colors.length];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 70 + Math.random() * 140;
+    el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--ty', (Math.sin(angle) * dist - 50) + 'px');
+    el.style.setProperty('--rot', (Math.random() * 520 - 260) + 'deg');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+}
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== 三款療癒風格主題切換 =====
+const THEMES = [
+  { id: 'cream', label: '☕ 奶油', meta: '#faf6ef' },
+  { id: 'midnight', label: '🌙 深夜', meta: '#0e1320' },
+  { id: 'berry', label: '🌸 草莓', meta: '#fff5f8' },
+];
+function applyTheme(id) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  document.documentElement.setAttribute('data-theme', t.id);
+  document.getElementById('themeBtn').textContent = t.label;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t.meta);
+  localStorage.setItem('cpe_theme_v2', t.id);
+}
+function cycleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'cream';
+  const idx = THEMES.findIndex(x => x.id === cur);
+  const next = THEMES[(idx + 1) % THEMES.length];
+  applyTheme(next.id);
+  showToast(`已切換成「${next.label}」風格 ✨`);
+}
+(function initTheme() {
+  const saved = localStorage.getItem('cpe_theme_v2');
+  applyTheme(saved || 'cream');
+})();
+
+// ===== 頂部儀表板初始化 =====
 (function initHeader() {
   const pct = Math.round((DATA.ac_count / DATA.total_count) * 100);
   document.getElementById('progFill').style.width = pct + '%';
   document.getElementById('acPill').textContent = `✅ ${DATA.ac_count} / ${DATA.total_count} AC`;
-  document.getElementById('updatedText').textContent = `最後更新：${DATA.updated_at}`;
+  document.getElementById('updatedText').textContent = `Ahbi 同步於 ${DATA.updated_at}`;
 
   const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
   const diffDays = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
-  document.getElementById('examPill').textContent = diffDays > 0 ? `🎯 距 12/8 剩 ${diffDays} 天` : '🔥 考試日加油！';
+  document.getElementById('examPill').textContent = diffDays > 0 ? `🎯 倒數 ${diffDays} 天` : '🔥 考試加油！';
 })();
 
 function setNavActive(tab) {
-  document.querySelectorAll('.nav-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === tab);
-  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 }
 
 function switchTab(tab) {
@@ -1002,6 +1283,7 @@ function switchTab(tab) {
 
 function renderMain() {
   if (currentTab === 'problems') renderProblems();
+  else if (currentTab === 'flash') renderFlash();
   else if (currentTab === 'concepts') renderConcepts();
   else if (currentTab === 'cheat') renderCheat();
   else if (currentTab === 'roadmap') renderRoadmap();
@@ -1012,46 +1294,95 @@ function statusBadgeHtml(p) {
   return `<span class="badge ${cls}">${escapeHtml(p.status_text)}</span>`;
 }
 
+function timeGreeting() {
+  const h = new Date().getHours();
+  if (h < 5)  return '夜深了，再翻 1 張閃卡就去睡吧 🌙';
+  if (h < 12) return '早安！趁腦袋清醒快刷 2 題 ☀️';
+  if (h < 18) return '午安！滑手機順便點 1 張閃卡 🐾';
+  return '晚上好！今天一起離 2 題保底更近一步 ✨';
+}
+
+function renderHero() {
+  const st = loadStudy();
+  const lv = getAhbiLevel(st.xp);
+  const nextProb = DATA.problems.find(p => p.state === 'wip') || DATA.problems.find(p => p.state !== 'ac') || DATA.problems[0];
+  const masteredCnt = Object.keys(st.mastered).length;
+  const paws = [0, 1, 2].map(i => `<span class="paw ${st.todayCount > i ? 'lit' : ''}">🐾</span>`).join('');
+
+  return `
+    <section class="hero-card">
+      <div class="hero-top">
+        <div class="hero-ahbi">
+          <div class="hero-avatar">
+            <img src="logo.svg" alt="Ahbi" width="46" height="46" style="border-radius:12px;">
+          </div>
+          <div>
+            <span class="hero-lv">Lv.${lv.lv} ${lv.title} · ${st.xp} XP</span>
+            <div class="hero-greet">${timeGreeting()}</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <span>🔥 連續 <strong>${st.streak}</strong> 天</span>
+        <span>⭐ 已熟記 <strong>${masteredCnt}</strong>/49</span>
+        <span>今日小狗掌 <span class="paws">${paws}</span></span>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-3d btn-3d-primary" onclick="switchTab('flash')">🃏 10秒翻牌快刷</button>
+        <button class="btn-3d btn-3d-warm" onclick="openProblem('${nextProb.slug}')">🎯 繼續 #${String(nextProb.order).padStart(2,'0')} ${nextProb.ykl}</button>
+      </div>
+    </section>
+  `;
+}
+
 function renderProblems() {
+  const st = loadStudy();
   const q = searchQuery.trim().toLowerCase();
   const acCnt = DATA.problems.filter(p => p.state === 'ac').length;
+  const masteredCnt = Object.keys(st.mastered).length;
   const todoCnt = DATA.problems.filter(p => p.state !== 'ac').length;
   const filters = [
     ['all', `全部 (${DATA.problems.length})`],
     ['ac', `✅ 已AC (${acCnt})`],
-    ['todo', `📖 待練預習 (${todoCnt})`],
+    ['mastered', `⭐ 已熟記 (${masteredCnt})`],
+    ['todo', `📖 待練 (${todoCnt})`],
   ];
 
   const list = DATA.problems.filter(p => {
     if (probFilter === 'ac' && p.state !== 'ac') return false;
     if (probFilter === 'todo' && p.state === 'ac') return false;
+    if (probFilter === 'mastered' && !st.mastered[p.slug]) return false;
     if (!q) return true;
     const hay = `${p.order} ${p.ykl} ${p.uva} ${p.title} ${p.tags.join(' ')}`.toLowerCase();
     return hay.includes(q);
   });
 
-  const cards = list.length ? list.map(p => `
-    <div class="card" onclick="openProblem('${p.slug}')">
-      <div class="card-top">
-        <span class="card-id">#${String(p.order).padStart(2,'0')} · ${p.ykl} / UVa ${p.uva}</span>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span class="card-stars">${'★'.repeat(p.difficulty)}</span>
-          ${statusBadgeHtml(p)}
+  const cards = list.length ? list.map(p => {
+    const mCnt = st.mastered[p.slug] || 0;
+    return `
+      <div class="card ${mCnt ? 'mastered' : ''}" onclick="openProblem('${p.slug}')">
+        <div class="card-top">
+          <span class="card-id">#${String(p.order).padStart(2,'0')} · ${p.ykl} / UVa ${p.uva}</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            ${mCnt ? `<span class="star-pill">⭐ 刷過${mCnt}次</span>` : ''}
+            <span class="card-stars">${'★'.repeat(p.difficulty)}</span>
+            ${statusBadgeHtml(p)}
+          </div>
         </div>
+        <div class="card-title">${escapeHtml(p.title)}</div>
+        ${p.summary ? `<div class="card-summary">${p.summary}</div>` : ''}
+        <div class="tag-row">${p.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
       </div>
-      <div class="card-title">${escapeHtml(p.title)}</div>
-      ${p.summary ? `<div class="card-summary">${p.summary}</div>` : ''}
-      <div class="tag-row">${p.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
-    </div>
-  `).join('') : `<div class="empty">找不到符合「${escapeHtml(searchQuery)}」的題目</div>`;
+    `;
+  }).join('') : `<div class="empty">找不到符合條件的題目 🐶</div>`;
 
   document.getElementById('app').innerHTML = `
+    ${renderHero()}
     <input class="search-box" type="search" placeholder="🔍 搜尋題號、UVa、關鍵字（如 sort、long long、gcd）..." value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
     <div class="filter-row">
       ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';renderProblems()">${lbl}</button>`).join('')}
     </div>
     <div class="card-list">${cards}</div>
-    <div class="footer-meta">共收錄 ${DATA.problems.length} 題完整解答・點進題目可用「🙈 遮住程式碼」練習默背！</div>
   `;
 }
 
@@ -1062,12 +1393,101 @@ function onSearch(val) {
   if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
 }
 
+// ===== 🃏 翻牌快刷閃卡模式 =====
+function getFlashDeck() {
+  const st = loadStudy();
+  if (flashMode === 'ac') {
+    const ac = DATA.problems.filter(p => p.state === 'ac');
+    return ac.length ? ac : DATA.problems;
+  }
+  if (flashMode === 'unmastered') {
+    const um = DATA.problems.filter(p => !st.mastered[p.slug]);
+    return um.length ? um : DATA.problems;
+  }
+  return DATA.problems;
+}
+
+function renderFlash() {
+  const st = loadStudy();
+  const deck = getFlashDeck();
+  if (flashIdx >= deck.length) flashIdx = 0;
+  const p = deck[flashIdx];
+  const mCnt = st.mastered[p.slug] || 0;
+  const modes = [
+    ['all', '全部 49 題'],
+    ['ac', '✅ 只刷已AC'],
+    ['unmastered', '⭐ 還沒熟記'],
+  ];
+
+  const cardInner = !flashFlipped ? `
+    <div class="card-top">
+      <span class="card-id">#${String(p.order).padStart(2,'0')} · ${p.ykl} / UVa ${p.uva}</span>
+      <div style="display:flex;gap:5px;align-items:center;">
+        ${mCnt ? `<span class="star-pill">⭐ 刷過${mCnt}次</span>` : ''}
+        ${statusBadgeHtml(p)}
+      </div>
+    </div>
+    <div class="flash-front-center">
+      <h2 class="flash-title">${escapeHtml(p.title)}</h2>
+      <div class="flash-q"><strong>📌 題目一句話：</strong><br>${p.summary || '點翻面看精髓與解答！'}</div>
+      <div class="tag-row" style="justify-content:center;">${p.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
+      <div class="flash-hint">👆 在腦中想一下寫法，點卡片翻面看解答！</div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:700;">Ahbi 陪刷中 🐶 · 滑一滑 10 秒記一題</div>
+  ` : `
+    <div class="card-top" style="margin-bottom:8px;">
+      <span class="card-id">#${String(p.order).padStart(2,'0')} · ${p.ykl} / UVa ${p.uva}</span>
+      <button class="code-btn" style="background:var(--surface-2);color:var(--text);border-color:var(--border);" onclick="event.stopPropagation();openProblem('${p.slug}')">📖 看完整筆記</button>
+    </div>
+    <div class="flash-back" onclick="event.stopPropagation()">
+      ${p.flash_back || p.html}
+    </div>
+  `;
+
+  document.getElementById('app').innerHTML = `
+    <div class="flash-wrap">
+      <div class="filter-row" style="margin-bottom:0;">
+        ${modes.map(([k, lbl]) => `<button class="chip ${flashMode === k ? 'active' : ''}" onclick="flashMode='${k}';flashIdx=0;flashFlipped=false;renderFlash()">${lbl}</button>`).join('')}
+        <button class="chip" onclick="shuffleFlash()">🎲 隨機換題</button>
+      </div>
+      <div class="flash-meta">
+        <span>🃏 第 <strong>${flashIdx + 1}</strong> / ${deck.length} 張閃卡</span>
+        <span>⭐ 今日小狗掌：${st.todayCount} / 3</span>
+      </div>
+      <div class="flash-card ${flashFlipped ? 'flipped' : ''}" onclick="if(!flashFlipped){flashFlipped=true;renderFlash();}">
+        ${cardInner}
+      </div>
+      <div class="flash-btns">
+        <button class="btn-3d btn-3d-ghost" onclick="nextFlash(false)">😅 再看一下</button>
+        <button class="btn-3d btn-3d-green" onclick="nextFlash(true, '${p.slug}')">🎉 記起來了！+10 XP</button>
+      </div>
+    </div>
+  `;
+}
+
+function nextFlash(mastered, slug) {
+  if (mastered && slug) recordReview(slug);
+  const deck = getFlashDeck();
+  flashIdx = (flashIdx + 1) % deck.length;
+  flashFlipped = false;
+  renderFlash();
+}
+
+function shuffleFlash() {
+  const deck = getFlashDeck();
+  flashIdx = Math.floor(Math.random() * deck.length);
+  flashFlipped = false;
+  renderFlash();
+}
+
 function openProblem(slug, autoMask = false) {
   const p = DATA.problems.find(x => x.slug === slug);
   if (!p) return;
   setNavActive('problems');
   history.pushState(null, '', '#problem/' + slug);
 
+  const st = loadStudy();
+  const mCnt = st.mastered[p.slug] || 0;
   const idx = DATA.problems.findIndex(x => x.slug === slug);
   const prev = idx > 0 ? DATA.problems[idx - 1] : null;
   const next = idx < DATA.problems.length - 1 ? DATA.problems[idx + 1] : null;
@@ -1087,6 +1507,14 @@ function openProblem(slug, autoMask = false) {
         <div class="tag-row">${p.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
       </div>
       ${p.html}
+      <div class="review-checkin">
+        <div style="font-size:13.5px;font-weight:800;">
+          ${mCnt ? `⭐ 太棒了！這題你已經複習打卡 <strong>${mCnt}</strong> 次囉 🐶` : '🐶 看完這題精髓了嗎？點下面幫 Ahbi 加經驗值！'}
+        </div>
+        <button class="btn-3d btn-3d-green" onclick="checkinProblem('${p.slug}')">
+          ${mCnt ? '✨ 再複習一次！(+5 XP)' : '🎉 我記起來這題了！(+10 XP)'}
+        </button>
+      </div>
     </article>
     <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;">
       ${prev ? `<button class="back-btn" onclick="openProblem('${prev.slug}')">← #${String(prev.order).padStart(2,'0')} ${prev.ykl}</button>` : '<span></span>'}
@@ -1097,6 +1525,11 @@ function openProblem(slug, autoMask = false) {
     document.querySelectorAll('.mask-btn').forEach(btn => toggleMask(btn));
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function checkinProblem(slug) {
+  recordReview(slug);
+  openProblem(slug, false);
 }
 
 function renderConcepts() {
@@ -1144,7 +1577,7 @@ function renderCheat() {
   `).join('') : '<div class="empty">目前零踩坑紀錄，繼續保持！</div>';
 
   document.getElementById('app').innerHTML = `
-    <h2 style="font-size:16px;margin:4px 0 10px;">🚨 個人踩坑雷區（考前必掃）</h2>
+    <h2 style="font-size:16px;font-weight:900;margin:4px 0 10px;">🚨 個人踩坑雷區（考前必掃）</h2>
     ${pitHtml}
     <article class="article" style="margin-top:14px;">
       <div class="article-header">
@@ -1164,6 +1597,7 @@ function renderCheat() {
 }
 
 function renderRoadmap() {
+  const st = loadStudy();
   const filters = [
     ['all', `全部 (${DATA.roadmap.length})`],
     ['ac', `✅ 已AC (${DATA.roadmap.filter(r => r.state === 'ac').length})`],
@@ -1180,12 +1614,13 @@ function renderRoadmap() {
       ${rows.map(r => {
         const badgeCls = r.state === 'ac' ? 'badge-ac' : r.state === 'wip' ? 'badge-wip' : 'badge-todo';
         const clickAttr = r.slug ? `onclick="openProblem('${r.slug}')"` : '';
+        const star = r.slug && st.mastered[r.slug] ? ' ⭐' : '';
         return `
           <div class="road-item state-${r.state} ${r.slug ? 'clickable' : ''}" ${clickAttr}>
             <div class="road-left">
               <div class="road-num">${String(r.order).padStart(2,'0')}</div>
               <div class="road-info">
-                <div class="road-name">${escapeHtml(r.ykl)} · ${escapeHtml(r.title)}</div>
+                <div class="road-name">${escapeHtml(r.ykl)} · ${escapeHtml(r.title)}${star}</div>
                 <div class="road-sub">UVa ${escapeHtml(r.uva)} ｜ ${escapeHtml(r.note)}</div>
               </div>
             </div>
@@ -1232,11 +1667,10 @@ const CPE_TIPS = [
 let botInitialized = false;
 let tipIdx = Math.floor(Math.random() * CPE_TIPS.length);
 
-// 6 秒後自動淡出小氣泡提示，不擋閱讀
 setTimeout(() => {
   const tip = document.getElementById('mascotTip');
   if (tip) tip.classList.add('hidden');
-}, 6000);
+}, 6500);
 
 function toggleBot() {
   const panel = document.getElementById('botPanel');
@@ -1245,12 +1679,12 @@ function toggleBot() {
   const isOpen = panel.classList.toggle('open');
   if (isOpen && !botInitialized) {
     botInitialized = true;
-    const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
-    const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
+    const st = loadStudy();
+    const lv = getAhbiLevel(st.xp);
     addBotMsg(
-      `汪！我是你的雪納瑞導覽管家 <strong>Ahbi</strong> 🐶✨<br>` +
-      `目前進度 <strong>${DATA.ac_count} / ${DATA.total_count} AC</strong>，距 12/8 考試還有 <strong>${days} 天</strong>。<br>` +
-      `點下面按鈕讓 Ahbi 帶你複習，或直接打題號／關鍵字問我喔！`
+      `汪！我是你的雪納瑞陪讀管家 <strong>Ahbi</strong> 🐶✨<br>` +
+      `目前等級 <strong>Lv.${lv.lv}（${st.xp} XP）</strong>，實戰進度 <strong>${DATA.ac_count}/${DATA.total_count} AC</strong>！<br>` +
+      `想翻 10 秒閃卡、換主題配色，或找任何題目都可以問我喔！`
     );
   }
 }
@@ -1277,29 +1711,21 @@ function addBotMsg(htmlContent, links = [], isUser = false) {
 }
 
 function botAction(act) {
-  if (act === 'next') {
+  if (act === 'flash') {
+    addBotMsg('🃏 好耶！我們來玩 <strong>10 秒翻牌快刷</strong>，每記住一題就幫 Ahbi +10 XP 喔 🐾', [
+      { label: '🃏 立刻開刷閃卡', fn: () => { shuffleFlash(); switchTab('flash'); } }
+    ]);
+  } else if (act === 'next') {
     const wip = DATA.problems.find(p => p.state === 'wip') || DATA.problems.find(p => p.state !== 'ac');
     if (!wip) {
       addBotMsg('汪汪！你已經 49 題全制霸了 🎉🐶 考場穩爆！');
       return;
     }
     addBotMsg(
-      `Ahbi 幫你叼來下一題囉！輪到 <strong>#${String(wip.order).padStart(2,'0')} ${wip.ykl} / UVa ${wip.uva}</strong>（${escapeHtml(wip.title)}）🐾<br>要直接打開預習，還是先遮住程式碼挑戰？`,
+      `Ahbi 幫你叼來下一題囉！輪到 <strong>#${String(wip.order).padStart(2,'0')} ${wip.ykl} / UVa ${wip.uva}</strong>（${escapeHtml(wip.title)}）🐾`,
       [
         { label: `📘 打開 ${wip.ykl}`, fn: () => openProblem(wip.slug, false) },
         { label: '🙈 遮碼挑戰', fn: () => openProblem(wip.slug, true) }
-      ]
-    );
-  } else if (act === 'quiz') {
-    const acList = DATA.problems.filter(p => p.state === 'ac');
-    const pool = acList.length >= 2 && Math.random() < 0.6 ? acList : DATA.problems;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    const modeLabel = pick.state === 'ac' ? '已AC 複習抽考' : '全題庫預習抽考';
-    addBotMsg(
-      `🎲 <strong>Ahbi ${modeLabel}</strong> 抽中：<br><strong>#${String(pick.order).padStart(2,'0')} ${pick.ykl} / UVa ${pick.uva}</strong> — ${escapeHtml(pick.title)}<br>點下面 Ahbi 會先幫你把程式碼遮起來喔！`,
-      [
-        { label: '🙈 開始默背測驗', fn: () => openProblem(pick.slug, true) },
-        { label: '👀 直接看解答', fn: () => openProblem(pick.slug, false) }
       ]
     );
   } else if (act === 'tip') {
@@ -1310,15 +1736,13 @@ function botAction(act) {
     ]);
   } else if (act === 'tour') {
     addBotMsg(
-      `🧭 <strong>Ahbi 帶你 10 秒逛完 CPE 隨身站：</strong><br>` +
-      `• <strong>📚 49題庫</strong>：全部 49 題詳解，點進去可按「🙈 遮住程式碼」通勤默背<br>` +
-      `• <strong>🧱 概念積木</strong>：8 張跨題 C++ 語法卡，題目跟概念可互跳<br>` +
-      `• <strong>⚡ 速查/雷區</strong>：4 行起手式＋你自己的踩坑紀錄<br>` +
-      `• <strong>📋 49題進度</strong>：照瘋狂程設截圖順序追蹤進度`,
+      `🧭 <strong>Ahbi 帶你玩轉隨身手帳：</strong><br>` +
+      `• 右上角按鈕可一鍵切換 <strong>☕奶油 / 🌙深夜 / 🌸草莓</strong> 三種風格！<br>` +
+      `• <strong>🃏 閃卡</strong>：通勤 10 秒翻牌，點「記起來了」會撒彩紙＋幫 Ahbi 升級！<br>` +
+      `• <strong>📚 題庫 / 🧱 積木 / ⚡ 速查 / 📋 進度</strong> 隨手點就能查！`,
       [
-        { label: '📚 去 49 題庫', fn: () => switchTab('problems') },
-        { label: '🧱 看概念積木', fn: () => switchTab('concepts') },
-        { label: '📋 看 49 題進度', fn: () => switchTab('roadmap') }
+        { label: '🎨 幫我換個風格試試', fn: () => cycleTheme() },
+        { label: '🃏 玩 10 秒閃卡', fn: () => switchTab('flash') }
       ]
     );
   }
@@ -1333,10 +1757,19 @@ function botSubmit(e) {
   addBotMsg(escapeHtml(q), [], true);
   const ql = q.toLowerCase();
 
+  if (ql.includes('主題') || ql.includes('風格') || ql.includes('顏色')) {
+    addBotMsg('🎨 你喜歡哪一種風格？可以直接點右上角按鈕，或按下面讓 Ahbi 幫你切換喔：', [
+      { label: '☕ 奶油手帳', fn: () => applyTheme('cream') },
+      { label: '🌙 深夜自習室', fn: () => applyTheme('midnight') },
+      { label: '🌸 草莓牛奶', fn: () => applyTheme('berry') }
+    ]);
+    return;
+  }
   if (ql.includes('進度') || ql.includes('倒數') || ql.includes('剩幾天')) {
+    const st = loadStudy();
     const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
     const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
-    addBotMsg(`📊 汪！目前已完成 <strong>${DATA.ac_count} / ${DATA.total_count} 題</strong>，距 12/8 考試還有 <strong>${days} 天</strong>！每天穩穩刷 4～5 題超穩的 🐾`, [
+    addBotMsg(`📊 汪！目前已 AC <strong>${DATA.ac_count}/${DATA.total_count} 題</strong>、已熟記 <strong>${Object.keys(st.mastered).length} 題</strong>，距 12/8 還有 <strong>${days} 天</strong>！🐾`, [
       { label: '📋 查看 49 題進度', fn: () => switchTab('roadmap') }
     ]);
     return;
@@ -1352,7 +1785,6 @@ function botSubmit(e) {
     return;
   }
 
-  // 搜尋題目與概念
   const hitProbs = DATA.problems.filter(p =>
     `${p.order} ${p.ykl} ${p.uva} ${p.title} ${p.tags.join(' ')}`.toLowerCase().includes(ql)
   ).slice(0, 4);
@@ -1365,18 +1797,17 @@ function botSubmit(e) {
       ...hitProbs.map(p => ({ label: `📘 #${String(p.order).padStart(2,'0')} ${p.ykl} (${p.uva})`, fn: () => openProblem(p.slug) })),
       ...hitConcepts.map(c => ({ label: `🧱 ${c.title.split('（')[0]}`, fn: () => openConcept(c.slug) }))
     ];
-    addBotMsg(`🔍 Ahbi 幫你找到 <strong>${hitProbs.length} 題</strong>和 <strong>${hitConcepts.length} 張概念卡</strong>，直接點下面就能跳過去：`, links);
+    addBotMsg(`🔍 Ahbi 幫你找到 <strong>${hitProbs.length} 題</strong>和 <strong>${hitConcepts.length} 張概念卡</strong>：`, links);
   } else {
-    addBotMsg(`汪？Ahbi 找不到跟「${escapeHtml(q)}」完全符合的題目耶 🐶 試試看輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或關鍵字（如 <code>sort</code>、<code>gcd</code>、<code>進度</code>）！`);
+    addBotMsg(`汪？Ahbi 找不到跟「${escapeHtml(q)}」完全符合的內容耶 🐶 可以試著輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或打 <code>風格</code>、<code>進度</code>！`);
   }
 }
 
-// 支援網址 hash（方便手機加書籤直接開某頁）
 function handleHash() {
   const h = location.hash.replace(/^#/, '');
   if (h.startsWith('problem/')) openProblem(h.slice(8));
   else if (h.startsWith('concept/')) openConcept(h.slice(8));
-  else if (['problems', 'concepts', 'cheat', 'roadmap'].includes(h)) {
+  else if (['problems', 'flash', 'concepts', 'cheat', 'roadmap'].includes(h)) {
     currentTab = h; setNavActive(h); renderMain();
   } else {
     renderMain();
@@ -1393,7 +1824,6 @@ handleHash();
 def build() -> Path:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     data = collect_data()
-    # 避免 JSON 裡出現 </script> 破壞 HTML
     safe_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     output_html = HTML_TEMPLATE.replace("__WIKI_JSON__", safe_json)
     out_file = DOCS_DIR / "index.html"
