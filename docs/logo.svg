@@ -1,36 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <defs>
-    <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#60a5fa"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
     </linearGradient>
-    <linearGradient id="screenGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+    <linearGradient id="furGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
     </linearGradient>
   </defs>
-  <!-- 背景圓角底 -->
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="#eff6ff"/>
-  <!-- 可愛小天線 -->
-  <line x1="60" y1="26" x2="60" y2="15" stroke="#7c3aed" stroke-width="4.5" stroke-linecap="round"/>
-  <circle cx="60" cy="13" r="5.5" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
-  <!-- Q版小電腦機身 -->
-  <rect x="20" y="25" width="80" height="62" rx="16" fill="url(#bodyGrad)"/>
-  <!-- 螢幕 -->
-  <rect x="28" y="33" width="64" height="44" rx="10" fill="url(#screenGrad)"/>
-  <!-- 螢幕反光 -->
-  <path d="M34 38 L46 38" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
-  <!-- 可愛笑眼 ^ ^ -->
-  <path d="M41 53 Q46 46 51 53" fill="none" stroke="#67e8f9" stroke-width="3.8" stroke-linecap="round"/>
-  <path d="M69 53 Q74 46 79 53" fill="none" stroke="#67e8f9" stroke-width="3.8" stroke-linecap="round"/>
-  <!-- 腮紅 -->
-  <ellipse cx="38" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.75"/>
-  <ellipse cx="82" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.75"/>
-  <!-- 微笑嘴巴 -->
-  <path d="M54 61 Q60 67 66 61" fill="none" stroke="#67e8f9" stroke-width="3" stroke-linecap="round"/>
-  <!-- 電腦底座 -->
-  <rect x="49" y="87" width="22" height="7" rx="3" fill="#6366f1"/>
-  <rect x="36" y="93" width="48" height="8" rx="4" fill="url(#bodyGrad)"/>
-  <!-- 右上角小星星裝飾 -->
-  <path d="M98 22 L100 27 L105 29 L100 31 L98 36 L96 31 L91 29 L96 27 Z" fill="#fbbf24"/>
+  <!-- 圓角底圖 -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#bgGrad)"/>
+  <!-- 小項圈 -->
+  <path d="M36 96 Q60 106 84 96 L81 106 Q60 114 39 106 Z" fill="#3b82f6"/>
+  <circle cx="60" cy="106" r="5.5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/>
+  <!-- 雪納瑞垂折三角耳（左、右） -->
+  <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
+  <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
+  <!-- 頭部（灰毛） -->
+  <ellipse cx="60" cy="56" rx="33" ry="30" fill="url(#furGrad)"/>
+  <!-- 頭頂可愛小呆毛 -->
+  <path d="M54 27 Q60 18 65 26 Q69 20 71 29" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+  <!-- 招牌蓬鬆白色大鬍子 -->
+  <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#f8fafc"/>
+  <!-- 鬍子陰影線條（增加毛茸茸感） -->
+  <path d="M40 87 Q48 92 54 88 M66 88 Q72 92 80 87" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- 亮晶晶黑眼睛 -->
+  <circle cx="46" cy="55" r="5.2" fill="#0f172a"/>
+  <circle cx="47.8" cy="53" r="1.8" fill="#ffffff"/>
+  <circle cx="74" cy="55" r="5.2" fill="#0f172a"/>
+  <circle cx="75.8" cy="53" r="1.8" fill="#ffffff"/>
+  <!-- 招牌濃密白色大眉毛 -->
+  <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
+  <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
+  <!-- 粉紅小腮紅 -->
+  <ellipse cx="36" cy="63" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55"/>
+  <ellipse cx="84" cy="63" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55"/>
+  <!-- 黑亮小鼻子 -->
+  <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
+  <ellipse cx="58" cy="64.5" rx="2.2" ry="1.2" fill="#64748b"/>
+  <!-- 開心小嘴與粉紅小舌頭 -->
+  <path d="M53 74 Q60 79 67 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
+  <!-- 右上角小星星 -->
+  <path d="M98 18 L100 23 L105 25 L100 27 L98 32 L96 27 L91 25 L96 23 Z" fill="#fbbf24"/>
 </svg>

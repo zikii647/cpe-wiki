@@ -707,8 +707,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; }
   .footer-meta { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+  .site-footer {
+    max-width: 820px; margin: 12px auto 0; padding: 14px 16px 8px;
+    border-top: 1px dashed var(--border);
+    text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.7;
+  }
+  .site-footer a { font-weight: 700; }
 
-  /* Q版 AI 小電腦導覽管家（小C管家） */
+  /* Q版雪納瑞導覽管家（Ahbi） */
   @keyframes botFloat {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-5px); }
@@ -733,14 +739,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .mascot-tip.hidden { display: none; }
   .mascot-fab {
-    width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--accent-soft);
+    width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--accent-soft);
     background: var(--surface); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
-    cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 3px; display: flex; align-items: center; justify-content: center;
     animation: botFloat 3.2s ease-in-out infinite;
     transition: transform .15s ease;
   }
   .mascot-fab:active { transform: scale(0.92); }
-  .mascot-fab .bot-eyes { transform-origin: 60px 52px; animation: botBlink 4.2s infinite; }
+  .mascot-fab .bot-eyes { transform-origin: 60px 55px; animation: botBlink 4.2s infinite; }
 
   .bot-panel {
     position: fixed; right: 12px; bottom: calc(140px + env(safe-area-inset-bottom));
@@ -811,24 +817,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="brand-logo">
         <svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true">
           <defs>
-            <linearGradient id="lgBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#60a5fa"/>
-              <stop offset="100%" stop-color="#7c3aed"/>
+            <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="100%" stop-color="#ede9fe"/>
             </linearGradient>
           </defs>
-          <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#lgBody)" opacity="0.16"/>
-          <line x1="60" y1="26" x2="60" y2="15" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="60" cy="13" r="6" fill="#fbbf24"/>
-          <rect x="18" y="25" width="84" height="62" rx="16" fill="url(#lgBody)"/>
-          <rect x="26" y="33" width="68" height="44" rx="10" fill="#0f172a"/>
-          <path d="M40 53 Q45 46 50 53" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
-          <path d="M70 53 Q75 46 80 53" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="37" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.8"/>
-          <ellipse cx="83" cy="60" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.8"/>
-          <path d="M54 61 Q60 67 66 61" fill="none" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
-          <rect x="48" y="87" width="24" height="7" rx="3" fill="#6366f1"/>
-          <rect x="35" y="93" width="50" height="8" rx="4" fill="url(#lgBody)"/>
-          <path d="M99 20 L101 26 L107 28 L101 30 L99 36 L97 30 L91 28 L97 26 Z" fill="#fbbf24"/>
+          <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#lgBg)"/>
+          <path d="M36 96 Q60 106 84 96 L81 106 Q60 114 39 106 Z" fill="#3b82f6"/>
+          <circle cx="60" cy="106" r="5.5" fill="#fbbf24"/>
+          <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
+          <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
+          <ellipse cx="60" cy="56" rx="33" ry="30" fill="#7c8ea6"/>
+          <path d="M54 27 Q60 18 65 26 Q69 20 71 29" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#f8fafc"/>
+          <circle cx="46" cy="55" r="5.2" fill="#0f172a"/>
+          <circle cx="47.8" cy="53" r="1.8" fill="#ffffff"/>
+          <circle cx="74" cy="55" r="5.2" fill="#0f172a"/>
+          <circle cx="75.8" cy="53" r="1.8" fill="#ffffff"/>
+          <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
+          <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
+          <ellipse cx="36" cy="63" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55"/>
+          <ellipse cx="84" cy="63" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55"/>
+          <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
+          <path d="M53 74 Q60 79 67 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
+          <path d="M98 18 L100 23 L105 25 L100 27 L98 32 L96 27 L91 25 L96 23 Z" fill="#fbbf24"/>
         </svg>
       </div>
       <div>
@@ -849,51 +862,61 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <main class="container" id="app"></main>
 
-<!-- Q版 AI 小電腦導覽管家 -->
+<footer class="site-footer">
+  <div>🐶 網頁製作者：<a href="https://github.com/zikii647/cpe-wiki" target="_blank" rel="noopener">zikii647</a> × 雪納瑞管家 <strong>Ahbi</strong></div>
+  <div>CPE 49 題衝刺個人知識庫（LLM Wiki）｜祝 2026/12/8 考試順利 AC！</div>
+</footer>
+
+<!-- Q版雪納瑞導覽管家（Ahbi） -->
 <div class="mascot-fab-wrap">
-  <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">嗨！點我抽題或導覽 ✨</div>
-  <button class="mascot-fab" onclick="toggleBot()" aria-label="開啟小C導覽管家" title="點我呼叫小C管家！">
-    <svg viewBox="0 0 120 120" width="48" height="48" aria-hidden="true">
-      <defs>
-        <linearGradient id="fabGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#7c3aed"/>
-        </linearGradient>
-      </defs>
-      <line x1="60" y1="26" x2="60" y2="13" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="60" cy="11" r="6.5" fill="#fbbf24"/>
-      <rect x="16" y="25" width="88" height="66" rx="18" fill="url(#fabGrad)"/>
-      <rect x="25" y="34" width="70" height="46" rx="11" fill="#0f172a"/>
+  <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">汪！點 Ahbi 抽題或導覽 🐶✨</div>
+  <button class="mascot-fab" onclick="toggleBot()" aria-label="開啟雪納瑞管家 Ahbi" title="點我呼叫雪納瑞管家 Ahbi！">
+    <svg viewBox="0 0 120 120" width="52" height="52" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="#eff6ff"/>
+      <path d="M36 96 Q60 106 84 96 L81 106 Q60 114 39 106 Z" fill="#3b82f6"/>
+      <circle cx="60" cy="106" r="5.5" fill="#fbbf24"/>
+      <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
+      <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
+      <ellipse cx="60" cy="56" rx="33" ry="30" fill="#7c8ea6"/>
+      <path d="M54 27 Q60 18 65 26 Q69 20 71 29" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#f8fafc"/>
       <g class="bot-eyes">
-        <circle cx="44" cy="53" r="5.5" fill="#67e8f9"/>
-        <circle cx="46" cy="51" r="2" fill="#fff"/>
-        <circle cx="76" cy="53" r="5.5" fill="#67e8f9"/>
-        <circle cx="78" cy="51" r="2" fill="#fff"/>
+        <circle cx="46" cy="55" r="5.4" fill="#0f172a"/>
+        <circle cx="47.8" cy="53" r="1.9" fill="#ffffff"/>
+        <circle cx="74" cy="55" r="5.4" fill="#0f172a"/>
+        <circle cx="75.8" cy="53" r="1.9" fill="#ffffff"/>
       </g>
-      <ellipse cx="36" cy="63" rx="5" ry="2.8" fill="#fb7185" opacity="0.8"/>
-      <ellipse cx="84" cy="63" rx="5" ry="2.8" fill="#fb7185" opacity="0.8"/>
-      <path d="M53 63 Q60 70 67 63" fill="none" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round"/>
-      <rect x="46" y="91" width="28" height="7" rx="3.5" fill="#6366f1"/>
-      <rect x="33" y="97" width="54" height="9" rx="4.5" fill="url(#fabGrad)"/>
+      <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
+      <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
+      <ellipse cx="36" cy="63" rx="4.4" ry="2.5" fill="#fb7185" opacity="0.6"/>
+      <ellipse cx="84" cy="63" rx="4.4" ry="2.5" fill="#fb7185" opacity="0.6"/>
+      <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
+      <path d="M53 74 Q60 79 67 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
     </svg>
   </button>
 </div>
 
-<section class="bot-panel" id="botPanel" aria-label="小C AI 導覽管家">
+<section class="bot-panel" id="botPanel" aria-label="雪納瑞導覽管家 Ahbi">
   <div class="bot-head">
     <div class="bot-head-left">
       <div class="bot-avatar-sm">
         <svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true">
-          <rect x="16" y="24" width="88" height="68" rx="18" fill="#fff"/>
-          <rect x="26" y="34" width="68" height="46" rx="10" fill="#0f172a"/>
-          <path d="M40 54 Q45 47 50 54" fill="none" stroke="#67e8f9" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M70 54 Q75 47 80 54" fill="none" stroke="#67e8f9" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M53 64 Q60 70 67 64" fill="none" stroke="#67e8f9" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
+          <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
+          <ellipse cx="60" cy="56" rx="33" ry="30" fill="#94a3b8"/>
+          <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#ffffff"/>
+          <circle cx="46" cy="55" r="5.5" fill="#0f172a"/>
+          <circle cx="74" cy="55" r="5.5" fill="#0f172a"/>
+          <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
+          <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
+          <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
+          <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
         </svg>
       </div>
       <div>
-        <div class="bot-name">小C 導覽管家</div>
-        <div class="bot-mood" id="botMood">線上陪你衝 CPE 穩拿 2 題 ⚡</div>
+        <div class="bot-name">Ahbi 導覽管家 🐶</div>
+        <div class="bot-mood" id="botMood">搖尾巴陪你衝 CPE 穩拿 2 題 ✨</div>
       </div>
     </div>
     <button class="bot-close" onclick="toggleBot()" aria-label="關閉">✕</button>
@@ -906,7 +929,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="bot-qbtn" onclick="botAction('tour')">🧭 網頁導覽</button>
   </div>
   <form class="bot-input-row" onsubmit="botSubmit(event)">
-    <input class="bot-input" id="botInput" type="text" placeholder="輸入題號或關鍵字（如 sort、10035、進度）">
+    <input class="bot-input" id="botInput" type="text" placeholder="問 Ahbi 題號或關鍵字（如 sort、10035、進度）">
     <button class="bot-send" type="submit">送出</button>
   </form>
 </section>
@@ -1193,7 +1216,7 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// ===== Q版 AI 小電腦導覽管家（小C管家）邏輯 =====
+// ===== Q版雪納瑞導覽管家（Ahbi）邏輯 =====
 const CPE_TIPS = [
   '看到題目寫 2^31、2^32 或 10 位數以上 ➔ 無腦換 <code>long long</code> 就對了！',
   '負數判斷奇數不能寫 <code>x % 2 == 1</code>（因為 -3 % 2 是 -1），永遠寫 <code>x % 2 != 0</code>！',
@@ -1209,7 +1232,7 @@ const CPE_TIPS = [
 let botInitialized = false;
 let tipIdx = Math.floor(Math.random() * CPE_TIPS.length);
 
-// 5 秒後自動淡出小氣泡提示，不擋閱讀
+// 6 秒後自動淡出小氣泡提示，不擋閱讀
 setTimeout(() => {
   const tip = document.getElementById('mascotTip');
   if (tip) tip.classList.add('hidden');
@@ -1225,9 +1248,9 @@ function toggleBot() {
     const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
     const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
     addBotMsg(
-      `嗨～我是你的 <strong>小C 導覽管家</strong>！🖥️✨<br>` +
+      `汪！我是你的雪納瑞導覽管家 <strong>Ahbi</strong> 🐶✨<br>` +
       `目前進度 <strong>${DATA.ac_count} / ${DATA.total_count} AC</strong>，距 12/8 考試還有 <strong>${days} 天</strong>。<br>` +
-      `點下方按鈕讓我帶你複習，或直接打題號／關鍵字問我喔！`
+      `點下面按鈕讓 Ahbi 帶你複習，或直接打題號／關鍵字問我喔！`
     );
   }
 }
@@ -1257,11 +1280,11 @@ function botAction(act) {
   if (act === 'next') {
     const wip = DATA.problems.find(p => p.state === 'wip') || DATA.problems.find(p => p.state !== 'ac');
     if (!wip) {
-      addBotMsg('天啊！你已經 49 題全制霸了 🎉🎉 考場穩爆！');
+      addBotMsg('汪汪！你已經 49 題全制霸了 🎉🐶 考場穩爆！');
       return;
     }
     addBotMsg(
-      `小C幫你查好了！下一題輪到 <strong>#${String(wip.order).padStart(2,'0')} ${wip.ykl} / UVa ${wip.uva}</strong>（${escapeHtml(wip.title)}）✨<br>要直接打開預習，還是先遮住程式碼挑戰？`,
+      `Ahbi 幫你叼來下一題囉！輪到 <strong>#${String(wip.order).padStart(2,'0')} ${wip.ykl} / UVa ${wip.uva}</strong>（${escapeHtml(wip.title)}）🐾<br>要直接打開預習，還是先遮住程式碼挑戰？`,
       [
         { label: `📘 打開 ${wip.ykl}`, fn: () => openProblem(wip.slug, false) },
         { label: '🙈 遮碼挑戰', fn: () => openProblem(wip.slug, true) }
@@ -1273,7 +1296,7 @@ function botAction(act) {
     const pick = pool[Math.floor(Math.random() * pool.length)];
     const modeLabel = pick.state === 'ac' ? '已AC 複習抽考' : '全題庫預習抽考';
     addBotMsg(
-      `🎲 <strong>${modeLabel}</strong> 抽中：<br><strong>#${String(pick.order).padStart(2,'0')} ${pick.ykl} / UVa ${pick.uva}</strong> — ${escapeHtml(pick.title)}<br>點下面我會自動幫你把程式碼先遮起來喔！`,
+      `🎲 <strong>Ahbi ${modeLabel}</strong> 抽中：<br><strong>#${String(pick.order).padStart(2,'0')} ${pick.ykl} / UVa ${pick.uva}</strong> — ${escapeHtml(pick.title)}<br>點下面 Ahbi 會先幫你把程式碼遮起來喔！`,
       [
         { label: '🙈 開始默背測驗', fn: () => openProblem(pick.slug, true) },
         { label: '👀 直接看解答', fn: () => openProblem(pick.slug, false) }
@@ -1282,12 +1305,12 @@ function botAction(act) {
   } else if (act === 'tip') {
     const tip = CPE_TIPS[tipIdx % CPE_TIPS.length];
     tipIdx++;
-    addBotMsg(`💡 <strong>小C 考場救命口訣：</strong><br>${tip}`, [
+    addBotMsg(`💡 <strong>Ahbi 考場救命口訣：</strong><br>${tip}`, [
       { label: '⚡ 看完整速查/雷區', fn: () => switchTab('cheat') }
     ]);
   } else if (act === 'tour') {
     addBotMsg(
-      `🧭 <strong>10 秒逛完你的 CPE 隨身站：</strong><br>` +
+      `🧭 <strong>Ahbi 帶你 10 秒逛完 CPE 隨身站：</strong><br>` +
       `• <strong>📚 49題庫</strong>：全部 49 題詳解，點進去可按「🙈 遮住程式碼」通勤默背<br>` +
       `• <strong>🧱 概念積木</strong>：8 張跨題 C++ 語法卡，題目跟概念可互跳<br>` +
       `• <strong>⚡ 速查/雷區</strong>：4 行起手式＋你自己的踩坑紀錄<br>` +
@@ -1313,19 +1336,19 @@ function botSubmit(e) {
   if (ql.includes('進度') || ql.includes('倒數') || ql.includes('剩幾天')) {
     const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
     const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
-    addBotMsg(`📊 目前已完成 <strong>${DATA.ac_count} / ${DATA.total_count} 題</strong>，距 12/8 考試還有 <strong>${days} 天</strong>！每天穩穩刷 4～5 題超穩的 💪`, [
+    addBotMsg(`📊 汪！目前已完成 <strong>${DATA.ac_count} / ${DATA.total_count} 題</strong>，距 12/8 考試還有 <strong>${days} 天</strong>！每天穩穩刷 4～5 題超穩的 🐾`, [
       { label: '📋 查看 49 題進度', fn: () => switchTab('roadmap') }
     ]);
     return;
   }
   if (ql.includes('起手') || ql.includes('雷') || ql.includes('速查') || ql.includes('坑')) {
-    addBotMsg('⚡ 幫你準備好 4 行極簡起手式跟個人踩坑雷區囉！', [
+    addBotMsg('⚡ Ahbi 幫你準備好 4 行極簡起手式跟個人踩坑雷區囉！', [
       { label: '⚡ 打開速查/雷區', fn: () => switchTab('cheat') }
     ]);
     return;
   }
-  if (ql.includes('加油') || ql.includes('累') || ql.includes('緊張') || ql.includes('嗨') || ql.includes('你好')) {
-    addBotMsg('拍拍你～目標是穩拿 2 題，不需要背完 49 題也能穩過！累了就休息 5 分鐘，小C隨時在這裡陪你 🖥️💙');
+  if (ql.includes('加油') || ql.includes('累') || ql.includes('緊張') || ql.includes('嗨') || ql.includes('你好') || ql.includes('ahbi') || ql.includes('汪')) {
+    addBotMsg('汪汪！Ahbi 靠在你腳邊幫你打氣 🐶💙 目標是穩拿 2 題，累了就休息 5 分鐘，Ahbi 隨時都在這裡陪你！');
     return;
   }
 
@@ -1342,9 +1365,9 @@ function botSubmit(e) {
       ...hitProbs.map(p => ({ label: `📘 #${String(p.order).padStart(2,'0')} ${p.ykl} (${p.uva})`, fn: () => openProblem(p.slug) })),
       ...hitConcepts.map(c => ({ label: `🧱 ${c.title.split('（')[0]}`, fn: () => openConcept(c.slug) }))
     ];
-    addBotMsg(`🔍 幫你找到 <strong>${hitProbs.length} 題</strong>和 <strong>${hitConcepts.length} 張概念卡</strong>，直接點下面就能跳過去：`, links);
+    addBotMsg(`🔍 Ahbi 幫你找到 <strong>${hitProbs.length} 題</strong>和 <strong>${hitConcepts.length} 張概念卡</strong>，直接點下面就能跳過去：`, links);
   } else {
-    addBotMsg(`找不到跟「${escapeHtml(q)}」完全符合的題目耶 🤔 試試看輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或關鍵字（如 <code>sort</code>、<code>gcd</code>、<code>進度</code>）！`);
+    addBotMsg(`汪？Ahbi 找不到跟「${escapeHtml(q)}」完全符合的題目耶 🐶 試試看輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或關鍵字（如 <code>sort</code>、<code>gcd</code>、<code>進度</code>）！`);
   }
 }
 
