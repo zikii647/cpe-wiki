@@ -432,6 +432,9 @@ def collect_data() -> dict:
     cheat_path = BASE_DIR / "00_極簡起手式與速查表.md"
     cheat_html = md_to_html(cheat_path.read_text(encoding="utf-8"), hide_first_h1=True) if cheat_path.exists() else ""
 
+    exam_path = WIKI_DIR / "exam-guide.md"
+    exam_html = md_to_html(exam_path.read_text(encoding="utf-8"), hide_first_h1=True) if exam_path.exists() else ""
+
     log_path = WIKI_DIR / "log.md"
     log_html = md_to_html(log_path.read_text(encoding="utf-8"), hide_first_h1=True) if log_path.exists() else ""
 
@@ -448,6 +451,7 @@ def collect_data() -> dict:
         "concepts": concepts,
         "roadmap": roadmap,
         "cheat_html": cheat_html,
+        "exam_html": exam_html,
         "log_html": log_html,
         "pitfalls": pitfalls,
     }
@@ -1147,6 +1151,7 @@ let currentTab = 'problems';
 let searchQuery = '';
 let probFilter = 'all';
 let roadFilter = 'all';
+let cheatSub = 'exam';
 let flashMode = 'all';
 let flashIdx = 0;
 let flashFlipped = false;
@@ -1568,6 +1573,13 @@ function openConcept(slug) {
 }
 
 function renderCheat() {
+  const subs = [
+    ['exam', '🏛️ 考場須知與撇步'],
+    ['cheat', '⚡ 極簡起手式'],
+    ['pitfalls', `🚨 踩坑雷區 (${DATA.pitfalls.length})`],
+    ['log', '📝 更新日誌'],
+  ];
+
   const pitHtml = DATA.pitfalls.length ? DATA.pitfalls.map(pf => `
     <div class="pitfall-card">
       <div class="pitfall-title">⚠️ ${escapeHtml(pf.problem)}（${pf.date}）</div>
@@ -1576,23 +1588,49 @@ function renderCheat() {
     </div>
   `).join('') : '<div class="empty">目前零踩坑紀錄，繼續保持！</div>';
 
+  let body = '';
+  if (cheatSub === 'exam') {
+    body = `
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">🏛️ 2026/12/08 必看</span>
+          <h1>CPE 考場須知、瘋狂程設介面與實戰撇步</h1>
+        </div>
+        ${DATA.exam_html}
+      </article>
+    `;
+  } else if (cheatSub === 'cheat') {
+    body = `
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">⚡ 速查表</span>
+          <h1>CPE C++ 極簡起手式與常用積木</h1>
+        </div>
+        ${DATA.cheat_html}
+      </article>
+    `;
+  } else if (cheatSub === 'pitfalls') {
+    body = `
+      <h2 style="font-size:16px;font-weight:900;margin:4px 0 10px;">🚨 個人踩坑雷區（考前必掃）</h2>
+      ${pitHtml}
+    `;
+  } else {
+    body = `
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">📝 日誌</span>
+          <h1>Ingest 更新紀錄</h1>
+        </div>
+        ${DATA.log_html}
+      </article>
+    `;
+  }
+
   document.getElementById('app').innerHTML = `
-    <h2 style="font-size:16px;font-weight:900;margin:4px 0 10px;">🚨 個人踩坑雷區（考前必掃）</h2>
-    ${pitHtml}
-    <article class="article" style="margin-top:14px;">
-      <div class="article-header">
-        <span class="card-id">⚡ 速查表</span>
-        <h1>CPE C++ 極簡起手式與常用積木</h1>
-      </div>
-      ${DATA.cheat_html}
-    </article>
-    <article class="article" style="margin-top:14px;">
-      <div class="article-header">
-        <span class="card-id">📝 日誌</span>
-        <h1>Ingest 更新紀錄</h1>
-      </div>
-      ${DATA.log_html}
-    </article>
+    <div class="filter-row">
+      ${subs.map(([k, lbl]) => `<button class="chip ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join('')}
+    </div>
+    ${body}
   `;
 }
 
@@ -1774,9 +1812,16 @@ function botSubmit(e) {
     ]);
     return;
   }
+  if (ql.includes('考場') || ql.includes('須知') || ql.includes('幾點') || ql.includes('證件') || ql.includes('帶什麼') || ql.includes('瘋狂') || ql.includes('撇步') || ql.includes('規則')) {
+    addBotMsg('🏛️ Ahbi 幫你把 <strong>12/08 考場須知、瘋狂程設介面＆打程式撇步</strong> 整理好囉！記得 18:00 前要報到、必帶學生證！', [
+      { label: '🏛️ 打開考場須知', fn: () => { cheatSub = 'exam'; switchTab('cheat'); } }
+    ]);
+    return;
+  }
   if (ql.includes('起手') || ql.includes('雷') || ql.includes('速查') || ql.includes('坑')) {
     addBotMsg('⚡ Ahbi 幫你準備好 4 行極簡起手式跟個人踩坑雷區囉！', [
-      { label: '⚡ 打開速查/雷區', fn: () => switchTab('cheat') }
+      { label: '⚡ 極簡起手式', fn: () => { cheatSub = 'cheat'; switchTab('cheat'); } },
+      { label: '🚨 踩坑雷區', fn: () => { cheatSub = 'pitfalls'; switchTab('cheat'); } }
     ]);
     return;
   }
