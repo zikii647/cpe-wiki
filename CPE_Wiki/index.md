@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（8 / 49）
+## 一、已收錄題目（9 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -24,6 +24,7 @@ goal: CPE 穩拿 2 題以上
 | 06 | YKL05 / UVa 11150 | Cola | [數學公式（`n + n/2`）](concepts/math-formula.md) | 剩 2 瓶可借 1 瓶，公式直接 `n + n / 2` | [查看筆記](problems/06-YKL05-UVA11150.md) |
 | 07 | YKL06 / UVa 10190 | Divide, But Not Quite Conquer! | [整除 ＋ `vector` ＋ `continue`](concepts/number-theory-and-base.md) | 先用 `n < 2 \|\| m < 2` 擋特例並 `continue;` | [查看筆記](problems/07-YKL06-UVA10190.md) |
 | 08 | YKL07 / UVa 11461 | Square Numbers | [完全平方數枚舉（`i * i`）](concepts/math-formula.md) | 包含端點 `>= a`、`<= b`，避免 `sqrt` 誤差 | [查看筆記](problems/08-YKL07-UVA11461.md) |
+| 09 | YKL08 / UVa 100 | The 3n + 1 problem | [步步模擬 ＋ `min/max`](concepts/simulation-and-2d.md) | `i` 可能大於 `j`（輸出保留原順序）、`long long` 防溢位 | [查看筆記](problems/09-YKL08-UVA100.md) |
 
 ---
 
