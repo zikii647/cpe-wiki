@@ -26,3 +26,6 @@
 - **完整題庫預習**：將剩餘 45 題（第 05～49 題）全部補齊「題目一句話、10 秒速記精髓、極簡 AC 程式碼、地雷紀錄」（維持真實進度：`4 / 49 已AC`，其餘標記 `📖 待練預習`）。
 - **新增 5 張概念積木卡**：`string-and-char`、`number-theory-and-base`、`array-and-frequency`、`simulation-and-2d`、`sorting-and-median`（合計 8 張）。
 - **建置網頁與部署**：產出單頁手機複習網頁 `docs/index.html`（含搜尋、狀態篩選、深色模式、考前默背程式碼遮罩），並推送至 GitHub Pages（`zikii647/cpe-wiki`）。
+
+## [2026-11-28] AC 第 5 題 `YKL04 / UVa 10071`
+- **實戰通過**：[05-YKL04-UVA10071.md](problems/05-YKL04-UVA10071.md) 正式於瘋狂程設 5 行秒殺 AC（進度 `5 / 49`），並同步更新 Ahbi 網頁。

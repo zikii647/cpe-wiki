@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（4 / 49）
+## 一、已收錄題目（5 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -20,6 +20,7 @@ goal: CPE 穩拿 2 題以上
 | 02 | YKL01 / UVa 10055 | Hashmat the brave warrior | [EOF ＋ `long long`](concepts/io-and-types.md) | 數字到 $2^{32}$ 不可用 `int` | [查看筆記](problems/02-YKL01-UVA10055.md) |
 | 03 | YKL02 / UVa 10783 | Odd Sum | [T 組外框 ＋ `Case` 輸出](concepts/io-and-types.md) | `sum` 每組歸零、`Case c: ` 空白格式 | [查看筆記](problems/03-YKL02-UVA10783.md) |
 | 04 | YKL03 / UVa 10812 | Beat the Spread! | [數學公式（聯立方程式）](concepts/math-formula.md) | `s < d` 或 `(s+d)` 奇數 ➔ `impossible` | [查看筆記](problems/04-YKL03-UVA10812.md) |
+| 05 | YKL04 / UVa 10071 | Back to High School Physics | [數學公式 ＋ EOF](concepts/math-formula.md) | 負數 `v` 直接乘、勿取絕對值 | [查看筆記](problems/05-YKL04-UVA10071.md) |
 
 ---
 
