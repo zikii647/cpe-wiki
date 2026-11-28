@@ -344,6 +344,27 @@ def extract_pitfalls(index_path: Path) -> list[dict]:
     return pitfalls
 
 
+def parse_log_timeline(log_path: Path) -> list[dict]:
+    """將 log.md 解析為精確到時分的時間軸卡片陣列。"""
+    entries: list[dict] = []
+    if not log_path.exists():
+        return entries
+    current: dict | None = None
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        m = re.match(r"^##\s+\[([^\]]+)\]\s*(.+)$", s)
+        if m:
+            if current:
+                entries.append(current)
+            current = {"time": m.group(1).strip(), "title": render_inline(m.group(2).strip()), "items": []}
+            continue
+        if current and re.match(r"^[-*]\s+", s):
+            current["items"].append(render_inline(re.sub(r"^[-*]\s+", "", s)))
+    if current:
+        entries.append(current)
+    return entries
+
+
 def extract_summary(body: str) -> str:
     """抓取「題目一句話」作為卡片摘要。"""
     m = re.search(r"##\s*一、題目一句話\s*\n+(.+)", body)
@@ -437,6 +458,7 @@ def collect_data() -> dict:
 
     log_path = WIKI_DIR / "log.md"
     log_html = md_to_html(log_path.read_text(encoding="utf-8"), hide_first_h1=True) if log_path.exists() else ""
+    log_timeline = parse_log_timeline(log_path)
 
     pitfalls = extract_pitfalls(WIKI_DIR / "index.md")
     ac_count = sum(1 for r in roadmap if r["state"] == "ac")
@@ -453,6 +475,7 @@ def collect_data() -> dict:
         "cheat_html": cheat_html,
         "exam_html": exam_html,
         "log_html": log_html,
+        "log_timeline": log_timeline,
         "pitfalls": pitfalls,
     }
 
@@ -702,12 +725,66 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
   .card-id { font-size: 12px; font-weight: 900; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 8px; }
   .card-stars { font-size: 12px; color: var(--warm); font-weight: 800; }
-  .card-title { font-size: 16px; font-weight: 900; margin: 4px 0 4px; }
-  .card-summary { font-size: 13.5px; color: var(--muted); margin: 0 0 9px; }
+  .card-title { font-size: 15.5px; font-weight: 900; margin: 4px 0 4px; }
+  .card-summary {
+    font-size: 13px; color: var(--muted); margin: 0 0 8px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
   .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
-  .tag { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
-  .star-pill { font-size: 11.5px; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: var(--warm-soft); color: var(--warm-dark); }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+  .star-pill { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 99px; background: var(--warm-soft); color: var(--warm-dark); }
   [data-theme="midnight"] .star-pill { color: var(--warm); }
+
+  /* 視覺時間軸（Ingest 更新日誌） */
+  .timeline { position: relative; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px;
+    width: 2.5px; background: var(--border); border-radius: 99px;
+  }
+  .tl-item {
+    position: relative; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .tl-item::before {
+    content: ""; position: absolute; left: -19px; top: 15px;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--accent); border: 2.5px solid var(--bg);
+  }
+  .tl-time {
+    display: inline-block; font-size: 11.5px; font-weight: 900;
+    background: var(--accent-soft); color: var(--accent);
+    padding: 2px 9px; border-radius: 99px; margin-bottom: 5px;
+  }
+  .tl-title { font-size: 14.5px; font-weight: 900; margin-bottom: 5px; line-height: 1.4; }
+  .tl-list { margin: 0; padding-left: 17px; font-size: 13px; color: var(--muted); }
+  .tl-list li { margin: 3px 0; }
+
+  /* 考場四大抽屜速配卡 & 閃卡3問框 */
+  .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 10px 0 14px; }
+  @media (max-width: 520px) { .drawer-grid { grid-template-columns: 1fr; } }
+  .drawer-box {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 15px; padding: 11px 13px; box-shadow: var(--shadow);
+  }
+  .drawer-head { font-size: 13.5px; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+  .drawer-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .flash-3q {
+    width: 100%; text-align: left; font-size: 12.5px; font-weight: 700;
+    background: var(--warm-soft); color: var(--text);
+    border: 1px dashed var(--warm); border-radius: 13px; padding: 9px 12px; line-height: 1.6;
+  }
+
+  /* 左下角回頂部按鈕（與右下角 Ahbi 平衡不打架） */
+  .top-fab {
+    position: fixed; left: 14px; bottom: calc(82px + env(safe-area-inset-bottom));
+    z-index: 44; width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    box-shadow: var(--shadow); cursor: pointer; font-size: 16px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .top-fab.show { opacity: 0.92; pointer-events: auto; transform: translateY(0); }
 
   /* ===== 翻牌快刷閃卡模式 ===== */
   .flash-wrap { display: flex; flex-direction: column; gap: 12px; }
@@ -1059,6 +1136,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div>CPE 49 題衝刺個人手帳（LLM Wiki）｜祝 2026/12/8 考試穩拿 2 題以上！</div>
 </footer>
 
+<!-- 左下角回頂部按鈕 -->
+<button class="top-fab" id="topFab" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到頂部" title="回到頂部">⬆️</button>
+
 <!-- Q版雪納瑞導覽管家（Ahbi） -->
 <div class="mascot-fab-wrap">
   <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">汪！點 Ahbi 抽閃卡或陪讀 🐶✨</div>
@@ -1364,19 +1444,20 @@ function renderProblems() {
 
   const cards = list.length ? list.map(p => {
     const mCnt = st.mastered[p.slug] || 0;
+    const shortTags = p.tags.slice(0, 3);
     return `
       <div class="card ${mCnt ? 'mastered' : ''}" onclick="openProblem('${p.slug}')">
         <div class="card-top">
-          <span class="card-id">#${String(p.order).padStart(2,'0')} · ${p.ykl} / UVa ${p.uva}</span>
-          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-            ${mCnt ? `<span class="star-pill">⭐ 刷過${mCnt}次</span>` : ''}
-            <span class="card-stars">${'★'.repeat(p.difficulty)}</span>
-            ${statusBadgeHtml(p)}
-          </div>
+          <span class="card-id">#${String(p.order).padStart(2,'0')} · ${p.ykl} · UVa ${p.uva}</span>
+          ${statusBadgeHtml(p)}
         </div>
         <div class="card-title">${escapeHtml(p.title)}</div>
         ${p.summary ? `<div class="card-summary">${p.summary}</div>` : ''}
-        <div class="tag-row">${p.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
+        <div class="tag-row">
+          ${mCnt ? `<span class="star-pill">⭐ 熟記×${mCnt}</span>` : ''}
+          <span class="tag">${'★'.repeat(p.difficulty)}</span>
+          ${shortTags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}
+        </div>
       </div>
     `;
   }).join('') : `<div class="empty">找不到符合條件的題目 🐶</div>`;
@@ -1435,8 +1516,13 @@ function renderFlash() {
     <div class="flash-front-center">
       <h2 class="flash-title">${escapeHtml(p.title)}</h2>
       <div class="flash-q"><strong>📌 題目一句話：</strong><br>${p.summary || '點翻面看精髓與解答！'}</div>
-      <div class="tag-row" style="justify-content:center;">${p.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
-      <div class="flash-hint">👆 在腦中想一下寫法，點卡片翻面看解答！</div>
+      <div class="flash-3q">
+        🧠 <strong>翻面前先在腦中答「考場 3 問」：</strong><br>
+        ① 哪種輸入外框？（EOF / <code>t</code> 組 / <code>0 0</code>）<br>
+        ② 開哪個抽屜？（公式 / 迴圈拆位 / 查表 / 排序）<br>
+        ③ 有沒有 <code>long long</code> 或空白格式地雷？
+      </div>
+      <div class="flash-hint">👆 想好了就點卡片翻面核對！</div>
     </div>
     <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:700;">Ahbi 陪刷中 🐶 · 滑一滑 10 秒記一題</div>
   ` : `
@@ -1538,6 +1624,28 @@ function checkinProblem(slug) {
 }
 
 function renderConcepts() {
+  const drawers = `
+    <div style="margin-bottom:6px;font-size:15px;font-weight:900;">🗂️ 考場四大抽屜速配（看到題目 ➔ 秒選工具！）</div>
+    <div class="drawer-grid">
+      <div class="drawer-box">
+        <div class="drawer-head">抽屜 A｜直接算公式</div>
+        <div class="drawer-desc">看到相差、位移、換可樂、和差、幾何 ➔ 先在紙上推 1 行算式（防 <code>long long</code> / 整數除法）。</div>
+      </div>
+      <div class="drawer-box">
+        <div class="drawer-head">抽屜 B｜迴圈算 / 拆位數</div>
+        <div class="drawer-desc">看到奇數和、平方數、3n+1、進位、二進位、GCD ➔ 用 <code>for/while</code> 配 <code>%</code> 與 <code>/</code> 慢慢拆。</div>
+      </div>
+      <div class="drawer-box">
+        <div class="drawer-head">抽屜 C｜小抄表 / 記帳本</div>
+        <div class="drawer-desc">看到星期幾、鍵盤解碼、字母或國家統計 ➔ 建陣列查表、<code>cnt[26]</code> 或 <code>map</code> 計數。</div>
+      </div>
+      <div class="drawer-box">
+        <div class="drawer-head">抽屜 D｜放進 vector 排隊</div>
+        <div class="drawer-desc">看到中位數、特殊排隊規則、相鄰差值 ➔ 裝進 <code>vector</code> 再用 <code>sort</code> 排好！</div>
+      </div>
+    </div>
+    <div style="margin:12px 0 8px;font-size:15px;font-weight:900;">🧱 8 張跨題 C++ 語法概念卡</div>
+  `;
   const cards = DATA.concepts.map(c => `
     <div class="card" onclick="openConcept('${c.slug}')">
       <div class="card-top">
@@ -1545,10 +1653,11 @@ function renderConcepts() {
         <span class="tag">${c.related_problems.length} 題關聯</span>
       </div>
       <div class="card-title">${escapeHtml(c.title)}</div>
-      <div class="tag-row">${c.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
+      <div class="tag-row">${c.tags.slice(0, 4).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
     </div>
   `).join('');
   document.getElementById('app').innerHTML = `
+    ${drawers}
     <div class="card-list">${cards || '<div class="empty">尚無概念卡</div>'}</div>
   `;
 }
@@ -1615,14 +1724,16 @@ function renderCheat() {
       ${pitHtml}
     `;
   } else {
+    const tl = (DATA.log_timeline || []).map(item => `
+      <div class="tl-item">
+        <span class="tl-time">🕒 ${escapeHtml(item.time)}</span>
+        <div class="tl-title">${item.title}</div>
+        <ul class="tl-list">${item.items.map(li => `<li>${li}</li>`).join('')}</ul>
+      </div>
+    `).join('');
     body = `
-      <article class="article">
-        <div class="article-header">
-          <span class="card-id">📝 日誌</span>
-          <h1>Ingest 更新紀錄</h1>
-        </div>
-        ${DATA.log_html}
-      </article>
+      <div style="font-size:15px;font-weight:900;margin:4px 0 12px;">📝 衝刺成長時間軸（最新在最上面 · 共 ${DATA.log_timeline.length} 筆紀錄）</div>
+      <div class="timeline">${tl || DATA.log_html}</div>
     `;
   }
 
@@ -1859,6 +1970,10 @@ function handleHash() {
   }
 }
 window.addEventListener('hashchange', handleHash);
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('topFab');
+  if (btn) btn.classList.toggle('show', window.scrollY > 360);
+}, { passive: true });
 handleHash();
 </script>
 </body>
