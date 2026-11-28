@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（10 / 49）
+## 一、已收錄題目（11 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -26,6 +26,7 @@ goal: CPE 穩拿 2 題以上
 | 08 | YKL07 / UVa 11461 | Square Numbers | [完全平方數枚舉（`i * i`）](concepts/math-formula.md) | 包含端點 `>= a`、`<= b`，避免 `sqrt` 誤差 | [查看筆記](problems/08-YKL07-UVA11461.md) |
 | 09 | YKL08 / UVa 100 | The 3n + 1 problem | [步步模擬 ＋ `min/max`](concepts/simulation-and-2d.md) | `i` 可能大於 `j`（輸出保留原順序）、`long long` 防溢位 | [查看筆記](problems/09-YKL08-UVA100.md) |
 | 10 | YKL09 / UVa 10931 | Parity | [二進位短除法 ＋ `reverse`](concepts/number-theory-and-base.md) | 勿對 `cnt` 取 `% 2`、空字串直接寫 `string s;` | [查看筆記](problems/10-YKL09-UVA10931.md) |
+| 11 | YKL10 / UVa 12019 | Doom's Day Algorithm | [查表陣列 ＋ `% 7`](concepts/array-and-frequency.md) | 範例 `1/6 Thu` 倒推 `0=Fri`、注意 `Wednesday` 拼字 | [查看筆記](problems/11-YKL10-UVA12019.md) |
 
 ---
 
