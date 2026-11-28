@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（6 / 49）
+## 一、已收錄題目（7 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -22,6 +22,7 @@ goal: CPE 穩拿 2 題以上
 | 04 | YKL03 / UVa 10812 | Beat the Spread! | [數學公式（聯立方程式）](concepts/math-formula.md) | `s < d` 或 `(s+d)` 奇數 ➔ `impossible` | [查看筆記](problems/04-YKL03-UVA10812.md) |
 | 05 | YKL04 / UVa 10071 | Back to High School Physics | [數學公式 ＋ EOF](concepts/math-formula.md) | 負數 `v` 直接乘、勿取絕對值 | [查看筆記](problems/05-YKL04-UVA10071.md) |
 | 06 | YKL05 / UVa 11150 | Cola | [數學公式（`n + n/2`）](concepts/math-formula.md) | 剩 2 瓶可借 1 瓶，公式直接 `n + n / 2` | [查看筆記](problems/06-YKL05-UVA11150.md) |
+| 07 | YKL06 / UVa 10190 | Divide, But Not Quite Conquer! | [整除 ＋ `vector` ＋ `continue`](concepts/number-theory-and-base.md) | 先用 `n < 2 \|\| m < 2` 擋特例並 `continue;` | [查看筆記](problems/07-YKL06-UVA10190.md) |
 
 ---
 
