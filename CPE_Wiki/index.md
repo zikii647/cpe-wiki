@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（12 / 49）
+## 一、已收錄題目（13 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -28,6 +28,7 @@ goal: CPE 穩拿 2 題以上
 | 10 | YKL09 / UVa 10931 | Parity | [二進位短除法 ＋ `reverse`](concepts/number-theory-and-base.md) | 勿對 `cnt` 取 `% 2`、空字串直接寫 `string s;` | [查看筆記](problems/10-YKL09-UVA10931.md) |
 | 11 | YKL10 / UVa 12019 | Doom's Day Algorithm | [查表陣列 ＋ `% 7`](concepts/array-and-frequency.md) | 範例 `1/6 Thu` 倒推 `0=Fri`、注意 `Wednesday` 拼字 | [查看筆記](problems/11-YKL10-UVA12019.md) |
 | 12 | YKL11 / UVa 10035 | Primary Arithmetic | [拆位數進位（`% 10` `/ 10`）](concepts/number-theory-and-base.md) | `a > 0 \|\| b > 0`、`operation.` 單複數與句點 | [查看筆記](problems/12-YKL11-UVA10035.md) |
+| 13 | YKL12 / UVa 10170 | The Hotel with Infinite Rooms | [累加模擬 ＋ `long long`](concepts/io-and-types.md) | `d` 高達 $10^{15}$ 全用 `long long`、輸出 `s - 1` | [查看筆記](problems/13-YKL12-UVA10170.md) |
 
 ---
 
