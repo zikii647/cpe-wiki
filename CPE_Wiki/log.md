@@ -4,6 +4,9 @@
 
 ---
 
+## [2026-11-29 20:39] 🎉 AC 第 18 題 `YKL17 / UVa 948`（第 3 題全新解鎖！）
+- **實戰通過**：[18-YKL17-UVA948.md](problems/18-YKL17-UVA948.md)（Fibonaccimal Base）兩顆星全新題一次零失誤 AC（進度 `18 / 49`）！
+
 ## [2026-11-29 20:30] 🚨 AC 第 17 題 `YKL16 / UVa 272`（發現瘋狂程設禁字 `open`！）
 - **實戰通過**：[17-YKL16-UVA272.md](problems/17-YKL16-UVA272.md)（TeX Quotes）改名 `first` 後秒過 AC（進度 `17 / 49`）。
 - **超值考場情報**：發現瘋狂程設「語量規範」禁用 `open` 當變數名（整片粉紅報錯），已同步寫入個人踩坑雷區、[exam-guide.md](exam-guide.md) 與 [syntax-glossary.md](syntax-glossary.md)（補上 `cin.get(c)` 與 `!` 開關切換）。

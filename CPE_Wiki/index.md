@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（17 / 49）
+## 一、已收錄題目（18 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -33,6 +33,7 @@ goal: CPE 穩拿 2 題以上
 | 15 | YKL14 / UVa 10222 | Decode the Mad man | [鍵盤查表 ＋ `getline` ＋ `find`](concepts/string-and-char.md) | 反斜線寫 `\\`、先 `tolower` 再查表 | [查看筆記](problems/15-YKL14-UVA10222.md) |
 | 16 | YKL15 / UVa 10252 | Common Permutation | [26 格字母記帳卡 ＋ `getline`](concepts/array-and-frequency.md) | 必用 `getline` 防空行、先檢查 `'a'~'z'` | [查看筆記](problems/16-YKL15-UVA10252.md) |
 | 17 | YKL16 / UVa 272 | TeX Quotes | [`cin.get(c)` ＋ 開關切換](concepts/string-and-char.md) | 瘋狂程設禁用 `open` 當變數名、反引號在 `Esc` 下方 | [查看筆記](problems/17-YKL16-UVA272.md) |
+| 18 | YKL17 / UVa 948 | Fibonaccimal Base | [費氏數列建表 ＋ 貪心找零](concepts/number-theory-and-base.md) | 基底從 `1, 2` 開始、先印原數再扣、用 `started` 去前導零 | [查看筆記](problems/18-YKL17-UVA948.md) |
 
 ---
 
