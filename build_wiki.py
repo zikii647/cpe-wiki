@@ -1131,54 +1131,41 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .mascot-fab:active { transform: scale(0.9); }
   .mascot-fab .bot-eyes { transform-origin: 60px 55px; animation: botBlink 4.2s infinite; }
 
-  /* ===== 頂部跑道上的小雪納瑞（類似 Colab 小動物） ===== */
-  .pet-lane { position: relative; max-width: 820px; margin: -3px auto 4px; height: 44px; }
+  /* ===== 頂部跑道上的小雪納瑞（真・插畫逐格跑步動畫） ===== */
+  .pet-lane { position: relative; max-width: 820px; margin: -3px auto 4px; height: 76px; }
   .pet-lane::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: 3px;
     border-bottom: 2px dashed var(--border); opacity: .9; pointer-events: none;
   }
-  #pet { position: absolute; left: 0; bottom: 2px; width: 72px; height: 44px; cursor: pointer; z-index: 2; will-change: transform; }
+  #pet { position: absolute; left: 0; bottom: 3px; width: 92px; height: 72px; cursor: pointer; z-index: 2; will-change: transform; }
   .pet-flip { position: absolute; inset: 0; }
-  .pet-bob { position: absolute; inset: 0; }
-  .pet-body { position: absolute; left: 0; top: 0; width: 72px; height: 44px; transform-origin: 30% 90%; transition: transform .25s ease; overflow: visible; }
-  .pet-head {
-    position: absolute; left: 35px; top: -1px; width: 37px; height: 37px; border-radius: 50%;
-    background: #fff8ec url('ahbi.jpg') 50% 36% / 120% no-repeat;
-    border: 2px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,.18);
-    transform-origin: 50% 90%; transition: transform .25s ease;
+  .pet-bob { position: absolute; inset: 0; transform-origin: 50% 100%; }
+  .pet-sprite {
+    position: absolute; inset: 0;
+    background: url('ahbi_run.png') 0 0 / 400% 100% no-repeat;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.18));
+    transition: transform .25s ease;
   }
-  .pet-bell { position: absolute; left: 49px; top: 33px; width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; border: 1px solid #64748b; }
   .pet-zzz {
-    position: absolute; left: 52px; top: -12px; font-size: 11px; font-weight: 900; color: var(--accent);
+    position: absolute; left: 62px; top: -8px; font-size: 12px; font-weight: 900; color: var(--accent);
     opacity: 0; pointer-events: none; white-space: nowrap;
   }
-  .leg { transform-box: fill-box; transform-origin: 50% 0%; }
-  .tail { transform-box: fill-box; transform-origin: 90% 90%; animation: petTail .6s ease-in-out infinite alternate; }
 
-  #pet.run .pet-bob { animation: petBob .46s ease-in-out infinite; }
-  #pet.run .leg { animation: petLeg .46s ease-in-out infinite; }
-  #pet.run .leg.b { animation-delay: -.23s; }
-  #pet.run .tail { animation-duration: .3s; }
-  #pet.run .pet-head { animation: petHead .46s ease-in-out infinite; }
-
-  #pet.sit .leg.far { opacity: 0; }
-  #pet.sit .pet-body { transform: rotate(-16deg) translateY(2px); }
-  #pet.sit .pet-head { transform: translateY(2px); }
-  #pet.sit .tail { animation-duration: .28s; }
-
-  #pet.sleep .leg { opacity: 0; }
-  #pet.sleep .tail { animation: none; }
-  #pet.sleep .pet-body { transform: scaleY(.72) translateY(8px); animation: petBreath 2.6s ease-in-out infinite; }
-  #pet.sleep .pet-head { transform: rotate(26deg) translate(-3px, 9px); }
-  #pet.sleep .pet-bell { display: none; }
+  /* 跑步：4 格逐格播放 + 輕微上下彈跳 */
+  #pet.run .pet-sprite { animation: petRun .5s steps(1) infinite; }
+  #pet.run .pet-bob { animation: petBob .25s ease-in-out infinite; }
+  /* 坐下：定格在第 3 格，微微縮短身體並左右搖擺 */
+  #pet.sit .pet-sprite { background-position: 66.667% 0; animation: petWag 1.1s ease-in-out infinite alternate; transform-origin: 20% 100%; }
+  /* 睡覺：定格在第 2 格（四腳收攏），壓扁趴下 */
+  #pet.sleep .pet-sprite { background-position: 33.333% 0; transform: scale(1.04, .74); animation: petBreath 2.6s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)) brightness(.92); }
   #pet.sleep .pet-zzz { animation: petZzz 2.2s ease-in-out infinite; }
-
+  /* 慶祝：快速跑步動畫 + 連跳兩下 */
+  #pet.jump .pet-sprite { animation: petRun .24s steps(1) infinite; }
   #pet.jump .pet-bob { animation: petJump .9s ease-out; }
-  #pet.jump .tail { animation-duration: .12s; }
-  #pet.jump .leg { animation: petLeg .22s ease-in-out infinite; }
 
   .pet-bubble {
-    position: absolute; top: 40px; left: 0; z-index: 6; max-width: 210px;
+    position: absolute; top: 74px; left: 0; z-index: 6; max-width: 210px;
     background: var(--surface); color: var(--text); border: 1.5px solid var(--accent);
     border-radius: 13px; padding: 5px 11px; font-size: 12px; font-weight: 800; line-height: 1.4;
     box-shadow: var(--shadow); opacity: 0; transform: translateY(-4px) scale(.96);
@@ -1186,25 +1173,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .pet-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
 
-  @keyframes petBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-  @keyframes petHead { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1px) rotate(4deg); } }
-  @keyframes petLeg { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(-32deg); } }
-  @keyframes petTail { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
-  @keyframes petBreath { 0%, 100% { transform: scaleY(.72) translateY(8px); } 50% { transform: scaleY(.76) translateY(7px); } }
+  @keyframes petRun {
+    0%   { background-position: 0% 0; }
+    25%  { background-position: 33.333% 0; }
+    50%  { background-position: 66.667% 0; }
+    75%  { background-position: 100% 0; }
+  }
+  @keyframes petBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes petWag { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-1px); } }
+  @keyframes petBreath { 0%, 100% { transform: scale(1.04, .74); } 50% { transform: scale(1.04, .78); } }
   @keyframes petZzz {
     0% { opacity: 0; transform: translate(0, 6px) scale(.7); }
     30% { opacity: 1; }
-    100% { opacity: 0; transform: translate(8px, -8px) scale(1.15); }
+    100% { opacity: 0; transform: translate(8px, -10px) scale(1.15); }
   }
   @keyframes petJump {
     0%, 100% { transform: translateY(0); }
-    22% { transform: translateY(-20px) rotate(-6deg); }
+    22% { transform: translateY(-24px) rotate(-6deg); }
     45% { transform: translateY(0); }
-    68% { transform: translateY(-14px) rotate(5deg); }
+    68% { transform: translateY(-16px) rotate(5deg); }
     88% { transform: translateY(0); }
   }
   @media (prefers-reduced-motion: reduce) {
-    #pet .pet-bob, #pet .leg, #pet .tail, #pet .pet-head, #pet .pet-body { animation: none !important; }
+    #pet .pet-bob, #pet .pet-sprite { animation: none !important; }
   }
 
   .bot-panel {
@@ -1277,17 +1268,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div id="pet" class="run" title="汪！點我說話">
       <div class="pet-flip" id="petFlip">
         <div class="pet-bob">
-          <svg class="pet-body" viewBox="0 0 72 44" aria-hidden="true">
-            <path class="tail" d="M12 25 Q3 21 4 11" fill="none" stroke="#4a5262" stroke-width="4.5" stroke-linecap="round"/>
-            <g class="leg far b"><rect x="16" y="31" width="5.5" height="12" rx="2.7" fill="#2f3541"/></g>
-            <g class="leg far a"><rect x="36" y="31" width="5.5" height="12" rx="2.7" fill="#2f3541"/></g>
-            <ellipse cx="29" cy="27" rx="20" ry="10" fill="#4a5262"/>
-            <ellipse cx="29" cy="31" rx="15" ry="5.5" fill="#8b95a7" opacity=".55"/>
-            <g class="leg a"><rect x="9" y="31" width="5.5" height="12" rx="2.7" fill="#4a5262"/><circle cx="11.7" cy="42" r="3.2" fill="#9aa4b5"/></g>
-            <g class="leg b"><rect x="30" y="31" width="5.5" height="12" rx="2.7" fill="#4a5262"/><circle cx="32.7" cy="42" r="3.2" fill="#9aa4b5"/></g>
-          </svg>
-          <div class="pet-head"></div>
-          <div class="pet-bell"></div>
+          <div class="pet-sprite"></div>
           <div class="pet-zzz">Z z z</div>
         </div>
       </div>
@@ -2391,7 +2372,7 @@ function botSubmit(e) {
   const bubble = document.getElementById('petBubble');
   if (!lane || !pet) return;
 
-  const W = 72, SPEED = 44, SLEEP_AFTER = 45000;
+  const W = 92, SPEED = 50, SLEEP_AFTER = 45000;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IDLE_MSGS = ['汪！今天也加油 🐾', '先翻一張 10 秒閃卡吧 🃏', 'CPE 穩拿 2 題！💪', '記得喝口水 💧', 'Ahbi 在這陪你 🐶💙', '寫不出來就先拆題 3 問喔 🧠'];
   const BARK_MSGS = ['汪汪！', '汪！🐾', '汪汪汪～ 加油！', '汪嗚～ 摸摸我 💕'];
