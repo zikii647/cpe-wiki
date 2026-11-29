@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-11-29 20:00] 補強 C++ Reference 考場速查地圖 ＋ 字串 3 工具白話翻譯
+- **考場手冊攻略**：於 [exam-guide.md](exam-guide.md) 新增「C++ Reference 5 秒速查地圖」（直接看底端 Example、最值得查的 6 個頁面）。
+- **概念卡升級**：於 [string-and-char.md](concepts/string-and-char.md) 補上 `.size()`、`getline(cin, s)`、`.find(c)` 的智慧鉛筆盒白話解釋。
+
 ## [2026-11-29 19:37] AC 第 14 題 `YKL13 / UVa 10929`（進度 14 / 49）
 - **實戰通過**：[14-YKL13-UVA10929.md](problems/14-YKL13-UVA10929.md)（You can say 11）一次零失誤 AC，熟練 `string` 讀大數與 `s[i] - '0'` 奇偶位差法！
 
