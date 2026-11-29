@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-11-29 20:20] ⭐ AC 第 16 題 `YKL15 / UVa 10252`（進度 16 / 49）
+- **實戰通過**：[16-YKL15-UVA10252.md](problems/16-YKL15-UVA10252.md)（Common Permutation）兩顆星題一次無失誤 AC！
+- **字典補強**：已將 `for (char c : s)` 範圍迴圈與 `int ca[26] = {};` 自動歸零技巧收錄進 [syntax-glossary.md](syntax-glossary.md)。
+
 ## [2026-11-29 20:07] 🎯 AC 第 15 題 `YKL14 / UVa 10222`（進度 15 / 49）
 - **實戰通過**：[15-YKL14-UVA10222.md](problems/15-YKL14-UVA10222.md)（Decode the Mad man）通過 AC，順利掌握 `getline`、`.size()` 與 `.find()`！
 

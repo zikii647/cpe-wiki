@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（15 / 49）
+## 一、已收錄題目（16 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -31,6 +31,7 @@ goal: CPE 穩拿 2 題以上
 | 13 | YKL12 / UVa 10170 | The Hotel with Infinite Rooms | [累加模擬 ＋ `long long`](concepts/io-and-types.md) | `d` 高達 $10^{15}$ 全用 `long long`、輸出 `s - 1` | [查看筆記](problems/13-YKL12-UVA10170.md) |
 | 14 | YKL13 / UVa 10929 | You can say 11 | [字串大數 ＋ 奇偶位差](concepts/string-and-char.md) | 1000 位必用 `string`、字元轉數字要 `- '0'` | [查看筆記](problems/14-YKL13-UVA10929.md) |
 | 15 | YKL14 / UVa 10222 | Decode the Mad man | [鍵盤查表 ＋ `getline` ＋ `find`](concepts/string-and-char.md) | 反斜線寫 `\\`、先 `tolower` 再查表 | [查看筆記](problems/15-YKL14-UVA10222.md) |
+| 16 | YKL15 / UVa 10252 | Common Permutation | [26 格字母記帳卡 ＋ `getline`](concepts/array-and-frequency.md) | 必用 `getline` 防空行、先檢查 `'a'~'z'` | [查看筆記](problems/16-YKL15-UVA10252.md) |
 
 ---
 
