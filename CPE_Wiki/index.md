@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（16 / 49）
+## 一、已收錄題目（17 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -32,6 +32,7 @@ goal: CPE 穩拿 2 題以上
 | 14 | YKL13 / UVa 10929 | You can say 11 | [字串大數 ＋ 奇偶位差](concepts/string-and-char.md) | 1000 位必用 `string`、字元轉數字要 `- '0'` | [查看筆記](problems/14-YKL13-UVA10929.md) |
 | 15 | YKL14 / UVa 10222 | Decode the Mad man | [鍵盤查表 ＋ `getline` ＋ `find`](concepts/string-and-char.md) | 反斜線寫 `\\`、先 `tolower` 再查表 | [查看筆記](problems/15-YKL14-UVA10222.md) |
 | 16 | YKL15 / UVa 10252 | Common Permutation | [26 格字母記帳卡 ＋ `getline`](concepts/array-and-frequency.md) | 必用 `getline` 防空行、先檢查 `'a'~'z'` | [查看筆記](problems/16-YKL15-UVA10252.md) |
+| 17 | YKL16 / UVa 272 | TeX Quotes | [`cin.get(c)` ＋ 開關切換](concepts/string-and-char.md) | 瘋狂程設禁用 `open` 當變數名、反引號在 `Esc` 下方 | [查看筆記](problems/17-YKL16-UVA272.md) |
 
 ---
 
@@ -54,6 +55,7 @@ goal: CPE 穩拿 2 題以上
 | :--- | :--- | :--- | :--- |
 | 2026-11-27 | YKL49 (11321) | `a % m` 不小心打成 `a & m`（編譯會過但答案全錯） | 餘數是 `%`（Shift+5），送出前掃一眼運算符號 |
 | 2026-11-28 | YKL09 (10931) | 空字串寫成 `string s = " ";`（多打空白），`reverse` 後尾巴多出空白吃 PE | 宣告空字串直接寫 `string s;`，連 `= ""` 都不用打！ |
+| 2026-11-29 | YKL16 (272) | 變數取名 `open` 觸發瘋狂程設防作弊「語量規範」禁字，編輯器整片粉紅報錯 | 絕不用 `open` 當變數名（改 `first`/`flag`）；變粉紅就先看「語量規範」！ |
 
 ---
 

@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-11-29 20:30] 🚨 AC 第 17 題 `YKL16 / UVa 272`（發現瘋狂程設禁字 `open`！）
+- **實戰通過**：[17-YKL16-UVA272.md](problems/17-YKL16-UVA272.md)（TeX Quotes）改名 `first` 後秒過 AC（進度 `17 / 49`）。
+- **超值考場情報**：發現瘋狂程設「語量規範」禁用 `open` 當變數名（整片粉紅報錯），已同步寫入個人踩坑雷區、[exam-guide.md](exam-guide.md) 與 [syntax-glossary.md](syntax-glossary.md)（補上 `cin.get(c)` 與 `!` 開關切換）。
+
 ## [2026-11-29 20:20] ⭐ AC 第 16 題 `YKL15 / UVa 10252`（進度 16 / 49）
 - **實戰通過**：[16-YKL15-UVA10252.md](problems/16-YKL15-UVA10252.md)（Common Permutation）兩顆星題一次無失誤 AC！
 - **字典補強**：已將 `for (char c : s)` 範圍迴圈與 `int ca[26] = {};` 自動歸零技巧收錄進 [syntax-glossary.md](syntax-glossary.md)。
