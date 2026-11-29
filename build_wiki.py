@@ -519,8 +519,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#faf6ef">
-<link rel="icon" type="image/svg+xml" href="logo.svg">
-<link rel="apple-touch-icon" href="logo.svg">
+<link rel="icon" type="image/jpeg" href="ahbi.jpg">
+<link rel="apple-touch-icon" href="ahbi.jpg">
 <title>CPE 49 題隨身手帳｜Ahbi 陪讀 Wiki</title>
 <style>
   /* ===== 三款療癒質感主題 ===== */
@@ -1122,9 +1122,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .mascot-tip.hidden { display: none; }
   .mascot-fab {
-    width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid var(--accent-soft);
-    background: var(--surface); box-shadow: 0 6px 22px rgba(79, 110, 247, 0.25);
-    cursor: pointer; padding: 3px; display: flex; align-items: center; justify-content: center;
+    width: 62px; height: 62px; border-radius: 50%; border: 2.5px solid var(--accent-soft);
+    background: #fff8ec; box-shadow: 0 6px 22px rgba(79, 110, 247, 0.25);
+    cursor: pointer; padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
     animation: botFloat 3.2s ease-in-out infinite;
     transition: transform .15s ease;
   }
@@ -1145,7 +1145,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .bot-head-left { display: flex; align-items: center; gap: 9px; }
-  .bot-avatar-sm { width: 36px; height: 36px; background: rgba(255,255,255,0.22); border-radius: 12px; padding: 3px; }
+  .bot-avatar-sm { width: 38px; height: 38px; background: #fff8ec; border-radius: 12px; padding: 0; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.45); }
   .bot-name { font-size: 14.5px; font-weight: 900; line-height: 1.2; }
   .bot-mood { font-size: 11px; opacity: 0.92; }
   .bot-close {
@@ -1199,35 +1199,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <header class="topbar">
   <div class="top-row">
     <div class="brand" onclick="switchTab('problems')" title="回到首頁">
-      <div class="brand-logo">
-        <svg viewBox="0 0 120 120" width="42" height="42" aria-hidden="true">
-          <defs>
-            <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#e0f2fe"/>
-              <stop offset="100%" stop-color="#ede9fe"/>
-            </linearGradient>
-          </defs>
-          <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#lgBg)"/>
-          <path d="M36 96 Q60 106 84 96 L81 106 Q60 114 39 106 Z" fill="#3b82f6"/>
-          <circle cx="60" cy="106" r="5.5" fill="#fbbf24"/>
-          <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
-          <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
-          <ellipse cx="60" cy="56" rx="33" ry="30" fill="#7c8ea6"/>
-          <path d="M54 27 Q60 18 65 26 Q69 20 71 29" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-          <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#f8fafc"/>
-          <circle cx="46" cy="55" r="5.2" fill="#0f172a"/>
-          <circle cx="47.8" cy="53" r="1.8" fill="#ffffff"/>
-          <circle cx="74" cy="55" r="5.2" fill="#0f172a"/>
-          <circle cx="75.8" cy="53" r="1.8" fill="#ffffff"/>
-          <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
-          <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
-          <ellipse cx="36" cy="63" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55"/>
-          <ellipse cx="84" cy="63" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55"/>
-          <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
-          <path d="M53 74 Q60 79 67 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
-          <path d="M98 18 L100 23 L105 25 L100 27 L98 32 L96 27 L91 25 L96 23 Z" fill="#fbbf24"/>
-        </svg>
+      <div class="brand-logo" style="overflow:hidden;background:#fff8ec;">
+        <img src="ahbi.jpg" alt="Ahbi" style="width:100%;height:100%;object-fit:cover;display:block;">
       </div>
       <div>
         <div class="brand-title">CPE 49 隨身手帳</div>
@@ -1262,29 +1235,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <div class="mascot-fab-wrap">
   <div class="mascot-tip" id="mascotTip" onclick="toggleBot()">汪！點 Ahbi 抽閃卡或陪讀 🐶✨</div>
   <button class="mascot-fab" onclick="toggleBot()" aria-label="開啟雪納瑞管家 Ahbi" title="點我呼叫雪納瑞管家 Ahbi！">
-    <svg viewBox="0 0 120 120" width="52" height="52" aria-hidden="true">
-      <circle cx="60" cy="60" r="56" fill="#eff6ff"/>
-      <path d="M36 96 Q60 106 84 96 L81 106 Q60 114 39 106 Z" fill="#3b82f6"/>
-      <circle cx="60" cy="106" r="5.5" fill="#fbbf24"/>
-      <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
-      <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
-      <ellipse cx="60" cy="56" rx="33" ry="30" fill="#7c8ea6"/>
-      <path d="M54 27 Q60 18 65 26 Q69 20 71 29" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-      <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#f8fafc"/>
-      <g class="bot-eyes">
-        <circle cx="46" cy="55" r="5.4" fill="#0f172a"/>
-        <circle cx="47.8" cy="53" r="1.9" fill="#ffffff"/>
-        <circle cx="74" cy="55" r="5.4" fill="#0f172a"/>
-        <circle cx="75.8" cy="53" r="1.9" fill="#ffffff"/>
-      </g>
-      <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
-      <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
-      <ellipse cx="36" cy="63" rx="4.4" ry="2.5" fill="#fb7185" opacity="0.6"/>
-      <ellipse cx="84" cy="63" rx="4.4" ry="2.5" fill="#fb7185" opacity="0.6"/>
-      <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
-      <path d="M53 74 Q60 79 67 74" fill="none" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
-    </svg>
+    <img src="ahbi.jpg" alt="Ahbi" style="width:100%;height:100%;object-fit:cover;display:block;">
   </button>
 </div>
 
@@ -1292,18 +1243,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="bot-head">
     <div class="bot-head-left">
       <div class="bot-avatar-sm">
-        <svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true">
-          <path d="M27 40 L17 62 Q15 68 22 67 L34 58 Z" fill="#475569"/>
-          <path d="M93 40 L103 62 Q105 68 98 67 L86 58 Z" fill="#475569"/>
-          <ellipse cx="60" cy="56" rx="33" ry="30" fill="#94a3b8"/>
-          <path d="M31 64 Q26 78 36 86 Q44 96 60 95 Q76 96 84 86 Q94 78 89 64 Q78 58 60 60 Q42 58 31 64 Z" fill="#ffffff"/>
-          <circle cx="46" cy="55" r="5.5" fill="#0f172a"/>
-          <circle cx="74" cy="55" r="5.5" fill="#0f172a"/>
-          <path d="M32 46 Q43 38 55 46 Q45 50 34 50 Z" fill="#ffffff"/>
-          <path d="M88 46 Q77 38 65 46 Q75 50 86 50 Z" fill="#ffffff"/>
-          <ellipse cx="60" cy="66" rx="7" ry="5" fill="#1e293b"/>
-          <path d="M56.5 76.5 Q60 83 63.5 76.5 Z" fill="#fb7185"/>
-        </svg>
+        <img src="ahbi.jpg" alt="Ahbi" style="width:100%;height:100%;object-fit:cover;display:block;">
       </div>
       <div>
         <div class="bot-name">Ahbi 導覽管家 🐶</div>
@@ -1522,8 +1462,8 @@ function renderHero() {
     <section class="hero-card">
       <div class="hero-top">
         <div class="hero-ahbi">
-          <div class="hero-avatar">
-            <img src="logo.svg" alt="Ahbi" width="46" height="46" style="border-radius:12px;">
+          <div class="hero-avatar" style="overflow:hidden;background:#fff8ec;">
+            <img src="ahbi.jpg" alt="Ahbi" width="54" height="54" style="width:100%;height:100%;object-fit:cover;display:block;">
           </div>
           <div>
             <span class="hero-lv">Lv.${lv.lv} ${lv.title} · ${st.xp} XP</span>
