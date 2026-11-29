@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-11-29 20:54] AC 第 19 題 `YKL18 / UVa 10038`（進度 19 / 49！）
+- **實戰通過**：[19-YKL18-UVA10038.md](problems/19-YKL18-UVA10038.md)（Jolly Jumpers）一次無失誤 AC！
+- **字典補強**：於 [syntax-glossary.md](syntax-glossary.md) 補上 `vector` 兩種開法（`a(n)` vs 空購物車 `push_back`）與防呆口訣。
+
 ## [2026-11-29 20:39] 🎉 AC 第 18 題 `YKL17 / UVa 948`（第 3 題全新解鎖！）
 - **實戰通過**：[18-YKL17-UVA948.md](problems/18-YKL17-UVA948.md)（Fibonaccimal Base）兩顆星全新題一次零失誤 AC（進度 `18 / 49`）！
 
