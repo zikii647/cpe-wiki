@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-11-29 21:10] 🏆 AC 第 20 題 `YKL19 / UVa 11063`（突破 20 題大關！）
+- **實戰通過**：[20-YKL19-UVA11063.md](problems/20-YKL19-UVA11063.md)（B2-Sequence）第 4 題全新題一次無失誤 AC（總進度 **`20 / 49`**！）。
+- **字典補強**：已將 `set<int>`（`count` / `insert`）收錄進 [syntax-glossary.md](syntax-glossary.md)，並制定最後 9 天「極省 usage ＋ 穩拿 2 題」衝刺課表。
+
 ## [2026-11-29 20:54] AC 第 19 題 `YKL18 / UVa 10038`（進度 19 / 49！）
 - **實戰通過**：[19-YKL18-UVA10038.md](problems/19-YKL18-UVA10038.md)（Jolly Jumpers）一次無失誤 AC！
 - **字典補強**：於 [syntax-glossary.md](syntax-glossary.md) 補上 `vector` 兩種開法（`a(n)` vs 空購物車 `push_back`）與防呆口訣。
