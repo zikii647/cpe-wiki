@@ -4,6 +4,9 @@
 
 ---
 
+## [2026-11-29 19:37] AC 第 14 題 `YKL13 / UVa 10929`（進度 14 / 49）
+- **實戰通過**：[14-YKL13-UVA10929.md](problems/14-YKL13-UVA10929.md)（You can say 11）一次零失誤 AC，熟練 `string` 讀大數與 `s[i] - '0'` 奇偶位差法！
+
 ## [2026-11-28 22:58] 🌙 AC 第 13 題 `YKL12 / UVa 10170`（今日豪取 9 題完美收工！）
 - **實戰通過**：[13-YKL12-UVA10170.md](problems/13-YKL12-UVA10170.md)（The Hotel with Infinite Rooms）一次無失誤 AC（總進度 **`13 / 49`**，單日一口氣拿下 9 題！）。
 - **明日預告**：第 14 題 `YKL13 / UVa 10929`（You can say 11）＋ 前 15 題完成後來一場 Ahbi 30 秒口頭抽考！
