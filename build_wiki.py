@@ -652,13 +652,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     max-width: 820px; margin: 9px auto 0;
     display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
   }
+  .prog-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .prog-track {
-    height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden;
-    border: 1px solid var(--border);
+    flex: 1; min-width: 60px; height: 11px; background: var(--surface-2);
+    border-radius: 99px; overflow: hidden; border: 1px solid var(--border);
   }
   .prog-fill {
     height: 100%; background: linear-gradient(90deg, #34d399, #4f6ef7, #f59e0b);
     border-radius: 99px; transition: width .45s cubic-bezier(.22,1,.36,1);
+  }
+  .prog-pct {
+    font-size: 12.5px; font-weight: 900; color: var(--accent);
+    white-space: nowrap; min-width: 36px; text-align: right;
   }
   .stat-pills { display: flex; gap: 6px; font-size: 11.5px; font-weight: 800; flex-wrap: wrap; }
   .pill { padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--text); white-space: nowrap; }
@@ -958,6 +963,84 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .badge { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
   .badge-ac { background: var(--green-soft); color: var(--green); }
   .badge-wip { background: var(--warm-soft); color: var(--warm-dark); }
+
+  /* ===== 9 天衝刺日程表 ===== */
+  .plan-hero {
+    background: var(--hero-bg); border: 1.5px solid var(--hero-border);
+    border-radius: 20px; padding: 15px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .plan-hero-title { font-size: 16px; font-weight: 900; margin: 0 0 4px; }
+  .plan-hero-sub { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 0 0 12px; }
+  .plan-bar-row { margin-bottom: 9px; }
+  .plan-bar-row:last-child { margin-bottom: 0; }
+  .plan-bar-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12.5px; font-weight: 800; margin-bottom: 4px;
+  }
+  .plan-bar-pct { font-size: 13px; font-weight: 900; color: var(--accent); }
+  .plan-bar-pct.green { color: var(--green); }
+  .plan-bar-pct.warm { color: var(--warm-dark); }
+  [data-theme="midnight"] .plan-bar-pct.warm { color: var(--warm); }
+  .plan-track {
+    height: 11px; background: color-mix(in srgb, var(--surface) 75%, var(--surface-2));
+    border-radius: 99px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .plan-fill { height: 100%; border-radius: 99px; transition: width .45s cubic-bezier(.22,1,.36,1); }
+  .plan-fill.core { background: linear-gradient(90deg, #34d399, #10b981); }
+  .plan-fill.all { background: linear-gradient(90deg, #60a5fa, #4f6ef7); }
+  .plan-fill.days { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+
+  .plan-stage-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 16px 0 9px; padding: 7px 12px; border-radius: 12px;
+    background: var(--surface-2); font-size: 13.5px; font-weight: 900;
+  }
+  .plan-day {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 18px; padding: 13px 14px; margin-bottom: 10px;
+    box-shadow: var(--shadow); transition: border-color .15s ease;
+  }
+  .plan-day.is-today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+  .plan-day.is-done { border-left: 5px solid var(--green); }
+  .plan-day-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
+  }
+  .plan-date-wrap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .plan-date {
+    font-size: 13px; font-weight: 900; padding: 3px 9px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .plan-day.is-exam .plan-date { background: var(--red-soft); color: var(--red); }
+  .plan-today-tag {
+    font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
+    background: var(--warm); color: #fff;
+  }
+  .plan-day-title { font-size: 14.5px; font-weight: 900; }
+  .plan-day-desc { font-size: 13px; color: var(--muted); margin: 4px 0 9px; line-height: 1.55; }
+  .plan-probs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 9px; }
+  .plan-prob-btn {
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 11px; padding: 6px 10px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform .1s ease, border-color .15s ease;
+  }
+  .plan-prob-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .plan-prob-btn.done {
+    background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 45%, transparent);
+    color: var(--green-dark);
+  }
+  [data-theme="midnight"] .plan-prob-btn.done { color: var(--green); }
+  .plan-check-btn {
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 99px; padding: 4px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .plan-check-btn.done { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .plan-tip-box {
+    margin-top: 14px; padding: 12px 14px; border-radius: 15px;
+    background: var(--warm-soft); border: 1.5px solid color-mix(in srgb, var(--warm) 35%, transparent);
+    font-size: 13px; line-height: 1.6;
+  }
   [data-theme="midnight"] .badge-wip { color: var(--warm); }
   .badge-todo { background: var(--surface-2); color: var(--muted); }
 
@@ -1154,9 +1237,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="theme-pill" id="themeBtn" onclick="cycleTheme()" aria-label="切換風格主題">☕ 奶油</button>
   </div>
   <div class="stats-bar">
-    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
     <div class="stat-pills">
-      <span class="pill pill-ac" id="acPill">0 / 49 AC</span>
+      <span class="pill pill-ac" id="acPill">0/49 AC</span>
       <span class="pill pill-exam" id="examPill">倒數 -- 天</span>
     </div>
   </div>
@@ -1264,6 +1350,7 @@ let currentTab = 'problems';
 let searchQuery = '';
 let syntaxQuery = '';
 let probFilter = 'all';
+let roadSub = 'plan';
 let roadFilter = 'all';
 let cheatSub = 'exam';
 let conceptSub = 'syntax';
@@ -1285,10 +1372,11 @@ function loadStudy() {
       streak: raw.streak || 0,
       lastDay: raw.lastDay || '',
       todayCount: raw.lastDay === todayStr() ? (raw.todayCount || 0) : 0,
-      mastered: raw.mastered || {}
+      mastered: raw.mastered || {},
+      planDone: raw.planDone || {}
     };
   } catch {
-    return { xp: 0, streak: 0, lastDay: '', todayCount: 0, mastered: {} };
+    return { xp: 0, streak: 0, lastDay: '', todayCount: 0, mastered: {}, planDone: {} };
   }
 }
 function saveStudy(st) {
@@ -1381,7 +1469,8 @@ function cycleTheme() {
 (function initHeader() {
   const pct = Math.round((DATA.ac_count / DATA.total_count) * 100);
   document.getElementById('progFill').style.width = pct + '%';
-  document.getElementById('acPill').textContent = `✅ ${DATA.ac_count} / ${DATA.total_count} AC`;
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('acPill').textContent = `✅ ${DATA.ac_count}/${DATA.total_count}`;
   document.getElementById('updatedText').textContent = `Ahbi 同步於 ${DATA.updated_at}`;
 
   const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
@@ -1449,7 +1538,7 @@ function renderHero() {
       </div>
       <div class="hero-actions">
         <button class="btn-3d btn-3d-primary" onclick="switchTab('flash')">🃏 10秒翻牌快刷</button>
-        <button class="btn-3d btn-3d-warm" onclick="openProblem('${nextProb.slug}')">🎯 繼續 #${String(nextProb.order).padStart(2,'0')} ${nextProb.ykl}</button>
+        <button class="btn-3d btn-3d-warm" onclick="roadSub='plan';switchTab('roadmap')">🗓️ 9 天衝刺日程</button>
       </div>
     </section>
   `;
@@ -1834,39 +1923,238 @@ function renderCheat() {
   `;
 }
 
+// ===== 🗓️ 9 天低耗能衝刺日程表 (11/30 ~ 12/08) =====
+const SPRINT_PLAN = [
+  {
+    stage: '🔥 階段一｜11/30 – 12/03：精準收割 12 題高報酬題',
+    badge: '目標 20 ➔ 32 題',
+    days: [
+      {
+        id: '2026-11-30', label: '11/30 (一)', title: '模擬罷工 ＋ 9 的倍數 ＋ 中位數',
+        desc: '這 3 題都是 CPE 1 顆星超高頻常客！先在網頁看懂精髓再進瘋狂程設寫，寫完一起同步最省額度。',
+        ykls: ['YKL20', 'YKL21', 'YKL25']
+      },
+      {
+        id: '2026-12-01', label: '12/01 (二)', title: '拆位數 ＋ 質數反轉 ＋ GCD 一行解',
+        desc: '複習迴圈拆位數、質數判斷，還有超好用的內建神器 __gcd(a, b)！',
+        ykls: ['YKL27', 'YKL28', 'YKL29']
+      },
+      {
+        id: '2026-12-02', label: '12/02 (三)', title: '二進位 GCD ＋ 泡泡排序 ＋ 對稱矩陣',
+        desc: '三題都是 15 行內可解的乾淨題型，注意 Symmetric Matrix 要開 long long 且元素不能負數。',
+        ykls: ['YKL30', 'YKL33', 'YKL35']
+      },
+      {
+        id: '2026-12-03', label: '12/03 (四)', title: 'map 統計三連星（字頻 / 國家 / 樹種）',
+        desc: '收完這 3 題，考場任何「統計出現次數＋照字母排」的送分題通通穩拿！',
+        ykls: ['YKL32', 'YKL43', 'YKL44']
+      }
+    ]
+  },
+  {
+    stage: '💪 階段二｜12/04 – 12/06：空白畫面脫稿實戰（把握衝 90%+）',
+    badge: '不看答案盲寫',
+    days: [
+      {
+        id: '2026-12-04', label: '12/04 (五)', title: '綜合盲寫日（隨機 3～4 題）',
+        desc: '從已 AC 題挑 3～4 題，完全不看筆記直接開瘋狂程設寫到 AC！卡住超過 10 分鐘再翻 Ahbi 閃卡看提示。',
+        ykls: ['YKL01', 'YKL03', 'YKL11', 'YKL18']
+      },
+      {
+        id: '2026-12-05', label: '12/05 (六)', title: '字串 ＆ 統計專攻盲寫日',
+        desc: '專練 getline、cin.ignore()、字元計數與 map，把字串題手感練到反射動作！',
+        ykls: ['YKL13', 'YKL15', 'YKL32', 'YKL43']
+      },
+      {
+        id: '2026-12-06', label: '12/06 (日)', title: '數學 ＆ 排序專攻盲寫日',
+        desc: '專練 long long 防爆、vector + sort 排隊與客製化比較函式，收緊所有保底武器！',
+        ykls: ['YKL49', 'YKL17', 'YKL19', 'YKL25']
+      }
+    ]
+  },
+  {
+    stage: '🏁 階段三｜12/07 – 12/08：考前模擬與輕量收尾',
+    badge: '穩拿 2 題以上',
+    days: [
+      {
+        id: '2026-12-07', label: '12/07 (一)', title: '90 分鐘限時模擬考 ＋ 雷區總掃描',
+        desc: '任選 3 題 1 顆星題計時 90 分鐘一口氣盲寫完；睡前掃 1 次「🚨 踩坑雷區」與「📖 白話語法字典」，早點睡！',
+        ykls: []
+      },
+      {
+        id: '2026-12-08', label: '12/08 (二) 考試日 🔥', title: '輕量翻閃卡 ➔ 18:40 上場穩拿 2 題！',
+        desc: '白天不刷硬題！滑 10 分鐘 Ahbi 閃卡保持手感，確認「🏛️ 考場須知」：17:30–18:00 報到、必帶學生證、絕對不取名 open！',
+        ykls: [],
+        isExam: true
+      }
+    ]
+  }
+];
+
+function togglePlanDay(dayId) {
+  const st = loadStudy();
+  const next = !st.planDone[dayId];
+  st.planDone[dayId] = next;
+  if (next) {
+    st.xp += 15;
+    fireConfetti();
+    showToast('🎉 日程打卡完成！+15 XP（Ahbi 幫你拍手 🐾）');
+  } else {
+    showToast('已取消該日打卡');
+  }
+  saveStudy(st);
+  renderRoadmap();
+}
+
 function renderRoadmap() {
   const st = loadStudy();
-  const filters = [
-    ['all', `全部 (${DATA.roadmap.length})`],
-    ['ac', `✅ 已AC (${DATA.roadmap.filter(r => r.state === 'ac').length})`],
-    ['wip', `🔄 進行中 (${DATA.roadmap.filter(r => r.state === 'wip').length})`],
-    ['todo', `⬜ 待練 (${DATA.roadmap.filter(r => r.state === 'todo').length})`],
+  const subs = [
+    ['plan', '🗓️ 9 天衝刺日程'],
+    ['list', `📋 49 題完整清單 (${DATA.ac_count}/${DATA.total_count})`],
   ];
-  const rows = DATA.roadmap.filter(r => roadFilter === 'all' || r.state === roadFilter);
+
+  let body = '';
+  if (roadSub === 'plan') {
+    const probByYkl = {};
+    DATA.problems.forEach(p => { probByYkl[p.ykl] = p; });
+
+    // 核心 32 題保底進度（目前已 AC + 階段一剩餘目標）
+    const stage1Ykls = SPRINT_PLAN[0].days.flatMap(d => d.ykls);
+    const stage1Ac = stage1Ykls.filter(y => probByYkl[y] && probByYkl[y].state === 'ac').length;
+    const coreTarget = 32;
+    const coreDone = Math.min(coreTarget, DATA.ac_count);
+    const corePct = Math.round((coreDone / coreTarget) * 100);
+    const allPct = Math.round((DATA.ac_count / DATA.total_count) * 100);
+
+    const allDays = SPRINT_PLAN.flatMap(s => s.days);
+    const doneDays = allDays.filter(d => {
+      if (st.planDone[d.id]) return true;
+      if (d.ykls.length && SPRINT_PLAN[0].days.includes(d)) {
+        return d.ykls.every(y => probByYkl[y] && probByYkl[y].state === 'ac');
+      }
+      return false;
+    }).length;
+    const daysPct = Math.round((doneDays / allDays.length) * 100);
+    const today = todayStr();
+
+    const stagesHtml = SPRINT_PLAN.map((stObj, sIdx) => {
+      const daysHtml = stObj.days.map(d => {
+        const isToday = d.id === today;
+        const probItems = d.ykls.map(y => probByYkl[y]).filter(Boolean);
+        const autoDone = (sIdx === 0 && probItems.length > 0 && probItems.every(p => p.state === 'ac'));
+        const isDone = Boolean(st.planDone[d.id] || autoDone);
+        const acInDay = probItems.filter(p => p.state === 'ac').length;
+
+        const probsHtml = probItems.length ? `
+          <div class="plan-probs">
+            ${probItems.map(p => `
+              <button class="plan-prob-btn ${p.state === 'ac' ? 'done' : ''}" onclick="openProblem('${p.slug}')">
+                <span>${p.state === 'ac' ? '✅' : '📖'}</span>
+                <span>#${String(p.order).padStart(2,'0')} ${escapeHtml(p.ykl)} (${escapeHtml(p.uva)})</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="plan-day ${isToday ? 'is-today' : ''} ${isDone ? 'is-done' : ''} ${d.isExam ? 'is-exam' : ''}">
+            <div class="plan-day-top">
+              <div class="plan-date-wrap">
+                <span class="plan-date">${escapeHtml(d.label)}</span>
+                ${isToday ? '<span class="plan-today-tag">🔥 今天</span>' : ''}
+                ${sIdx === 0 && probItems.length ? `<span class="tag">${acInDay}/${probItems.length} AC</span>` : ''}
+              </div>
+              <button class="plan-check-btn ${isDone ? 'done' : ''}" onclick="togglePlanDay('${d.id}')">
+                ${isDone ? '✅ 已達標' : '⬜ 打卡'}
+              </button>
+            </div>
+            <div class="plan-day-title">${escapeHtml(d.title)}</div>
+            <div class="plan-day-desc">${escapeHtml(d.desc)}</div>
+            ${probsHtml}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="plan-stage-hd">
+          <span>${escapeHtml(stObj.stage)}</span>
+          <span class="tag">${escapeHtml(stObj.badge)}</span>
+        </div>
+        ${daysHtml}
+      `;
+    }).join('');
+
+    body = `
+      <section class="plan-hero">
+        <div class="plan-hero-title">🎯 12/08 保底 2 題衝刺儀表板</div>
+        <div class="plan-hero-sub">精準收割 12 題高報酬題（目前階段一進度 ${stage1Ac}/12）＋ 3 天脫稿盲寫，穩穩過關！</div>
+        <div class="plan-bar-row">
+          <div class="plan-bar-head">
+            <span>🔥 保底 32 題核心目標（${coreDone} / ${coreTarget} 題）</span>
+            <span class="plan-bar-pct green">${corePct}%</span>
+          </div>
+          <div class="plan-track"><div class="plan-fill core" style="width:${corePct}%"></div></div>
+        </div>
+        <div class="plan-bar-row">
+          <div class="plan-bar-head">
+            <span>📚 49 題完整題庫總進度（${DATA.ac_count} / ${DATA.total_count} 題）</span>
+            <span class="plan-bar-pct">${allPct}%</span>
+          </div>
+          <div class="plan-track"><div class="plan-fill all" style="width:${allPct}%"></div></div>
+        </div>
+        <div class="plan-bar-row">
+          <div class="plan-bar-head">
+            <span>🗓️ 9 天衝刺日程打卡（${doneDays} / ${allDays.length} 天）</span>
+            <span class="plan-bar-pct warm">${daysPct}%</span>
+          </div>
+          <div class="plan-track"><div class="plan-fill days" style="width:${daysPct}%"></div></div>
+        </div>
+      </section>
+      ${stagesHtml}
+      <div class="plan-tip-box">
+        💡 <strong>省 AI 額度小撇步：</strong>上面每天的題目按鈕點下去就能直接看 10 秒精髓與極簡程式碼（完全 0 消耗）！建議先自己照網頁練習寫過，真的卡住或一天 3 題都寫過後，再一次請 AI 幫你同步進度就好 🐶✨
+      </div>
+    `;
+  } else {
+    const filters = [
+      ['all', `全部 (${DATA.roadmap.length})`],
+      ['ac', `✅ 已AC (${DATA.roadmap.filter(r => r.state === 'ac').length})`],
+      ['wip', `🔄 進行中 (${DATA.roadmap.filter(r => r.state === 'wip').length})`],
+      ['todo', `⬜ 待練 (${DATA.roadmap.filter(r => r.state === 'todo').length})`],
+    ];
+    const rows = DATA.roadmap.filter(r => roadFilter === 'all' || r.state === roadFilter);
+
+    body = `
+      <div class="filter-row">
+        ${filters.map(([k, lbl]) => `<button class="chip ${roadFilter === k ? 'active' : ''}" onclick="roadFilter='${k}';renderRoadmap()">${lbl}</button>`).join('')}
+      </div>
+      <div>
+        ${rows.map(r => {
+          const badgeCls = r.state === 'ac' ? 'badge-ac' : r.state === 'wip' ? 'badge-wip' : 'badge-todo';
+          const clickAttr = r.slug ? `onclick="openProblem('${r.slug}')"` : '';
+          const star = r.slug && st.mastered[r.slug] ? ' ⭐' : '';
+          return `
+            <div class="road-item state-${r.state} ${r.slug ? 'clickable' : ''}" ${clickAttr}>
+              <div class="road-left">
+                <div class="road-num">${String(r.order).padStart(2,'0')}</div>
+                <div class="road-info">
+                  <div class="road-name">${escapeHtml(r.ykl)} · ${escapeHtml(r.title)}${star}</div>
+                  <div class="road-sub">UVa ${escapeHtml(r.uva)} ｜ ${escapeHtml(r.note)}</div>
+                </div>
+              </div>
+              <span class="badge ${badgeCls}">${escapeHtml(r.status_text)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
 
   document.getElementById('app').innerHTML = `
     <div class="filter-row">
-      ${filters.map(([k, lbl]) => `<button class="chip ${roadFilter === k ? 'active' : ''}" onclick="roadFilter='${k}';renderRoadmap()">${lbl}</button>`).join('')}
+      ${subs.map(([k, lbl]) => `<button class="chip ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join('')}
     </div>
-    <div>
-      ${rows.map(r => {
-        const badgeCls = r.state === 'ac' ? 'badge-ac' : r.state === 'wip' ? 'badge-wip' : 'badge-todo';
-        const clickAttr = r.slug ? `onclick="openProblem('${r.slug}')"` : '';
-        const star = r.slug && st.mastered[r.slug] ? ' ⭐' : '';
-        return `
-          <div class="road-item state-${r.state} ${r.slug ? 'clickable' : ''}" ${clickAttr}>
-            <div class="road-left">
-              <div class="road-num">${String(r.order).padStart(2,'0')}</div>
-              <div class="road-info">
-                <div class="road-name">${escapeHtml(r.ykl)} · ${escapeHtml(r.title)}${star}</div>
-                <div class="road-sub">UVa ${escapeHtml(r.uva)} ｜ ${escapeHtml(r.note)}</div>
-              </div>
-            </div>
-            <span class="badge ${badgeCls}">${escapeHtml(r.status_text)}</span>
-          </div>
-        `;
-      }).join('')}
-    </div>
+    ${body}
   `;
 }
 
@@ -2003,12 +2291,20 @@ function botSubmit(e) {
     ]);
     return;
   }
+  if (ql.includes('日程') || ql.includes('計畫') || ql.includes('安排') || ql.includes('課表') || ql.includes('衝刺')) {
+    addBotMsg('🗓️ Ahbi 幫你把 <strong>11/30 ～ 12/08 的 9 天衝刺日程表</strong>整理成超好滑的卡片囉！點進去還能一鍵打卡加 XP 🐾', [
+      { label: '🗓️ 打開 9 天衝刺日程', fn: () => { roadSub = 'plan'; switchTab('roadmap'); } }
+    ]);
+    return;
+  }
   if (ql.includes('進度') || ql.includes('倒數') || ql.includes('剩幾天')) {
     const st = loadStudy();
+    const pct = Math.round((DATA.ac_count / DATA.total_count) * 100);
     const exam = new Date(DATA.exam_date + 'T18:00:00+08:00');
     const days = Math.max(0, Math.ceil((exam - new Date()) / 86400000));
-    addBotMsg(`📊 汪！目前已 AC <strong>${DATA.ac_count}/${DATA.total_count} 題</strong>、已熟記 <strong>${Object.keys(st.mastered).length} 題</strong>，距 12/8 還有 <strong>${days} 天</strong>！🐾`, [
-      { label: '📋 查看 49 題進度', fn: () => switchTab('roadmap') }
+    addBotMsg(`📊 汪！目前已 AC <strong>${DATA.ac_count}/${DATA.total_count} 題（${pct}%）</strong>、已熟記 <strong>${Object.keys(st.mastered).length} 題</strong>，距 12/8 還有 <strong>${days} 天</strong>！🐾`, [
+      { label: '🗓️ 看 9 天衝刺日程', fn: () => { roadSub = 'plan'; switchTab('roadmap'); } },
+      { label: '📋 查看 49 題進度', fn: () => { roadSub = 'list'; switchTab('roadmap'); } }
     ]);
     return;
   }
