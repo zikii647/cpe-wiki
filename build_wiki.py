@@ -1131,6 +1131,82 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .mascot-fab:active { transform: scale(0.9); }
   .mascot-fab .bot-eyes { transform-origin: 60px 55px; animation: botBlink 4.2s infinite; }
 
+  /* ===== 頂部跑道上的小雪納瑞（類似 Colab 小動物） ===== */
+  .pet-lane { position: relative; max-width: 820px; margin: -3px auto 4px; height: 44px; }
+  .pet-lane::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 3px;
+    border-bottom: 2px dashed var(--border); opacity: .9; pointer-events: none;
+  }
+  #pet { position: absolute; left: 0; bottom: 2px; width: 72px; height: 44px; cursor: pointer; z-index: 2; will-change: transform; }
+  .pet-flip { position: absolute; inset: 0; }
+  .pet-bob { position: absolute; inset: 0; }
+  .pet-body { position: absolute; left: 0; top: 0; width: 72px; height: 44px; transform-origin: 30% 90%; transition: transform .25s ease; overflow: visible; }
+  .pet-head {
+    position: absolute; left: 35px; top: -1px; width: 37px; height: 37px; border-radius: 50%;
+    background: #fff8ec url('ahbi.jpg') 50% 36% / 120% no-repeat;
+    border: 2px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    transform-origin: 50% 90%; transition: transform .25s ease;
+  }
+  .pet-bell { position: absolute; left: 49px; top: 33px; width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; border: 1px solid #64748b; }
+  .pet-zzz {
+    position: absolute; left: 52px; top: -12px; font-size: 11px; font-weight: 900; color: var(--accent);
+    opacity: 0; pointer-events: none; white-space: nowrap;
+  }
+  .leg { transform-box: fill-box; transform-origin: 50% 0%; }
+  .tail { transform-box: fill-box; transform-origin: 90% 90%; animation: petTail .6s ease-in-out infinite alternate; }
+
+  #pet.run .pet-bob { animation: petBob .46s ease-in-out infinite; }
+  #pet.run .leg { animation: petLeg .46s ease-in-out infinite; }
+  #pet.run .leg.b { animation-delay: -.23s; }
+  #pet.run .tail { animation-duration: .3s; }
+  #pet.run .pet-head { animation: petHead .46s ease-in-out infinite; }
+
+  #pet.sit .leg.far { opacity: 0; }
+  #pet.sit .pet-body { transform: rotate(-16deg) translateY(2px); }
+  #pet.sit .pet-head { transform: translateY(2px); }
+  #pet.sit .tail { animation-duration: .28s; }
+
+  #pet.sleep .leg { opacity: 0; }
+  #pet.sleep .tail { animation: none; }
+  #pet.sleep .pet-body { transform: scaleY(.72) translateY(8px); animation: petBreath 2.6s ease-in-out infinite; }
+  #pet.sleep .pet-head { transform: rotate(26deg) translate(-3px, 9px); }
+  #pet.sleep .pet-bell { display: none; }
+  #pet.sleep .pet-zzz { animation: petZzz 2.2s ease-in-out infinite; }
+
+  #pet.jump .pet-bob { animation: petJump .9s ease-out; }
+  #pet.jump .tail { animation-duration: .12s; }
+  #pet.jump .leg { animation: petLeg .22s ease-in-out infinite; }
+
+  .pet-bubble {
+    position: absolute; top: 40px; left: 0; z-index: 6; max-width: 210px;
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--accent);
+    border-radius: 13px; padding: 5px 11px; font-size: 12px; font-weight: 800; line-height: 1.4;
+    box-shadow: var(--shadow); opacity: 0; transform: translateY(-4px) scale(.96);
+    transition: opacity .2s ease, transform .2s ease; pointer-events: none; white-space: nowrap;
+  }
+  .pet-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  @keyframes petBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  @keyframes petHead { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-1px) rotate(4deg); } }
+  @keyframes petLeg { 0%, 100% { transform: rotate(32deg); } 50% { transform: rotate(-32deg); } }
+  @keyframes petTail { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+  @keyframes petBreath { 0%, 100% { transform: scaleY(.72) translateY(8px); } 50% { transform: scaleY(.76) translateY(7px); } }
+  @keyframes petZzz {
+    0% { opacity: 0; transform: translate(0, 6px) scale(.7); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(8px, -8px) scale(1.15); }
+  }
+  @keyframes petJump {
+    0%, 100% { transform: translateY(0); }
+    22% { transform: translateY(-20px) rotate(-6deg); }
+    45% { transform: translateY(0); }
+    68% { transform: translateY(-14px) rotate(5deg); }
+    88% { transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #pet .pet-bob, #pet .leg, #pet .tail, #pet .pet-head, #pet .pet-body { animation: none !important; }
+  }
+
   .bot-panel {
     position: fixed; right: 12px; bottom: calc(146px + env(safe-area-inset-bottom));
     width: min(355px, calc(100vw - 24px)); max-height: 68vh;
@@ -1197,6 +1273,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <div class="toast" id="toast"></div>
 
 <header class="topbar">
+  <div class="pet-lane" id="petLane" aria-hidden="true">
+    <div id="pet" class="run" title="汪！點我說話">
+      <div class="pet-flip" id="petFlip">
+        <div class="pet-bob">
+          <svg class="pet-body" viewBox="0 0 72 44" aria-hidden="true">
+            <path class="tail" d="M12 25 Q3 21 4 11" fill="none" stroke="#4a5262" stroke-width="4.5" stroke-linecap="round"/>
+            <g class="leg far b"><rect x="16" y="31" width="5.5" height="12" rx="2.7" fill="#2f3541"/></g>
+            <g class="leg far a"><rect x="36" y="31" width="5.5" height="12" rx="2.7" fill="#2f3541"/></g>
+            <ellipse cx="29" cy="27" rx="20" ry="10" fill="#4a5262"/>
+            <ellipse cx="29" cy="31" rx="15" ry="5.5" fill="#8b95a7" opacity=".55"/>
+            <g class="leg a"><rect x="9" y="31" width="5.5" height="12" rx="2.7" fill="#4a5262"/><circle cx="11.7" cy="42" r="3.2" fill="#9aa4b5"/></g>
+            <g class="leg b"><rect x="30" y="31" width="5.5" height="12" rx="2.7" fill="#4a5262"/><circle cx="32.7" cy="42" r="3.2" fill="#9aa4b5"/></g>
+          </svg>
+          <div class="pet-head"></div>
+          <div class="pet-bell"></div>
+          <div class="pet-zzz">Z z z</div>
+        </div>
+      </div>
+    </div>
+    <div class="pet-bubble" id="petBubble"></div>
+  </div>
   <div class="top-row">
     <div class="brand" onclick="switchTab('problems')" title="回到首頁">
       <div class="brand-logo" style="overflow:hidden;background:#fff8ec;">
@@ -1339,6 +1436,7 @@ function recordReview(slug) {
   st.xp += gain;
   saveStudy(st);
   fireConfetti();
+  if (window.petCelebrate) window.petCelebrate();
   showToast(st.todayCount === 3 ? '🎉 今日 3 題小狗掌達成！Ahbi 超開心 🐶✨' : `⭐ 複習打卡成功！+${gain} XP（Ahbi 搖尾巴中 🐾）`);
   return st;
 }
@@ -1938,6 +2036,7 @@ function togglePlanDay(dayId) {
   if (next) {
     st.xp += 15;
     fireConfetti();
+    if (window.petCelebrate) window.petCelebrate();
     showToast('🎉 日程打卡完成！+15 XP（Ahbi 幫你拍手 🐾）');
   } else {
     showToast('已取消該日打卡');
@@ -2283,6 +2382,123 @@ function botSubmit(e) {
     addBotMsg(`汪？Ahbi 找不到跟「${escapeHtml(q)}」完全符合的內容耶 🐶 可以試著輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或打 <code>風格</code>、<code>進度</code>！`);
   }
 }
+
+// ===== 🐶 頂部跑道小雪納瑞：跑步 / 坐下搖尾巴 / 慶祝跳躍 / 睡覺 / 點擊汪汪 =====
+(function initPet() {
+  const lane = document.getElementById('petLane');
+  const pet = document.getElementById('pet');
+  const flip = document.getElementById('petFlip');
+  const bubble = document.getElementById('petBubble');
+  if (!lane || !pet) return;
+
+  const W = 72, SPEED = 44, SLEEP_AFTER = 45000;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const IDLE_MSGS = ['汪！今天也加油 🐾', '先翻一張 10 秒閃卡吧 🃏', 'CPE 穩拿 2 題！💪', '記得喝口水 💧', 'Ahbi 在這陪你 🐶💙', '寫不出來就先拆題 3 問喔 🧠'];
+  const BARK_MSGS = ['汪汪！', '汪！🐾', '汪汪汪～ 加油！', '汪嗚～ 摸摸我 💕'];
+
+  let x = Math.max(0, lane.clientWidth * 0.3), dir = 1;
+  let state = reduce ? 'sit' : 'run';
+  let until = performance.now() + 5000;
+  let last = performance.now();
+  let lastActive = Date.now();
+  let bubbleTimer = null;
+  let bubbleW = 120;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function setState(s, ms) {
+    state = s;
+    until = performance.now() + (ms || 0);
+    pet.classList.remove('run', 'sit', 'sleep', 'jump');
+    pet.classList.add(s);
+  }
+
+  function say(text, ms) {
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    bubbleW = bubble.offsetWidth || 120;
+    placeBubble();
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms || 2600);
+  }
+
+  function placeBubble() {
+    const laneW = lane.clientWidth;
+    const left = Math.min(Math.max(0, x + W / 2 - bubbleW / 2), Math.max(0, laneW - bubbleW));
+    bubble.style.left = left + 'px';
+  }
+
+  function render() {
+    pet.style.transform = `translateX(${x}px)`;
+    flip.style.transform = `scaleX(${dir})`;
+    if (bubble.classList.contains('show')) placeBubble();
+  }
+
+  function wake(silent) {
+    lastActive = Date.now();
+    if (state === 'sleep') {
+      setState('sit', 1200);
+      if (!silent) say('汪！醒來囉 🐶', 1800);
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const laneW = lane.clientWidth;
+    const maxX = Math.max(0, laneW - W);
+
+    if (state !== 'sleep' && Date.now() - lastActive > SLEEP_AFTER) {
+      setState('sleep', 0);
+      say('Zzz… 小睡一下 💤', 2000);
+    }
+
+    if (state === 'run' && !reduce) {
+      x += dir * SPEED * dt;
+      if (x <= 0) { x = 0; dir = 1; }
+      if (x >= maxX) { x = maxX; dir = -1; }
+      if (now >= until) {
+        setState('sit', rand(2200, 4200));
+        if (Math.random() < 0.45) say(pick(IDLE_MSGS), 2400);
+      }
+    } else if (state === 'sit') {
+      if (now >= until && !reduce) {
+        if (Math.random() < 0.5) dir = -dir;
+        setState('run', rand(4500, 9000));
+      }
+    } else if (state === 'jump') {
+      if (now >= until) setState('sit', 1500);
+    }
+    if (x > maxX) x = maxX;
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  window.petCelebrate = function () {
+    lastActive = Date.now();
+    setState('jump', 900);
+    say(pick(['🎉 太棒了！汪汪！', '✨ 打卡成功！Ahbi 開心轉圈！', '🐾 又進步一點點！']), 2400);
+  };
+
+  pet.addEventListener('click', () => {
+    lastActive = Date.now();
+    setState('jump', 700);
+    say(pick(BARK_MSGS), 1800);
+    const panel = document.getElementById('botPanel');
+    if (panel && !panel.classList.contains('open')) toggleBot();
+  });
+
+  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(ev =>
+    window.addEventListener(ev, () => wake(false), { passive: true })
+  );
+  window.addEventListener('resize', render);
+
+  setState(state, 5000);
+  render();
+  requestAnimationFrame(tick);
+  setTimeout(() => say('汪！我是 Ahbi，一起衝 CPE 🐶', 2600), 900);
+})();
 
 function handleHash() {
   const h = location.hash.replace(/^#/, '');
