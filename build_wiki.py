@@ -344,6 +344,33 @@ def extract_pitfalls(index_path: Path) -> list[dict]:
     return pitfalls
 
 
+def parse_syntax_glossary(path: Path) -> list[dict]:
+    """將 syntax-glossary.md 解析成可搜尋的分類白話語法卡片。"""
+    groups: list[dict] = []
+    if not path.exists():
+        return groups
+    cur_group: dict | None = None
+    cur_item: dict | None = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if s.startswith("## "):
+            if cur_item and cur_group:
+                cur_group["items"].append(cur_item)
+                cur_item = None
+            cur_group = {"group": render_inline(s[3:].strip()), "items": []}
+            groups.append(cur_group)
+        elif s.startswith("### ") and cur_group is not None:
+            if cur_item:
+                cur_group["items"].append(cur_item)
+            raw_title = s[4:].strip()
+            cur_item = {"title_raw": raw_title, "title": render_inline(raw_title), "bullets": []}
+        elif cur_item is not None and re.match(r"^[-*]\s+", s):
+            cur_item["bullets"].append(render_inline(re.sub(r"^[-*]\s+", "", s)))
+    if cur_item and cur_group:
+        cur_group["items"].append(cur_item)
+    return groups
+
+
 def parse_log_timeline(log_path: Path) -> list[dict]:
     """將 log.md 解析為精確到時分的時間軸卡片陣列。"""
     entries: list[dict] = []
@@ -440,14 +467,17 @@ def collect_data() -> dict:
             )
 
     roadmap = parse_progress_table(BASE_DIR / "00_進度追蹤.md")
-    state_by_ykl: dict[str, tuple[str, str]] = {}
+    state_by_ykl: dict[str, tuple[str, str, bool]] = {}
     for row in roadmap:
         row["slug"] = prob_by_ykl.get(row["ykl"], "")
-        state_by_ykl[row["ykl"]] = (row["state"], row["status_text"])
+        is_skip = ("戰略" in row["note"]) or ("跳過" in row["note"])
+        row["is_skip"] = is_skip
+        state_by_ykl[row["ykl"]] = (row["state"], row["status_text"], is_skip)
 
     for p in problems:
-        st, _ = state_by_ykl.get(p["ykl"], ("todo", "⬜ 待練"))
+        st, _, is_skip = state_by_ykl.get(p["ykl"], ("todo", "⬜ 待練", False))
         p["state"] = st
+        p["is_core"] = (p["difficulty"] == 1) and (not is_skip)
         p["status_text"] = "✅ AC" if st == "ac" else ("🔄 進行中" if st == "wip" else "📖 待練預習")
 
     cheat_path = BASE_DIR / "00_極簡起手式與速查表.md"
@@ -455,6 +485,8 @@ def collect_data() -> dict:
 
     exam_path = WIKI_DIR / "exam-guide.md"
     exam_html = md_to_html(exam_path.read_text(encoding="utf-8"), hide_first_h1=True) if exam_path.exists() else ""
+
+    syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")
 
     log_path = WIKI_DIR / "log.md"
     log_html = md_to_html(log_path.read_text(encoding="utf-8"), hide_first_h1=True) if log_path.exists() else ""
@@ -474,6 +506,7 @@ def collect_data() -> dict:
         "roadmap": roadmap,
         "cheat_html": cheat_html,
         "exam_html": exam_html,
+        "syntax_groups": syntax_groups,
         "log_html": log_html,
         "log_timeline": log_timeline,
         "pitfalls": pitfalls,
@@ -1229,9 +1262,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 const DATA = JSON.parse(document.getElementById('wiki-data').textContent);
 let currentTab = 'problems';
 let searchQuery = '';
+let syntaxQuery = '';
 let probFilter = 'all';
 let roadFilter = 'all';
 let cheatSub = 'exam';
+let conceptSub = 'syntax';
 let flashMode = 'all';
 let flashIdx = 0;
 let flashFlipped = false;
@@ -1424,16 +1459,19 @@ function renderProblems() {
   const st = loadStudy();
   const q = searchQuery.trim().toLowerCase();
   const acCnt = DATA.problems.filter(p => p.state === 'ac').length;
+  const coreCnt = DATA.problems.filter(p => p.is_core).length;
   const masteredCnt = Object.keys(st.mastered).length;
   const todoCnt = DATA.problems.filter(p => p.state !== 'ac').length;
   const filters = [
     ['all', `全部 (${DATA.problems.length})`],
+    ['core', `🔥 保底必刷 (${coreCnt})`],
     ['ac', `✅ 已AC (${acCnt})`],
     ['mastered', `⭐ 已熟記 (${masteredCnt})`],
     ['todo', `📖 待練 (${todoCnt})`],
   ];
 
   const list = DATA.problems.filter(p => {
+    if (probFilter === 'core' && !p.is_core) return false;
     if (probFilter === 'ac' && p.state !== 'ac') return false;
     if (probFilter === 'todo' && p.state === 'ac') return false;
     if (probFilter === 'mastered' && !st.mastered[p.slug]) return false;
@@ -1482,6 +1520,10 @@ function onSearch(val) {
 // ===== 🃏 翻牌快刷閃卡模式 =====
 function getFlashDeck() {
   const st = loadStudy();
+  if (flashMode === 'core') {
+    const core = DATA.problems.filter(p => p.is_core);
+    return core.length ? core : DATA.problems;
+  }
   if (flashMode === 'ac') {
     const ac = DATA.problems.filter(p => p.state === 'ac');
     return ac.length ? ac : DATA.problems;
@@ -1501,6 +1543,7 @@ function renderFlash() {
   const mCnt = st.mastered[p.slug] || 0;
   const modes = [
     ['all', '全部 49 題'],
+    ['core', '🔥 保底必刷'],
     ['ac', '✅ 只刷已AC'],
     ['unmastered', '⭐ 還沒熟記'],
   ];
@@ -1624,42 +1667,88 @@ function checkinProblem(slug) {
 }
 
 function renderConcepts() {
-  const drawers = `
-    <div style="margin-bottom:6px;font-size:15px;font-weight:900;">🗂️ 考場四大抽屜速配（看到題目 ➔ 秒選工具！）</div>
-    <div class="drawer-grid">
-      <div class="drawer-box">
-        <div class="drawer-head">抽屜 A｜直接算公式</div>
-        <div class="drawer-desc">看到相差、位移、換可樂、和差、幾何 ➔ 先在紙上推 1 行算式（防 <code>long long</code> / 整數除法）。</div>
+  const subs = [
+    ['syntax', '📖 白話語法字典'],
+    ['drawers', '🗂️ 抽屜與概念卡'],
+  ];
+
+  let body = '';
+  if (conceptSub === 'syntax') {
+    const sq = syntaxQuery.trim().toLowerCase();
+    const sections = (DATA.syntax_groups || []).map(g => {
+      const items = g.items.filter(it => {
+        if (!sq) return true;
+        return (it.title_raw + ' ' + it.bullets.join(' ')).toLowerCase().includes(sq);
+      });
+      if (!items.length) return '';
+      return `
+        <div style="margin:14px 0 8px;font-size:15px;font-weight:900;">${g.group}</div>
+        <div class="card-list">
+          ${items.map(it => `
+            <div class="card" style="cursor:default;">
+              <div class="card-title" style="font-size:15px;color:var(--accent);margin-top:0;">${it.title}</div>
+              <ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;">
+                ${it.bullets.map(b => `<li style="margin:4px 0;">${b}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+
+    body = `
+      <input class="search-box" type="search" placeholder="🔍 查白話語法（如 getline、size、find、continue、long long）..." value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
+      ${sections || '<div class="empty">找不到符合的語法，之後遇到新語法可以請 AI 幫你補進來 🐶</div>'}
+    `;
+  } else {
+    const drawers = `
+      <div style="margin-bottom:6px;font-size:15px;font-weight:900;">🗂️ 考場四大抽屜速配（看到題目 ➔ 秒選工具！）</div>
+      <div class="drawer-grid">
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 A｜直接算公式</div>
+          <div class="drawer-desc">看到相差、位移、換可樂、和差、幾何 ➔ 先在紙上推 1 行算式（防 <code>long long</code> / 整數除法）。</div>
+        </div>
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 B｜迴圈算 / 拆位數</div>
+          <div class="drawer-desc">看到奇數和、平方數、3n+1、進位、二進位、GCD ➔ 用 <code>for/while</code> 配 <code>%</code> 與 <code>/</code> 慢慢拆。</div>
+        </div>
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 C｜小抄表 / 記帳本</div>
+          <div class="drawer-desc">看到星期幾、鍵盤解碼、字母或國家統計 ➔ 建陣列查表、<code>cnt[26]</code> 或 <code>map</code> 計數。</div>
+        </div>
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 D｜放進 vector 排隊</div>
+          <div class="drawer-desc">看到中位數、特殊排隊規則、相鄰差值 ➔ 裝進 <code>vector</code> 再用 <code>sort</code> 排好！</div>
+        </div>
       </div>
-      <div class="drawer-box">
-        <div class="drawer-head">抽屜 B｜迴圈算 / 拆位數</div>
-        <div class="drawer-desc">看到奇數和、平方數、3n+1、進位、二進位、GCD ➔ 用 <code>for/while</code> 配 <code>%</code> 與 <code>/</code> 慢慢拆。</div>
+      <div style="margin:12px 0 8px;font-size:15px;font-weight:900;">🧱 8 張跨題 C++ 語法概念卡</div>
+    `;
+    const cards = DATA.concepts.map(c => `
+      <div class="card" onclick="openConcept('${c.slug}')">
+        <div class="card-top">
+          <span class="card-id">🧱 概念積木</span>
+          <span class="tag">${c.related_problems.length} 題關聯</span>
+        </div>
+        <div class="card-title">${escapeHtml(c.title)}</div>
+        <div class="tag-row">${c.tags.slice(0, 4).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
       </div>
-      <div class="drawer-box">
-        <div class="drawer-head">抽屜 C｜小抄表 / 記帳本</div>
-        <div class="drawer-desc">看到星期幾、鍵盤解碼、字母或國家統計 ➔ 建陣列查表、<code>cnt[26]</code> 或 <code>map</code> 計數。</div>
-      </div>
-      <div class="drawer-box">
-        <div class="drawer-head">抽屜 D｜放進 vector 排隊</div>
-        <div class="drawer-desc">看到中位數、特殊排隊規則、相鄰差值 ➔ 裝進 <code>vector</code> 再用 <code>sort</code> 排好！</div>
-      </div>
-    </div>
-    <div style="margin:12px 0 8px;font-size:15px;font-weight:900;">🧱 8 張跨題 C++ 語法概念卡</div>
-  `;
-  const cards = DATA.concepts.map(c => `
-    <div class="card" onclick="openConcept('${c.slug}')">
-      <div class="card-top">
-        <span class="card-id">🧱 概念積木</span>
-        <span class="tag">${c.related_problems.length} 題關聯</span>
-      </div>
-      <div class="card-title">${escapeHtml(c.title)}</div>
-      <div class="tag-row">${c.tags.slice(0, 4).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>
-    </div>
-  `).join('');
+    `).join('');
+    body = `${drawers}<div class="card-list">${cards || '<div class="empty">尚無概念卡</div>'}</div>`;
+  }
+
   document.getElementById('app').innerHTML = `
-    ${drawers}
-    <div class="card-list">${cards || '<div class="empty">尚無概念卡</div>'}</div>
+    <div class="filter-row">
+      ${subs.map(([k, lbl]) => `<button class="chip ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join('')}
+    </div>
+    ${body}
   `;
+}
+
+function onSyntaxSearch(val) {
+  syntaxQuery = val;
+  renderConcepts();
+  const box = document.querySelector('.search-box');
+  if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
 }
 
 function openConcept(slug) {

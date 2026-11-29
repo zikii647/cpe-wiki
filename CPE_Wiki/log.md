@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-11-29 20:04] 新增「📖 C++ 白話語法字典」＋「🔥 保底必刷」一鍵篩選
+- **白話語法專區**：建立 [syntax-glossary.md](syntax-glossary.md)，用生活譬喻系統整理 `continue`/`break`、字串智慧鉛筆盒（`.size()`、`getline`、`.find()`）、`vector`/`sort`/`reverse`、運算符號與型別口訣。
+- **網站優化**：於「🧱 積木」新增 `📖 白話語法字典`（含即時搜尋）與 `🧱 解題抽屜與概念` 子切換；於「📚 題庫」與「🃏 閃卡」新增 **`🔥 保底必刷`** 一鍵篩選（自動過濾掉戰略放棄題，考前衝刺更聚焦！）。
+
 ## [2026-11-29 20:00] 補強 C++ Reference 考場速查地圖 ＋ 字串 3 工具白話翻譯
 - **考場手冊攻略**：於 [exam-guide.md](exam-guide.md) 新增「C++ Reference 5 秒速查地圖」（直接看底端 Example、最值得查的 6 個頁面）。
 - **概念卡升級**：於 [string-and-char.md](concepts/string-and-char.md) 補上 `.size()`、`getline(cin, s)`、`.find(c)` 的智慧鉛筆盒白話解釋。
