@@ -1156,9 +1156,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   #pet.run .pet-sprite { animation: petRun .5s steps(1) infinite; }
   #pet.run .pet-bob { animation: petBob .25s ease-in-out infinite; }
   /* 坐下：定格在第 3 格，微微縮短身體並左右搖擺 */
-  #pet.sit .pet-sprite { background-position: 66.667% 0; animation: petWag 1.1s ease-in-out infinite alternate; transform-origin: 20% 100%; }
-  /* 睡覺：定格在第 2 格（四腳收攏），壓扁趴下 */
-  #pet.sleep .pet-sprite { background-position: 33.333% 0; transform: scale(1.04, .74); animation: petBreath 2.6s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)) brightness(.92); }
+  #pet.sit .pet-sprite { background: url('ahbi_sit.png') 50% 100% / contain no-repeat; animation: petWag 1.1s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  /* 睡覺：專屬趴睡插畫（下巴靠前腳、閉眼），輕微呼吸起伏 */
+  #pet.sleep .pet-sprite { background: url('ahbi_sleep.png') 50% 100% / contain no-repeat; transform: scale(1.25); animation: petBreath 2.6s ease-in-out infinite; }
   #pet.sleep .pet-zzz { animation: petZzz 2.2s ease-in-out infinite; }
   /* 慶祝：快速跑步動畫 + 連跳兩下 */
   #pet.jump .pet-sprite { animation: petRun .24s steps(1) infinite; }
@@ -1181,7 +1181,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   @keyframes petBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
   @keyframes petWag { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-1px); } }
-  @keyframes petBreath { 0%, 100% { transform: scale(1.04, .74); } 50% { transform: scale(1.04, .78); } }
+  @keyframes petBreath { 0%, 100% { transform: scale(1.25, 1.25); } 50% { transform: scale(1.25, 1.31); } }
   @keyframes petZzz {
     0% { opacity: 0; transform: translate(0, 6px) scale(.7); }
     30% { opacity: 1; }
