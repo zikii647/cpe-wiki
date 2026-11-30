@@ -1,6 +1,6 @@
 ---
 title: CPE 49 題 LLM Wiki 總目錄
-updated: 2026-11-27
+updated: 2026-11-30
 exam_date: 2026-12-08
 goal: CPE 穩拿 2 題以上
 ---
@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（20 / 49）
+## 一、已收錄題目（23 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -36,6 +36,9 @@ goal: CPE 穩拿 2 題以上
 | 18 | YKL17 / UVa 948 | Fibonaccimal Base | [費氏數列建表 ＋ 貪心找零](concepts/number-theory-and-base.md) | 基底從 `1, 2` 開始、先印原數再扣、用 `started` 去前導零 | [查看筆記](problems/18-YKL17-UVA948.md) |
 | 19 | YKL18 / UVa 10038 | Jolly Jumpers | [`vector` ＋ `push_back` ＋ `sort`](concepts/sorting-and-median.md) | `Not jolly` 的 `j` 小寫、`n==1` 為 `Jolly` | [查看筆記](problems/19-YKL18-UVA10038.md) |
 | 20 | YKL19 / UVa 11063 | B2-Sequence | [`set` 查重 ＋ 嚴格遞增](concepts/array-and-frequency.md) | 檢查 `b[0]>=1`、`j=i` 含自己加自己、每組後多空一行 | [查看筆記](problems/20-YKL19-UVA11063.md) |
+| 21 | YKL20 / UVa 10050 | Hartals | [陣列標記 ＋ 週期模擬](concepts/array-and-frequency.md) | 排除週五 `d%7==6`、週六 `d%7==0`，用 `bool` 陣列去重 | [查看筆記](problems/21-YKL20-UVA10050.md) |
+| 22 | YKL21 / UVa 10922 | 2 the 9s | [大數字串 ＋ 拆位數](concepts/string-and-char.md) | 1000 位用 `string`、`"9"` 的 9-degree 是 `1` | [查看筆記](problems/22-YKL21-UVA10922.md) |
+| 23 | YKL22 / UVa 10221 | Satellites | [數學公式（弧度與三角函數）](concepts/math-formula.md) | `a > 180` 折小角、`acos(-1.0)` 取精準 $\pi$、加 `.0` 防整數除法 | [查看筆記](problems/23-YKL22-UVA10221.md) |
 
 ---
 
