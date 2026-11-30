@@ -1220,6 +1220,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     width: 28px; height: 28px; border-radius: 9px; cursor: pointer; font-size: 15px; font-weight: 800;
   }
   .bot-body {
+    flex: 1; min-height: 0;
     padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
     background: var(--bg);
   }
@@ -1257,8 +1258,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border: none; background: var(--accent); color: #fff; border-radius: 11px;
     padding: 0 13px; font-size: 13px; font-weight: 800; cursor: pointer;
   }
-  /* ===== 🧠 智能 Ahbi ===== */
-  .bot-panel { width: min(400px, calc(100vw - 24px)); max-height: 74vh; }
+  /* ===== 🐶 Ahbi AI 陪讀 ===== */
+  .bot-panel { width: min(400px, calc(100vw - 24px)); max-height: 74vh; transition: width .2s ease, height .2s ease, max-height .2s ease, bottom .2s ease; }
+  .bot-panel.expanded {
+    right: 12px; bottom: 12px;
+    width: min(820px, calc(100vw - 24px));
+    height: calc(100dvh - 24px); max-height: calc(100dvh - 24px);
+    z-index: 80; border-radius: 20px;
+  }
+  .bot-panel.expanded .bot-msg { font-size: 14.5px; line-height: 1.65; }
+  .bot-panel.expanded .bot-msg pre { font-size: 13px; }
   textarea.bot-input { resize: none; font-family: inherit; line-height: 1.45; max-height: 140px; overflow-y: auto; }
   .bot-send.stop { background: var(--red, #e11d48); }
   .ai-settings { display: none; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12.5px; }
@@ -1357,12 +1366,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
     <div style="display:flex;gap:6px;">
-      <button class="bot-close" onclick="aiToggleSettings()" aria-label="智能 Ahbi 設定" title="智能 Ahbi 設定（API key）">⚙️</button>
+      <button class="bot-close" id="botExpandBtn" onclick="botToggleExpand()" aria-label="展開對話框" title="展開對話框">⤢</button>
+      <button class="bot-close" onclick="aiToggleSettings()" aria-label="Ahbi 設定" title="Ahbi 設定（API key）">⚙️</button>
       <button class="bot-close" onclick="toggleBot()" aria-label="關閉">✕</button>
     </div>
   </div>
   <div class="ai-settings" id="aiSettings">
-    <div class="ai-set-title">🧠 智能 Ahbi 設定</div>
+    <div class="ai-set-title">🐾 Ahbi API 設定</div>
     <label class="ai-set-label" for="aiKeyInput">Gemini API key</label>
     <div style="display:flex;gap:6px;">
       <input class="bot-input" id="aiKeyInput" type="password" autocomplete="off" placeholder="貼上 AIza... 開頭的 key">
@@ -2292,8 +2302,8 @@ function toggleBot() {
       `汪！我是你的雪納瑞陪讀管家 <strong>Ahbi</strong> 🐶✨<br>` +
       `目前等級 <strong>Lv.${lv.lv}（${st.xp} XP）</strong>，實戰進度 <strong>${DATA.ac_count}/${DATA.total_count} AC</strong>！<br>` +
       (aiGetKey()
-        ? `🧠 <strong>智能模式已開啟</strong>：直接問我題目、語法，或把程式碼貼進來讓我抓 bug！`
-        : `想翻 10 秒閃卡、換主題配色，或找任何題目都可以問我喔！<br>💡 按右上角 ⚙️ 填入 Gemini API key，我就會變成<strong>智能 Ahbi</strong>！`)
+        ? `🐶 <strong>Ahbi 陪讀模式已開啟</strong>：直接問我題目、語法，或把程式碼貼進來讓我抓 bug！`
+        : `想翻 10 秒閃卡、換主題配色，或找任何題目都可以問我喔！<br>💡 按右上角 ⚙️ 填入 Gemini API key，就能讓 <strong>Ahbi</strong> 直接陪你解題抓 bug！`)
     );
   }
 }
@@ -2345,7 +2355,7 @@ function botAction(act) {
     ]);
   } else if (act === 'bug') {
     if (!aiGetKey()) {
-      addBotMsg('🐛 抓 bug 需要<strong>智能 Ahbi</strong> 才能讀懂你的程式碼喔！先按 ⚙️ 填入免費的 Gemini API key 吧 🐾', [
+      addBotMsg('🐛 抓 bug 需要先在 ⚙️ 填入免費的 Gemini API key，讓 <strong>Ahbi</strong> 讀懂你的程式碼喔 🐾', [
         { label: '⚙️ 打開設定', fn: () => aiToggleSettings(true), keep: true }
       ]);
       return;
@@ -2451,7 +2461,7 @@ const AI_MODEL_STORE = 'ahbi_ai_model_v1';
 const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
 const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const AI_SYSTEM = [
-  '你是「Ahbi」，一隻黑銀色迷你雪納瑞（銀色眉毛、銀白鬍子、粉紅舌頭、銀色鈴鐺項圈），是使用者 zikii647（劉子齊）的 CPE 陪讀管家。',
+  '你是「Ahbi」，一隻黑銀色迷你雪納瑞（銀色眉毛、銀白鬍子、粉紅舌頭、銀色鈴鐺項圈），是使用者 zikii647（劉子齊）的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
   '使用者將在 2026/12/08（二）晚上參加台灣 CPE 大學程式能力檢定，使用「瘋狂程設 CodingFrenzy」系統、以 C++ 作答，目標至少 AC 2 題。',
   '回答規則：',
   '1. 一律使用繁體中文，語氣溫暖、簡潔、鼓勵，可偶爾加「汪」或 🐾，但不要廢話。',
@@ -2474,11 +2484,21 @@ function aiSaveHistory() {
   localStorage.setItem(AI_CHAT_STORE, JSON.stringify(aiHistory));
 }
 
+function botToggleExpand() {
+  const panel = document.getElementById('botPanel');
+  const btn = document.getElementById('botExpandBtn');
+  if (!panel || !btn) return;
+  const ex = panel.classList.toggle('expanded');
+  btn.textContent = ex ? '⤡' : '⤢';
+  btn.title = ex ? '縮小對話框' : '展開對話框';
+  btn.setAttribute('aria-label', btn.title);
+}
+
 function aiUpdateMood() {
   const mood = document.getElementById('botMood');
   const inp = document.getElementById('botInput');
   if (aiGetKey()) {
-    if (mood) mood.textContent = `🧠 智能模式 · ${aiGetModel()}`;
+    if (mood) mood.textContent = `🐶 Ahbi · ${aiGetModel()}`;
     if (inp) inp.placeholder = '問 Ahbi 任何題目、語法，或貼程式碼抓 bug（Shift+Enter 換行）';
   } else {
     if (mood) mood.textContent = '搖尾巴陪你衝 CPE 穩拿 2 題 ✨（離線模式）';
@@ -2508,7 +2528,7 @@ function aiSaveSettings() {
   document.getElementById('aiSettings').classList.remove('show');
   aiUpdateMood();
   addBotMsg(key
-    ? `🧠 汪！<strong>智能 Ahbi 上線</strong>（${escapeHtml(model)}）！直接問我，或按「🐛 幫我抓 bug」貼程式碼 🐾`
+    ? `🐶 汪！<strong>Ahbi</strong> 準備好了（${escapeHtml(model)}）！直接問我，或按「🐛 幫我抓 bug」貼程式碼 🐾`
     : '🐶 沒有填 key，Ahbi 維持離線導覽模式喔！');
 }
 function aiClearKey() {
@@ -2584,7 +2604,7 @@ function aiAddMsg(model) {
   const box = document.getElementById('botMessages');
   const div = document.createElement('div');
   div.className = 'bot-msg ai';
-  div.innerHTML = `<div class="ai-tag">🧠 智能 Ahbi · ${escapeHtml(model || aiGetModel())}</div><div class="ai-body"></div>`;
+  div.innerHTML = `<div class="ai-tag">🐶 Ahbi · ${escapeHtml(model || aiGetModel())}</div><div class="ai-body"></div>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
   return div.querySelector('.ai-body');
