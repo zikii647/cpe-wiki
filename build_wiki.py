@@ -1257,6 +1257,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     border: none; background: var(--accent); color: #fff; border-radius: 11px;
     padding: 0 13px; font-size: 13px; font-weight: 800; cursor: pointer;
   }
+  /* ===== 🧠 智能 Ahbi ===== */
+  .bot-panel { width: min(400px, calc(100vw - 24px)); max-height: 74vh; }
+  textarea.bot-input { resize: none; font-family: inherit; line-height: 1.45; max-height: 140px; overflow-y: auto; }
+  .bot-send.stop { background: var(--red, #e11d48); }
+  .ai-settings { display: none; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .ai-settings.show { display: block; }
+  .ai-set-title { font-weight: 900; font-size: 14px; margin-bottom: 6px; }
+  .ai-set-label { display: block; font-weight: 800; margin: 8px 0 4px; color: var(--muted, inherit); }
+  .ai-set-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ai-set-row .bot-send { padding: 6px 12px; }
+  .ai-set-note { margin-top: 10px; line-height: 1.6; opacity: .9; }
+  .ai-set-note a { color: var(--accent); font-weight: 800; }
+  .bot-msg.ai { max-width: 100%; }
+  .bot-msg.ai .ai-tag { font-size: 10.5px; font-weight: 900; color: var(--accent); margin-bottom: 3px; }
+  .bot-msg pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 9px 10px; overflow-x: auto; font-size: 12px; line-height: 1.5; margin: 6px 0; position: relative; }
+  .bot-msg pre code { background: none; color: inherit; padding: 0; white-space: pre; }
+  .bot-msg code { font-family: Consolas, 'Courier New', monospace; }
+  .bot-msg :not(pre) > code { background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+  .bot-msg.user { white-space: pre-wrap; word-break: break-word; }
+  .bot-msg h4 { margin: 8px 0 3px; font-size: 13.5px; font-weight: 900; }
+  .bot-msg ul, .bot-msg ol { margin: 4px 0; padding-left: 20px; }
+  .ai-copy { position: absolute; top: 5px; right: 6px; border: none; border-radius: 7px; padding: 2px 7px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,.15); color: #fff; cursor: pointer; }
+  .ai-cursor::after { content: '▍'; animation: aiBlink 1s steps(1) infinite; color: var(--accent); }
+  @keyframes aiBlink { 50% { opacity: 0; } }
+  .ai-err { color: var(--red, #e11d48); font-weight: 800; }
+  .ai-gap { display: block; height: 6px; }
+  :not(pre) > code { overflow-wrap: anywhere; word-break: break-word; }
+  body { overflow-x: clip; }
 </style>
 </head>
 <body>
@@ -1328,18 +1356,46 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="bot-mood" id="botMood">搖尾巴陪你衝 CPE 穩拿 2 題 ✨</div>
       </div>
     </div>
-    <button class="bot-close" onclick="toggleBot()" aria-label="關閉">✕</button>
+    <div style="display:flex;gap:6px;">
+      <button class="bot-close" onclick="aiToggleSettings()" aria-label="智能 Ahbi 設定" title="智能 Ahbi 設定（API key）">⚙️</button>
+      <button class="bot-close" onclick="toggleBot()" aria-label="關閉">✕</button>
+    </div>
+  </div>
+  <div class="ai-settings" id="aiSettings">
+    <div class="ai-set-title">🧠 智能 Ahbi 設定</div>
+    <label class="ai-set-label" for="aiKeyInput">Gemini API key</label>
+    <div style="display:flex;gap:6px;">
+      <input class="bot-input" id="aiKeyInput" type="password" autocomplete="off" placeholder="貼上 AIza... 開頭的 key">
+      <button class="bot-qbtn" type="button" onclick="aiToggleKeyVisible()" title="顯示/隱藏">👁️</button>
+    </div>
+    <label class="ai-set-label" for="aiModelSel">模型</label>
+    <select class="bot-input" id="aiModelSel">
+      <option value="gemini-4-hydrogen">gemini-4-hydrogen（推薦：聰明又快）</option>
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最快最省額度）</option>
+      <option value="gemini-4-argon">gemini-4-argon（推理更強，較慢）</option>
+    </select>
+    <div class="ai-set-row">
+      <button class="bot-send" type="button" onclick="aiSaveSettings()">💾 儲存</button>
+      <button class="bot-qbtn" type="button" onclick="aiClearKey()">🗑️ 刪除 key</button>
+      <button class="bot-qbtn" type="button" onclick="aiClearChat()">🧹 清除對話</button>
+    </div>
+    <div class="ai-set-note">
+      🔑 免費申請：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><br>
+      🔒 key 只存在<strong>這台裝置的瀏覽器</strong>（localStorage），只會傳給 Google，不會進 GitHub。共用電腦用完記得按「刪除 key」。<br>
+      🐶 沒填 key 時，Ahbi 會自動回到離線導覽模式。
+    </div>
   </div>
   <div class="bot-body" id="botMessages"></div>
   <div class="bot-quick">
     <button class="bot-qbtn" onclick="botAction('flash')">🃏 10秒閃卡</button>
     <button class="bot-qbtn" onclick="botAction('next')">🎯 下一題</button>
     <button class="bot-qbtn" onclick="botAction('tip')">💡 考場口訣</button>
+    <button class="bot-qbtn" onclick="botAction('bug')">🐛 幫我抓 bug</button>
     <button class="bot-qbtn" onclick="botAction('tour')">🧭 導覽</button>
   </div>
-  <form class="bot-input-row" onsubmit="botSubmit(event)">
-    <input class="bot-input" id="botInput" type="text" placeholder="問 Ahbi 題號或關鍵字（如 sort、10035）">
-    <button class="bot-send" type="submit">送出</button>
+  <form class="bot-input-row" id="botForm" onsubmit="botSubmit(event)">
+    <textarea class="bot-input" id="botInput" rows="1" placeholder="問 Ahbi 題號或關鍵字（如 sort、10035）"></textarea>
+    <button class="bot-send" id="botSendBtn" type="submit">送出</button>
   </form>
 </section>
 
@@ -2227,10 +2283,17 @@ function toggleBot() {
     botInitialized = true;
     const st = loadStudy();
     const lv = getAhbiLevel(st.xp);
+    aiUpdateMood();
+    if (aiHistory.length) {
+      aiRenderHistory();
+      return;
+    }
     addBotMsg(
       `汪！我是你的雪納瑞陪讀管家 <strong>Ahbi</strong> 🐶✨<br>` +
       `目前等級 <strong>Lv.${lv.lv}（${st.xp} XP）</strong>，實戰進度 <strong>${DATA.ac_count}/${DATA.total_count} AC</strong>！<br>` +
-      `想翻 10 秒閃卡、換主題配色，或找任何題目都可以問我喔！`
+      (aiGetKey()
+        ? `🧠 <strong>智能模式已開啟</strong>：直接問我題目、語法，或把程式碼貼進來讓我抓 bug！`
+        : `想翻 10 秒閃卡、換主題配色，或找任何題目都可以問我喔！<br>💡 按右上角 ⚙️ 填入 Gemini API key，我就會變成<strong>智能 Ahbi</strong>！`)
     );
   }
 }
@@ -2247,7 +2310,7 @@ function addBotMsg(htmlContent, links = [], isUser = false) {
       const b = document.createElement('button');
       b.className = 'bot-link-btn';
       b.textContent = item.label;
-      b.onclick = () => { item.fn(); toggleBot(); };
+      b.onclick = () => { item.fn(); if (!item.keep) toggleBot(); };
       row.appendChild(b);
     });
     div.appendChild(row);
@@ -2280,6 +2343,21 @@ function botAction(act) {
     addBotMsg(`💡 <strong>Ahbi 考場救命口訣：</strong><br>${tip}`, [
       { label: '⚡ 看完整速查/雷區', fn: () => switchTab('cheat') }
     ]);
+  } else if (act === 'bug') {
+    if (!aiGetKey()) {
+      addBotMsg('🐛 抓 bug 需要<strong>智能 Ahbi</strong> 才能讀懂你的程式碼喔！先按 ⚙️ 填入免費的 Gemini API key 吧 🐾', [
+        { label: '⚙️ 打開設定', fn: () => aiToggleSettings(true), keep: true }
+      ]);
+      return;
+    }
+    const inp = document.getElementById('botInput');
+    const m = location.hash.match(/^#problem\/(.+)$/);
+    const p = m ? DATA.problems.find(x => x.slug === decodeURIComponent(m[1])) : null;
+    inp.value = `幫我抓 bug${p ? `（${p.ykl} / UVa ${p.uva}）` : '（題號：）'}，我的程式碼：\n`;
+    aiAutoGrow();
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+    addBotMsg('🐛 把程式碼貼在輸入框（可以多行），有錯誤訊息或 WA 的測資也一起貼上，按「送出」或 Enter 就好！🐾');
   } else if (act === 'tour') {
     addBotMsg(
       `🧭 <strong>Ahbi 帶你玩轉隨身手帳：</strong><br>` +
@@ -2296,10 +2374,13 @@ function botAction(act) {
 
 function botSubmit(e) {
   e.preventDefault();
+  if (aiBusy) { aiStop(); return; }
   const inp = document.getElementById('botInput');
   const q = inp.value.trim();
   if (!q) return;
   inp.value = '';
+  aiAutoGrow();
+  if (aiGetKey()) { aiAsk(q); return; }
   addBotMsg(escapeHtml(q), [], true);
   const ql = q.toLowerCase();
 
@@ -2361,6 +2442,327 @@ function botSubmit(e) {
     addBotMsg(`🔍 Ahbi 幫你找到 <strong>${hitProbs.length} 題</strong>和 <strong>${hitConcepts.length} 張概念卡</strong>：`, links);
   } else {
     addBotMsg(`汪？Ahbi 找不到跟「${escapeHtml(q)}」完全符合的內容耶 🐶 可以試著輸入題號（例如 <code>10035</code>、<code>YKL04</code>）或打 <code>風格</code>、<code>進度</code>！`);
+  }
+}
+
+// ===== 🧠 智能 Ahbi（自備 Gemini API key，純前端呼叫）=====
+const AI_KEY_STORE = 'ahbi_ai_key_v1';
+const AI_MODEL_STORE = 'ahbi_ai_model_v1';
+const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
+const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const AI_SYSTEM = [
+  '你是「Ahbi」，一隻黑銀色迷你雪納瑞（銀色眉毛、銀白鬍子、粉紅舌頭、銀色鈴鐺項圈），是使用者 zikii647（劉子齊）的 CPE 陪讀管家。',
+  '使用者將在 2026/12/08（二）晚上參加台灣 CPE 大學程式能力檢定，使用「瘋狂程設 CodingFrenzy」系統、以 C++ 作答，目標至少 AC 2 題。',
+  '回答規則：',
+  '1. 一律使用繁體中文，語氣溫暖、簡潔、鼓勵，可偶爾加「汪」或 🐾，但不要廢話。',
+  '2. 優先根據使用者訊息中的【網站資料】回答；資料沒寫到的可用你的知識補充，但要註明「Wiki 裡沒寫到」。不確定就老實說，不要編造。',
+  '3. 講解題目時固定使用這個格式：「一、題目一句話（＋具體例子）」→「二、考場拆題 3 問：① 輸入框架 ② 屬於四大抽屜哪一類 ③ 陷阱」→「三、附詳細中文註解的完整 C++」。',
+  '4. C++ 風格：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl、程式以 10～20 行為主、避免三元運算子 / size_t / string::npos。程式碼中絕對不可以出現 open 這個字（瘋狂程設會擋），改用 first、flag 之類的名字。',
+  '5. 使用者貼程式碼請你抓 bug 時：先講結論（哪一行、為什麼錯、會造成 WA/TLE/CE 哪一種），再給修正後的程式，最後提醒一組可能出錯的測資。特別檢查他常踩的坑：& 打成 %、string 初始化多了空白、漏寫 <<、變數取名 open、計數器/陣列沒在每組測資裡歸零、int 溢位該用 long long、輸出格式（大小寫、空白、空行）。',
+  '6. 遇到新的 C++ 語法，用生活化的比喻解釋。',
+  '7. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀。'
+].join('\n');
+
+let aiHistory = (() => { try { return JSON.parse(localStorage.getItem(AI_CHAT_STORE) || '[]'); } catch (e) { return []; } })();
+let aiBusy = false;
+let aiCtrl = null;
+
+function aiGetKey() { return (localStorage.getItem(AI_KEY_STORE) || '').trim(); }
+function aiGetModel() { return localStorage.getItem(AI_MODEL_STORE) || 'gemini-4-hydrogen'; }
+function aiSaveHistory() {
+  aiHistory = aiHistory.slice(-40);
+  localStorage.setItem(AI_CHAT_STORE, JSON.stringify(aiHistory));
+}
+
+function aiUpdateMood() {
+  const mood = document.getElementById('botMood');
+  const inp = document.getElementById('botInput');
+  if (aiGetKey()) {
+    if (mood) mood.textContent = `🧠 智能模式 · ${aiGetModel()}`;
+    if (inp) inp.placeholder = '問 Ahbi 任何題目、語法，或貼程式碼抓 bug（Shift+Enter 換行）';
+  } else {
+    if (mood) mood.textContent = '搖尾巴陪你衝 CPE 穩拿 2 題 ✨（離線模式）';
+    if (inp) inp.placeholder = '問 Ahbi 題號或關鍵字（如 sort、10035）';
+  }
+}
+
+function aiToggleSettings(forceShow) {
+  const box = document.getElementById('aiSettings');
+  const show = forceShow === true ? true : !box.classList.contains('show');
+  box.classList.toggle('show', show);
+  if (show) {
+    document.getElementById('aiKeyInput').value = aiGetKey();
+    document.getElementById('aiModelSel').value = aiGetModel();
+  }
+}
+function aiToggleKeyVisible() {
+  const k = document.getElementById('aiKeyInput');
+  k.type = k.type === 'password' ? 'text' : 'password';
+}
+function aiSaveSettings() {
+  const key = document.getElementById('aiKeyInput').value.trim();
+  const model = document.getElementById('aiModelSel').value;
+  localStorage.setItem(AI_MODEL_STORE, model);
+  if (key) localStorage.setItem(AI_KEY_STORE, key);
+  else localStorage.removeItem(AI_KEY_STORE);
+  document.getElementById('aiSettings').classList.remove('show');
+  aiUpdateMood();
+  addBotMsg(key
+    ? `🧠 汪！<strong>智能 Ahbi 上線</strong>（${escapeHtml(model)}）！直接問我，或按「🐛 幫我抓 bug」貼程式碼 🐾`
+    : '🐶 沒有填 key，Ahbi 維持離線導覽模式喔！');
+}
+function aiClearKey() {
+  localStorage.removeItem(AI_KEY_STORE);
+  document.getElementById('aiKeyInput').value = '';
+  aiUpdateMood();
+  showToast('🗑️ 已從這台裝置刪除 API key');
+}
+function aiClearChat() {
+  aiHistory = [];
+  aiSaveHistory();
+  document.getElementById('botMessages').innerHTML = '';
+  showToast('🧹 對話紀錄已清除');
+}
+
+function aiAutoGrow() {
+  const t = document.getElementById('botInput');
+  if (!t) return;
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight, 140) + 'px';
+}
+(function initAiInput() {
+  const t = document.getElementById('botInput');
+  if (!t) return;
+  t.addEventListener('input', aiAutoGrow);
+  t.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      document.getElementById('botForm').requestSubmit();
+    }
+  });
+})();
+
+// --- 迷你 Markdown 渲染（先 escape 再轉換，安全） ---
+function aiInl(s) {
+  return escapeHtml(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+function aiMdText(seg) {
+  const lines = seg.split('\n');
+  let html = '', list = null;
+  const close = () => { if (list) { html += '</' + list + '>'; list = null; } };
+  lines.forEach(line => {
+    let m;
+    if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) { close(); html += '<h4>' + aiInl(m[1]) + '</h4>'; }
+    else if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += '<li>' + aiInl(m[1]) + '</li>'; }
+    else if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += '<li>' + aiInl(m[1]) + '</li>'; }
+    else if (line.trim() === '') { close(); if (html && !html.endsWith('<i class="ai-gap"></i>')) html += '<i class="ai-gap"></i>'; }
+    else { close(); html += aiInl(line) + '<br>'; }
+  });
+  close();
+  return html;
+}
+function aiMd(src) {
+  return src.split('```').map((seg, i) => {
+    if (i % 2 === 1) {
+      const code = seg.replace(/^[a-zA-Z+#]*\n/, '').replace(/\n$/, '');
+      return '<pre><button class="ai-copy" onclick="aiCopy(this)">複製</button><code>' + escapeHtml(code) + '</code></pre>';
+    }
+    return aiMdText(seg);
+  }).join('');
+}
+function aiCopy(btn) {
+  const code = btn.nextElementSibling.textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '已複製 ✓';
+    setTimeout(() => { btn.textContent = '複製'; }, 1500);
+  });
+}
+
+function aiAddMsg(model) {
+  const box = document.getElementById('botMessages');
+  const div = document.createElement('div');
+  div.className = 'bot-msg ai';
+  div.innerHTML = `<div class="ai-tag">🧠 智能 Ahbi · ${escapeHtml(model || aiGetModel())}</div><div class="ai-body"></div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div.querySelector('.ai-body');
+}
+function aiRenderHistory() {
+  aiHistory.forEach(h => {
+    if (h.r === 'u') addBotMsg(escapeHtml(h.t), [], true);
+    else aiAddMsg(h.m).innerHTML = aiMd(h.t);
+  });
+  addBotMsg('🐾 以上是我們上次的對話，可以接著問喔！（⚙️ 裡可以清除紀錄）');
+}
+
+// --- 從網站資料挑出相關內容（省 token） ---
+function aiHtmlToText(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html || '';
+  d.querySelectorAll('button').forEach(b => b.remove());
+  d.querySelectorAll('pre').forEach(p => { p.textContent = '\n```cpp\n' + p.textContent.trim() + '\n```\n'; });
+  d.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+  d.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,tr,blockquote,div').forEach(el => el.append('\n'));
+  return d.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+function aiHas(text, token) {
+  if (!token) return false;
+  const esc = String(token).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^0-9a-z])' + esc + '($|[^0-9a-z])').test(text);
+}
+function aiBuildContext(q) {
+  const ql = q.toLowerCase();
+  const probs = [], concepts = [];
+  const addP = p => { if (p && !probs.includes(p) && probs.length < 3) probs.push(p); };
+  const addC = c => { if (c && !concepts.includes(c) && concepts.length < 2) concepts.push(c); };
+  const hp = location.hash.match(/^#problem\/(.+)$/);
+  if (hp) addP(DATA.problems.find(x => x.slug === decodeURIComponent(hp[1])));
+  const hc = location.hash.match(/^#concept\/(.+)$/);
+  if (hc) addC(DATA.concepts.find(x => x.slug === decodeURIComponent(hc[1])));
+  DATA.problems.forEach(p => {
+    if (aiHas(ql, p.ykl) || aiHas(ql, p.uva) || aiHas(ql, '#' + p.order) || aiHas(ql, '#' + String(p.order).padStart(2, '0'))
+        || (p.title && ql.includes(p.title.toLowerCase()))) addP(p);
+  });
+  if (!probs.length) {
+    DATA.problems.forEach(p => { if ((p.tags || []).some(t => String(t).length >= 3 && ql.includes(String(t).toLowerCase()))) addP(p); });
+  }
+  DATA.concepts.forEach(c => {
+    if ((c.tags || []).some(t => String(t).length >= 2 && ql.includes(String(t).toLowerCase()))) addC(c);
+  });
+  probs.forEach(p => (p.concepts || []).forEach(s => addC(DATA.concepts.find(c => c.slug === s))));
+
+  const st = loadStudy();
+  const examDays = Math.max(0, Math.ceil((new Date(DATA.exam_date + 'T18:00:00+08:00') - new Date()) / 86400000));
+  let ctx = `【網站資料（CPE Wiki 節錄，更新於 ${DATA.updated_at}）】\n`;
+  ctx += `今天：${new Date().toLocaleDateString('zh-TW')}；距 CPE 還有 ${examDays} 天；進度 ${DATA.ac_count}/${DATA.total_count} AC；網站 XP ${st.xp}、熟記 ${Object.keys(st.mastered).length} 題。\n`;
+  ctx += `使用者目前正在看：${location.hash || '首頁'}\n\n`;
+  ctx += '■ 49 題清單（#順序 YKL / UVa 題名 [狀態]）：\n' +
+    DATA.problems.map(p => `#${String(p.order).padStart(2, '0')} ${p.ykl} / UVa ${p.uva} ${p.title} [${p.status}]`).join('\n') + '\n\n';
+  if (DATA.pitfalls && DATA.pitfalls.length) {
+    ctx += '■ 使用者的個人踩坑紀錄：\n' + DATA.pitfalls.map(x =>
+      `- ${x.problem}：${aiHtmlToText(x.mistake)} ➔ ${aiHtmlToText(x.tip)}`).join('\n') + '\n\n';
+  }
+  probs.forEach(p => {
+    ctx += `■ 題目筆記 #${String(p.order).padStart(2, '0')} ${p.ykl} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 7000) + '\n\n';
+  });
+  concepts.forEach(c => {
+    ctx += `■ 概念卡「${c.title}」：\n` + aiHtmlToText(c.html).slice(0, 3500) + '\n\n';
+  });
+  if (/考場|須知|幾點|報到|證件|帶什麼|瘋狂|介面|規則|考試/.test(q) && DATA.exam_html) {
+    ctx += '■ 考場須知：\n' + aiHtmlToText(DATA.exam_html).slice(0, 4000) + '\n\n';
+  }
+  return ctx;
+}
+
+function aiErrText(status, msg) {
+  const m = msg ? `（${msg}）` : '';
+  if (status === 400) return `API key 或請求格式有誤，請到 ⚙️ 檢查 key 是否完整 ${m}`;
+  if (status === 401 || status === 403) return `API key 無效或沒有權限，請重新到 aistudio 產生一把 ${m}`;
+  if (status === 404) return `找不到這個模型，請到 ⚙️ 換一個模型試試 ${m}`;
+  if (status === 429) return `額度用完或問太快了，等一分鐘再問，或到 ⚙️ 改用 flash-lite ${m}`;
+  if (status >= 500) return `Google 伺服器忙碌中，稍等一下再試 ${m}`;
+  return `發生錯誤 ${status} ${m}`;
+}
+
+function aiSetBusy(b) {
+  aiBusy = b;
+  const btn = document.getElementById('botSendBtn');
+  if (btn) { btn.textContent = b ? '⏹ 停止' : '送出'; btn.classList.toggle('stop', b); }
+}
+function aiStop() { if (aiCtrl) aiCtrl.abort(); }
+
+async function aiAsk(q) {
+  const key = aiGetKey();
+  const model = aiGetModel();
+  addBotMsg(escapeHtml(q), [], true);
+  const recent = aiHistory.slice(-8).map(h => (h.r === 'u' ? '使用者：' : 'Ahbi：') + h.t.slice(0, 2500)).join('\n\n');
+  aiHistory.push({ r: 'u', t: q });
+  aiSaveHistory();
+
+  const prompt = aiBuildContext(q) +
+    (recent ? `【先前對話（最近幾輪）】\n${recent}\n\n` : '') +
+    `【這次的問題】\n${q}`;
+
+  const body = aiAddMsg(model);
+  body.classList.add('ai-cursor');
+  const box = document.getElementById('botMessages');
+  let full = '', shown = 0, finished = false, errMsg = '';
+
+  aiSetBusy(true);
+  aiCtrl = new AbortController();
+
+  // 打字機效果：串流進來的字先放進 full，再平滑地一段段顯示
+  const timer = setInterval(() => {
+    if (shown < full.length) {
+      shown = Math.min(full.length, shown + Math.max(2, Math.ceil((full.length - shown) / 14)));
+      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      body.innerHTML = aiMd(full.slice(0, shown));
+      if (nearBottom) box.scrollTop = box.scrollHeight;
+    } else if (finished) {
+      clearInterval(timer);
+      body.classList.remove('ai-cursor');
+      if (errMsg && !full) {
+        body.innerHTML = `<span class="ai-err">⚠️ ${escapeHtml(errMsg)}</span>`;
+      } else {
+        if (errMsg) body.innerHTML = aiMd(full) + `<div class="ai-err">⚠️ ${escapeHtml(errMsg)}</div>`;
+        aiHistory.push({ r: 'a', t: full, m: model });
+        aiSaveHistory();
+      }
+      box.scrollTop = box.scrollHeight;
+      aiSetBusy(false);
+    }
+  }, 30);
+
+  try {
+    const res = await fetch(AI_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ model, system_instruction: AI_SYSTEM, input: prompt, stream: true, store: false }),
+      signal: aiCtrl.signal
+    });
+    if (!res.ok) {
+      let msg = '';
+      try { const j = await res.json(); msg = (j.error && j.error.message) || ''; } catch (e) {}
+      throw new Error(aiErrText(res.status, msg));
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).replace(/\r$/, '');
+        buf = buf.slice(idx + 1);
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        let ev;
+        try { ev = JSON.parse(payload); } catch (e) { continue; }
+        if (ev.event_type === 'step.delta' && ev.delta && ev.delta.type === 'text' && ev.delta.text) {
+          full += ev.delta.text;
+        } else if (ev.event_type === 'error' || ev.error) {
+          throw new Error((ev.error && ev.error.message) || '串流中斷了');
+        }
+      }
+    }
+    if (!full) errMsg = 'Ahbi 沒收到回答（可能被安全過濾），換個問法再試一次 🐾';
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      if (full) full += '\n\n（⏹️ 已停止）';
+      else errMsg = '已停止';
+    } else if (err instanceof TypeError) {
+      errMsg = '連不上 Google（網路斷了，或瀏覽器擋住了請求），檢查網路後再試一次';
+    } else {
+      errMsg = err.message;
+    }
+  } finally {
+    finished = true;
+    aiCtrl = null;
   }
 }
 
