@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（23 / 49）
+## 一、已收錄題目（24 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -39,6 +39,7 @@ goal: CPE 穩拿 2 題以上
 | 21 | YKL20 / UVa 10050 | Hartals | [陣列標記 ＋ 週期模擬](concepts/array-and-frequency.md) | 排除週五 `d%7==6`、週六 `d%7==0`，用 `bool` 陣列去重 | [查看筆記](problems/21-YKL20-UVA10050.md) |
 | 22 | YKL21 / UVa 10922 | 2 the 9s | [大數字串 ＋ 拆位數](concepts/string-and-char.md) | 1000 位用 `string`、`"9"` 的 9-degree 是 `1` | [查看筆記](problems/22-YKL21-UVA10922.md) |
 | 23 | YKL22 / UVa 10221 | Satellites | [數學公式（弧度與三角函數）](concepts/math-formula.md) | `a > 180` 折小角、`acos(-1.0)` 取精準 $\pi$、加 `.0` 防整數除法 | [查看筆記](problems/23-YKL22-UVA10221.md) |
+| 26 | YKL25 / UVa 10041 | Vito's family | [`vector` 排序 ＋ 中位數](concepts/sorting-and-median.md) | 用中位數 `a[n/2]` 非平均數、先 `sort`、每組 `ans = 0` 歸零 | [查看筆記](problems/26-YKL25-UVA10041.md) |
 
 ---
 
