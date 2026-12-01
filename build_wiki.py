@@ -1401,6 +1401,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <button class="bot-qbtn" onclick="botAction('next')">🎯 下一題</button>
     <button class="bot-qbtn" onclick="botAction('tip')">💡 考場口訣</button>
     <button class="bot-qbtn" onclick="botAction('bug')">🐛 幫我抓 bug</button>
+    <button class="bot-qbtn" onclick="botAction('report')">📋 整理進度回報</button>
     <button class="bot-qbtn" onclick="botAction('tour')">🧭 導覽</button>
   </div>
   <form class="bot-input-row" id="botForm" onsubmit="botSubmit(event)">
@@ -2368,6 +2369,25 @@ function botAction(act) {
     inp.focus();
     inp.setSelectionRange(inp.value.length, inp.value.length);
     addBotMsg('🐛 把程式碼貼在輸入框（可以多行），有錯誤訊息或 WA 的測資也一起貼上，按「送出」或 Enter 就好！🐾');
+  } else if (act === 'report') {
+    if (!aiGetKey()) {
+      addBotMsg('📋 整理進度回報需要先在 ⚙️ 填入免費的 Gemini API key，讓 <strong>Ahbi</strong> 幫你統整剛剛的對話喔 🐾', [
+        { label: '⚙️ 打開設定', fn: () => aiToggleSettings(true), keep: true }
+      ]);
+      return;
+    }
+    if (aiBusy) {
+      showToast('🐾 Ahbi 還在回答中，稍等一下喔！');
+      return;
+    }
+    if (!aiHistory.length) {
+      addBotMsg('📋 目前還沒有練習對話紀錄喔！先跟 Ahbi 練幾題，結束後再按「📋 整理進度回報」，我就會幫你打包成給 agy 的完整同步清單 🐾');
+      return;
+    }
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+    const reportQ = `請根據我們這次的完整對話紀錄，幫我整理一份「給 agy 的 CPE 進度回報清單」（今天日期：${todayStr}），請嚴格依照標準 5 大區塊格式輸出（AC 題目清單、新觀念與語法、個人踩坑紀錄、AC 程式碼存檔、備註），方便我直接複製貼給 agy 同步更新 Wiki！`;
+    aiAsk(reportQ, { fullHistory: true, copyBtn: true });
   } else if (act === 'tour') {
     addBotMsg(
       `🧭 <strong>Ahbi 帶你玩轉隨身手帳：</strong><br>` +
@@ -2455,7 +2475,7 @@ function botSubmit(e) {
   }
 }
 
-// ===== 🧠 智能 Ahbi（自備 Gemini API key，純前端呼叫）=====
+// ===== 🐶 Ahbi AI 陪讀（自備 Gemini API key，純前端呼叫）=====
 const AI_KEY_STORE = 'ahbi_ai_key_v1';
 const AI_MODEL_STORE = 'ahbi_ai_model_v1';
 const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
@@ -2470,7 +2490,14 @@ const AI_SYSTEM = [
   '4. C++ 風格：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl、程式以 10～20 行為主、避免三元運算子 / size_t / string::npos。程式碼中絕對不可以出現 open 這個字（瘋狂程設會擋），改用 first、flag 之類的名字。',
   '5. 使用者貼程式碼請你抓 bug 時：先講結論（哪一行、為什麼錯、會造成 WA/TLE/CE 哪一種），再給修正後的程式，最後提醒一組可能出錯的測資。特別檢查他常踩的坑：& 打成 %、string 初始化多了空白、漏寫 <<、變數取名 open、計數器/陣列沒在每組測資裡歸零、int 溢位該用 long long、輸出格式（大小寫、空白、空行）。',
   '6. 遇到新的 C++ 語法，用生活化的比喻解釋。',
-  '7. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀。'
+  '7. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀。',
+  '8. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，務必從完整對話中提取所有練過的題目，嚴格使用以下 5 大區塊格式輸出（不可省略任何區塊，方便 agy 零落差同步到進度表、題目筆記、概念卡、語法字典與踩坑雷區）：',
+  '   📋 給 agy 的 CPE 進度更新（YYYY/MM/DD）',
+  '   1. 本次題目狀態更新：列出每題「#序號 YKLxx / UVa xxxxx 題目名稱」並標註【已 AC】或【練習中】',
+  '   2. 新學到的觀念與 C++ 語法（補進概念卡／語法字典）：每題條列核心觀念、語法寫法與白話口訣，若 Wiki 原本沒收錄請特別標註',
+  '   3. 個人踩坑與避雷紀錄（補進考前雷區表）：條列本次對話中出現過的 WA/PE/CE/卡關原因＋對應避雷口訣；若全數一次通過則寫「無新增踩坑」',
+  '   4. 本次 AC 程式碼存檔：每題附上最終通過的精簡 C++ 程式碼（放在 ```cpp 區塊內）；若對話中未提供最終碼則註明「未貼最終碼」',
+  '   5. 其他備註／下次想練的題目（無則免寫）'
 ].join('\n');
 
 let aiHistory = (() => { try { return JSON.parse(localStorage.getItem(AI_CHAT_STORE) || '[]'); } catch (e) { return []; } })();
@@ -2693,16 +2720,20 @@ function aiSetBusy(b) {
 }
 function aiStop() { if (aiCtrl) aiCtrl.abort(); }
 
-async function aiAsk(q) {
+async function aiAsk(q, opts) {
+  opts = opts || {};
   const key = aiGetKey();
   const model = aiGetModel();
   addBotMsg(escapeHtml(q), [], true);
-  const recent = aiHistory.slice(-8).map(h => (h.r === 'u' ? '使用者：' : 'Ahbi：') + h.t.slice(0, 2500)).join('\n\n');
+  const histSlice = opts.fullHistory ? aiHistory : aiHistory.slice(-8);
+  const perLimit = opts.fullHistory ? 1800 : 2500;
+  const recent = histSlice.map(h => (h.r === 'u' ? '使用者：' : 'Ahbi：') + h.t.slice(0, perLimit)).join('\n\n');
   aiHistory.push({ r: 'u', t: q });
   aiSaveHistory();
 
+  const histTitle = opts.fullHistory ? '【本次完整對話紀錄】' : '【先前對話（最近幾輪）】';
   const prompt = aiBuildContext(q) +
-    (recent ? `【先前對話（最近幾輪）】\n${recent}\n\n` : '') +
+    (recent ? `${histTitle}\n${recent}\n\n` : '') +
     `【這次的問題】\n${q}`;
 
   const body = aiAddMsg(model);
@@ -2727,6 +2758,22 @@ async function aiAsk(q) {
         body.innerHTML = `<span class="ai-err">⚠️ ${escapeHtml(errMsg)}</span>`;
       } else {
         if (errMsg) body.innerHTML = aiMd(full) + `<div class="ai-err">⚠️ ${escapeHtml(errMsg)}</div>`;
+        if (opts.copyBtn && full) {
+          const row = document.createElement('div');
+          row.className = 'bot-links';
+          const cp = document.createElement('button');
+          cp.className = 'bot-link-btn';
+          cp.textContent = '📋 一鍵複製回報（貼給 agy）';
+          cp.onclick = () => {
+            navigator.clipboard.writeText(full).then(() => {
+              cp.textContent = '✅ 已複製！直接貼給 agy 即可';
+              showToast('📋 已複製進度回報清單！');
+              setTimeout(() => { cp.textContent = '📋 一鍵複製回報（貼給 agy）'; }, 2000);
+            });
+          };
+          row.appendChild(cp);
+          body.appendChild(row);
+        }
         aiHistory.push({ r: 'a', t: full, m: model });
         aiSaveHistory();
       }

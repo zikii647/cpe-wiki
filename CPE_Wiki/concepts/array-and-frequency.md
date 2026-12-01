@@ -21,21 +21,33 @@ related_problems:
 
 ---
 
-## 3 種記帳本用法
+## 5 種記帳本與查表用法
 
-1. **統計字母出現次數（26 格陣列）**
+1. **統計字母出現次數（26 格陣列，`YKL15`、`YKL32`）**
    ```cpp
    int cnt[26] = {};               // 26 格全部自動歸零
    for (char c : s) {
        if (isalpha(c)) cnt[toupper(c) - 'A']++;
    }
    ```
-2. **標記事件有沒有發生（例如罷工天數 `UVa 10050`）**
+2. **標記事件有沒有發生（例如罷工天數 `YKL20 / UVa 10050`）**
    ```cpp
    vector<bool> mark(N + 1, false); // 第 1~N 天預設都沒事
    mark[day] = true;                // 當天發生事件就打勾
    ```
-3. **統計字串並自動照字母排序（`map<string, int>`）**
+3. **查表陣列＋取餘數（例如月份天數、星期幾 `YKL10 / UVa 12019`）**
+   ```cpp
+   int days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+   string week[] = {"Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"};
+   cout << week[total % 7] << endl; // 用範例反推餘數 0 對應星期幾
+   ```
+4. **不重複點名簿查重（`set<int>`，`YKL19 / UVa 11063`）**
+   ```cpp
+   set<int> seen;
+   if (seen.count(sum)) ok = false; // 出現過就違規
+   seen.insert(sum);                // 登記進點名簿
+   ```
+5. **統計字串並自動照字母排序（`map<string, int>`，`YKL43`、`YKL44`）**
    ```cpp
    map<string, int> mp;
    mp[name]++;                      // 自動從 0 開始累加

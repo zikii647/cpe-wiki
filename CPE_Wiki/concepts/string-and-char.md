@@ -28,7 +28,7 @@ related_problems:
 
 ---
 
-## 3 個必背招式
+## 4 個必背招式
 
 1. **讀整行字串（`cin >>` 後面接 `getline` 必加 `cin.ignore()`）**
    ```cpp
@@ -38,17 +38,31 @@ related_problems:
    string s;
    getline(cin, s);
    ```
-2. **字元轉數字／大小寫統一**
+2. **逐字元讀取保留原本排版＋開關切換（`YKL16 / UVa 272`）**
+   ```cpp
+   char c;
+   bool first = true;     // 注意：瘋狂程設絕不可用 open 當變數名！
+   while (cin.get(c)) {
+       if (c == '"') {
+           if (first) cout << "``";
+           else cout << "''";
+           first = !first;
+       } else {
+           cout << c;
+       }
+   }
+   ```
+3. **字元轉數字／大小寫統一**
    ```cpp
    int d = c - '0';       // 字元 '7' 變成數字 7
    c = tolower(c);        // 大寫統一變小寫（轉大寫用 toupper(c)）
    if (isalpha(c)) { ... }// 檢查 c 是不是英文字母
    ```
-3. **查表替換（例如鍵盤解碼 `UVa 10222`）**
+4. **查表替換（例如鍵盤解碼 `YKL14 / UVa 10222`）**
    ```cpp
    string key = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./";
-   size_t pos = key.find(tolower(c));
-   if (pos != string::npos) cout << key[pos - 2];
+   int pos = key.find(tolower(c));
+   if (pos != -1) cout << key[pos - 2];
    ```
 
 ---

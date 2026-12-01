@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-01 19:47] 🧱 28 題概念卡與語法字典總盤點補齊＋Ahbi 新增「📋 整理進度回報」一鍵按鈕
+- **概念卡全面對齊（6 張補強）**：總盤點已 AC 的 28 題，補齊 [io-and-types.md](concepts/io-and-types.md)（`while (cin >> n && n)` 與千位數 `string`）、[math-formula.md](concepts/math-formula.md)（補全 `YKL04/05/07`、`i * i` 避開 `sqrt`、`fixed << setprecision(6)`）、[number-theory-and-base.md](concepts/number-theory-and-base.md)（兩層 `while` 壓縮各位數、替身 `t = n` 整數反轉、費氏貪心找零）、[array-and-frequency.md](concepts/array-and-frequency.md)（查表陣列＋`% 7`、`set` 查重）、[string-and-char.md](concepts/string-and-char.md)（補入 `cin.get(c)`＋開關切換、改用 `int pos != -1` 移除舊 `size_t/npos`）、[simulation-and-2d.md](concepts/simulation-and-2d.md)（`min/max` 保護倒序區間）。
+- **語法字典補強**：[syntax-glossary.md](syntax-glossary.md) 新增 `isalpha(c)`、整數反轉 `rev = rev * 10 + t % 10`、`abs / min / max`、`fixed << setprecision(6)` 與 `acos(-1.0)`。
+- **Ahbi 升級**：系統提示詞新增「給 agy 的標準 5 區塊進度回報格式」，聊天快捷列新增「📋 整理進度回報」按鈕，會讀取整輪完整對話紀錄（不限最近 8 則）產出零落差回報，並附上「📋 一鍵複製回報（貼給 agy）」按鈕。
+
 ## [2026-12-01 19:20] ✅ 批次同步：AC 推進至 28/49（12/01 課表 3/3 完賽＋多拿 1 題！）
 - **新增 AC（4 題）**：[28-YKL27-UVA11332.md](problems/28-YKL27-UVA11332.md)（Summing Digits）、[29-YKL28-UVA10235.md](problems/29-YKL28-UVA10235.md)（Simply Emirp）、[30-YKL29-UVA11417.md](problems/30-YKL29-UVA11417.md)（GCD）、[31-YKL30-UVA10193.md](problems/31-YKL30-UVA10193.md)（All You Need Is Love），總進度正式過半推進至 **28 / 49（57%）**！
 - **掌握概念與字典補強**：已將雙底線 `__gcd(a, b)` 與二進位字串轉十進位 `for (char c : s) res = res * 2 + (c - '0');` 補進 [number-theory-and-base.md](concepts/number-theory-and-base.md) 與 [syntax-glossary.md](syntax-glossary.md)。

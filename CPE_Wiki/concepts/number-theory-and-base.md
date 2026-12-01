@@ -23,29 +23,48 @@ related_problems:
 
 ---
 
-## 5 塊超值數論積木
+## 7 塊超值數論積木
 
-1. **拆數字各位數（十進位）**
+1. **拆數字各位數（十進位）＋反覆壓縮到個位數（`YKL27`）**
    ```cpp
+   // 單次拆位
    while (n > 0) {
        int d = n % 10;   // 取最右邊一位
        n /= 10;          // 砍掉最右邊一位
    }
+
+   // 反覆壓縮各位數總和，直到剩 1 位數
+   while (n >= 10) {
+       int sum = 0;
+       while (n > 0) {
+           sum += n % 10;
+           n /= 10;
+       }
+       n = sum;
+   }
    ```
-2. **十進位轉二進位／任意 `base` 進位**
+2. **整數反轉（保留原值要用替身 `t = n`，如 `YKL28`）**
    ```cpp
-   string bin = "";
+   int rev = 0, t = n;
+   while (t > 0) {
+       rev = rev * 10 + t % 10;
+       t /= 10;
+   }
+   ```
+3. **十進位轉二進位／任意 `base` 進位（`YKL09`）**
+   ```cpp
+   string bin;
    while (n > 0) {
        bin += char('0' + n % 2);
        n /= 2;
    }
    reverse(bin.begin(), bin.end()); // 因為是由低位到高位算出，最後翻轉
    ```
-3. **最大公因數（內建 1 行搞定）**
+4. **最大公因數（內建 1 行搞定，`YKL29`、`YKL30`）**
    ```cpp
    int g = __gcd(a, b);  // 前面有兩條底線！
    ```
-4. **極簡質數判斷（試除到根號 `n`）**
+5. **極簡質數判斷（試除到根號 `n`，`YKL28`）**
    ```cpp
    bool isPrime(int n) {
        if (n < 2) return false;
@@ -54,11 +73,25 @@ related_problems:
        return true;
    }
    ```
-5. **二進位／任意進制字串轉十進位（從左到右累乘）**
+6. **二進位／任意進制字串轉十進位（從左到右累乘，`YKL30`）**
    ```cpp
    long long toDec(string s) {
        long long res = 0;
        for (char c : s) res = res * 2 + (c - '0'); // 換成 base 進位就把 2 改 base！
        return res;
+   }
+   ```
+7. **建表＋由大到小貪心找零（費氏基底 `YKL17`）**
+   ```cpp
+   // 先把費氏數列 1, 2, 3, 5, 8... 建進陣列 f[]
+   bool started = false;
+   for (int i = 39; i >= 0; i--) {
+       if (n >= f[i]) {
+           n -= f[i];
+           cout << 1;
+           started = true;
+       } else if (started) {
+           cout << 0;   // 還沒印出第一個 1 之前，不印前導零
+       }
    }
    ```
