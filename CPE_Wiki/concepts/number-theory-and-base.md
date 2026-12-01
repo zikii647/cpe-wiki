@@ -23,7 +23,7 @@ related_problems:
 
 ---
 
-## 4 塊超值數論積木
+## 5 塊超值數論積木
 
 1. **拆數字各位數（十進位）**
    ```cpp
@@ -52,5 +52,13 @@ related_problems:
        for (int i = 2; i * i <= n; i++)
            if (n % i == 0) return false;
        return true;
+   }
+   ```
+5. **二進位／任意進制字串轉十進位（從左到右累乘）**
+   ```cpp
+   long long toDec(string s) {
+       long long res = 0;
+       for (char c : s) res = res * 2 + (c - '0'); // 換成 base 進位就把 2 改 base！
+       return res;
    }
    ```

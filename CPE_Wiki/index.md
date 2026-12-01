@@ -1,6 +1,6 @@
 ---
 title: CPE 49 題 LLM Wiki 總目錄
-updated: 2026-11-30
+updated: 2026-12-01
 exam_date: 2026-12-08
 goal: CPE 穩拿 2 題以上
 ---
@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（24 / 49）
+## 一、已收錄題目（28 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -40,6 +40,10 @@ goal: CPE 穩拿 2 題以上
 | 22 | YKL21 / UVa 10922 | 2 the 9s | [大數字串 ＋ 拆位數](concepts/string-and-char.md) | 1000 位用 `string`、`"9"` 的 9-degree 是 `1` | [查看筆記](problems/22-YKL21-UVA10922.md) |
 | 23 | YKL22 / UVa 10221 | Satellites | [數學公式（弧度與三角函數）](concepts/math-formula.md) | `a > 180` 折小角、`acos(-1.0)` 取精準 $\pi$、加 `.0` 防整數除法 | [查看筆記](problems/23-YKL22-UVA10221.md) |
 | 26 | YKL25 / UVa 10041 | Vito's family | [`vector` 排序 ＋ 中位數](concepts/sorting-and-median.md) | 用中位數 `a[n/2]` 非平均數、先 `sort`、每組 `ans = 0` 歸零 | [查看筆記](problems/26-YKL25-UVA10041.md) |
+| 28 | YKL27 / UVa 11332 | Summing Digits | [拆位數 ＋ 兩層 `while`](concepts/number-theory-and-base.md) | 外層 `while (n >= 10)` 反覆壓縮、`sum` 每輪歸零、開 `long long` | [查看筆記](problems/28-YKL27-UVA11332.md) |
+| 29 | YKL28 / UVa 10235 | Simply Emirp | [質數判斷 ＋ 數字反轉](concepts/number-theory-and-base.md) | 迴文質數（`rev == n`）不是 emirp、反轉用替身 `t = n`、句尾 `.` | [查看筆記](problems/29-YKL28-UVA10235.md) |
+| 30 | YKL29 / UVa 11417 | GCD | [雙層迴圈 ＋ `__gcd`](concepts/number-theory-and-base.md) | `__gcd` 兩條底線、`j = i + 1` 防重複、每組 `g = 0` 歸零 | [查看筆記](problems/30-YKL29-UVA11417.md) |
+| 31 | YKL30 / UVa 10193 | All You Need Is Love | [二進位轉十進位 ＋ `__gcd`](concepts/number-theory-and-base.md) | `res = res * 2 + (c - '0')`、`Pair #t: ` 空格與 `!`、輸出句只有首字大寫 | [查看筆記](problems/31-YKL30-UVA10193.md) |
 
 ---
 

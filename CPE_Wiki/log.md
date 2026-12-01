@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-01 19:20] ✅ 批次同步：AC 推進至 28/49（12/01 課表 3/3 完賽＋多拿 1 題！）
+- **新增 AC（4 題）**：[28-YKL27-UVA11332.md](problems/28-YKL27-UVA11332.md)（Summing Digits）、[29-YKL28-UVA10235.md](problems/29-YKL28-UVA10235.md)（Simply Emirp）、[30-YKL29-UVA11417.md](problems/30-YKL29-UVA11417.md)（GCD）、[31-YKL30-UVA10193.md](problems/31-YKL30-UVA10193.md)（All You Need Is Love），總進度正式過半推進至 **28 / 49（57%）**！
+- **掌握概念與字典補強**：已將雙底線 `__gcd(a, b)` 與二進位字串轉十進位 `for (char c : s) res = res * 2 + (c - '0');` 補進 [number-theory-and-base.md](concepts/number-theory-and-base.md) 與 [syntax-glossary.md](syntax-glossary.md)。
+- **今日戰績**：12/01 原訂 3 題（`YKL27`、`YKL28`、`YKL29`）全數 AC，外加多收 1 題 `YKL30`，零踩坑順利通關！
+
 ## [2026-11-30 22:18] ✅ AC 第 24 題 `YKL25 / UVa 10041`（11/30 課表 3/3 完賽！）
 - **新增 AC**：[26-YKL25-UVA10041.md](problems/26-YKL25-UVA10041.md)（Vito's family）無踩坑一次寫對，總進度推進至 **24 / 49（49%）**！
 - **掌握概念**：`vector<int> a(n)` 存門牌後 `sort`，取中位數 `a[n / 2]` 累加 `abs(x - mid)`（不用平均數），每組測資 `ans = 0` 正確歸零。
