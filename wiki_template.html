@@ -114,24 +114,21 @@
   button { font-family: inherit; }
   .num { font-variant-numeric: tabular-nums; }
 
-  /* ===== 頁頂小雪納瑞跑道（隨頁面自然捲走，不佔閱讀空間） ===== */
-  .pet-lane-wrap {
-    background: var(--bg);
-    padding: 4px 14px 0;
-  }
+  /* ===== 頂部小雪納瑞跑道（固定在頂部陪你邊滑邊跑） ===== */
   .pet-lane {
     position: relative;
     max-width: 760px;
     margin: 0 auto;
-    height: 64px;
+    padding: 0 16px;
+    height: 60px;
   }
   .pet-lane::after {
     content: '';
-    position: absolute; left: 0; right: 0; bottom: 2px;
+    position: absolute; left: 16px; right: 16px; bottom: 2px;
     border-bottom: 1px dashed var(--border);
     pointer-events: none;
   }
-  #pet { position: absolute; left: 0; bottom: 2px; width: 82px; height: 64px; cursor: pointer; z-index: 2; will-change: transform; }
+  #pet { position: absolute; left: 0; bottom: 2px; width: 78px; height: 60px; cursor: pointer; z-index: 2; will-change: transform; }
   .pet-flip { position: absolute; inset: 0; }
   .pet-bob { position: absolute; inset: 0; transform-origin: 50% 100%; }
   .pet-sprite {
@@ -769,8 +766,8 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- 頂部 Ahbi 跑道（不 sticky，往下讀筆記時自然捲走） -->
-<div class="pet-lane-wrap">
+<!-- 黏性頂部列（含 Ahbi 跑道） -->
+<header class="topbar">
   <div class="pet-lane" id="petLane" aria-hidden="true">
     <div id="pet" class="run" title="點 Ahbi 開啟陪讀">
       <div class="pet-flip" id="petFlip">
@@ -782,10 +779,6 @@
     </div>
     <div class="pet-bubble" id="petBubble"></div>
   </div>
-</div>
-
-<!-- 精簡黏性頂部列 -->
-<header class="topbar">
   <div class="top-inner">
     <div class="brand" onclick="switchTab('problems')" title="回到題庫">
       <div class="brand-title">CPE 49 隨身手帳</div>
@@ -2170,7 +2163,7 @@ async function aiAsk(q, opts) {
   const bubble = document.getElementById('petBubble');
   if (!lane || !pet) return;
 
-  const W = 82, SPEED = 46, SLEEP_AFTER = 45000;
+  const W = 78, SPEED = 48, SLEEP_AFTER = 45000;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const IDLE_MSGS = ['汪！今天也加油 🐾', '先翻一張閃卡吧', '記得喝口水', '寫卡住就先拆題 3 問'];
   const BARK_MSGS = ['汪！🐾', '汪汪～'];
@@ -2269,6 +2262,7 @@ async function aiAsk(q, opts) {
   setState(state, 5000);
   render();
   requestAnimationFrame(tick);
+  setTimeout(() => say('汪！一起加油 🐾', 2400), 900);
 })();
 
 function handleHash() {
