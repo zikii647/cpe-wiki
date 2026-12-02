@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（30 / 49）
+## 一、已收錄題目（32 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -46,6 +46,8 @@ goal: CPE 穩拿 2 題以上
 | 29 | YKL28 / UVa 10235 | Simply Emirp | [質數判斷 ＋ 數字反轉](concepts/number-theory-and-base.md) | 迴文質數（`rev == n`）不是 emirp、反轉用替身 `t = n`、句尾 `.` | [查看筆記](problems/29-YKL28-UVA10235.md) |
 | 30 | YKL29 / UVa 11417 | GCD | [雙層迴圈 ＋ `__gcd`](concepts/number-theory-and-base.md) | `__gcd` 兩條底線、`j = i + 1` 防重複、每組 `g = 0` 歸零 | [查看筆記](problems/30-YKL29-UVA11417.md) |
 | 31 | YKL30 / UVa 10193 | All You Need Is Love | [二進位轉十進位 ＋ `__gcd`](concepts/number-theory-and-base.md) | `res = res * 2 + (c - '0')`、`Pair #t: ` 空格與 `!`、輸出句只有首字大寫 | [查看筆記](problems/31-YKL30-UVA10193.md) |
+| 34 | YKL33 / UVa 299 | Train Swapping | [逆序數對 ＋ 兩層迴圈計數](concepts/sorting-and-median.md) | 不用真 `swap` 直接數 `a[i] > a[j]`、每組 `cnt = 0` 歸零、句尾 `swaps.` | [查看筆記](problems/34-YKL33-UVA299.md) |
+| 36 | YKL35 / UVa 11349 | Symmetric Matrix | [2D 壓平 1D ＋ `long long`](concepts/simulation-and-2d.md) | `cin >> ch >> ch >> n` 吃掉 `N =`、全數查 `< 0` 含正中央、`Non-symmetric.` 小寫 `s` 與句點 | [查看筆記](problems/36-YKL35-UVA11349.md) |
 
 ---
 

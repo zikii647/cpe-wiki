@@ -11,6 +11,7 @@ related_problems:
   - 25-YKL24-UVA10189
   - 28-YKL27-UVA11332
   - 30-YKL29-UVA11417
+  - 36-YKL35-UVA11349
 ---
 
 # 輸入外框與型別選擇（EOF / T 組 / `long long`）
@@ -55,6 +56,12 @@ related_problems:
    if (t > 1) cout << endl;
    cout << "Field #" << t++ << ":" << endl;
    ```
+5. **吃掉輸入開頭的雜訊符號（如 `N = 3`，`YKL35 / UVa 11349`）**
+   ```cpp
+   char ch;
+   int n;
+   cin >> ch >> ch >> n;   // 連續吃掉 'N' 與 '='（自動跳過空白），乾乾淨淨讀到 n！
+   ```
 
 ---
 
@@ -80,3 +87,4 @@ related_problems:
 * [第 25 題：YKL24 / UVa 10189（`while (cin >> n >> m && (n || m))` ＋ `t > 1` 組間空行）](../problems/25-YKL24-UVA10189.md)
 * [第 28 題：YKL27 / UVa 11332（`while (cin >> n && n)` ＋ `long long`）](../problems/28-YKL27-UVA11332.md)
 * [第 30 題：YKL29 / UVa 11417（`while (cin >> n && n)`）](../problems/30-YKL29-UVA11417.md)
+* [第 36 題：YKL35 / UVa 11349（`cin >> ch >> ch >> n` 吃掉 `N =` ＋ `long long`）](../problems/36-YKL35-UVA11349.md)

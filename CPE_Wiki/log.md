@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-03 01:04] ✅ 批次同步：達成保底目標 32/49 AC！（#34 YKL33、#36 YKL35 一次寫對）
+- **新增 AC（2 題）**：[34-YKL33-UVA299.md](problems/34-YKL33-UVA299.md)（Train Swapping）、[36-YKL35-UVA11349.md](problems/36-YKL35-UVA11349.md)（Symmetric Matrix），兩題皆一次寫對無新增踩坑，總進度推進至 **32 / 49（65%）**，正式達成保底 32 題里程碑！
+- **概念卡與字典補強**：
+  - [sorting-and-median.md](concepts/sorting-and-median.md)：補入「逆序數對＝最少相鄰交換次數」原理與白話口訣（「換鄰居一次只能解一對死結；不真換，直接數前面比後面大有幾對就好」）。
+  - [simulation-and-2d.md](concepts/simulation-and-2d.md)：新增 2D 中心對稱壓平為 1D 頭尾比對（`a[i] < 0 || a[i] != a[total - 1 - i]`、`vector<long long>`）與口訣。
+  - [io-and-types.md](concepts/io-and-types.md) 與 [syntax-glossary.md](syntax-glossary.md)：補入 `char ch; cin >> ch >> ch >> n;` 連續吃掉 `N =` 雜訊符號的技巧。
+- **下一站建議**：`#33 YKL32 / UVa 10008`（What's Cryptanalysis?）、`#32 YKL31 / UVa 10268`（498'）、`#35 YKL34 / UVa 10101`（Bangla Numbers）。
+
 ## [2026-12-03 00:41] ✅ 批次同步：AC 突破 30 題大關！（30/49，#24 YKL23、#25 YKL24 一次 AC）
 - **新增 AC（2 題）**：[24-YKL23-UVA10062.md](problems/24-YKL23-UVA10062.md)（Tell me the frequencies!）、[25-YKL24-UVA10189.md](problems/25-YKL24-UVA10189.md)（Minesweeper），兩題皆無踩坑一次通過，總進度正式突破 30 題來到 **30 / 49（61%）**！
 - **概念卡與字典補強**：

@@ -18,7 +18,7 @@ related_problems:
 
 ---
 
-## 3 個必備積木
+## 4 個必備積木
 
 1. **區間端點可能倒著給（`min / max` 防呆，保留原輸出順序，`YKL08 / UVa 100`）**
    ```cpp
@@ -40,6 +40,16 @@ related_problems:
            if (x >= 0 && x < n && y >= 0 && y < m && g[x][y] == '*')
                cnt++;
        }
+   ```
+4. **2D 中心對稱壓平為 1D 頭尾比對（對稱矩陣 `YKL35 / UVa 11349`）**
+   - 把 `N × N` 矩陣拉直成一維 `vector<long long> a(total)`（`total = n * n`），旋轉 180 度中心對稱就等價於頭尾相等 `a[i] == a[total - 1 - i]`！
+   - 須跑完整個 `0 ~ total - 1` 才能檢查到奇數矩陣正中央是否為負數。
+   - 口訣：**「讀 `N =` 用兩個 char 吃掉符號；二維拉直頭尾比，全數查負開 `long long`。」**
+   ```cpp
+   bool ok = true;
+   for (int i = 0; i < total; i++) {
+       if (a[i] < 0 || a[i] != a[total - 1 - i]) ok = false;
+   }
    ```
 
 > **考場策略**：四層迴圈容易腦袋打結，考場先挑短題穩拿 2 題，2D 模擬長題留後面拼！
