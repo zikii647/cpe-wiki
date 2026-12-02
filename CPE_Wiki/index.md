@@ -1,6 +1,6 @@
 ---
 title: CPE 49 題 LLM Wiki 總目錄
-updated: 2026-12-01
+updated: 2026-12-03
 exam_date: 2026-12-08
 goal: CPE 穩拿 2 題以上
 ---
@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（28 / 49）
+## 一、已收錄題目（30 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -39,6 +39,8 @@ goal: CPE 穩拿 2 題以上
 | 21 | YKL20 / UVa 10050 | Hartals | [陣列標記 ＋ 週期模擬](concepts/array-and-frequency.md) | 排除週五 `d%7==6`、週六 `d%7==0`，用 `bool` 陣列去重 | [查看筆記](problems/21-YKL20-UVA10050.md) |
 | 22 | YKL21 / UVa 10922 | 2 the 9s | [大數字串 ＋ 拆位數](concepts/string-and-char.md) | 1000 位用 `string`、`"9"` 的 9-degree 是 `1` | [查看筆記](problems/22-YKL21-UVA10922.md) |
 | 23 | YKL22 / UVa 10221 | Satellites | [數學公式（弧度與三角函數）](concepts/math-formula.md) | `a > 180` 折小角、`acos(-1.0)` 取精準 $\pi$、加 `.0` 防整數除法 | [查看筆記](problems/23-YKL22-UVA10221.md) |
+| 24 | YKL23 / UVa 10062 | Tell me the frequencies! | [ASCII 128 格計數 ＋ 雙層迴圈](concepts/array-and-frequency.md) | `c >= 32 && c < 128` 擋 `\r`、次數小到大 ASCII 大到小、`bool first` 控組間空行 | [查看筆記](problems/24-YKL23-UVA10062.md) |
+| 25 | YKL24 / UVa 10189 | Minesweeper | [2D 網格 ＋ 九宮格 8 方向掃描](concepts/simulation-and-2d.md) | 先檢查邊界再看 `g[x][y] == '*'`、`Field #t:` 格式、`if (t > 1)` 組間空行 | [查看筆記](problems/25-YKL24-UVA10189.md) |
 | 26 | YKL25 / UVa 10041 | Vito's family | [`vector` 排序 ＋ 中位數](concepts/sorting-and-median.md) | 用中位數 `a[n/2]` 非平均數、先 `sort`、每組 `ans = 0` 歸零 | [查看筆記](problems/26-YKL25-UVA10041.md) |
 | 28 | YKL27 / UVa 11332 | Summing Digits | [拆位數 ＋ 兩層 `while`](concepts/number-theory-and-base.md) | 外層 `while (n >= 10)` 反覆壓縮、`sum` 每輪歸零、開 `long long` | [查看筆記](problems/28-YKL27-UVA11332.md) |
 | 29 | YKL28 / UVa 10235 | Simply Emirp | [質數判斷 ＋ 數字反轉](concepts/number-theory-and-base.md) | 迴文質數（`rev == n`）不是 emirp、反轉用替身 `t = n`、句尾 `.` | [查看筆記](problems/29-YKL28-UVA10235.md) |

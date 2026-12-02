@@ -21,7 +21,7 @@ related_problems:
 
 ---
 
-## 5 種記帳本與查表用法
+## 6 種記帳本與查表用法
 
 1. **統計字母出現次數（26 格陣列，`YKL15`、`YKL32`）**
    ```cpp
@@ -30,24 +30,36 @@ related_problems:
        if (isalpha(c)) cnt[toupper(c) - 'A']++;
    }
    ```
-2. **標記事件有沒有發生（例如罷工天數 `YKL20 / UVa 10050`）**
+2. **ASCII 128 格計數＋雙層迴圈免 `sort`（`YKL23 / UVa 10062`）**
+   - 口訣：**「`char` 自帶 ASCII 座號，進陣列直接查號加一」**；加 `c >= 32 && c < 128` 擋 `\r` 又防越界。
+   ```cpp
+   int cnt[128] = {0};
+   for (char c : s) {
+       if (c >= 32 && c < 128) cnt[c]++;
+   }
+   // 外層次數小到大、內層 ASCII 大到小，直接取代自訂 sort
+   for (int f = 1; f <= (int)s.size(); f++)
+       for (int i = 127; i >= 32; i--)
+           if (cnt[i] == f) cout << i << " " << f << endl;
+   ```
+3. **標記事件有沒有發生（例如罷工天數 `YKL20 / UVa 10050`）**
    ```cpp
    vector<bool> mark(N + 1, false); // 第 1~N 天預設都沒事
    mark[day] = true;                // 當天發生事件就打勾
    ```
-3. **查表陣列＋取餘數（例如月份天數、星期幾 `YKL10 / UVa 12019`）**
+4. **查表陣列＋取餘數（例如月份天數、星期幾 `YKL10 / UVa 12019`）**
    ```cpp
    int days[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
    string week[] = {"Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"};
    cout << week[total % 7] << endl; // 用範例反推餘數 0 對應星期幾
    ```
-4. **不重複點名簿查重（`set<int>`，`YKL19 / UVa 11063`）**
+5. **不重複點名簿查重（`set<int>`，`YKL19 / UVa 11063`）**
    ```cpp
    set<int> seen;
    if (seen.count(sum)) ok = false; // 出現過就違規
    seen.insert(sum);                // 登記進點名簿
    ```
-5. **統計字串並自動照字母排序（`map<string, int>`，`YKL43`、`YKL44`）**
+6. **統計字串並自動照字母排序（`map<string, int>`，`YKL43`、`YKL44`）**
    ```cpp
    map<string, int> mp;
    mp[name]++;                      // 自動從 0 開始累加

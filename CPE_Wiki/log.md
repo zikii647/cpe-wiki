@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-03 00:41] ✅ 批次同步：AC 突破 30 題大關！（30/49，#24 YKL23、#25 YKL24 一次 AC）
+- **新增 AC（2 題）**：[24-YKL23-UVA10062.md](problems/24-YKL23-UVA10062.md)（Tell me the frequencies!）、[25-YKL24-UVA10189.md](problems/25-YKL24-UVA10189.md)（Minesweeper），兩題皆無踩坑一次通過，總進度正式突破 30 題來到 **30 / 49（61%）**！
+- **概念卡與字典補強**：
+  - [array-and-frequency.md](concepts/array-and-frequency.md)：補入 ASCII 128 格計數（`cnt[c]++`、`c >= 32 && c < 128` 擋 `\r` 又防越界）＋雙層迴圈免 `sort` 寫法。
+  - [io-and-types.md](concepts/io-and-types.md)：補入 `while (cin >> n >> m && (n || m))` 與組間空行控制（`bool first` / `t > 1`）。
+  - [simulation-and-2d.md](concepts/simulation-and-2d.md) 與 [syntax-glossary.md](syntax-glossary.md)：補入 `vector<string> g(n)`（Excel 表格地圖）、九宮格八方位掃描與邊界防護欄口訣。
+- **下一站預告**：`#27 YKL26 / UVa 10057`（A mid-summer nights dream）。
+
 ## [2026-12-01 19:47] 🧱 28 題概念卡與語法字典總盤點補齊＋Ahbi 新增「📋 整理進度回報」一鍵按鈕
 - **概念卡全面對齊（6 張補強）**：總盤點已 AC 的 28 題，補齊 [io-and-types.md](concepts/io-and-types.md)（`while (cin >> n && n)` 與千位數 `string`）、[math-formula.md](concepts/math-formula.md)（補全 `YKL04/05/07`、`i * i` 避開 `sqrt`、`fixed << setprecision(6)`）、[number-theory-and-base.md](concepts/number-theory-and-base.md)（兩層 `while` 壓縮各位數、替身 `t = n` 整數反轉、費氏貪心找零）、[array-and-frequency.md](concepts/array-and-frequency.md)（查表陣列＋`% 7`、`set` 查重）、[string-and-char.md](concepts/string-and-char.md)（補入 `cin.get(c)`＋開關切換、改用 `int pos != -1` 移除舊 `size_t/npos`）、[simulation-and-2d.md](concepts/simulation-and-2d.md)（`min/max` 保護倒序區間）。
 - **語法字典補強**：[syntax-glossary.md](syntax-glossary.md) 新增 `isalpha(c)`、整數反轉 `rev = rev * 10 + t % 10`、`abs / min / max`、`fixed << setprecision(6)` 與 `acos(-1.0)`。

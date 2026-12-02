@@ -7,6 +7,8 @@ related_problems:
   - 03-YKL02-UVA10783
   - 04-YKL03-UVA10812
   - 13-YKL12-UVA10170
+  - 24-YKL23-UVA10062
+  - 25-YKL24-UVA10189
   - 28-YKL27-UVA11332
   - 30-YKL29-UVA11417
 ---
@@ -36,10 +38,22 @@ related_problems:
    // 單一數字讀到 0 結束（如 YKL27、YKL29）
    while (cin >> n && n) { ... }
 
-   // 兩個數字讀到 0 0 結束（如 YKL49、YKL11）
-   while (cin >> n >> m) {
-       if (n == 0 && m == 0) break;
+   // 兩個數字讀到 0 0 結束（如 YKL49、YKL11、YKL24）
+   while (cin >> n >> m && (n || m)) { ... }
+   ```
+4. **組與組之間印一個空行（防 PE 必背）**
+   ```cpp
+   // 方法 A：沒組數編號時用 bool first（避開瘋狂程設禁字 open！）
+   bool first = true;
+   while (getline(cin, s)) {
+       if (!first) cout << endl;
+       first = false;
+       ...
    }
+
+   // 方法 B：有組數編號 t 時直接判斷 t > 1（如 YKL24）
+   if (t > 1) cout << endl;
+   cout << "Field #" << t++ << ":" << endl;
    ```
 
 ---
@@ -62,5 +76,7 @@ related_problems:
 * [第 03 題：YKL02 / UVa 10783（T 組 `for` ＋ `Case` 輸出）](../problems/03-YKL02-UVA10783.md)
 * [第 04 題：YKL03 / UVa 10812（T 組 `while (t--)`）](../problems/04-YKL03-UVA10812.md)
 * [第 13 題：YKL12 / UVa 10170（$10^{15}$ 超大數全開 `long long`）](../problems/13-YKL12-UVA10170.md)
+* [第 24 題：YKL23 / UVa 10062（`getline` ＋ `bool first` 組間空行）](../problems/24-YKL23-UVA10062.md)
+* [第 25 題：YKL24 / UVa 10189（`while (cin >> n >> m && (n || m))` ＋ `t > 1` 組間空行）](../problems/25-YKL24-UVA10189.md)
 * [第 28 題：YKL27 / UVa 11332（`while (cin >> n && n)` ＋ `long long`）](../problems/28-YKL27-UVA11332.md)
 * [第 30 題：YKL29 / UVa 11417（`while (cin >> n && n)`）](../problems/30-YKL29-UVA11417.md)
