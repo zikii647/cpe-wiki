@@ -59,17 +59,50 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
     return meta, body
 
 
-def render_inline_math(s: str) -> str:
-    """把筆記中常見的簡單 $...$ 數學式轉成漂亮易讀的 HTML。"""
-    def repl(m: re.Match) -> str:
-        expr = m.group(1)
-        expr = expr.replace(r"\times", "×").replace(r"\le", "≤").replace(r"\ge", "≥")
-        expr = expr.replace(r"\neq", "≠").replace(r"\approx", "≈")
-        expr = re.sub(r"\^\{([^}]+)\}", r"<sup>\1</sup>", expr)
-        expr = re.sub(r"\^([0-9a-zA-Z]+)", r"<sup>\1</sup>", expr)
-        return f'<span class="math">{expr}</span>'
+def _fmt_math_expr(expr: str) -> str:
+    """將常見 LaTeX 數學符號轉成乾淨易讀的 Unicode + 上下標 HTML。"""
+    expr = expr.strip()
+    expr = re.sub(r"\\text\{([^}]*)\}", r"\1", expr)
+    expr = re.sub(r"\\frac\{([^}]*)\}\{([^}]*)\}", r"\1/\2", expr)
+    expr = re.sub(r"\\sqrt\{([^}]*)\}", r"√(\1)", expr)
+    for k, v in (
+        (r"\leftrightarrow", "↔"),
+        (r"\rightarrow", "→"),
+        (r"\leftarrow", "←"),
+        (r"\Rightarrow", "⇒"),
+        (r"\Leftarrow", "⇐"),
+        (r"\times", "×"),
+        (r"\div", "÷"),
+        (r"\cdot", "·"),
+        (r"\pm", "±"),
+        (r"\leq", "≤"),
+        (r"\le", "≤"),
+        (r"\geq", "≥"),
+        (r"\ge", "≥"),
+        (r"\neq", "≠"),
+        (r"\ne", "≠"),
+        (r"\approx", "≈"),
+        (r"\infty", "∞"),
+        (r"\pi", "π"),
+        (r"\to", "→"),
+        (r"\bmod", " mod "),
+        (r"\,", " "),
+        (r"\;", " "),
+        (r"\ ", " "),
+    ):
+        expr = expr.replace(k, v)
+    expr = re.sub(r"\^\{([^}]+)\}", r"<sup>\1</sup>", expr)
+    expr = re.sub(r"\^([0-9a-zA-Z]+)", r"<sup>\1</sup>", expr)
+    expr = re.sub(r"_\{([^}]+)\}", r"<sub>\1</sub>", expr)
+    expr = re.sub(r"_([0-9a-zA-Z]+)", r"<sub>\1</sub>", expr)
+    return f'<span class="math">{expr}</span>'
 
-    return re.sub(r"\$([^$\n]+)\$", repl, s)
+
+def render_inline_math(s: str) -> str:
+    """把筆記中常見的 $$...$$ 與 $...$ 數學式轉成漂亮易讀的 HTML。"""
+    s = re.sub(r"\$\$([^$\n]+)\$\$", lambda m: _fmt_math_expr(m.group(1)), s)
+    s = re.sub(r"\$([^$\n]+)\$", lambda m: _fmt_math_expr(m.group(1)), s)
+    return s
 
 
 CPP_KEYWORDS = {

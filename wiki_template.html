@@ -1817,7 +1817,7 @@ const AI_SYSTEM = [
   '4. C++ 風格：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl、程式以 10～20 行為主、避免三元運算子 / size_t / string::npos。程式碼中絕對不可以出現 open 這個字（瘋狂程設會擋），改用 first、flag 之類的名字。',
   '5. 使用者貼程式碼請你抓 bug 時：先講結論（哪一行、為什麼錯、會造成 WA/TLE/CE 哪一種），再給修正後的程式，最後提醒一組可能出錯的測資。特別檢查他常踩的坑：& 打成 %、string 初始化多了空白、漏寫 <<、變數取名 open、計數器/陣列沒在每組測資裡歸零、int 溢位該用 long long、輸出格式（大小寫、空白、空行）。',
   '6. 遇到新的 C++ 語法，用生活化的比喻解釋。',
-  '7. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀。',
+  '7. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀；數學符號優先直接用 Unicode（如 ×、≤、≥、→、π），避免使用複雜 LaTeX 語法。',
   '8. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，務必從完整對話中提取所有練過的題目，嚴格使用以下 5 大區塊格式輸出（不可省略任何區塊，方便 agy 零落差同步到進度表、題目筆記、概念卡、語法字典與踩坑雷區）：',
   '   📋 給 agy 的 CPE 進度更新（YYYY/MM/DD）',
   '   1. 本次題目狀態更新：列出每題「#序號 YKLxx / UVa xxxxx 題目名稱」並標註【已 AC】或【練習中】',
@@ -1915,10 +1915,46 @@ function aiAutoGrow() {
   });
 })();
 
+function aiRenderMath(expr) {
+  let e = expr.trim()
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+    .replace(/\\sqrt\{([^}]*)\}/g, '√($1)')
+    .replace(/\\leftrightarrow/g, '↔')
+    .replace(/\\rightarrow|\\to\b/g, '→')
+    .replace(/\\leftarrow/g, '←')
+    .replace(/\\Rightarrow/g, '⇒')
+    .replace(/\\Leftarrow/g, '⇐')
+    .replace(/\\times/g, '×')
+    .replace(/\\div/g, '÷')
+    .replace(/\\cdot/g, '·')
+    .replace(/\\pm/g, '±')
+    .replace(/\\leq|\\le\b/g, '≤')
+    .replace(/\\geq|\\ge\b/g, '≥')
+    .replace(/\\neq|\\ne\b/g, '≠')
+    .replace(/\\approx/g, '≈')
+    .replace(/\\infty/g, '∞')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\bmod\b/g, ' mod ')
+    .replace(/\\[,; ]/g, ' ')
+    .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+    .replace(/\^([0-9a-zA-Z]+)/g, '<sup>$1</sup>')
+    .replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')
+    .replace(/_([0-9a-zA-Z]+)/g, '<sub>$1</sub>');
+  return '<span class="math">' + e + '</span>';
+}
 function aiInl(s) {
-  return escapeHtml(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+  const codes = [];
+  let t = s.replace(/`([^`]+)`/g, (_, c) => {
+    codes.push('<code>' + escapeHtml(c) + '</code>');
+    return '\u0000CODE' + (codes.length - 1) + '\u0000';
+  });
+  t = escapeHtml(t)
+    .replace(/\$\$([^$\n]+)\$\$/g, (_, m) => aiRenderMath(m))
+    .replace(/\$([^$\n]+)\$/g, (_, m) => aiRenderMath(m))
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  codes.forEach((c, i) => { t = t.replace('\u0000CODE' + i + '\u0000', c); });
+  return t;
 }
 function aiMdText(seg) {
   const lines = seg.split('\n');
