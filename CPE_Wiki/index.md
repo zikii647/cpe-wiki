@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（38 / 49）
+## 一、已收錄題目（40 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -47,8 +47,10 @@ goal: CPE 穩拿 2 題以上
 | 29 | YKL28 / UVa 10235 | Simply Emirp | [質數判斷 ＋ 數字反轉](concepts/number-theory-and-base.md) | 迴文質數（`rev == n`）不是 emirp、反轉用替身 `t = n`、句尾 `.` | [查看筆記](problems/29-YKL28-UVA10235.md) |
 | 30 | YKL29 / UVa 11417 | GCD | [雙層迴圈 ＋ `__gcd`](concepts/number-theory-and-base.md) | `__gcd` 兩條底線、`j = i + 1` 防重複、每組 `g = 0` 歸零 | [查看筆記](problems/30-YKL29-UVA11417.md) |
 | 31 | YKL30 / UVa 10193 | All You Need Is Love | [二進位轉十進位 ＋ `__gcd`](concepts/number-theory-and-base.md) | `res = res * 2 + (c - '0')`、`Pair #t: ` 空格與 `!`、輸出句只有首字大寫 | [查看筆記](problems/31-YKL30-UVA10193.md) |
+| 32 | YKL31 / UVa 10268 | 498' | [霍納法則微分 ＋ `stringstream` 讀整行](concepts/math-formula.md) | `cin.ignore` 接 `getline` 丟 `stringstream`、絕不用 `pow()`、全程 `long long` | [查看筆記](problems/32-YKL31-UVA10268.md) |
 | 33 | YKL32 / UVa 10008 | What's Cryptanalysis? | [26 格頻率統計 ＋ 免 `sort` 倒數掃描](concepts/array-and-frequency.md) | `cin >> n` 後必加 `cin.ignore(1000, '\n')`、`isalpha(c)` 過濾符號 | [查看筆記](problems/33-YKL32-UVA10008.md) |
 | 34 | YKL33 / UVa 299 | Train Swapping | [逆序數對 ＋ 兩層迴圈計數](concepts/sorting-and-median.md) | 不用真 `swap` 直接數 `a[i] > a[j]`、每組 `cnt = 0` 歸零、句尾 `swaps.` | [查看筆記](problems/34-YKL33-UVA299.md) |
+| 35 | YKL34 / UVa 10101 | Bangla Numbers | [`void` 遞迴切大數 ＋ `setw(4)` 對齊](concepts/number-theory-and-base.md) | `setw(4)` 靠右對齊、輸入 `0` 特判、空白印在單位前免行尾空白、`long long` | [查看筆記](problems/35-YKL34-UVA10101.md) |
 | 36 | YKL35 / UVa 11349 | Symmetric Matrix | [2D 壓平 1D ＋ `long long`](concepts/simulation-and-2d.md) | `cin >> ch >> ch >> n` 吃掉 `N =`、全數查 `< 0` 含正中央、`Non-symmetric.` 小寫 `s` 與句點 | [查看筆記](problems/36-YKL35-UVA11349.md) |
 | 37 | YKL36 / UVa 10642 | Can You Solve It? | [斜線梯形公式 ＋ `long long`](concepts/math-formula.md) | 座標相乘達 $4 \times 10^{10}$ 全開 `long long`、忘公式用 `(1, 1)` 3 秒反推 | [查看筆記](problems/37-YKL36-UVA10642.md) |
 | 42 | YKL41 / UVa 10019 | Funny Encryption Method | [自訂數 `1` 函式 ＋ 十六進位切位](concepts/number-theory-and-base.md) | 先算 `b1` 再切 `m % 10` 算 `b2`、不用真轉 16 進位 | [查看筆記](problems/42-YKL41-UVA10019.md) |

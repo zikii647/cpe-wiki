@@ -8,6 +8,7 @@ related_problems:
   - 17-YKL16-UVA272
   - 22-YKL21-UVA10922
   - 31-YKL30-UVA10193
+  - 32-YKL31-UVA10268
   - 33-YKL32-UVA10008
   - 43-YKL42-UVA490
   - 44-YKL43-UVA10420
@@ -41,6 +42,7 @@ related_problems:
    ```
    - **只取第一個單字、整行尾巴丟掉（`YKL43`）**：迴圈以 `cin >> country` 開頭時會自動跳過換行，接 `getline(cin, rest)` 吞掉剩餘人名，**不需要** `cin.ignore`。
    - **多組測資以空行分隔（`YKL44`）**：`cin >> t;` 後連做兩次 `getline(cin, s);` 吃掉 `t` 後換行與第一組前空行，再用 `while (getline(cin, s) && s != "")` 讀到空行結束。
+   - **讀取未知個數的整行數字（`YKL31 / UVa 10268`）**：`cin.ignore(1000, '\n');` ➔ `getline(cin, line);` ➔ `stringstream ss(line);` ➔ `while (ss >> c)`。口訣：**「先拿濕紙巾擦掉換行，再整行吞進來，最後用 `stringstream` 吐詞機一個個吐出數字。」**
 2. **逐字元讀取保留原本排版＋開關切換（`YKL16 / UVa 272`）**
    ```cpp
    char c;

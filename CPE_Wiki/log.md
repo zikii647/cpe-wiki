@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-03 18:25] ✅ 批次同步：零踩坑突破 40 題大關！（40/49 AC，#32 YKL31、#35 YKL34）
+- **新增 AC（2 題）**：[32-YKL31-UVA10268.md](problems/32-YKL31-UVA10268.md)（498'）、[35-YKL34-UVA10101.md](problems/35-YKL34-UVA10101.md)（Bangla Numbers），兩題皆一次送出即 AC 無新增踩坑，總進度正式突破 40 大關來到 **40 / 49（82%）**，只剩最後 9 題！
+- **概念卡與字典補強**：
+  - [string-and-char.md](concepts/string-and-char.md) 與 [syntax-glossary.md](syntax-glossary.md)：補入 `cin.ignore(1000, '\n')` → `getline` → `stringstream ss(line)` → `while (ss >> c)` 整行未知個數數字「吐詞機」三步口訣。
+  - [math-formula.md](concepts/math-formula.md)：補入多項式微分＋霍納法則滾雪球 `ans = ans * x + a[i] * (n - i)`（絕不用 `pow()` 防誤差與 $0^0$ 地雷、全程 `long long`）。
+  - [number-theory-and-base.md](concepts/number-theory-and-base.md)、[io-and-types.md](concepts/io-and-types.md) 與 [syntax-glossary.md](syntax-glossary.md)：補入 `void` 函式（只做事不回傳的小幫手）、遞迴切千萬單位 `kuti`＋特判 `0`、`setw(4)` 靠右對齊與空白印單位前防 PE 技巧。
+- **下一站建議**：`#38 YKL37 / UVa 10056`（What is the Probability?）。
+
 ## [2026-12-03 17:40] ✅ 批次同步：零踩坑連收三題突破 38/49 AC！（#27 YKL26、#37 YKL36、#42 YKL41）
 - **新增 AC（3 題）**：[27-YKL26-UVA10057.md](problems/27-YKL26-UVA10057.md)（A mid-summer nights dream）、[37-YKL36-UVA10642.md](problems/37-YKL36-UVA10642.md)（Can You Solve It?）、[42-YKL41-UVA10019.md](problems/42-YKL41-UVA10019.md)（Funny Encryption Method），三題皆一次送出即 AC 無新增踩坑，總進度推進至 **38 / 49（78%）**！
 - **概念卡與字典補強**：

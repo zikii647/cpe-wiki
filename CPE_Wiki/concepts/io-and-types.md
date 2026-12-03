@@ -11,6 +11,8 @@ related_problems:
   - 25-YKL24-UVA10189
   - 28-YKL27-UVA11332
   - 30-YKL29-UVA11417
+  - 32-YKL31-UVA10268
+  - 35-YKL34-UVA10101
   - 36-YKL35-UVA11349
   - 37-YKL36-UVA10642
   - 45-YKL44-UVA10226
@@ -64,6 +66,9 @@ related_problems:
    int n;
    cin >> ch >> ch >> n;   // 連續吃掉 'N' 與 '='（自動跳過空白），乾乾淨淨讀到 n！
    ```
+6. **固定寬度靠右對齊與防行尾空白（`YKL34 / UVa 10101`）**
+   - `cout << setw(4) << cs << ".";`：讓編號佔滿 4 格靠右對齊（例如 `   1.`）。
+   - 多段輸出怕行尾多空白吃 PE 時，把空白改印在**每個單位的前面**（如 `" kuti"`、`" " << n`），結尾就絕對乾淨！
 
 ---
 
@@ -89,6 +94,8 @@ related_problems:
 * [第 25 題：YKL24 / UVa 10189（`while (cin >> n >> m && (n || m))` ＋ `t > 1` 組間空行）](../problems/25-YKL24-UVA10189.md)
 * [第 28 題：YKL27 / UVa 11332（`while (cin >> n && n)` ＋ `long long`）](../problems/28-YKL27-UVA11332.md)
 * [第 30 題：YKL29 / UVa 11417（`while (cin >> n && n)`）](../problems/30-YKL29-UVA11417.md)
+* [第 32 題：YKL31 / UVa 10268（`cin.ignore` ＋ `getline` ＋ `stringstream` ＋ `long long`）](../problems/32-YKL31-UVA10268.md)
+* [第 35 題：YKL34 / UVa 10101（`setw(4)` 靠右對齊 ＋ 15 位數 `long long`）](../problems/35-YKL34-UVA10101.md)
 * [第 36 題：YKL35 / UVa 11349（`cin >> ch >> ch >> n` 吃掉 `N =` ＋ `long long`）](../problems/36-YKL35-UVA11349.md)
 * [第 37 題：YKL36 / UVa 10642（座標相乘最大達 $4 \times 10^{10}$，變數與函式回傳值全開 `long long`）](../problems/37-YKL36-UVA10642.md)
 * [第 45 題：YKL44 / UVa 10226（兩次 `getline` 吃空行 ＋ `s != ""` ＋ `k > 0` 組間空行）](../problems/45-YKL44-UVA10226.md)
