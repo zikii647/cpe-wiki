@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-03 17:40] ✅ 批次同步：零踩坑連收三題突破 38/49 AC！（#27 YKL26、#37 YKL36、#42 YKL41）
+- **新增 AC（3 題）**：[27-YKL26-UVA10057.md](problems/27-YKL26-UVA10057.md)（A mid-summer nights dream）、[37-YKL36-UVA10642.md](problems/37-YKL36-UVA10642.md)（Can You Solve It?）、[42-YKL41-UVA10019.md](problems/42-YKL41-UVA10019.md)（Funny Encryption Method），三題皆一次送出即 AC 無新增踩坑，總進度推進至 **38 / 49（78%）**！
+- **概念卡與字典補強**：
+  - [sorting-and-median.md](concepts/sorting-and-median.md)：補入奇偶數統一中位數公式 `mid1 = a[(n - 1) / 2]`、`mid2 = a[n / 2]`，以及區分「輸入符合個數」與「整數總種數 `mid2 - mid1 + 1`」的口訣。
+  - [number-theory-and-base.md](concepts/number-theory-and-base.md)：新增自訂數 `1` 函式 `int cnt(int x)` 與十六進位逐位切開 `m % 10` 技巧與口訣。
+  - [math-formula.md](concepts/math-formula.md) 與 [io-and-types.md](concepts/io-and-types.md)：補入斜對角線號碼牌梯形公式 `s * (s + 1) / 2 + x`、`(1, 1)` 考場 3 秒反推驗算與 `long long` 防溢位提醒。
+  - [syntax-glossary.md](syntax-glossary.md)：新增自訂小函式 `int cnt(int x)` 與 `ios::sync_with_stdio(false); cin.tie(0);`（輸入加速小知識，考場不用硬背）。
+- **考前小備註**：`#37 YKL36` 斜線公式推導考前可用 `(1, 1)` 或 `(1, 2)` 再手算複習一次手感。
+- **下一站建議**：`#40 YKL39 / UVa 10409`（Die Game）或 `#43 YKL42 / UVa 490`（Rotating Sentences）。
+
 ## [2026-12-03 15:05] ✅ 批次同步：連收三題突破 35/49 AC！（#33 YKL32、#44 YKL43、#45 YKL44）
 - **新增 AC（3 題）**：[33-YKL32-UVA10008.md](problems/33-YKL32-UVA10008.md)（What's Cryptanalysis?）、[44-YKL43-UVA10420.md](problems/44-YKL43-UVA10420.md)（List of Conquests）、[45-YKL44-UVA10226.md](problems/45-YKL44-UVA10226.md)（Hardwood species），今日待辦 3/3 完賽，總進度推進至 **35 / 49（71%）**！
 - **概念卡與字典補強**：

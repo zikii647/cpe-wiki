@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（35 / 49）
+## 一、已收錄題目（38 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -42,6 +42,7 @@ goal: CPE 穩拿 2 題以上
 | 24 | YKL23 / UVa 10062 | Tell me the frequencies! | [ASCII 128 格計數 ＋ 雙層迴圈](concepts/array-and-frequency.md) | `c >= 32 && c < 128` 擋 `\r`、次數小到大 ASCII 大到小、`bool first` 控組間空行 | [查看筆記](problems/24-YKL23-UVA10062.md) |
 | 25 | YKL24 / UVa 10189 | Minesweeper | [2D 網格 ＋ 九宮格 8 方向掃描](concepts/simulation-and-2d.md) | 先檢查邊界再看 `g[x][y] == '*'`、`Field #t:` 格式、`if (t > 1)` 組間空行 | [查看筆記](problems/25-YKL24-UVA10189.md) |
 | 26 | YKL25 / UVa 10041 | Vito's family | [`vector` 排序 ＋ 中位數](concepts/sorting-and-median.md) | 用中位數 `a[n/2]` 非平均數、先 `sort`、每組 `ans = 0` 歸零 | [查看筆記](problems/26-YKL25-UVA10041.md) |
+| 27 | YKL26 / UVa 10057 | A mid-summer nights dream | [排序 ＋ 奇偶統一中位數區間](concepts/sorting-and-median.md) | 區分輸入符合個數 vs 整數總種數 `mid2 - mid1 + 1`、`mid1 = a[(n-1)/2]` | [查看筆記](problems/27-YKL26-UVA10057.md) |
 | 28 | YKL27 / UVa 11332 | Summing Digits | [拆位數 ＋ 兩層 `while`](concepts/number-theory-and-base.md) | 外層 `while (n >= 10)` 反覆壓縮、`sum` 每輪歸零、開 `long long` | [查看筆記](problems/28-YKL27-UVA11332.md) |
 | 29 | YKL28 / UVa 10235 | Simply Emirp | [質數判斷 ＋ 數字反轉](concepts/number-theory-and-base.md) | 迴文質數（`rev == n`）不是 emirp、反轉用替身 `t = n`、句尾 `.` | [查看筆記](problems/29-YKL28-UVA10235.md) |
 | 30 | YKL29 / UVa 11417 | GCD | [雙層迴圈 ＋ `__gcd`](concepts/number-theory-and-base.md) | `__gcd` 兩條底線、`j = i + 1` 防重複、每組 `g = 0` 歸零 | [查看筆記](problems/30-YKL29-UVA11417.md) |
@@ -49,6 +50,8 @@ goal: CPE 穩拿 2 題以上
 | 33 | YKL32 / UVa 10008 | What's Cryptanalysis? | [26 格頻率統計 ＋ 免 `sort` 倒數掃描](concepts/array-and-frequency.md) | `cin >> n` 後必加 `cin.ignore(1000, '\n')`、`isalpha(c)` 過濾符號 | [查看筆記](problems/33-YKL32-UVA10008.md) |
 | 34 | YKL33 / UVa 299 | Train Swapping | [逆序數對 ＋ 兩層迴圈計數](concepts/sorting-and-median.md) | 不用真 `swap` 直接數 `a[i] > a[j]`、每組 `cnt = 0` 歸零、句尾 `swaps.` | [查看筆記](problems/34-YKL33-UVA299.md) |
 | 36 | YKL35 / UVa 11349 | Symmetric Matrix | [2D 壓平 1D ＋ `long long`](concepts/simulation-and-2d.md) | `cin >> ch >> ch >> n` 吃掉 `N =`、全數查 `< 0` 含正中央、`Non-symmetric.` 小寫 `s` 與句點 | [查看筆記](problems/36-YKL35-UVA11349.md) |
+| 37 | YKL36 / UVa 10642 | Can You Solve It? | [斜線梯形公式 ＋ `long long`](concepts/math-formula.md) | 座標相乘達 $4 \times 10^{10}$ 全開 `long long`、忘公式用 `(1, 1)` 3 秒反推 | [查看筆記](problems/37-YKL36-UVA10642.md) |
+| 42 | YKL41 / UVa 10019 | Funny Encryption Method | [自訂數 `1` 函式 ＋ 十六進位切位](concepts/number-theory-and-base.md) | 先算 `b1` 再切 `m % 10` 算 `b2`、不用真轉 16 進位 | [查看筆記](problems/42-YKL41-UVA10019.md) |
 | 44 | YKL43 / UVa 10420 | List of Conquests | [`map` 自動排序記帳 ＋ `getline` 吞尾](concepts/array-and-frequency.md) | `cin >> country` 接 `getline(cin, rest)` 免 `ignore`、勿打成全形逗號 `，` | [查看筆記](problems/44-YKL43-UVA10420.md) |
 | 45 | YKL44 / UVa 10226 | Hardwood species | [`map` 記帳 ＋ 百分比格式化](concepts/array-and-frequency.md) | 兩次 `getline` 吃空行、必乘 `100.0` 防整數除法、`if (k > 0)` 控組間空行 | [查看筆記](problems/45-YKL44-UVA10226.md) |
 
