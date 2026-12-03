@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-04 01:15] 🎯 導入 2026/12/08 考前 4 天輪值情報：全站熱度標籤 ＋ 剩餘 5 題重排 ＋ 第 2 題保底 4 塊積木
+- **全 49 題命中熱度標籤上線**：新增單一職責腳本 `sync_heat_tags.py` 與 `build_wiki.py` 自動讀取 `cpe_2026_1208_pack/cpe_analysis_metrics.json`，在全部 49 份 [problems/](index.md) 筆記、[index.md](index.md)、[00_進度追蹤.md](../00_進度追蹤.md) 與靜態網頁 `docs/index.html` 加上 `🔥 Tier A`（6 題）、`⭐ Tier B`（17 題）、`📋 Tier C`（15 題）與 `❄️ 近兩年已考排除`（11 題）標籤與一鍵篩選。
+- **剩餘 5 題與最後 4 天複習重排**：依輪值風險與 2026 缺口，將原本標示可跳過的 `#47 YKL46 / UVa 10415`（Tier A #2，冷卻 6.0 年＋前次 12 月）升為剩餘 5 題最高優先必補，其次為 `#48 YKL47 / UVa 11005`（Tier B 12.0 年＋進位缺口）、`#43 YKL42 / UVa 490`、`#49 YKL48 / UVa 10093`，僅 `#46 YKL45 / UVa 118` 維持戰略取捨；網頁衝刺課表 12/04–12/08 同步對齊，避開已考排除題。
+- **第 2 題保底 4 塊積木急救卡**：於 [exam-guide.md](exam-guide.md) 新增第七章（`set` 判環、`stack` 括號配對、`queue` 發牌模擬、`getline + stringstream + reverse`）與 5 題非 CPE49 Q1–Q3 精選實戰清單（全零 DP / 圖論），並將 `stack` 與 `queue` 補入 [syntax-glossary.md](syntax-glossary.md) 與考場手冊地圖。
+
 ## [2026-12-03 21:10] ✅ 批次同步：零踩坑連收三題衝破 44/49 AC！（#39 YKL38、#40 YKL39、#41 YKL40，剩最後 5 題）
 - **新增 AC（3 題）**：[39-YKL38-UVA10242.md](problems/39-YKL38-UVA10242.md)（Fourth Point!!）、[40-YKL39-UVA10409.md](problems/40-YKL39-UVA10409.md)（Die Game）、[41-YKL40-UVA10908.md](problems/41-YKL40-UVA10908.md)（Largest Square），三題皆一次送出即 AC 無新增踩坑，總進度推進至 **44 / 49（90%）**，只剩最後 5 題！
 - **概念卡與字典補強**：

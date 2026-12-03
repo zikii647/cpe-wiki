@@ -1,8 +1,8 @@
 ---
-title: CPE 考場須知、瘋狂程設介面與實戰撇步（2026/12/08）
-updated: 2026-11-28
+title: CPE 考場須知、瘋狂程設介面與第 2 題保底積木（2026/12/08）
+updated: 2026-12-04
 exam_date: 2026-12-08
-tags: [CPE, 考場須知, 瘋狂程設, 評測訊息, 打字撇步, 作戰策略]
+tags: [CPE, 考場須知, 瘋狂程設, 評測訊息, 第2題保底, set, stack, queue, stringstream]
 ---
 
 # CPE 考場須知、瘋狂程設介面與實戰撇步
@@ -87,17 +87,134 @@ tags: [CPE, 考場須知, 瘋狂程設, 評測訊息, 打字撇步, 作戰策略
 
 > **黃金法則**：手冊上半部都是英文技術定義（像火星文），**千萬別硬讀！** 點進去直接**拉到最底下的 `Example`（範例程式碼）**看怎麼呼叫最快！
 
-### 考場最值得查的 6 個頁面（其他 99% 都不用管）
+### 考場最值得查的 8 個頁面（其他 99% 都不用管）
 
 | 考場突然腦袋空白想不起來... | 去手冊點哪一頁？ | 裡面找哪個名字？ |
 | :--- | :--- | :--- |
 | 字串長度、搜尋字元、讀整行 | **`<string>` (`std::string`)** | `size`、`find`、`getline`（在頁面最下面） |
+| 整行拆單字／拆未知個數數字 | **`<sstream>` (`std::stringstream`)** | `stringstream ss(line); while (ss >> w)` |
 | 置物櫃加東西、量長度、清空 | **`<vector>` (`std::vector`)** | `push_back`、`size`、`clear` |
 | 排隊、翻轉字串、比大小 | **`<algorithm>`** | `sort`、`reverse`、`min`、`max` |
 | 轉大小寫、判是不是字母/數字 | **`<cctype>`** | `tolower`、`toupper`、`isalpha`、`isdigit` |
 | 固定印小數點幾位、靠右補空白 | **`<iomanip>`** | `setprecision`（搭 `fixed`）、`setw` |
-| 記帳本統計國家／樹種次數 | **`<map>` (`std::map`)** | `operator[]`、迴圈印出範例 |
+| 記帳本統計、點名簿判環去重 | **`<map>` / `<set>`** | `operator[]`、`insert`、`count` |
+| 括號配對疊盤子、排隊先進先出 | **`<stack>` / `<queue>`** | `push`、`pop`、`empty`、`top`（stack）/ `front`（queue） |
 
 ### 什麼時候該翻？什麼時候別翻？
 * **✅ 該翻**：突然忘記拼字（例如 `setprecision` 怎麼拼）或參數順序（是 `getline(cin, s)` 還是 `getline(s, cin)`）➔ 翻手冊 **10 秒救回來**，超值！
 * **❌ 別翻**：沒用過的進階語法不要考場現場學，容易浪費時間又寫出編譯錯誤。
+
+---
+
+## 七、第 2 題保底必備 4 塊積木（非 CPE49 Q1–Q3 急救卡）
+
+> **定心丸數據**：統計 2024–2026 近 11 場所有「非 CPE49 的 Q1–Q3 真題（共 22 題）」，**95.5%（21/22 題）完全不需要 DP 或圖論**！考場上第 1 題吃下 CPE49，第 2 題只要靠下面 **4 塊極簡 C++ 積木**，就能從另外兩題穩抓 1 題過關！
+
+### 積木 1：`set` 判環與自動去重排序（魔法點名簿）
+* **白話記憶**：`set` 會把放進去的東西「**自動去掉重複 ＋ 由小到大排好**」。遇到「一直算下一個數，會不會陷入無窮迴圈？」（判環）或「收集所有不重複單字按字典序印出」，無腦開 `set`！
+* **近年真題**：`UVa 10591 Happy Number`（2026-03 Q1）、`UVa 11634`（2024-05 Q1）、`UVa 10815 Andy's First Dictionary`（2025-03 Q3）。
+
+```cpp
+// 情境 A：判環模板（以 Happy Number 各位數平方和為例）
+set<int> seen;                   // 每組測資放迴圈內宣告（自動清空）
+while (n != 1 && !seen.count(n)) {
+    seen.insert(n);              // 記進點名簿：這個數字走過了
+    int nxt = 0;
+    while (n > 0) {
+        int d = n % 10;
+        nxt += d * d;
+        n /= 10;
+    }
+    n = nxt;
+}
+// 跳出後：n == 1 代表成功；否則就是撞到重複（陷入迴圈）！
+```
+* **地雷提醒**：`seen.count(x)` 有出現回傳 `1`、沒出現回傳 `0`；每組測資開始前一定要重新宣告或 `seen.clear()`。
+
+---
+
+### 積木 2：`stack` 後進先出（疊盤子 ➔ 括號配對神器）
+* **白話記憶**：像自助餐疊盤子，**最後放上去的左括號 `(` `[`，必須最先被右括號 `)` `]` 拿走配對**！**2026 前 3 場還沒考過 `stack`**，12/08 考場反彈機率高，必看！
+* **近年真題**：`UVa 673 Parentheses Balance`（2025-09 Q3）。
+
+```cpp
+// 括號配對模板（UVa 673 核心寫法，記得先 cin.ignore 再 getline 讀空行！）
+stack<char> st;
+bool ok = true;
+for (char c : s) {
+    if (c == '(' || c == '[') {
+        st.push(c);                        // 左括號先疊上去
+    } else if (c == ')' || c == ']') {
+        if (st.empty()) { ok = false; break; }  // 盤子是空的卻來右括號 ➔ 錯！
+        char top = st.top();               // 偷看最上面那個
+        if ((c == ')' && top != '(') || (c == ']' && top != '[')) {
+            ok = false; break;
+        }
+        st.pop();                          // 配對成功，拿走最上面那片
+    }
+}
+if (ok && st.empty()) cout << "Yes" << endl;
+else cout << "No" << endl;
+```
+* **地雷提醒**：① 呼叫 `st.top()` 或 `st.pop()` **前一定要先寫 `if (st.empty())`**，空盤子硬抓會直接 `RUN-ERROR`！② 迴圈結束必須確認 **`ok && st.empty()`**（避免剩下一堆沒配對的左括號）！③ 空字串測資也算 `Yes`，必用 `getline(cin, s)` 讀。
+
+---
+
+### 積木 3：`queue` 先進先出（排隊結帳 ➔ 抽牌／排隊模擬）
+* **白話記憶**：像超商排隊結帳，新來的站隊尾 `q.push(x)`，排第一個的人用 **`q.front()`** 看是誰、辦完事用 `q.pop()` 離開隊伍。
+* **近年真題**：`UVa 10935 Throwing cards away I`（2026-10 Q3）。
+
+```cpp
+// 發牌模擬模板（UVa 10935 核心：丟掉最上面 1 張，把下一張移到牌底）
+queue<int> q;
+for (int i = 1; i <= n; i++) q.push(i);    // 1 ~ n 依序排隊
+
+vector<int> drop;
+while (q.size() > 1) {
+    drop.push_back(q.front());             // 記下最前面這張被丟掉
+    q.pop();                               // 離開隊頭
+    q.push(q.front());                     // 下一張移去隊尾排隊
+    q.pop();                               // 原本隊頭位置移除
+}
+// 最後剩 q.front() 就是唯一留下來的牌！
+```
+* **地雷提醒**：① **`stack` 看頂端叫 `.top()`、`queue` 看隊頭叫 `.front()`**，千萬別搞混（忘記就翻手冊 `<queue>` 最底端 Example）！② 輸出時小心 `n == 1`（`drop` 是空的，冒號後面**不要多印空白**吃 PE）。
+
+---
+
+### 積木 4：`getline` ＋ `stringstream` ＋ `reverse`（整行拆單字與防換行殘留）
+* **白話記憶**：先用 `getline` 把整行含空白吞進 `line`，再倒進 `stringstream ss(line)` 這台「自動吐詞機」，用 `while (ss >> word)` 一次吐出一個單字；要倒著印就丟給 `reverse`，要去重照字母排就塞進 `set<string>`！
+* **近年真題**：`UVa 483 Word Scramble`（2025-09 Q2）、`UVa 10815 Andy's First Dictionary`（2025-03 Q3）。
+
+```cpp
+// 情境 A：整行拆單字並把每個單字反轉（UVa 483 核心）
+string line;
+while (getline(cin, line)) {
+    stringstream ss(line);                 // 把整行倒進吐詞機
+    string word;
+    bool first = true;                     // 避開瘋狂程設禁字 open！
+    while (ss >> word) {                   // 自動跳過空白，一個字一個字吐
+        reverse(word.begin(), word.end()); // 單字前後顛倒
+        if (!first) cout << " ";
+        cout << word;
+        first = false;
+    }
+    cout << endl;
+}
+
+// 情境 B：整篇文章只留英文字母、轉小寫、去重按字典序印（UVa 10815 核心）
+// 把非字母的標點符號都改成空白 ' '，再整行丟進 stringstream 吐字塞進 set<string> dict！
+```
+* **地雷提醒**：① 只有在 `cin >> n` **後面馬上接 `getline`** 時，才要夾一行 **`cin.ignore(1000, '\n');`**；連續 `getline` 千萬別加！② 吐詞機 `ss >> word` 會自動吃掉多個連續空白，若題目要保留原本多個空白（如 `483` 嚴格測資）則改掃字元累積 `word`。
+
+---
+
+### 考前 4 天「第 2 題保底」精選 5 題實戰清單（全零 DP / 圖論）
+
+| 優先 | UVa | 題名 | 近年場次 | 對應積木 | 10 秒核心寫法 |
+| :-: | :-: | :--- | :---: | :---: | :--- |
+| 1 | **673** | Parentheses Balance | 2025-09 Q3 | **積木 2 `stack`** | 左括號 `push`、右括號查 `!empty()`＋比對 `top()`＋`pop()`；`getline` 讀空行 |
+| 2 | **10591** | Happy Number | 2026-03 Q1 | **積木 1 `set` 判環** | `while (n != 1 && !seen.count(n))` 算各位數平方和，撞重複即非 Happy |
+| 3 | **10935** | Throwing cards away I | 2026-10 Q3 | **積木 3 `queue`** | `1..n` 進隊，重複「丟 `front`、`push(front)` 再 `pop`」直到剩 1 張 |
+| 4 | **10815** | Andy's First Dictionary | 2025-03 Q3 | **積木 4 ＋ 積木 1** | 非字母改空白 ＋ `tolower` ➔ `stringstream` 吐字塞 `set<string>` 直接輸出 |
+| 5 | **382** | Perfection | 2024-12 Q2 | 迴圈因數 ＋ `setw(5)` | `for (int i = 1; i < n; i++)` 累加因數比大小，搭 `setw(5)` 靠右對齊 |

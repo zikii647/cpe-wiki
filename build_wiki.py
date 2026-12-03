@@ -20,6 +20,95 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 WIKI_DIR = BASE_DIR / "CPE_Wiki"
 DOCS_DIR = BASE_DIR / "docs"
+METRICS_PATH = BASE_DIR / "cpe_2026_1208_pack" / "cpe_analysis_metrics.json"
+
+HEAT_GAP_NOTES: dict[str, str] = {
+    "10415": "前次為 12 月場 · 剩餘 5 題最高優先",
+    "10931": "前次為 12 月場 · 補 2026 進位制缺口",
+    "10242": "2016/12 與 2023/12 兩次皆在 12 月",
+    "10235": "前次為 12 月場 · 補 2026 質數缺口",
+    "11005": "前次為 12 月場 · 補 2026 進位制缺口",
+    "11417": "前次為 12 月場 · 補 2026 GCD 缺口",
+    "10062": "Q1–Q3 自訂排序與字串核心重點",
+    "118": "前次為 12 月場 · 規則偏雜可依時間取捨",
+    "10093": "進位制整除（補 2026 進位缺口）",
+    "10193": "二進位＋GCD（補 2026 雙缺口）",
+    "10929": "大數模 11（進位與大數）",
+    "10019": "進位制數 1",
+}
+
+HEAT_GAP_PRIORITY_UVAS = {"10235", "11005", "11417", "10062", "10093", "10193", "10929"}
+
+
+def load_heat_map() -> dict[str, dict]:
+    """從 cpe_analysis_metrics.json 讀取 49 題 2026/12/08 輪值命中熱度資訊。"""
+    if not METRICS_PATH.exists():
+        return {}
+    metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    out: dict[str, dict] = {}
+    for entry in metrics.get("dim1_cpe49", {}).get("full_table", []):
+        uva = str(entry["uva_id"])
+        raw_tier = entry["tier"]
+        cnt = entry["count"]
+        last_date = entry["last_date"]
+        gap = entry.get("gap_recorded_exams")
+        yrs = entry.get("years_since_last")
+        positions = entry.get("positions") or []
+        last_pos = f" Q{positions[-1]}" if positions else ""
+        extra = HEAT_GAP_NOTES.get(uva, "")
+        extra_suffix = f" · {extra}" if extra else ""
+        gap_num = gap if isinstance(gap, int) else 0
+
+        if raw_tier == "TierA_HighFreq_Cold3Y+":
+            out[uva] = {
+                "heat_tier": "tier_a",
+                "heat_sub": "tier_a",
+                "heat_badge": "🔥 Tier A",
+                "heat_label": "🔥 Tier A 高頻冷卻",
+                "heat_detail": f"出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
+                "heat_rank": 100 - gap_num,
+            }
+        elif raw_tier == "TierB_Once_LongCold":
+            base_rank = 200 if uva in HEAT_GAP_PRIORITY_UVAS else 300
+            if uva == "118":
+                base_rank = 480  # 維持最後 5 題戰略取捨順位
+            out[uva] = {
+                "heat_tier": "tier_b",
+                "heat_sub": "tier_b",
+                "heat_badge": "⭐ Tier B",
+                "heat_label": "⭐ Tier B 超久未出",
+                "heat_detail": f"出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
+                "heat_rank": base_rank - gap_num,
+            }
+        elif raw_tier == "Excluded_2025_2026":
+            out[uva] = {
+                "heat_tier": "excluded",
+                "heat_sub": "excluded_2526",
+                "heat_badge": "❄️ 近兩年已考",
+                "heat_label": "❄️ 近兩年已考排除",
+                "heat_detail": f"{last_date}{last_pos} 剛考過 · 距今 {yrs:.1f} 年 < 歷史最短重出 3.66 年，低優先",
+                "heat_rank": 700 - gap_num,
+            }
+        elif raw_tier in ("TierA2_HighFreq_2024", "Cooldown_2024"):
+            out[uva] = {
+                "heat_tier": "excluded",
+                "heat_sub": "cooldown_2024",
+                "heat_badge": "❄️ 2024 已考",
+                "heat_label": "❄️ 2024 已考排除（冷卻中）",
+                "heat_detail": f"{last_date}{last_pos} 已考過 · 距今 {yrs:.1f} 年 < 歷史最短重出 3.66 年，低優先",
+                "heat_rank": 600 - gap_num,
+            }
+        else:
+            base_rank = 400 if uva in HEAT_GAP_PRIORITY_UVAS else 450
+            out[uva] = {
+                "heat_tier": "tier_c",
+                "heat_sub": "tier_c",
+                "heat_badge": "📋 Tier C",
+                "heat_label": "📋 Tier C 近 3 年未出",
+                "heat_detail": f"資料集無舊紀錄 · 確定近 3 年 11 場未出{extra_suffix}",
+                "heat_rank": base_rank,
+            }
+    return out
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -107,11 +196,12 @@ def render_inline_math(s: str) -> str:
 
 CPP_KEYWORDS = {
     "int", "long", "double", "float", "char", "bool", "void", "auto", "const", "size_t",
-    "string", "vector", "map", "set", "pair", "stringstream", "using", "namespace", "std",
+    "string", "vector", "map", "set", "stack", "queue", "pair", "stringstream",
+    "unordered_set", "unordered_map", "using", "namespace", "std",
     "if", "else", "for", "while", "do", "break", "continue", "return", "true", "false",
     "cin", "cout", "endl", "sort", "reverse", "abs", "llabs", "min", "max", "swap", "getline",
-    "fixed", "setprecision", "setw", "isalpha", "islower", "isupper", "toupper", "tolower",
-    "sqrt", "pow", "sin", "cos", "acos", "__gcd",
+    "fixed", "setprecision", "setw", "isalpha", "isdigit", "islower", "isupper", "toupper", "tolower",
+    "sqrt", "pow", "sin", "cos", "acos", "__gcd", "LLONG_MAX",
 }
 
 CPP_TOKEN_RE = re.compile(
@@ -251,7 +341,13 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             while i < len(lines) and lines[i].strip().startswith(">"):
                 q_lines.append(lines[i].strip().lstrip(">").strip())
                 i += 1
-            out.append("<blockquote>" + "<br>".join(render_inline(x) for x in q_lines) + "</blockquote>")
+            alert_cls = ""
+            if q_lines and re.fullmatch(r"\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]", q_lines[0]):
+                alert_kind = q_lines[0][2:-1].lower()
+                alert_cls = f' class="alert-{alert_kind}"'
+                q_lines = q_lines[1:]
+            if q_lines:
+                out.append(f"<blockquote{alert_cls}>" + "<br>".join(render_inline(x) for x in q_lines) + "</blockquote>")
             continue
 
         if "|" in stripped and i + 1 < len(lines) and re.match(r"^\|?[\s:\-|]+\|?$", lines[i + 1].strip()):
@@ -499,12 +595,23 @@ def collect_data() -> dict:
                 }
             )
 
+    heat_map = load_heat_map()
+    default_heat = {
+        "heat_tier": "tier_c",
+        "heat_sub": "tier_c",
+        "heat_badge": "📋 Tier C",
+        "heat_label": "📋 Tier C 近 3 年未出",
+        "heat_detail": "",
+        "heat_rank": 450,
+    }
+
     roadmap = parse_progress_table(BASE_DIR / "00_進度追蹤.md")
     state_by_ykl: dict[str, tuple[str, str, bool]] = {}
     for row in roadmap:
         row["slug"] = prob_by_ykl.get(row["ykl"], "")
         is_skip = ("戰略" in row["note"]) or ("跳過" in row["note"])
         row["is_skip"] = is_skip
+        row.update(heat_map.get(str(row["uva"]), default_heat))
         state_by_ykl[row["ykl"]] = (row["state"], row["status_text"], is_skip)
 
     for p in problems:
@@ -512,6 +619,7 @@ def collect_data() -> dict:
         p["state"] = st
         p["is_core"] = (p["difficulty"] == 1) and (not is_skip)
         p["status_text"] = "已 AC" if st == "ac" else ("練習中" if st == "wip" else "待練")
+        p.update(heat_map.get(str(p["uva"]), default_heat))
 
     cheat_path = BASE_DIR / "00_極簡起手式與速查表.md"
     cheat_html = md_to_html(cheat_path.read_text(encoding="utf-8"), hide_first_h1=True) if cheat_path.exists() else ""

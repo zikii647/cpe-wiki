@@ -1,0 +1,7272 @@
+{
+  "dataset_meta": {
+    "json_count": 301,
+    "csv_count": 301,
+    "total_exams": 43,
+    "first_exam": "2013-10-01",
+    "last_exam": "2026-10-06",
+    "coverage_2024_2026": "73/77 (自動文本/程式碼) + 4/77 (UVa補齊)",
+    "coverage_2013_2023": "29/224 (自動文本/程式碼)",
+    "coverage_dec13": "25/91 (自動) + 66/91 (UVa補齊)"
+  },
+  "dim1_cpe49": {
+    "total_exams_checked": 43,
+    "zero_hit_exams": [],
+    "position_dist_all_43": {
+      "1": 14,
+      "2": 16,
+      "3": 13
+    },
+    "position_dist_2024_2026_11": {
+      "1": 5,
+      "2": 3,
+      "3": 3
+    },
+    "repeat_interval_years_stats": {
+      "count": 9,
+      "min": 3.66,
+      "max": 8.99,
+      "avg": 5.99,
+      "values": [
+        3.66,
+        4.02,
+        4.22,
+        4.54,
+        5.96,
+        6.82,
+        6.98,
+        8.72,
+        8.99
+      ]
+    },
+    "high_freq_cold_2025_2026": [
+      {
+        "uva_id": "10409",
+        "name": "Die Game",
+        "count": 2,
+        "last_date": "2018-10-02",
+        "gap_recorded_exams": 25,
+        "years_since_last": 8.18,
+        "all_dates": [
+          "2014-09-23",
+          "2018-10-02"
+        ],
+        "positions": [
+          2,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2018-10-02/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10415",
+        "name": "Eb Alto Saxophone Player",
+        "count": 2,
+        "last_date": "2020-12-22",
+        "gap_recorded_exams": 17,
+        "years_since_last": 5.96,
+        "all_dates": [
+          "2016-10-04",
+          "2020-12-22"
+        ],
+        "positions": [
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11332",
+        "name": "Summing Digits",
+        "count": 2,
+        "last_date": "2022-10-18",
+        "gap_recorded_exams": 14,
+        "years_since_last": 4.14,
+        "all_dates": [
+          "2015-12-22",
+          "2022-10-18"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10931",
+        "name": "Parity",
+        "count": 2,
+        "last_date": "2022-12-13",
+        "gap_recorded_exams": 13,
+        "years_since_last": 3.99,
+        "all_dates": [
+          "2014-03-25",
+          "2022-12-13"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-12-13/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11349",
+        "name": "Symmetric Matrix",
+        "count": 2,
+        "last_date": "2023-05-23",
+        "gap_recorded_exams": 12,
+        "years_since_last": 3.55,
+        "all_dates": [
+          "2019-09-24",
+          "2023-05-23"
+        ],
+        "positions": [
+          1,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-05-23/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10242",
+        "name": "Fourth Point!!",
+        "count": 2,
+        "last_date": "2023-12-12",
+        "gap_recorded_exams": 11,
+        "years_since_last": 2.99,
+        "all_dates": [
+          "2016-12-20",
+          "2023-12-12"
+        ],
+        "positions": [
+          2,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10908",
+        "name": "Largest Squares",
+        "count": 2,
+        "last_date": "2024-05-21",
+        "gap_recorded_exams": 9,
+        "years_since_last": 2.55,
+        "all_dates": [
+          "2015-05-26",
+          "2024-05-21"
+        ],
+        "positions": [
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-05-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "TierA2_HighFreq_2024"
+      },
+      {
+        "uva_id": "10268",
+        "name": "498-bis",
+        "count": 2,
+        "last_date": "2024-12-10",
+        "gap_recorded_exams": 7,
+        "years_since_last": 1.99,
+        "all_dates": [
+          "2020-05-26",
+          "2024-12-10"
+        ],
+        "positions": [
+          1,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-12-10/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "TierA2_HighFreq_2024"
+      }
+    ],
+    "high_freq_cold_2024_2026": [
+      {
+        "uva_id": "10409",
+        "name": "Die Game",
+        "count": 2,
+        "last_date": "2018-10-02",
+        "gap_recorded_exams": 25,
+        "years_since_last": 8.18,
+        "all_dates": [
+          "2014-09-23",
+          "2018-10-02"
+        ],
+        "positions": [
+          2,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2018-10-02/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10415",
+        "name": "Eb Alto Saxophone Player",
+        "count": 2,
+        "last_date": "2020-12-22",
+        "gap_recorded_exams": 17,
+        "years_since_last": 5.96,
+        "all_dates": [
+          "2016-10-04",
+          "2020-12-22"
+        ],
+        "positions": [
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11332",
+        "name": "Summing Digits",
+        "count": 2,
+        "last_date": "2022-10-18",
+        "gap_recorded_exams": 14,
+        "years_since_last": 4.14,
+        "all_dates": [
+          "2015-12-22",
+          "2022-10-18"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10931",
+        "name": "Parity",
+        "count": 2,
+        "last_date": "2022-12-13",
+        "gap_recorded_exams": 13,
+        "years_since_last": 3.99,
+        "all_dates": [
+          "2014-03-25",
+          "2022-12-13"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-12-13/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11349",
+        "name": "Symmetric Matrix",
+        "count": 2,
+        "last_date": "2023-05-23",
+        "gap_recorded_exams": 12,
+        "years_since_last": 3.55,
+        "all_dates": [
+          "2019-09-24",
+          "2023-05-23"
+        ],
+        "positions": [
+          1,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-05-23/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10242",
+        "name": "Fourth Point!!",
+        "count": 2,
+        "last_date": "2023-12-12",
+        "gap_recorded_exams": 11,
+        "years_since_last": 2.99,
+        "all_dates": [
+          "2016-12-20",
+          "2023-12-12"
+        ],
+        "positions": [
+          2,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      }
+    ],
+    "long_cold_once_gap15plus": [
+      {
+        "uva_id": "10190",
+        "name": "Divide, But Not Quite Conquer!",
+        "count": 1,
+        "last_date": "2013-10-01",
+        "gap_recorded_exams": 42,
+        "years_since_last": 13.19,
+        "all_dates": [
+          "2013-10-01"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2013-10-01/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10235",
+        "name": "Simply Emirp",
+        "count": 1,
+        "last_date": "2013-12-17",
+        "gap_recorded_exams": 41,
+        "years_since_last": 12.97,
+        "all_dates": [
+          "2013-12-17"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2013-12-17/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10783",
+        "name": "Odd Sum",
+        "count": 1,
+        "last_date": "2014-05-27",
+        "gap_recorded_exams": 39,
+        "years_since_last": 12.53,
+        "all_dates": [
+          "2014-05-27"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-05-27/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "11005",
+        "name": "Cheapest Base",
+        "count": 1,
+        "last_date": "2014-12-23",
+        "gap_recorded_exams": 37,
+        "years_since_last": 11.96,
+        "all_dates": [
+          "2014-12-23"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10922",
+        "name": "2 the 9s",
+        "count": 1,
+        "last_date": "2015-03-24",
+        "gap_recorded_exams": 36,
+        "years_since_last": 11.71,
+        "all_dates": [
+          "2015-03-24"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2015-03-24/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "490",
+        "name": "Rotating Sentences",
+        "count": 1,
+        "last_date": "2015-10-06",
+        "gap_recorded_exams": 34,
+        "years_since_last": 11.17,
+        "all_dates": [
+          "2015-10-06"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2015-10-06/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10062",
+        "name": "Tell me the frequencies!",
+        "count": 1,
+        "last_date": "2016-03-22",
+        "gap_recorded_exams": 32,
+        "years_since_last": 10.71,
+        "all_dates": [
+          "2016-03-22"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2016-03-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "948",
+        "name": "Fibonaccimal Base",
+        "count": 1,
+        "last_date": "2016-05-24",
+        "gap_recorded_exams": 31,
+        "years_since_last": 10.54,
+        "all_dates": [
+          "2016-05-24"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2016-05-24/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10038",
+        "name": "Jolly Jumpers",
+        "count": 1,
+        "last_date": "2017-03-28",
+        "gap_recorded_exams": 28,
+        "years_since_last": 9.7,
+        "all_dates": [
+          "2017-03-28"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "299",
+        "name": "Train Swapping",
+        "count": 1,
+        "last_date": "2017-09-26",
+        "gap_recorded_exams": 27,
+        "years_since_last": 9.2,
+        "all_dates": [
+          "2017-09-26"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10071",
+        "name": "Back to High School Physics",
+        "count": 1,
+        "last_date": "2017-12-19",
+        "gap_recorded_exams": 26,
+        "years_since_last": 8.97,
+        "all_dates": [
+          "2017-12-19"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-12-19/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10101",
+        "name": "Bangla Numbers",
+        "count": 1,
+        "last_date": "2018-12-18",
+        "gap_recorded_exams": 24,
+        "years_since_last": 7.97,
+        "all_dates": [
+          "2018-12-18"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2018-12-18/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10420",
+        "name": "List of Conquests",
+        "count": 1,
+        "last_date": "2019-03-26",
+        "gap_recorded_exams": 23,
+        "years_since_last": 7.7,
+        "all_dates": [
+          "2019-03-26"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2019-03-26/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "11417",
+        "name": "GCD",
+        "count": 1,
+        "last_date": "2019-12-17",
+        "gap_recorded_exams": 21,
+        "years_since_last": 6.98,
+        "all_dates": [
+          "2019-12-17"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2019-12-17/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10050",
+        "name": "Hartals",
+        "count": 1,
+        "last_date": "2020-10-20",
+        "gap_recorded_exams": 18,
+        "years_since_last": 6.13,
+        "all_dates": [
+          "2020-10-20"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10222",
+        "name": "Decode the Mad man",
+        "count": 1,
+        "last_date": "2021-10-19",
+        "gap_recorded_exams": 16,
+        "years_since_last": 5.14,
+        "all_dates": [
+          "2021-10-19"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-10-19/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "118",
+        "name": "Mutant Flatworld Explorers",
+        "count": 1,
+        "last_date": "2021-12-21",
+        "gap_recorded_exams": 15,
+        "years_since_last": 4.96,
+        "all_dates": [
+          "2021-12-21"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      }
+    ],
+    "unseen_in_dataset": [
+      {
+        "uva_id": "272",
+        "name": "TeX Quotes",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10019",
+        "name": "Funny Encryption Method",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10035",
+        "name": "Primary Arithmetic",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10055",
+        "name": "Hashmat the Brave Warrior",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10056",
+        "name": "What is the Probability?",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10057",
+        "name": "A mid-summer nights dream",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10093",
+        "name": "An Easy Problem!",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10170",
+        "name": "The Hotel with Infinite Rooms",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10193",
+        "name": "All You Need Is Love",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10221",
+        "name": "Satellites",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10642",
+        "name": "Can You Solve It?",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10812",
+        "name": "Beat the Spread!",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10929",
+        "name": "You can say 11",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "11150",
+        "name": "Cola",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "12019",
+        "name": "Doom's Day Algorithm",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      }
+    ],
+    "excluded_2025_2026": [
+      {
+        "uva_id": "10189",
+        "name": "Minesweeper",
+        "count": 2,
+        "last_date": "2026-05-26",
+        "gap_recorded_exams": 1,
+        "years_since_last": 0.54,
+        "all_dates": [
+          "2020-06-09",
+          "2026-05-26"
+        ],
+        "positions": [
+          2,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2026-05-26/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11461",
+        "name": "Square Numbers",
+        "count": 1,
+        "last_date": "2025-03-25",
+        "gap_recorded_exams": 6,
+        "years_since_last": 1.71,
+        "all_dates": [
+          "2025-03-25"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-03-25/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11063",
+        "name": "B2-Sequence",
+        "count": 1,
+        "last_date": "2025-05-20",
+        "gap_recorded_exams": 5,
+        "years_since_last": 1.55,
+        "all_dates": [
+          "2025-05-20"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-05-20/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "100",
+        "name": "The 3n + 1 problem",
+        "count": 1,
+        "last_date": "2025-09-30",
+        "gap_recorded_exams": 4,
+        "years_since_last": 1.19,
+        "all_dates": [
+          "2025-09-30"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-09-30/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11321",
+        "name": "Sort! Sort!! and Sort!!!",
+        "count": 1,
+        "last_date": "2025-12-09",
+        "gap_recorded_exams": 3,
+        "years_since_last": 1.0,
+        "all_dates": [
+          "2025-12-09"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-12-09/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "10226",
+        "name": "Hardwood species",
+        "count": 1,
+        "last_date": "2026-03-24",
+        "gap_recorded_exams": 2,
+        "years_since_last": 0.71,
+        "all_dates": [
+          "2026-03-24"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2026-03-24/3",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "10252",
+        "name": "Common Permutation",
+        "count": 1,
+        "last_date": "2026-10-06",
+        "gap_recorded_exams": 0,
+        "years_since_last": 0.17,
+        "all_dates": [
+          "2026-10-06"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2026-10-06/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      }
+    ],
+    "full_table": [
+      {
+        "uva_id": "10409",
+        "name": "Die Game",
+        "count": 2,
+        "last_date": "2018-10-02",
+        "gap_recorded_exams": 25,
+        "years_since_last": 8.18,
+        "all_dates": [
+          "2014-09-23",
+          "2018-10-02"
+        ],
+        "positions": [
+          2,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2018-10-02/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10415",
+        "name": "Eb Alto Saxophone Player",
+        "count": 2,
+        "last_date": "2020-12-22",
+        "gap_recorded_exams": 17,
+        "years_since_last": 5.96,
+        "all_dates": [
+          "2016-10-04",
+          "2020-12-22"
+        ],
+        "positions": [
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11332",
+        "name": "Summing Digits",
+        "count": 2,
+        "last_date": "2022-10-18",
+        "gap_recorded_exams": 14,
+        "years_since_last": 4.14,
+        "all_dates": [
+          "2015-12-22",
+          "2022-10-18"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10931",
+        "name": "Parity",
+        "count": 2,
+        "last_date": "2022-12-13",
+        "gap_recorded_exams": 13,
+        "years_since_last": 3.99,
+        "all_dates": [
+          "2014-03-25",
+          "2022-12-13"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-12-13/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11349",
+        "name": "Symmetric Matrix",
+        "count": 2,
+        "last_date": "2023-05-23",
+        "gap_recorded_exams": 12,
+        "years_since_last": 3.55,
+        "all_dates": [
+          "2019-09-24",
+          "2023-05-23"
+        ],
+        "positions": [
+          1,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-05-23/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10242",
+        "name": "Fourth Point!!",
+        "count": 2,
+        "last_date": "2023-12-12",
+        "gap_recorded_exams": 11,
+        "years_since_last": 2.99,
+        "all_dates": [
+          "2016-12-20",
+          "2023-12-12"
+        ],
+        "positions": [
+          2,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10908",
+        "name": "Largest Squares",
+        "count": 2,
+        "last_date": "2024-05-21",
+        "gap_recorded_exams": 9,
+        "years_since_last": 2.55,
+        "all_dates": [
+          "2015-05-26",
+          "2024-05-21"
+        ],
+        "positions": [
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-05-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "TierA2_HighFreq_2024"
+      },
+      {
+        "uva_id": "10268",
+        "name": "498-bis",
+        "count": 2,
+        "last_date": "2024-12-10",
+        "gap_recorded_exams": 7,
+        "years_since_last": 1.99,
+        "all_dates": [
+          "2020-05-26",
+          "2024-12-10"
+        ],
+        "positions": [
+          1,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-12-10/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "TierA2_HighFreq_2024"
+      },
+      {
+        "uva_id": "10189",
+        "name": "Minesweeper",
+        "count": 2,
+        "last_date": "2026-05-26",
+        "gap_recorded_exams": 1,
+        "years_since_last": 0.54,
+        "all_dates": [
+          "2020-06-09",
+          "2026-05-26"
+        ],
+        "positions": [
+          2,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2026-05-26/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "10190",
+        "name": "Divide, But Not Quite Conquer!",
+        "count": 1,
+        "last_date": "2013-10-01",
+        "gap_recorded_exams": 42,
+        "years_since_last": 13.19,
+        "all_dates": [
+          "2013-10-01"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2013-10-01/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10235",
+        "name": "Simply Emirp",
+        "count": 1,
+        "last_date": "2013-12-17",
+        "gap_recorded_exams": 41,
+        "years_since_last": 12.97,
+        "all_dates": [
+          "2013-12-17"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2013-12-17/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10783",
+        "name": "Odd Sum",
+        "count": 1,
+        "last_date": "2014-05-27",
+        "gap_recorded_exams": 39,
+        "years_since_last": 12.53,
+        "all_dates": [
+          "2014-05-27"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-05-27/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "11005",
+        "name": "Cheapest Base",
+        "count": 1,
+        "last_date": "2014-12-23",
+        "gap_recorded_exams": 37,
+        "years_since_last": 11.96,
+        "all_dates": [
+          "2014-12-23"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10922",
+        "name": "2 the 9s",
+        "count": 1,
+        "last_date": "2015-03-24",
+        "gap_recorded_exams": 36,
+        "years_since_last": 11.71,
+        "all_dates": [
+          "2015-03-24"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2015-03-24/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "490",
+        "name": "Rotating Sentences",
+        "count": 1,
+        "last_date": "2015-10-06",
+        "gap_recorded_exams": 34,
+        "years_since_last": 11.17,
+        "all_dates": [
+          "2015-10-06"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2015-10-06/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10062",
+        "name": "Tell me the frequencies!",
+        "count": 1,
+        "last_date": "2016-03-22",
+        "gap_recorded_exams": 32,
+        "years_since_last": 10.71,
+        "all_dates": [
+          "2016-03-22"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2016-03-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "948",
+        "name": "Fibonaccimal Base",
+        "count": 1,
+        "last_date": "2016-05-24",
+        "gap_recorded_exams": 31,
+        "years_since_last": 10.54,
+        "all_dates": [
+          "2016-05-24"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2016-05-24/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10038",
+        "name": "Jolly Jumpers",
+        "count": 1,
+        "last_date": "2017-03-28",
+        "gap_recorded_exams": 28,
+        "years_since_last": 9.7,
+        "all_dates": [
+          "2017-03-28"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "299",
+        "name": "Train Swapping",
+        "count": 1,
+        "last_date": "2017-09-26",
+        "gap_recorded_exams": 27,
+        "years_since_last": 9.2,
+        "all_dates": [
+          "2017-09-26"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10071",
+        "name": "Back to High School Physics",
+        "count": 1,
+        "last_date": "2017-12-19",
+        "gap_recorded_exams": 26,
+        "years_since_last": 8.97,
+        "all_dates": [
+          "2017-12-19"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-12-19/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10101",
+        "name": "Bangla Numbers",
+        "count": 1,
+        "last_date": "2018-12-18",
+        "gap_recorded_exams": 24,
+        "years_since_last": 7.97,
+        "all_dates": [
+          "2018-12-18"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2018-12-18/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10420",
+        "name": "List of Conquests",
+        "count": 1,
+        "last_date": "2019-03-26",
+        "gap_recorded_exams": 23,
+        "years_since_last": 7.7,
+        "all_dates": [
+          "2019-03-26"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2019-03-26/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "11417",
+        "name": "GCD",
+        "count": 1,
+        "last_date": "2019-12-17",
+        "gap_recorded_exams": 21,
+        "years_since_last": 6.98,
+        "all_dates": [
+          "2019-12-17"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2019-12-17/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10050",
+        "name": "Hartals",
+        "count": 1,
+        "last_date": "2020-10-20",
+        "gap_recorded_exams": 18,
+        "years_since_last": 6.13,
+        "all_dates": [
+          "2020-10-20"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10222",
+        "name": "Decode the Mad man",
+        "count": 1,
+        "last_date": "2021-10-19",
+        "gap_recorded_exams": 16,
+        "years_since_last": 5.14,
+        "all_dates": [
+          "2021-10-19"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-10-19/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "118",
+        "name": "Mutant Flatworld Explorers",
+        "count": 1,
+        "last_date": "2021-12-21",
+        "gap_recorded_exams": 15,
+        "years_since_last": 4.96,
+        "all_dates": [
+          "2021-12-21"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10041",
+        "name": "Vito's family",
+        "count": 1,
+        "last_date": "2024-04-23",
+        "gap_recorded_exams": 10,
+        "years_since_last": 2.63,
+        "all_dates": [
+          "2024-04-23"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-04-23/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "Cooldown_2024"
+      },
+      {
+        "uva_id": "10008",
+        "name": "What's Cryptanalysis?",
+        "count": 1,
+        "last_date": "2024-10-15",
+        "gap_recorded_exams": 8,
+        "years_since_last": 2.15,
+        "all_dates": [
+          "2024-10-15"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-10-15/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "Cooldown_2024"
+      },
+      {
+        "uva_id": "11461",
+        "name": "Square Numbers",
+        "count": 1,
+        "last_date": "2025-03-25",
+        "gap_recorded_exams": 6,
+        "years_since_last": 1.71,
+        "all_dates": [
+          "2025-03-25"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-03-25/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11063",
+        "name": "B2-Sequence",
+        "count": 1,
+        "last_date": "2025-05-20",
+        "gap_recorded_exams": 5,
+        "years_since_last": 1.55,
+        "all_dates": [
+          "2025-05-20"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-05-20/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "100",
+        "name": "The 3n + 1 problem",
+        "count": 1,
+        "last_date": "2025-09-30",
+        "gap_recorded_exams": 4,
+        "years_since_last": 1.19,
+        "all_dates": [
+          "2025-09-30"
+        ],
+        "positions": [
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-09-30/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11321",
+        "name": "Sort! Sort!! and Sort!!!",
+        "count": 1,
+        "last_date": "2025-12-09",
+        "gap_recorded_exams": 3,
+        "years_since_last": 1.0,
+        "all_dates": [
+          "2025-12-09"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-12-09/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "10226",
+        "name": "Hardwood species",
+        "count": 1,
+        "last_date": "2026-03-24",
+        "gap_recorded_exams": 2,
+        "years_since_last": 0.71,
+        "all_dates": [
+          "2026-03-24"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2026-03-24/3",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "10252",
+        "name": "Common Permutation",
+        "count": 1,
+        "last_date": "2026-10-06",
+        "gap_recorded_exams": 0,
+        "years_since_last": 0.17,
+        "all_dates": [
+          "2026-10-06"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2026-10-06/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "272",
+        "name": "TeX Quotes",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10019",
+        "name": "Funny Encryption Method",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10035",
+        "name": "Primary Arithmetic",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10055",
+        "name": "Hashmat the Brave Warrior",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10056",
+        "name": "What is the Probability?",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10057",
+        "name": "A mid-summer nights dream",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10093",
+        "name": "An Easy Problem!",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10170",
+        "name": "The Hotel with Infinite Rooms",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10193",
+        "name": "All You Need Is Love",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10221",
+        "name": "Satellites",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10642",
+        "name": "Can You Solve It?",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10812",
+        "name": "Beat the Spread!",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "10929",
+        "name": "You can say 11",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "11150",
+        "name": "Cola",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      },
+      {
+        "uva_id": "12019",
+        "name": "Doom's Day Algorithm",
+        "count": 0,
+        "last_date": "Never(in dataset)",
+        "gap_recorded_exams": null,
+        "years_since_last": null,
+        "all_dates": [],
+        "positions": [],
+        "last_url": null,
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierC_UnseenInDataset_Cold3Y+"
+      }
+    ]
+  },
+  "dim2_position_x_category": {
+    "y2024_2026_all77": {
+      "Q1-Q3": {
+        "n": 33,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 9,
+            "pct": 27.3
+          },
+          {
+            "category": "字串處理",
+            "count": 8,
+            "pct": 24.2
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 8,
+            "pct": 24.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 7,
+            "pct": 21.2
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 1,
+            "pct": 3.0
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 22,
+        "distribution": [
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 6,
+            "pct": 27.3
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 5,
+            "pct": 22.7
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 4,
+            "pct": 18.2
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 4,
+            "pct": 18.2
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 3,
+            "pct": 13.6
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 22,
+        "distribution": [
+          {
+            "category": "動態規劃 (DP)",
+            "count": 8,
+            "pct": 36.4
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 6,
+            "pct": 27.3
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 5,
+            "pct": 22.7
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 2,
+            "pct": 9.1
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 1,
+            "pct": 4.5
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "y2024_2026_auto_only": {
+      "Q1-Q3": {
+        "n": 32,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 8,
+            "pct": 25.0
+          },
+          {
+            "category": "字串處理",
+            "count": 8,
+            "pct": 25.0
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 8,
+            "pct": 25.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 7,
+            "pct": 21.9
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 1,
+            "pct": 3.1
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 21,
+        "distribution": [
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 6,
+            "pct": 28.6
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 5,
+            "pct": 23.8
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 4,
+            "pct": 19.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 4,
+            "pct": 19.0
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 2,
+            "pct": 9.5
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 20,
+        "distribution": [
+          {
+            "category": "動態規劃 (DP)",
+            "count": 7,
+            "pct": 35.0
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 5,
+            "pct": 25.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 5,
+            "pct": 25.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 2,
+            "pct": 10.0
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 1,
+            "pct": 5.0
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "dec13_all91": {
+      "Q1-Q3": {
+        "n": 39,
+        "distribution": [
+          {
+            "category": "數學與數論組合",
+            "count": 18,
+            "pct": 46.2
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 10,
+            "pct": 25.6
+          },
+          {
+            "category": "字串處理",
+            "count": 7,
+            "pct": 17.9
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 4,
+            "pct": 10.3
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 26,
+        "distribution": [
+          {
+            "category": "數學與數論組合",
+            "count": 7,
+            "pct": 26.9
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 5,
+            "pct": 19.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 5,
+            "pct": 19.2
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 4,
+            "pct": 15.4
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 3,
+            "pct": 11.5
+          },
+          {
+            "category": "字串處理",
+            "count": 2,
+            "pct": 7.7
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 26,
+        "distribution": [
+          {
+            "category": "動態規劃 (DP)",
+            "count": 10,
+            "pct": 38.5
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 6,
+            "pct": 23.1
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 5,
+            "pct": 19.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 2,
+            "pct": 7.7
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 2,
+            "pct": 7.7
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 1,
+            "pct": 3.8
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "y2013_2023_auto_only": {
+      "Q1-Q3": {
+        "n": 29,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 16,
+            "pct": 55.2
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 10,
+            "pct": 34.5
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 2,
+            "pct": 6.9
+          },
+          {
+            "category": "字串處理",
+            "count": 1,
+            "pct": 3.4
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 0,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 0,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "y2013_2023_all_with_unlabeled": {
+      "Q1-Q3": {
+        "n": 96,
+        "distribution": [
+          {
+            "category": "未分類 (無文本)",
+            "count": 46,
+            "pct": 47.9
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 20,
+            "pct": 20.8
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 18,
+            "pct": 18.8
+          },
+          {
+            "category": "字串處理",
+            "count": 7,
+            "pct": 7.3
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 5,
+            "pct": 5.2
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 64,
+        "distribution": [
+          {
+            "category": "未分類 (無文本)",
+            "count": 42,
+            "pct": 65.6
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 7,
+            "pct": 10.9
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 4,
+            "pct": 6.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 4,
+            "pct": 6.2
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 3,
+            "pct": 4.7
+          },
+          {
+            "category": "字串處理",
+            "count": 2,
+            "pct": 3.1
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 2,
+            "pct": 3.1
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 64,
+        "distribution": [
+          {
+            "category": "未分類 (無文本)",
+            "count": 40,
+            "pct": 62.5
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 11,
+            "pct": 17.2
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 5,
+            "pct": 7.8
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 4,
+            "pct": 6.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 2,
+            "pct": 3.1
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 2,
+            "pct": 3.1
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "dim2_stl_usage_2024_2026": {
+    "total_coded_problems": 71,
+    "overall": [
+      {
+        "feature": "vector",
+        "count": 42,
+        "pct": 59.2
+      },
+      {
+        "feature": "pair / tuple",
+        "count": 23,
+        "pct": 32.4
+      },
+      {
+        "feature": "字元統計 / 大小寫處理",
+        "count": 12,
+        "pct": 16.9
+      },
+      {
+        "feature": "sort",
+        "count": 12,
+        "pct": 16.9
+      },
+      {
+        "feature": "DP (背包/LCS/LIS/記憶化)",
+        "count": 12,
+        "pct": 16.9
+      },
+      {
+        "feature": "stringstream / getline",
+        "count": 11,
+        "pct": 15.5
+      },
+      {
+        "feature": "排列組合 / 排容",
+        "count": 9,
+        "pct": 12.7
+      },
+      {
+        "feature": "map / unordered_map",
+        "count": 9,
+        "pct": 12.7
+      },
+      {
+        "feature": "BFS / DFS / 回溯",
+        "count": 8,
+        "pct": 11.3
+      },
+      {
+        "feature": "質數篩法 / 質因數",
+        "count": 6,
+        "pct": 8.5
+      },
+      {
+        "feature": "進位制 / 大數",
+        "count": 5,
+        "pct": 7.0
+      },
+      {
+        "feature": "memset / fill",
+        "count": 5,
+        "pct": 7.0
+      },
+      {
+        "feature": "Dijkstra / Floyd / MST / Max-Flow",
+        "count": 4,
+        "pct": 5.6
+      },
+      {
+        "feature": "二分搜尋",
+        "count": 4,
+        "pct": 5.6
+      },
+      {
+        "feature": "set / unordered_set",
+        "count": 4,
+        "pct": 5.6
+      },
+      {
+        "feature": "gcd / sqrt / math",
+        "count": 4,
+        "pct": 5.6
+      },
+      {
+        "feature": "queue / deque",
+        "count": 3,
+        "pct": 4.2
+      },
+      {
+        "feature": "priority_queue",
+        "count": 3,
+        "pct": 4.2
+      },
+      {
+        "feature": "lower_bound / upper_bound",
+        "count": 2,
+        "pct": 2.8
+      },
+      {
+        "feature": "GCD / LCM / 模運算",
+        "count": 2,
+        "pct": 2.8
+      },
+      {
+        "feature": "bitset",
+        "count": 2,
+        "pct": 2.8
+      },
+      {
+        "feature": "stack",
+        "count": 1,
+        "pct": 1.4
+      },
+      {
+        "feature": "前綴和 / 滑動視窗",
+        "count": 1,
+        "pct": 1.4
+      }
+    ],
+    "by_bucket": {
+      "Q1-Q3": {
+        "n": 32,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 14,
+            "pct": 43.8
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 8,
+            "pct": 25.0
+          },
+          {
+            "feature": "stringstream / getline",
+            "count": 7,
+            "pct": 21.9
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 7,
+            "pct": 21.9
+          },
+          {
+            "feature": "sort",
+            "count": 5,
+            "pct": 15.6
+          },
+          {
+            "feature": "set / unordered_set",
+            "count": 4,
+            "pct": 12.5
+          },
+          {
+            "feature": "map / unordered_map",
+            "count": 4,
+            "pct": 12.5
+          },
+          {
+            "feature": "進位制 / 大數",
+            "count": 3,
+            "pct": 9.4
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 2,
+            "pct": 6.2
+          },
+          {
+            "feature": "gcd / sqrt / math",
+            "count": 2,
+            "pct": 6.2
+          },
+          {
+            "feature": "質數篩法 / 質因數",
+            "count": 2,
+            "pct": 6.2
+          },
+          {
+            "feature": "queue / deque",
+            "count": 1,
+            "pct": 3.1
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 20,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 15,
+            "pct": 75.0
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 8,
+            "pct": 40.0
+          },
+          {
+            "feature": "map / unordered_map",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "sort",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "質數篩法 / 質因數",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "DP (背包/LCS/LIS/記憶化)",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "二分搜尋",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "stringstream / getline",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "BFS / DFS / 回溯",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 2,
+            "pct": 10.0
+          },
+          {
+            "feature": "lower_bound / upper_bound",
+            "count": 2,
+            "pct": 10.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 19,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 13,
+            "pct": 68.4
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 8,
+            "pct": 42.1
+          },
+          {
+            "feature": "DP (背包/LCS/LIS/記憶化)",
+            "count": 8,
+            "pct": 42.1
+          },
+          {
+            "feature": "BFS / DFS / 回溯",
+            "count": 5,
+            "pct": 26.3
+          },
+          {
+            "feature": "Dijkstra / Floyd / MST / Max-Flow",
+            "count": 4,
+            "pct": 21.1
+          },
+          {
+            "feature": "memset / fill",
+            "count": 4,
+            "pct": 21.1
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 4,
+            "pct": 21.1
+          },
+          {
+            "feature": "sort",
+            "count": 3,
+            "pct": 15.8
+          },
+          {
+            "feature": "priority_queue",
+            "count": 2,
+            "pct": 10.5
+          },
+          {
+            "feature": "GCD / LCM / 模運算",
+            "count": 2,
+            "pct": 10.5
+          },
+          {
+            "feature": "進位制 / 大數",
+            "count": 2,
+            "pct": 10.5
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 2,
+            "pct": 10.5
+          }
+        ]
+      }
+    }
+  },
+  "dim2_stl_usage_all_coded": {
+    "total_coded_problems": 100,
+    "overall": [
+      {
+        "feature": "vector",
+        "count": 56,
+        "pct": 56.0
+      },
+      {
+        "feature": "pair / tuple",
+        "count": 27,
+        "pct": 27.0
+      },
+      {
+        "feature": "stringstream / getline",
+        "count": 17,
+        "pct": 17.0
+      },
+      {
+        "feature": "字元統計 / 大小寫處理",
+        "count": 17,
+        "pct": 17.0
+      },
+      {
+        "feature": "sort",
+        "count": 15,
+        "pct": 15.0
+      },
+      {
+        "feature": "排列組合 / 排容",
+        "count": 14,
+        "pct": 14.0
+      },
+      {
+        "feature": "map / unordered_map",
+        "count": 13,
+        "pct": 13.0
+      },
+      {
+        "feature": "DP (背包/LCS/LIS/記憶化)",
+        "count": 12,
+        "pct": 12.0
+      },
+      {
+        "feature": "質數篩法 / 質因數",
+        "count": 10,
+        "pct": 10.0
+      },
+      {
+        "feature": "進位制 / 大數",
+        "count": 8,
+        "pct": 8.0
+      },
+      {
+        "feature": "BFS / DFS / 回溯",
+        "count": 8,
+        "pct": 8.0
+      },
+      {
+        "feature": "GCD / LCM / 模運算",
+        "count": 6,
+        "pct": 6.0
+      },
+      {
+        "feature": "set / unordered_set",
+        "count": 6,
+        "pct": 6.0
+      },
+      {
+        "feature": "memset / fill",
+        "count": 5,
+        "pct": 5.0
+      },
+      {
+        "feature": "gcd / sqrt / math",
+        "count": 5,
+        "pct": 5.0
+      },
+      {
+        "feature": "Dijkstra / Floyd / MST / Max-Flow",
+        "count": 4,
+        "pct": 4.0
+      },
+      {
+        "feature": "二分搜尋",
+        "count": 4,
+        "pct": 4.0
+      },
+      {
+        "feature": "queue / deque",
+        "count": 3,
+        "pct": 3.0
+      },
+      {
+        "feature": "priority_queue",
+        "count": 3,
+        "pct": 3.0
+      },
+      {
+        "feature": "lower_bound / upper_bound",
+        "count": 2,
+        "pct": 2.0
+      },
+      {
+        "feature": "bitset",
+        "count": 2,
+        "pct": 2.0
+      },
+      {
+        "feature": "stack",
+        "count": 1,
+        "pct": 1.0
+      },
+      {
+        "feature": "前綴和 / 滑動視窗",
+        "count": 1,
+        "pct": 1.0
+      }
+    ],
+    "by_bucket": {
+      "Q1-Q3": {
+        "n": 61,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 28,
+            "pct": 45.9
+          },
+          {
+            "feature": "stringstream / getline",
+            "count": 13,
+            "pct": 21.3
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 13,
+            "pct": 21.3
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 11,
+            "pct": 18.0
+          },
+          {
+            "feature": "map / unordered_map",
+            "count": 8,
+            "pct": 13.1
+          },
+          {
+            "feature": "sort",
+            "count": 8,
+            "pct": 13.1
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 7,
+            "pct": 11.5
+          },
+          {
+            "feature": "進位制 / 大數",
+            "count": 6,
+            "pct": 9.8
+          },
+          {
+            "feature": "set / unordered_set",
+            "count": 6,
+            "pct": 9.8
+          },
+          {
+            "feature": "質數篩法 / 質因數",
+            "count": 6,
+            "pct": 9.8
+          },
+          {
+            "feature": "GCD / LCM / 模運算",
+            "count": 4,
+            "pct": 6.6
+          },
+          {
+            "feature": "gcd / sqrt / math",
+            "count": 3,
+            "pct": 4.9
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 20,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 15,
+            "pct": 75.0
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 8,
+            "pct": 40.0
+          },
+          {
+            "feature": "map / unordered_map",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "sort",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "質數篩法 / 質因數",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "DP (背包/LCS/LIS/記憶化)",
+            "count": 4,
+            "pct": 20.0
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "二分搜尋",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "stringstream / getline",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "BFS / DFS / 回溯",
+            "count": 3,
+            "pct": 15.0
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 2,
+            "pct": 10.0
+          },
+          {
+            "feature": "lower_bound / upper_bound",
+            "count": 2,
+            "pct": 10.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 19,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 13,
+            "pct": 68.4
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 8,
+            "pct": 42.1
+          },
+          {
+            "feature": "DP (背包/LCS/LIS/記憶化)",
+            "count": 8,
+            "pct": 42.1
+          },
+          {
+            "feature": "BFS / DFS / 回溯",
+            "count": 5,
+            "pct": 26.3
+          },
+          {
+            "feature": "Dijkstra / Floyd / MST / Max-Flow",
+            "count": 4,
+            "pct": 21.1
+          },
+          {
+            "feature": "memset / fill",
+            "count": 4,
+            "pct": 21.1
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 4,
+            "pct": 21.1
+          },
+          {
+            "feature": "sort",
+            "count": 3,
+            "pct": 15.8
+          },
+          {
+            "feature": "priority_queue",
+            "count": 2,
+            "pct": 10.5
+          },
+          {
+            "feature": "GCD / LCM / 模運算",
+            "count": 2,
+            "pct": 10.5
+          },
+          {
+            "feature": "進位制 / 大數",
+            "count": 2,
+            "pct": 10.5
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 2,
+            "pct": 10.5
+          }
+        ]
+      }
+    }
+  },
+  "dim3_2026_vs_december": {
+    "exams_2026": {
+      "2026-03-24": [
+        {
+          "problem_index": 1,
+          "uva_id": "10591",
+          "problem_name": "Happy Number",
+          "is_cpe49": false,
+          "primary_category": "模擬與矩陣實作",
+          "features": [
+            "set / unordered_set"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/1"
+        },
+        {
+          "problem_index": 2,
+          "uva_id": "10010",
+          "problem_name": "Where's Waldorf?",
+          "is_cpe49": false,
+          "primary_category": "字串處理",
+          "features": [
+            "vector",
+            "字元統計 / 大小寫處理"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/2"
+        },
+        {
+          "problem_index": 3,
+          "uva_id": "10226",
+          "problem_name": "Hardwood Species",
+          "is_cpe49": true,
+          "primary_category": "字串處理",
+          "features": [
+            "map / unordered_map",
+            "stringstream / getline",
+            "字元統計 / 大小寫處理"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/3"
+        },
+        {
+          "problem_index": 4,
+          "uva_id": "10365",
+          "problem_name": "Blocks",
+          "is_cpe49": false,
+          "primary_category": "數學與數論組合",
+          "features": [
+            "質數篩法 / 質因數"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/4"
+        },
+        {
+          "problem_index": 5,
+          "uva_id": "11039",
+          "problem_name": "Building designing",
+          "is_cpe49": false,
+          "primary_category": "動態規劃 (DP)",
+          "features": [
+            "DP (背包/LCS/LIS/記憶化)",
+            "pair / tuple",
+            "sort",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/5"
+        },
+        {
+          "problem_index": 6,
+          "uva_id": "11526",
+          "problem_name": "H(n)",
+          "is_cpe49": false,
+          "primary_category": "數學與數論組合",
+          "features": [
+            "gcd / sqrt / math"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/6"
+        },
+        {
+          "problem_index": 7,
+          "uva_id": "12063",
+          "problem_name": "Zeros and Ones",
+          "is_cpe49": false,
+          "primary_category": "動態規劃 (DP)",
+          "features": [
+            "DP (背包/LCS/LIS/記憶化)",
+            "memset / fill",
+            "進位制 / 大數"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-03-24/7"
+        }
+      ],
+      "2026-05-26": [
+        {
+          "problem_index": 1,
+          "uva_id": "11639",
+          "problem_name": "Guard the Land",
+          "is_cpe49": false,
+          "primary_category": "數學與數論組合",
+          "features": [
+            "pair / tuple"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/1"
+        },
+        {
+          "problem_index": 2,
+          "uva_id": "10189",
+          "problem_name": "Minesweeper",
+          "is_cpe49": true,
+          "primary_category": "模擬與矩陣實作",
+          "features": [
+            "pair / tuple",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/2"
+        },
+        {
+          "problem_index": 3,
+          "uva_id": "11956",
+          "problem_name": "Brainfuck",
+          "is_cpe49": false,
+          "primary_category": "模擬與矩陣實作",
+          "features": [
+            "pair / tuple",
+            "vector",
+            "字元統計 / 大小寫處理",
+            "進位制 / 大數"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/3"
+        },
+        {
+          "problem_index": 4,
+          "uva_id": "665",
+          "problem_name": "False coin",
+          "is_cpe49": false,
+          "primary_category": "模擬與矩陣實作",
+          "features": [
+            "pair / tuple",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/4"
+        },
+        {
+          "problem_index": 5,
+          "uva_id": "1062",
+          "problem_name": "Containers",
+          "is_cpe49": false,
+          "primary_category": "STL / 排序 / 貪心 / 二分",
+          "features": [
+            "lower_bound / upper_bound",
+            "pair / tuple",
+            "vector",
+            "二分搜尋"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/5"
+        },
+        {
+          "problem_index": 6,
+          "uva_id": "297",
+          "problem_name": "Quadtrees",
+          "is_cpe49": false,
+          "primary_category": "BFS / DFS / 回溯",
+          "features": [
+            "memset / fill",
+            "pair / tuple",
+            "排列組合 / 排容"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/6"
+        },
+        {
+          "problem_index": 7,
+          "uva_id": "11481",
+          "problem_name": "Arrange the Numbers",
+          "is_cpe49": false,
+          "primary_category": "數學與數論組合",
+          "features": [
+            "DP (背包/LCS/LIS/記憶化)",
+            "GCD / LCM / 模運算",
+            "排列組合 / 排容"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-05-26/7"
+        }
+      ],
+      "2026-10-06": [
+        {
+          "problem_index": 1,
+          "uva_id": "10696",
+          "problem_name": "f91",
+          "is_cpe49": false,
+          "primary_category": "數學與數論組合",
+          "features": [],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/1"
+        },
+        {
+          "problem_index": 2,
+          "uva_id": "10252",
+          "problem_name": "Common Permutation",
+          "is_cpe49": true,
+          "primary_category": "字串處理",
+          "features": [
+            "stringstream / getline",
+            "vector",
+            "字元統計 / 大小寫處理",
+            "排列組合 / 排容"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/2"
+        },
+        {
+          "problem_index": 3,
+          "uva_id": "10935",
+          "problem_name": "Throwing cards away I",
+          "is_cpe49": false,
+          "primary_category": "STL / 排序 / 貪心 / 二分",
+          "features": [
+            "queue / deque",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/3"
+        },
+        {
+          "problem_index": 4,
+          "uva_id": "10665",
+          "problem_name": "Diatribe against Pigeonholes",
+          "is_cpe49": false,
+          "primary_category": "STL / 排序 / 貪心 / 二分",
+          "features": [
+            "map / unordered_map",
+            "sort",
+            "vector",
+            "字元統計 / 大小寫處理",
+            "排列組合 / 排容"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/4"
+        },
+        {
+          "problem_index": 5,
+          "uva_id": "10125",
+          "problem_name": "Sumsets",
+          "is_cpe49": false,
+          "primary_category": "STL / 排序 / 貪心 / 二分",
+          "features": [
+            "map / unordered_map",
+            "pair / tuple",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/5"
+        },
+        {
+          "problem_index": 6,
+          "uva_id": "10436",
+          "problem_name": "Cheapest way",
+          "is_cpe49": false,
+          "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+          "features": [
+            "Dijkstra / Floyd / MST / Max-Flow",
+            "map / unordered_map",
+            "pair / tuple",
+            "priority_queue",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/6"
+        },
+        {
+          "problem_index": 7,
+          "uva_id": "10154",
+          "problem_name": "Weights and Measures",
+          "is_cpe49": false,
+          "primary_category": "動態規劃 (DP)",
+          "features": [
+            "DP (背包/LCS/LIS/記憶化)",
+            "pair / tuple",
+            "sort",
+            "vector"
+          ],
+          "url": "https://cpe.guide/courses/previous/2026-10-06/7"
+        }
+      ]
+    },
+    "bucket_dist_2026": {
+      "Q1-Q3": {
+        "n": 9,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 3,
+            "pct": 33.3
+          },
+          {
+            "category": "字串處理",
+            "count": 3,
+            "pct": 33.3
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 2,
+            "pct": 22.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 1,
+            "pct": 11.1
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 6,
+        "distribution": [
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 3,
+            "pct": 50.0
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 1,
+            "pct": 16.7
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 1,
+            "pct": 16.7
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 1,
+            "pct": 16.7
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 6,
+        "distribution": [
+          {
+            "category": "數學與數論組合",
+            "count": 2,
+            "pct": 33.3
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 2,
+            "pct": 33.3
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 1,
+            "pct": 16.7
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 1,
+            "pct": 16.7
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "bucket_dist_dec13": {
+      "Q1-Q3": {
+        "n": 39,
+        "distribution": [
+          {
+            "category": "數學與數論組合",
+            "count": 18,
+            "pct": 46.2
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 10,
+            "pct": 25.6
+          },
+          {
+            "category": "字串處理",
+            "count": 7,
+            "pct": 17.9
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 4,
+            "pct": 10.3
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 26,
+        "distribution": [
+          {
+            "category": "數學與數論組合",
+            "count": 7,
+            "pct": 26.9
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 5,
+            "pct": 19.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 5,
+            "pct": 19.2
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 4,
+            "pct": 15.4
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 3,
+            "pct": 11.5
+          },
+          {
+            "category": "字串處理",
+            "count": 2,
+            "pct": 7.7
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 26,
+        "distribution": [
+          {
+            "category": "動態規劃 (DP)",
+            "count": 10,
+            "pct": 38.5
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 6,
+            "pct": 23.1
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 5,
+            "pct": 19.2
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 2,
+            "pct": 7.7
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 2,
+            "pct": 7.7
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 1,
+            "pct": 3.8
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "bucket_dist_2024_2025": {
+      "Q1-Q3": {
+        "n": 24,
+        "distribution": [
+          {
+            "category": "模擬與矩陣實作",
+            "count": 6,
+            "pct": 25.0
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 6,
+            "pct": 25.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 6,
+            "pct": 25.0
+          },
+          {
+            "category": "字串處理",
+            "count": 5,
+            "pct": 20.8
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 1,
+            "pct": 4.2
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q4-Q5": {
+        "n": 16,
+        "distribution": [
+          {
+            "category": "數學與數論組合",
+            "count": 4,
+            "pct": 25.0
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 4,
+            "pct": 25.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 3,
+            "pct": 18.8
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 3,
+            "pct": 18.8
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 2,
+            "pct": 12.5
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 16,
+        "distribution": [
+          {
+            "category": "動態規劃 (DP)",
+            "count": 6,
+            "pct": 37.5
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 4,
+            "pct": 25.0
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 4,
+            "pct": 25.0
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 1,
+            "pct": 6.2
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 1,
+            "pct": 6.2
+          },
+          {
+            "category": "字串處理",
+            "count": 0,
+            "pct": 0.0
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 0,
+            "pct": 0.0
+          }
+        ]
+      }
+    },
+    "category_gaps": [
+      {
+        "category": "BFS / DFS / 回溯",
+        "y2026_count": 1,
+        "y2026_per_exam": 0.33,
+        "dec13_count": 6,
+        "dec13_per_exam": 0.46,
+        "y2425_count": 6,
+        "y2425_per_exam": 0.75,
+        "expected_in_3_exams": 1.95,
+        "gap_expected_minus_actual": 0.95
+      },
+      {
+        "category": "數學與數論組合",
+        "y2026_count": 5,
+        "y2026_per_exam": 1.67,
+        "dec13_count": 31,
+        "dec13_per_exam": 2.38,
+        "y2425_count": 14,
+        "y2425_per_exam": 1.75,
+        "expected_in_3_exams": 5.92,
+        "gap_expected_minus_actual": 0.92
+      },
+      {
+        "category": "圖論進階 (最短路 / MST / 網路流)",
+        "y2026_count": 1,
+        "y2026_per_exam": 0.33,
+        "dec13_count": 5,
+        "dec13_per_exam": 0.38,
+        "y2425_count": 4,
+        "y2425_per_exam": 0.5,
+        "expected_in_3_exams": 1.38,
+        "gap_expected_minus_actual": 0.38
+      },
+      {
+        "category": "動態規劃 (DP)",
+        "y2026_count": 3,
+        "y2026_per_exam": 1.0,
+        "dec13_count": 13,
+        "dec13_per_exam": 1.0,
+        "y2425_count": 9,
+        "y2425_per_exam": 1.12,
+        "expected_in_3_exams": 3.24,
+        "gap_expected_minus_actual": 0.24
+      },
+      {
+        "category": "模擬與矩陣實作",
+        "y2026_count": 4,
+        "y2026_per_exam": 1.33,
+        "dec13_count": 16,
+        "dec13_per_exam": 1.23,
+        "y2425_count": 9,
+        "y2425_per_exam": 1.12,
+        "expected_in_3_exams": 3.49,
+        "gap_expected_minus_actual": -0.51
+      },
+      {
+        "category": "STL / 排序 / 貪心 / 二分",
+        "y2026_count": 4,
+        "y2026_per_exam": 1.33,
+        "dec13_count": 11,
+        "dec13_per_exam": 0.85,
+        "y2425_count": 9,
+        "y2425_per_exam": 1.12,
+        "expected_in_3_exams": 3.08,
+        "gap_expected_minus_actual": -0.92
+      },
+      {
+        "category": "字串處理",
+        "y2026_count": 3,
+        "y2026_per_exam": 1.0,
+        "dec13_count": 9,
+        "dec13_per_exam": 0.69,
+        "y2425_count": 5,
+        "y2425_per_exam": 0.62,
+        "expected_in_3_exams": 1.95,
+        "gap_expected_minus_actual": -1.05
+      }
+    ],
+    "subtopic_gaps": [
+      {
+        "subtopic": "BFS 最短路 / 圖論連通塊 (DFS/Flood Fill)",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 6,
+        "dec13_per_exam": 0.46,
+        "y2425_count": 6,
+        "y2425_per_exam": 0.75
+      },
+      {
+        "subtopic": "二分搜尋答案 / 滑動視窗 / 前綴和",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 8,
+        "dec13_per_exam": 0.62,
+        "y2425_count": 4,
+        "y2425_per_exam": 0.5
+      },
+      {
+        "subtopic": "進位制轉換 / 大數 / 模運算快速冪",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 7,
+        "dec13_per_exam": 0.54,
+        "y2425_count": 3,
+        "y2425_per_exam": 0.38
+      },
+      {
+        "subtopic": "MST / 並查集 (DSU) / Floyd-Warshall / Max-Flow",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 5,
+        "dec13_per_exam": 0.38,
+        "y2425_count": 3,
+        "y2425_per_exam": 0.38
+      },
+      {
+        "subtopic": "質數篩法 / 質因數 / GCD / LCM",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 8,
+        "dec13_per_exam": 0.62,
+        "y2425_count": 2,
+        "y2425_per_exam": 0.25
+      },
+      {
+        "subtopic": "回溯搜尋 (Backtracking / 組合枚舉)",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 3,
+        "dec13_per_exam": 0.23,
+        "y2425_count": 3,
+        "y2425_per_exam": 0.38
+      },
+      {
+        "subtopic": "Stack (括號/單調棧) / 非圖論 Heap (Priority Queue)",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 1,
+        "dec13_per_exam": 0.08,
+        "y2425_count": 2,
+        "y2425_per_exam": 0.25
+      },
+      {
+        "subtopic": "LCS / LIS / 編輯距離 / 背包 DP",
+        "y2026_count": 1,
+        "y2026_problems": [
+          "10-06 Q7 UVa 10154 (Weights and Measures)"
+        ],
+        "dec13_count": 6,
+        "dec13_per_exam": 0.46,
+        "y2425_count": 5,
+        "y2425_per_exam": 0.62
+      },
+      {
+        "subtopic": "自訂多條件排序 / 區間貪心",
+        "y2026_count": 2,
+        "y2026_problems": [
+          "05-26 Q5 UVa 1062 (Containers)",
+          "10-06 Q4 UVa 10665 (Diatribe against Pigeonholes)"
+        ],
+        "dec13_count": 5,
+        "dec13_per_exam": 0.38,
+        "y2425_count": 6,
+        "y2425_per_exam": 0.75
+      }
+    ]
+  },
+  "non_cpe49_repeats": [
+    {
+      "uva_id": "11039",
+      "problem_name": "Building designing",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2014-05-27",
+          "problem_index": 5,
+          "url": "https://cpe.guide/courses/previous/2014-05-27/5"
+        },
+        {
+          "exam_date": "2026-03-24",
+          "problem_index": 5,
+          "url": "https://cpe.guide/courses/previous/2026-03-24/5"
+        }
+      ],
+      "span_years": 11.82,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "706",
+      "problem_name": "LC-Display",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2015-12-22",
+          "problem_index": 3,
+          "url": "https://cpe.guide/courses/previous/2015-12-22/3"
+        },
+        {
+          "exam_date": "2025-12-09",
+          "problem_index": 3,
+          "url": "https://cpe.guide/courses/previous/2025-12-09/3"
+        }
+      ],
+      "span_years": 9.97,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "10591",
+      "problem_name": "Happy Number",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2017-12-19",
+          "problem_index": 1,
+          "url": "https://cpe.guide/courses/previous/2017-12-19/1"
+        },
+        {
+          "exam_date": "2026-03-24",
+          "problem_index": 1,
+          "url": "https://cpe.guide/courses/previous/2026-03-24/1"
+        }
+      ],
+      "span_years": 8.26,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "11233",
+      "problem_name": "Deli Deli",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2017-12-19",
+          "problem_index": 3,
+          "url": "https://cpe.guide/courses/previous/2017-12-19/3"
+        },
+        {
+          "exam_date": "2024-04-23",
+          "problem_index": 3,
+          "url": "https://cpe.guide/courses/previous/2024-04-23/3"
+        }
+      ],
+      "span_years": 6.34,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "10010",
+      "problem_name": "Where's Waldorf?",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2019-12-17",
+          "problem_index": 4,
+          "url": "https://cpe.guide/courses/previous/2019-12-17/4"
+        },
+        {
+          "exam_date": "2026-03-24",
+          "problem_index": 2,
+          "url": "https://cpe.guide/courses/previous/2026-03-24/2"
+        }
+      ],
+      "span_years": 6.27,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "437",
+      "problem_name": "The Tower of Babylon",
+      "count": 3,
+      "appearances": [
+        {
+          "exam_date": "2017-12-19",
+          "problem_index": 7,
+          "url": "https://cpe.guide/courses/previous/2017-12-19/7"
+        },
+        {
+          "exam_date": "2021-10-19",
+          "problem_index": 7,
+          "url": "https://cpe.guide/courses/previous/2021-10-19/7"
+        },
+        {
+          "exam_date": "2022-10-18",
+          "problem_index": 7,
+          "url": "https://cpe.guide/courses/previous/2022-10-18/7"
+        }
+      ],
+      "span_years": 4.83,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "10721",
+      "problem_name": "Bar Codes",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2016-12-20",
+          "problem_index": 6,
+          "url": "https://cpe.guide/courses/previous/2016-12-20/6"
+        },
+        {
+          "exam_date": "2023-12-12",
+          "problem_index": 7,
+          "url": "https://cpe.guide/courses/previous/2023-12-12/7"
+        }
+      ],
+      "span_years": 6.98,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "406",
+      "problem_name": "Prime Cuts",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2014-03-25",
+          "problem_index": 2,
+          "url": "https://cpe.guide/courses/previous/2014-03-25/2"
+        },
+        {
+          "exam_date": "2016-03-22",
+          "problem_index": 4,
+          "url": "https://cpe.guide/courses/previous/2016-03-22/4"
+        }
+      ],
+      "span_years": 1.99,
+      "repeated_in_2024_2026": false
+    }
+  ],
+  "classified_2024_2026": [
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 1,
+      "uva_id": "10041",
+      "problem_name": "Vito's family",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/1",
+      "pdf_link": "https://onlinejudge.org/external/100/10041.pdf",
+      "is_cpe49": true,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "sort"
+      ]
+    },
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 2,
+      "uva_id": "573",
+      "problem_name": "The Snail",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/2",
+      "pdf_link": "https://onlinejudge.org/external/5/573.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 3,
+      "uva_id": "11233",
+      "problem_name": "Deli Deli",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/3",
+      "pdf_link": "https://onlinejudge.org/external/112/11233.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map"
+      ]
+    },
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 4,
+      "uva_id": "1118",
+      "problem_name": "Binary Stirling Numbers",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/4",
+      "pdf_link": "https://onlinejudge.org/external/11/1118.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": false,
+      "has_valid_text": true,
+      "features": [
+        "GCD / LCM / 模運算"
+      ]
+    },
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 5,
+      "uva_id": "340",
+      "problem_name": "Master-Mind Hints",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/5",
+      "pdf_link": "https://onlinejudge.org/external/3/340.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "規則模擬",
+        "陣列計數"
+      ]
+    },
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 6,
+      "uva_id": "580",
+      "problem_name": "Critical Mass",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/6",
+      "pdf_link": "https://onlinejudge.org/external/5/580.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "線性DP",
+        "遞推計數"
+      ]
+    },
+    {
+      "exam_date": "2024-04-23",
+      "year": 2024,
+      "month": 4,
+      "problem_index": 7,
+      "uva_id": "10229",
+      "problem_name": "Modular Fibonacci",
+      "url": "https://cpe.guide/courses/previous/2024-04-23/7",
+      "pdf_link": "https://onlinejudge.org/external/102/10229.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "模運算",
+        "矩陣快速冪",
+        "費氏數列"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 1,
+      "uva_id": "11634",
+      "problem_name": "Generate random numbers",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/1",
+      "pdf_link": "https://onlinejudge.org/external/116/11634.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "set / unordered_set",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 2,
+      "uva_id": "12015",
+      "problem_name": "Google is Feeling Lucky",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/2",
+      "pdf_link": "https://onlinejudge.org/external/120/12015.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "pair / tuple",
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 3,
+      "uva_id": "10908",
+      "problem_name": "Largest Squares",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/3",
+      "pdf_link": "https://onlinejudge.org/external/109/10908.pdf",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "字元統計 / 大小寫處理"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 4,
+      "uva_id": "10858",
+      "problem_name": "Unique Factorization",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/4",
+      "pdf_link": "https://onlinejudge.org/external/108/10858.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "字元統計 / 大小寫處理",
+        "排列組合 / 排容",
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 5,
+      "uva_id": "11518",
+      "problem_name": "Dominos 2",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/5",
+      "pdf_link": "https://onlinejudge.org/external/115/11518.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "memset / fill",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 6,
+      "uva_id": "941",
+      "problem_name": "Permutations",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/6",
+      "pdf_link": "https://onlinejudge.org/external/9/941.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "sort",
+        "vector",
+        "字元統計 / 大小寫處理",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2024-05-21",
+      "year": 2024,
+      "month": 5,
+      "problem_index": 7,
+      "uva_id": "1292",
+      "problem_name": "Strategic game",
+      "url": "https://cpe.guide/courses/previous/2024-05-21/7",
+      "pdf_link": "https://onlinejudge.org/external/12/1292.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "DP (背包/LCS/LIS/記憶化)",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 1,
+      "uva_id": "10008",
+      "problem_name": "What's Cryptanalysis?",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/1",
+      "pdf_link": "https://onlinejudge.org/external/100/10008.pdf",
+      "is_cpe49": true,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "pair / tuple",
+        "sort",
+        "stringstream / getline",
+        "vector",
+        "字元統計 / 大小寫處理"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 2,
+      "uva_id": "10107",
+      "problem_name": "What is the Median?",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/2",
+      "pdf_link": "https://onlinejudge.org/external/101/10107.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 3,
+      "uva_id": "10110",
+      "problem_name": "Light, more light",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/3",
+      "pdf_link": "https://onlinejudge.org/external/101/10110.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "gcd / sqrt / math",
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 4,
+      "uva_id": "10539",
+      "problem_name": "Almost Prime Numbers",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/4",
+      "pdf_link": "https://onlinejudge.org/external/105/10539.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "bitset",
+        "lower_bound / upper_bound",
+        "sort",
+        "vector",
+        "二分搜尋",
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 5,
+      "uva_id": "10355",
+      "problem_name": "Superman",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/5",
+      "pdf_link": "https://onlinejudge.org/external/103/10355.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "gcd / sqrt / math"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 6,
+      "uva_id": "12882",
+      "problem_name": "City Park",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/6",
+      "pdf_link": "https://onlinejudge.org/external/128/12882.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-10-15",
+      "year": 2024,
+      "month": 10,
+      "problem_index": 7,
+      "uva_id": "1371",
+      "problem_name": "Period",
+      "url": "https://cpe.guide/courses/previous/2024-10-15/7",
+      "pdf_link": "https://onlinejudge.org/external/13/1371.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "二分搜尋",
+        "字元統計 / 大小寫處理"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "12250",
+      "problem_name": "Language Detection",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/1",
+      "pdf_link": "https://onlinejudge.org/external/122/12250.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "382",
+      "problem_name": "Perfection",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/2",
+      "pdf_link": "https://onlinejudge.org/external/3/382.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10268",
+      "problem_name": "498-bis",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/3",
+      "pdf_link": "https://onlinejudge.org/external/102/p10268.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "stringstream / getline",
+        "vector",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10273",
+      "problem_name": "Eat or Not to Eat?",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/4",
+      "pdf_link": "https://onlinejudge.org/external/102/10273.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10150",
+      "problem_name": "Doublets",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/5",
+      "pdf_link": "https://onlinejudge.org/external/101/10150.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "map / unordered_map",
+        "queue / deque",
+        "stringstream / getline",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10626",
+      "problem_name": "Buying Coke",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/6",
+      "pdf_link": "https://onlinejudge.org/external/106/10626.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "DP (背包/LCS/LIS/記憶化)",
+        "memset / fill",
+        "pair / tuple"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "1657",
+      "problem_name": "Game",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/7",
+      "pdf_link": "https://onlinejudge.org/external/16/1657.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 1,
+      "uva_id": "11461",
+      "problem_name": "Square Numbers",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/1",
+      "pdf_link": "https://onlinejudge.org/external/114/11461.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "gcd / sqrt / math"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 2,
+      "uva_id": "10327",
+      "problem_name": "Flip Sort",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/2",
+      "pdf_link": "https://onlinejudge.org/external/103/10327.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 3,
+      "uva_id": "10815",
+      "problem_name": "Andy’s First Dictionary",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/3",
+      "pdf_link": "https://onlinejudge.org/external/108/10815.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "set / unordered_set",
+        "stringstream / getline",
+        "字元統計 / 大小寫處理",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 4,
+      "uva_id": "13242",
+      "problem_name": "Pool Filling",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/4",
+      "pdf_link": "https://onlinejudge.org/external/132/p13242.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "vector",
+        "前綴和 / 滑動視窗"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 5,
+      "uva_id": "12442",
+      "problem_name": "Forwarding Emails",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/5",
+      "pdf_link": "https://onlinejudge.org/external/124/12442.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 6,
+      "uva_id": "10690",
+      "problem_name": "Expression Again",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/6",
+      "pdf_link": "https://onlinejudge.org/external/106/10690.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "bitset",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-03-25",
+      "year": 2025,
+      "month": 3,
+      "problem_index": 7,
+      "uva_id": "13204",
+      "problem_name": "Count these Permutations",
+      "url": "https://cpe.guide/courses/previous/2025-03-25/7",
+      "pdf_link": "https://onlinejudge.org/external/132/13204.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": false,
+      "has_valid_text": true,
+      "features": [
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 1,
+      "uva_id": "11063",
+      "problem_name": "B2-Sequence",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/1",
+      "pdf_link": "https://onlinejudge.org/external/110/11063.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "set / unordered_set",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 2,
+      "uva_id": "541",
+      "problem_name": "Error Correction",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/2",
+      "pdf_link": "https://onlinejudge.org/external/5/541.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 3,
+      "uva_id": "441",
+      "problem_name": "Lotto",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/3",
+      "pdf_link": "https://onlinejudge.org/external/4/441.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector",
+        "字元統計 / 大小寫處理"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 4,
+      "uva_id": "543",
+      "problem_name": "Goldbach's Conjecture",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/4",
+      "pdf_link": "https://onlinejudge.org/external/5/543.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector",
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 5,
+      "uva_id": "357",
+      "problem_name": "Let Me Count The Ways",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/5",
+      "pdf_link": "https://onlinejudge.org/external/3/357.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "vector",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 6,
+      "uva_id": "10740",
+      "problem_name": "Not the Best",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/6",
+      "pdf_link": "https://onlinejudge.org/external/107/10740.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "Dijkstra / Floyd / MST / Max-Flow",
+        "pair / tuple",
+        "priority_queue",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-05-20",
+      "year": 2025,
+      "month": 5,
+      "problem_index": 7,
+      "uva_id": "1234",
+      "problem_name": "RACING",
+      "url": "https://cpe.guide/courses/previous/2025-05-20/7",
+      "pdf_link": "https://onlinejudge.org/external/12/1234.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "Dijkstra / Floyd / MST / Max-Flow",
+        "pair / tuple",
+        "sort",
+        "vector",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 1,
+      "uva_id": "100",
+      "problem_name": "The 3n + 1 problem",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/1",
+      "pdf_link": "https://onlinejudge.org/external/1/100.pdf",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 2,
+      "uva_id": "483",
+      "problem_name": "Word Scramble",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/2",
+      "pdf_link": "https://onlinejudge.org/external/4/483.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "pair / tuple",
+        "stringstream / getline"
+      ]
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 3,
+      "uva_id": "673",
+      "problem_name": "Parentheses Balance",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/3",
+      "pdf_link": "https://onlinejudge.org/external/6/673.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "pair / tuple",
+        "stack",
+        "stringstream / getline"
+      ]
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 4,
+      "uva_id": "417",
+      "problem_name": "Word Index",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/4",
+      "pdf_link": "https://onlinejudge.org/external/4/417.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "map / unordered_map",
+        "pair / tuple"
+      ]
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 5,
+      "uva_id": "907",
+      "problem_name": "Winterim Backpacking Trip",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/5",
+      "pdf_link": "https://onlinejudge.org/external/9/907.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "pair / tuple",
+        "vector",
+        "二分搜尋"
+      ]
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 6,
+      "uva_id": "111",
+      "problem_name": "History Grading",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/6",
+      "pdf_link": "https://onlinejudge.org/external/1/111.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "pair / tuple",
+        "stringstream / getline",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-09-30",
+      "year": 2025,
+      "month": 9,
+      "problem_index": 7,
+      "uva_id": "13211",
+      "problem_name": "Geonosis",
+      "url": "https://cpe.guide/courses/previous/2025-09-30/7",
+      "pdf_link": "https://onlinejudge.org/external/132/13211.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "10079",
+      "problem_name": "Pizza Cutting",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/1",
+      "pdf_link": "https://onlinejudge.org/external/100/10079.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "11321",
+      "problem_name": "Sort! Sort!! and Sort!!!",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/2",
+      "pdf_link": "https://onlinejudge.org/external/113/11321.pdf",
+      "is_cpe49": true,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "706",
+      "problem_name": "LC-Display",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/3",
+      "pdf_link": "https://onlinejudge.org/external/7/706.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "ASCII模擬",
+        "字串輸出"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "1203",
+      "problem_name": "Argus",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/4",
+      "pdf_link": "https://onlinejudge.org/external/12/1203.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "pair / tuple",
+        "priority_queue",
+        "sort",
+        "stringstream / getline",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10405",
+      "problem_name": "Longest Common Subsequence",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/5",
+      "pdf_link": "https://onlinejudge.org/external/104/10405.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "stringstream / getline"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "11806",
+      "problem_name": "Cheerleaders",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/6",
+      "pdf_link": "https://onlinejudge.org/external/118/11806.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "GCD / LCM / 模運算",
+        "vector",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "1660",
+      "problem_name": "Cable TV Network",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/7",
+      "pdf_link": "https://onlinejudge.org/external/16/1660.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "BFS / DFS / 回溯",
+        "Dijkstra / Floyd / MST / Max-Flow",
+        "memset / fill",
+        "queue / deque",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 1,
+      "uva_id": "10591",
+      "problem_name": "Happy Number",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/1",
+      "pdf_link": "https://onlinejudge.org/external/105/10591.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "set / unordered_set"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 2,
+      "uva_id": "10010",
+      "problem_name": "Where's Waldorf?",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/2",
+      "pdf_link": "https://onlinejudge.org/external/100/10010.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector",
+        "字元統計 / 大小寫處理"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 3,
+      "uva_id": "10226",
+      "problem_name": "Hardwood Species",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/3",
+      "pdf_link": "https://onlinejudge.org/external/102/10226.pdf",
+      "is_cpe49": true,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "stringstream / getline",
+        "字元統計 / 大小寫處理"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 4,
+      "uva_id": "10365",
+      "problem_name": "Blocks",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/4",
+      "pdf_link": "https://onlinejudge.org/external/103/10365.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 5,
+      "uva_id": "11039",
+      "problem_name": "Building designing",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/5",
+      "pdf_link": "https://onlinejudge.org/external/110/11039.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "pair / tuple",
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 6,
+      "uva_id": "11526",
+      "problem_name": "H(n)",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/6",
+      "pdf_link": "https://onlinejudge.org/external/115/11526.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "gcd / sqrt / math"
+      ]
+    },
+    {
+      "exam_date": "2026-03-24",
+      "year": 2026,
+      "month": 3,
+      "problem_index": 7,
+      "uva_id": "12063",
+      "problem_name": "Zeros and Ones",
+      "url": "https://cpe.guide/courses/previous/2026-03-24/7",
+      "pdf_link": "https://onlinejudge.org/external/120/12063.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "memset / fill",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 1,
+      "uva_id": "11639",
+      "problem_name": "Guard the Land",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/1",
+      "pdf_link": "https://onlinejudge.org/external/116/11639.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 2,
+      "uva_id": "10189",
+      "problem_name": "Minesweeper",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/2",
+      "pdf_link": "https://onlinejudge.org/external/101/10189.pdf",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 3,
+      "uva_id": "11956",
+      "problem_name": "Brainfuck",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/3",
+      "pdf_link": "https://onlinejudge.org/external/119/11956.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "vector",
+        "字元統計 / 大小寫處理",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 4,
+      "uva_id": "665",
+      "problem_name": "False coin",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/4",
+      "pdf_link": "https://onlinejudge.org/external/6/665.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 5,
+      "uva_id": "1062",
+      "problem_name": "Containers",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/5",
+      "pdf_link": "https://onlinejudge.org/external/10/1062.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "lower_bound / upper_bound",
+        "pair / tuple",
+        "vector",
+        "二分搜尋"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 6,
+      "uva_id": "297",
+      "problem_name": "Quadtrees",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/6",
+      "pdf_link": "https://onlinejudge.org/external/2/297.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "memset / fill",
+        "pair / tuple",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2026-05-26",
+      "year": 2026,
+      "month": 5,
+      "problem_index": 7,
+      "uva_id": "11481",
+      "problem_name": "Arrange the Numbers",
+      "url": "https://cpe.guide/courses/previous/2026-05-26/7",
+      "pdf_link": "https://onlinejudge.org/external/114/11481.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "GCD / LCM / 模運算",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 1,
+      "uva_id": "10696",
+      "problem_name": "f91",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/1",
+      "pdf_link": "https://onlinejudge.org/external/106/10696.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 2,
+      "uva_id": "10252",
+      "problem_name": "Common Permutation",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/2",
+      "pdf_link": "https://onlinejudge.org/external/102/10252.pdf",
+      "is_cpe49": true,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "stringstream / getline",
+        "vector",
+        "字元統計 / 大小寫處理",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 3,
+      "uva_id": "10935",
+      "problem_name": "Throwing cards away I",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/3",
+      "pdf_link": "https://onlinejudge.org/external/109/10935.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "queue / deque",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 4,
+      "uva_id": "10665",
+      "problem_name": "Diatribe against Pigeonholes",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/4",
+      "pdf_link": "https://onlinejudge.org/external/106/10665.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "sort",
+        "vector",
+        "字元統計 / 大小寫處理",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 5,
+      "uva_id": "10125",
+      "problem_name": "Sumsets",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/5",
+      "pdf_link": "https://onlinejudge.org/external/101/10125.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "pair / tuple",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 6,
+      "uva_id": "10436",
+      "problem_name": "Cheapest way",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/6",
+      "pdf_link": "https://onlinejudge.org/external/104/10436.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "Dijkstra / Floyd / MST / Max-Flow",
+        "map / unordered_map",
+        "pair / tuple",
+        "priority_queue",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2026-10-06",
+      "year": 2026,
+      "month": 10,
+      "problem_index": 7,
+      "uva_id": "10154",
+      "problem_name": "Weights and Measures",
+      "url": "https://cpe.guide/courses/previous/2026-10-06/7",
+      "pdf_link": "https://onlinejudge.org/external/101/10154.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "pair / tuple",
+        "sort",
+        "vector"
+      ]
+    }
+  ],
+  "classified_dec13": [
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "12602",
+      "problem_name": "Nice Licence Plates",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/1",
+      "pdf_link": "https://onlinejudge.org/external/126/12602.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "字串解析",
+        "進位制轉換"
+      ]
+    },
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10235",
+      "problem_name": "Simply Emirp",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/2",
+      "pdf_link": "https://onlinejudge.org/external/102/10235.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "數字反轉",
+        "質數判定"
+      ]
+    },
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "11917",
+      "problem_name": "Do Your Own Homework!",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/3",
+      "pdf_link": "https://onlinejudge.org/external/119/11917.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "map查詢",
+        "雜湊表"
+      ]
+    },
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10666",
+      "problem_name": "The Eurocup is Here!",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/4",
+      "pdf_link": "https://onlinejudge.org/external/106/10666.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "二元樹數學",
+        "位元運算"
+      ]
+    },
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "657",
+      "problem_name": "The Die is Cast",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/5",
+      "pdf_link": "https://onlinejudge.org/external/6/657.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "DFS連通塊",
+        "Flood Fill"
+      ]
+    },
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "12654",
+      "problem_name": "Patches",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/6",
+      "pdf_link": "https://onlinejudge.org/external/126/12654.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "區間/環狀DP",
+        "雙指標"
+      ]
+    },
+    {
+      "exam_date": "2013-12-17",
+      "year": 2013,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "288",
+      "problem_name": "Arithmetic Operations With Large Integers",
+      "url": "https://cpe.guide/courses/previous/2013-12-17/7",
+      "pdf_link": "https://onlinejudge.org/external/2/288.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "大數運算",
+        "運算式求值"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "494",
+      "problem_name": "Kindergarten Counting Game",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/1",
+      "pdf_link": "https://onlinejudge.org/external/4/494.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "單字計數",
+        "字元掃描"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "11054",
+      "problem_name": "Wine trading in Gergovig",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/2",
+      "pdf_link": "https://onlinejudge.org/external/110/11054.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "前綴和",
+        "貪心"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "11005",
+      "problem_name": "Cheapest Base",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/3",
+      "pdf_link": "https://onlinejudge.org/external/110/11005.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "枚舉",
+        "進位制轉換"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "337",
+      "problem_name": "Interpreting Control Sequence",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/4",
+      "pdf_link": "https://onlinejudge.org/external/3/337.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "游標狀態機",
+        "終端機模擬"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "397",
+      "problem_name": "Equation Elation",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/5",
+      "pdf_link": "https://onlinejudge.org/external/3/397.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "字串解析",
+        "運算式模擬"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "798",
+      "problem_name": "Title Puzzle",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/6",
+      "pdf_link": "https://onlinejudge.org/external/7/798.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "DFS剪枝",
+        "回溯搜尋"
+      ]
+    },
+    {
+      "exam_date": "2014-12-23",
+      "year": 2014,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "820",
+      "problem_name": "Internet Bandwidth",
+      "url": "https://cpe.guide/courses/previous/2014-12-23/7",
+      "pdf_link": "https://onlinejudge.org/external/8/820.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "Max-Flow",
+        "最大流"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "11332",
+      "problem_name": "Summing Digits",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/1",
+      "pdf_link": "https://onlinejudge.org/external/113/11332.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "各位數加總",
+        "遞迴/數論"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10487",
+      "problem_name": "Closest Sums",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/2",
+      "pdf_link": "https://onlinejudge.org/external/104/10487.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "排序",
+        "雙指標/枚舉"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "706",
+      "problem_name": "LC-Display",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/3",
+      "pdf_link": "https://onlinejudge.org/external/7/706.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "ASCII模擬",
+        "字串輸出"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10382",
+      "problem_name": "Watering Grass",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/4",
+      "pdf_link": "https://onlinejudge.org/external/103/10382.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "區間覆蓋貪心",
+        "排序"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "748",
+      "problem_name": "Exponentiation",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/5",
+      "pdf_link": "https://onlinejudge.org/external/7/748.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "大數小數次方",
+        "大數運算"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10533",
+      "problem_name": "Digit Primes",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/6",
+      "pdf_link": "https://onlinejudge.org/external/105/10533.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "前綴和",
+        "質數篩法"
+      ]
+    },
+    {
+      "exam_date": "2015-12-22",
+      "year": 2015,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "11003",
+      "problem_name": "Boxes",
+      "url": "https://cpe.guide/courses/previous/2015-12-22/7",
+      "pdf_link": "https://onlinejudge.org/external/110/11003.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "疊箱子DP",
+        "背包DP"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "11364",
+      "problem_name": "Parking",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/1",
+      "pdf_link": "https://onlinejudge.org/external/113/11364.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "最值",
+        "極值公式"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10242",
+      "problem_name": "Fourth Point!!",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/2",
+      "pdf_link": "https://onlinejudge.org/external/102/10242.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "平行四邊形",
+        "幾何向量"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "865",
+      "problem_name": "Substitution Cypher",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/3",
+      "pdf_link": "https://onlinejudge.org/external/8/865.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "加密替換",
+        "字元對照表"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "1644",
+      "problem_name": "Prime Gap",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/4",
+      "pdf_link": "https://onlinejudge.org/external/16/1644.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "二分搜",
+        "質數篩法"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10066",
+      "problem_name": "The Twin Towers",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/5",
+      "pdf_link": "https://onlinejudge.org/external/100/10066.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "LCS最長共同子序列"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10721",
+      "problem_name": "Bar Codes",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/6",
+      "pdf_link": "https://onlinejudge.org/external/107/10721.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "二維DP",
+        "計數DP"
+      ]
+    },
+    {
+      "exam_date": "2016-12-20",
+      "year": 2016,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "11401",
+      "problem_name": "Triangle Counting",
+      "url": "https://cpe.guide/courses/previous/2016-12-20/7",
+      "pdf_link": "https://onlinejudge.org/external/114/11401.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "組合計數",
+        "遞推公式"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "10591",
+      "problem_name": "Happy Number",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/1",
+      "pdf_link": "https://onlinejudge.org/external/105/10591.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "set判重",
+        "模擬判環"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10071",
+      "problem_name": "Back to High School Physics",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/2",
+      "pdf_link": "https://onlinejudge.org/external/100/10071.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "公式計算"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "11233",
+      "problem_name": "Deli Deli",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/3",
+      "pdf_link": "https://onlinejudge.org/external/112/11233.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "map字典",
+        "字尾規則"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10142",
+      "problem_name": "Australian Voting",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/4",
+      "pdf_link": "https://onlinejudge.org/external/101/10142.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "投票淘汰模擬"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "12382",
+      "problem_name": "Grid of Lamps",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/5",
+      "pdf_link": "https://onlinejudge.org/external/123/12382.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "排序",
+        "貪心"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10074",
+      "problem_name": "Take the Land",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/6",
+      "pdf_link": "https://onlinejudge.org/external/100/10074.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "前綴和/DP",
+        "最大子矩陣"
+      ]
+    },
+    {
+      "exam_date": "2017-12-19",
+      "year": 2017,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "437",
+      "problem_name": "The Tower of Babylon",
+      "url": "https://cpe.guide/courses/previous/2017-12-19/7",
+      "pdf_link": "https://onlinejudge.org/external/4/437.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "LIS/DAG最長路DP",
+        "排序"
+      ]
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "11636",
+      "problem_name": "Hello World!",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/1",
+      "pdf_link": "https://onlinejudge.org/external/116/11636.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "對數/2的冪次"
+      ]
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10550",
+      "problem_name": "Combination Lock",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/2",
+      "pdf_link": "https://onlinejudge.org/external/105/10550.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "模擬",
+        "環狀角度計算"
+      ]
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10101",
+      "problem_name": "Bangla Numbers",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/3",
+      "pdf_link": "https://cpe.mcu.edu.tw/cpe/problemPdf/10101.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "294",
+      "problem_name": "Divisors",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/4",
+      "pdf_link": "https://onlinejudge.org/external/2/294.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "因數個數",
+        "質因數分解"
+      ]
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "1262",
+      "problem_name": "Password",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/5",
+      "pdf_link": "https://onlinejudge.org/external/12/1262.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "DFS回溯/集合交集",
+        "字典序第K個"
+      ]
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "12385",
+      "problem_name": "Interesting Sequences",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/6",
+      "pdf_link": "https://onlinejudge.org/external/123/12385.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "上次出現位置",
+        "線性DP"
+      ]
+    },
+    {
+      "exam_date": "2018-12-18",
+      "year": 2018,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "12041",
+      "problem_name": "BFS (Binary Fibonacci String)",
+      "url": "https://cpe.guide/courses/previous/2018-12-18/7",
+      "pdf_link": "https://onlinejudge.org/external/120/12041.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "費氏字串分治",
+        "遞迴"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "11677",
+      "problem_name": "Alarm Clock",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/1",
+      "pdf_link": "https://onlinejudge.org/external/116/11677.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "時間差取模"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "11417",
+      "problem_name": "GCD",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/2",
+      "pdf_link": "https://cpe.mcu.edu.tw/cpe/problemPdf/11417.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "GCD / LCM / 模運算",
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "12820",
+      "problem_name": "Cool Word",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/3",
+      "pdf_link": "https://onlinejudge.org/external/128/12820.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "set判重",
+        "字元頻率統計"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10010",
+      "problem_name": "Where's Waldorf?",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/4",
+      "pdf_link": "https://onlinejudge.org/external/100/10010.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "8方向枚舉",
+        "二維網格字串搜尋"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "13257",
+      "problem_name": "License Plates",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/5",
+      "pdf_link": "https://onlinejudge.org/external/132/13257.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "位元遮罩/DP",
+        "子序列計數"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "544",
+      "problem_name": "Heavy Cargo",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/6",
+      "pdf_link": "https://onlinejudge.org/external/5/544.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "MST/Floyd",
+        "最大瓶頸路徑"
+      ]
+    },
+    {
+      "exam_date": "2019-12-17",
+      "year": 2019,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "11987",
+      "problem_name": "Almost Union-Find",
+      "url": "https://cpe.guide/courses/previous/2019-12-17/7",
+      "pdf_link": "https://onlinejudge.org/external/119/11987.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "並查集DSU",
+        "動態移點"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "11689",
+      "problem_name": "Soda Surpler",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/1",
+      "pdf_link": "https://onlinejudge.org/external/116/11689.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "空瓶換飲料模擬"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10188",
+      "problem_name": "Automated Judge Script",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/2",
+      "pdf_link": "https://onlinejudge.org/external/101/10188.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "字串比對",
+        "數字過濾"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10415",
+      "problem_name": "Eb Alto Saxophone Player",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/3",
+      "pdf_link": "https://cpe.mcu.edu.tw/cpe/problemPdf/10415.pdf",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "stringstream / getline",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "11536",
+      "problem_name": "Smallest Sub-Array",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/4",
+      "pdf_link": "https://onlinejudge.org/external/115/11536.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "滑動視窗",
+        "雙指標"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "11960",
+      "problem_name": "Divisor Game",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/5",
+      "pdf_link": "https://onlinejudge.org/external/119/11960.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "因數個數篩法",
+        "預處理"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "12319",
+      "problem_name": "Edgetown’s Traffic Jams",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/6",
+      "pdf_link": "https://onlinejudge.org/external/123/12319.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "Floyd-Warshall全源最短路"
+      ]
+    },
+    {
+      "exam_date": "2020-12-22",
+      "year": 2020,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "11633",
+      "problem_name": "Food portion size",
+      "url": "https://cpe.guide/courses/previous/2020-12-22/7",
+      "pdf_link": "https://onlinejudge.org/external/116/11633.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "GCD分數化簡",
+        "數學枚舉"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "1260",
+      "problem_name": "Sales",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/1",
+      "pdf_link": "https://onlinejudge.org/external/12/1260.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "11728",
+      "problem_name": "Alternate Task",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/2",
+      "pdf_link": "https://onlinejudge.org/external/117/11728.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "118",
+      "problem_name": "Mutant Flatworld Explorers",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/3",
+      "pdf_link": "https://onlinejudge.org/external/1/118.pdf",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "set / unordered_set"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "11078",
+      "problem_name": "Open Credit System",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/4",
+      "pdf_link": "https://onlinejudge.org/external/110/11078.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "前綴最大值",
+        "線性掃描"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10800",
+      "problem_name": "Not That Kind of Graph",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/5",
+      "pdf_link": "https://onlinejudge.org/external/108/10800.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "ASCII圖形繪製模擬"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "11792",
+      "problem_name": "Krochanska is Here!",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/6",
+      "pdf_link": "https://onlinejudge.org/external/117/11792.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "多起點BFS最短路"
+      ]
+    },
+    {
+      "exam_date": "2021-12-21",
+      "year": 2021,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "12911",
+      "problem_name": "Subset sum",
+      "url": "https://cpe.guide/courses/previous/2021-12-21/7",
+      "pdf_link": "https://onlinejudge.org/external/129/12911.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "二分搜",
+        "折半搜尋Meet-in-the-Middle"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "10931",
+      "problem_name": "Parity",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/1",
+      "pdf_link": "https://onlinejudge.org/external/109/10931.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "GCD / LCM / 模運算",
+        "字元統計 / 大小寫處理",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10789",
+      "problem_name": "Prime Frequency",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/2",
+      "pdf_link": "https://onlinejudge.org/external/107/10789.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "map / unordered_map",
+        "sort",
+        "vector",
+        "字元統計 / 大小寫處理",
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10903",
+      "problem_name": "Rock-Paper-Scissors Tournament",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/3",
+      "pdf_link": "https://onlinejudge.org/external/109/10903.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10336",
+      "problem_name": "Rank the Languages",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/4",
+      "pdf_link": "https://onlinejudge.org/external/103/10336.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "DFS/BFS連通塊",
+        "Flood Fill"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "300",
+      "problem_name": "Maya Calendar",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/5",
+      "pdf_link": "https://onlinejudge.org/external/3/300.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "map對照",
+        "曆法換算模擬"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "11584",
+      "problem_name": "Partitioning by Palindromes",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/6",
+      "pdf_link": "https://onlinejudge.org/external/115/11584.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "回文分割DP"
+      ]
+    },
+    {
+      "exam_date": "2022-12-13",
+      "year": 2022,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "10635",
+      "problem_name": "The Art Gallery",
+      "url": "https://cpe.guide/courses/previous/2022-12-13/7",
+      "pdf_link": "https://onlinejudge.org/external/106/10635.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "LCS轉LIS",
+        "二分搜優化DP"
+      ]
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "392",
+      "problem_name": "Polynomial Showdown",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/1",
+      "pdf_link": "https://onlinejudge.org/external/3/392.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "字元統計 / 大小寫處理",
+        "排列組合 / 排容",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10443",
+      "problem_name": "Rock, Scissors, Paper",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/2",
+      "pdf_link": "https://onlinejudge.org/external/104/10443.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10242",
+      "problem_name": "Fourth Point!!",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/3",
+      "pdf_link": "https://onlinejudge.org/external/102/10242.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "12546",
+      "problem_name": "LCM Pair Sum",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/4",
+      "pdf_link": "https://onlinejudge.org/external/125/12546.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "LCM數學",
+        "模運算",
+        "質因數分解"
+      ]
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "11121",
+      "problem_name": "Base -2",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/5",
+      "pdf_link": "https://onlinejudge.org/external/111/11121.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "負二進位轉換",
+        "進位制"
+      ]
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "12428",
+      "problem_name": "Enemy at the Gates",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/6",
+      "pdf_link": "https://onlinejudge.org/external/124/12428.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "二分搜尋",
+        "圖論構造"
+      ]
+    },
+    {
+      "exam_date": "2023-12-12",
+      "year": 2023,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "10721",
+      "problem_name": "Bar Codes",
+      "url": "https://cpe.guide/courses/previous/2023-12-12/7",
+      "pdf_link": "https://onlinejudge.org/external/107/10721.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "二維DP",
+        "計數DP"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "12250",
+      "problem_name": "Language Detection",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/1",
+      "pdf_link": "https://onlinejudge.org/external/122/12250.pdf",
+      "is_cpe49": false,
+      "primary_category": "字串處理",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "382",
+      "problem_name": "Perfection",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/2",
+      "pdf_link": "https://onlinejudge.org/external/3/382.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10268",
+      "problem_name": "498-bis",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/3",
+      "pdf_link": "https://onlinejudge.org/external/102/p10268.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "stringstream / getline",
+        "vector",
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10273",
+      "problem_name": "Eat or Not to Eat?",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/4",
+      "pdf_link": "https://onlinejudge.org/external/102/10273.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10150",
+      "problem_name": "Doublets",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/5",
+      "pdf_link": "https://onlinejudge.org/external/101/10150.pdf",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "map / unordered_map",
+        "queue / deque",
+        "stringstream / getline",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10626",
+      "problem_name": "Buying Coke",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/6",
+      "pdf_link": "https://onlinejudge.org/external/106/10626.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "BFS / DFS / 回溯",
+        "DP (背包/LCS/LIS/記憶化)",
+        "memset / fill",
+        "pair / tuple"
+      ]
+    },
+    {
+      "exam_date": "2024-12-10",
+      "year": 2024,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "1657",
+      "problem_name": "Game",
+      "url": "https://cpe.guide/courses/previous/2024-12-10/7",
+      "pdf_link": "https://onlinejudge.org/external/16/1657.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "pair / tuple",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "10079",
+      "problem_name": "Pizza Cutting",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/1",
+      "pdf_link": "https://onlinejudge.org/external/100/10079.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": []
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "11321",
+      "problem_name": "Sort! Sort!! and Sort!!!",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/2",
+      "pdf_link": "https://onlinejudge.org/external/113/11321.pdf",
+      "is_cpe49": true,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "706",
+      "problem_name": "LC-Display",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/3",
+      "pdf_link": "https://onlinejudge.org/external/7/706.pdf",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "ASCII模擬",
+        "字串輸出"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "1203",
+      "problem_name": "Argus",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/4",
+      "pdf_link": "https://onlinejudge.org/external/12/1203.pdf",
+      "is_cpe49": false,
+      "primary_category": "STL / 排序 / 貪心 / 二分",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "pair / tuple",
+        "priority_queue",
+        "sort",
+        "stringstream / getline",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10405",
+      "problem_name": "Longest Common Subsequence",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/5",
+      "pdf_link": "https://onlinejudge.org/external/104/10405.pdf",
+      "is_cpe49": false,
+      "primary_category": "動態規劃 (DP)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": true,
+      "features": [
+        "DP (背包/LCS/LIS/記憶化)",
+        "stringstream / getline"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "11806",
+      "problem_name": "Cheerleaders",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/6",
+      "pdf_link": "https://onlinejudge.org/external/118/11806.pdf",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "GCD / LCM / 模運算",
+        "vector",
+        "排列組合 / 排容"
+      ]
+    },
+    {
+      "exam_date": "2025-12-09",
+      "year": 2025,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "1660",
+      "problem_name": "Cable TV Network",
+      "url": "https://cpe.guide/courses/previous/2025-12-09/7",
+      "pdf_link": "https://onlinejudge.org/external/16/1660.pdf",
+      "is_cpe49": false,
+      "primary_category": "圖論進階 (最短路 / MST / 網路流)",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "BFS / DFS / 回溯",
+        "Dijkstra / Floyd / MST / Max-Flow",
+        "memset / fill",
+        "queue / deque",
+        "vector"
+      ]
+    }
+  ]
+}
