@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（41 / 49）
+## 一、已收錄題目（44 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -54,6 +54,9 @@ goal: CPE 穩拿 2 題以上
 | 36 | YKL35 / UVa 11349 | Symmetric Matrix | [2D 壓平 1D ＋ `long long`](concepts/simulation-and-2d.md) | `cin >> ch >> ch >> n` 吃掉 `N =`、全數查 `< 0` 含正中央、`Non-symmetric.` 小寫 `s` 與句點 | [查看筆記](problems/36-YKL35-UVA11349.md) |
 | 37 | YKL36 / UVa 10642 | Can You Solve It? | [斜線梯形公式 ＋ `long long`](concepts/math-formula.md) | 座標相乘達 $4 \times 10^{10}$ 全開 `long long`、忘公式用 `(1, 1)` 3 秒反推 | [查看筆記](problems/37-YKL36-UVA10642.md) |
 | 38 | YKL37 / UVa 10056 | What is the Probability? | [無窮等比級數 ＋ `pow()` 小數次方](concepts/math-formula.md) | `p == 0` 必特判印 `0.0000` 防除以 0、輸入順序 `n p i`、`fixed << setprecision(4)` | [查看筆記](problems/38-YKL37-UVA10056.md) |
+| 39 | YKL38 / UVa 10242 | Fourth Point!! | [平行四邊形公式 `D = A + B - C`](concepts/math-formula.md) | 4 種重合情況全寫、`fixed << setprecision(3)` 補滿小數 3 位 | [查看筆記](problems/39-YKL38-UVA10242.md) |
+| 40 | YKL39 / UVa 10409 | Die Game | [骰子三面模擬 ＋ 對面用 `7` 減](concepts/simulation-and-2d.md) | 翻滾前先存 `old_t`、每組重置 `t=1, n=2, w=3`（考場可拿橡皮擦比劃） | [查看筆記](problems/40-YKL39-UVA10409.md) |
+| 41 | YKL40 / UVa 10908 | Largest Square | [2D 網格由中心向外擴圈模擬](concepts/simulation-and-2d.md) | 開頭必先印 `M N Q`、四向邊界先檢再查叛徒、邊長為 `2 * k + 1` | [查看筆記](problems/41-YKL40-UVA10908.md) |
 | 42 | YKL41 / UVa 10019 | Funny Encryption Method | [自訂數 `1` 函式 ＋ 十六進位切位](concepts/number-theory-and-base.md) | 先算 `b1` 再切 `m % 10` 算 `b2`、不用真轉 16 進位 | [查看筆記](problems/42-YKL41-UVA10019.md) |
 | 44 | YKL43 / UVa 10420 | List of Conquests | [`map` 自動排序記帳 ＋ `getline` 吞尾](concepts/array-and-frequency.md) | `cin >> country` 接 `getline(cin, rest)` 免 `ignore`、勿打成全形逗號 `，` | [查看筆記](problems/44-YKL43-UVA10420.md) |
 | 45 | YKL44 / UVa 10226 | Hardwood species | [`map` 記帳 ＋ 百分比格式化](concepts/array-and-frequency.md) | 兩次 `getline` 吃空行、必乘 `100.0` 防整數除法、`if (k > 0)` 控組間空行 | [查看筆記](problems/45-YKL44-UVA10226.md) |

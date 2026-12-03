@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-03 21:10] ✅ 批次同步：零踩坑連收三題衝破 44/49 AC！（#39 YKL38、#40 YKL39、#41 YKL40，剩最後 5 題）
+- **新增 AC（3 題）**：[39-YKL38-UVA10242.md](problems/39-YKL38-UVA10242.md)（Fourth Point!!）、[40-YKL39-UVA10409.md](problems/40-YKL39-UVA10409.md)（Die Game）、[41-YKL40-UVA10908.md](problems/41-YKL40-UVA10908.md)（Largest Square），三題皆一次送出即 AC 無新增踩坑，總進度推進至 **44 / 49（90%）**，只剩最後 5 題！
+- **概念卡與字典補強**：
+  - [math-formula.md](concepts/math-formula.md)：補入平行四邊形第四點中點公式 `D = A + B - C`、4 種重合全判斷與 `fixed << setprecision(3)` 口訣。
+  - [simulation-and-2d.md](concepts/simulation-and-2d.md)：補入骰子三面模擬（只記上北西、對面用 7 減、`old_t` 暫存、每組重置）與 2D 地圖由中心向外擴圈（「擴半徑、查叛徒、算邊長」、開頭先印 `M N Q`）。
+  - [syntax-glossary.md](syntax-glossary.md)：新增暫存替身 `int old_t = t;` 與抓叛徒旗標 `bool ok = true; if (!ok) break;`。
+- **考前複習備忘**：`YKL39` 骰子翻滾考場可拿橡皮擦實物推導；`YKL40` 三層迴圈已拆成「擴半徑、查叛徒、算邊長」三步驟方便考前速覽。
+- **下一站建議**：`#43 YKL42 / UVa 490`（Rotating Sentences）。
+
 ## [2026-12-03 18:36] ✅ 同步進度：41/49 AC！（#38 YKL37 一次 AC，只剩最後 8 題）
 - **新增 AC（1 題）**：[38-YKL37-UVA10056.md](problems/38-YKL37-UVA10056.md)（What is the Probability?）一次送出即 AC 無踩坑，總進度推進至 **41 / 49（84%）**，只剩最後 8 題！（註：回報清單中的 `#32`、`#35` 已於前一筆 `18:25` 完成同步）
 - **概念卡與字典補強**：
