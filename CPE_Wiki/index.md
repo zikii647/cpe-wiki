@@ -12,7 +12,7 @@ goal: CPE 穩拿 2 題以上
 
 ---
 
-## 一、已收錄題目（32 / 49）
+## 一、已收錄題目（35 / 49）
 
 | 順序 | 題號 | 題目名稱 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
@@ -46,8 +46,11 @@ goal: CPE 穩拿 2 題以上
 | 29 | YKL28 / UVa 10235 | Simply Emirp | [質數判斷 ＋ 數字反轉](concepts/number-theory-and-base.md) | 迴文質數（`rev == n`）不是 emirp、反轉用替身 `t = n`、句尾 `.` | [查看筆記](problems/29-YKL28-UVA10235.md) |
 | 30 | YKL29 / UVa 11417 | GCD | [雙層迴圈 ＋ `__gcd`](concepts/number-theory-and-base.md) | `__gcd` 兩條底線、`j = i + 1` 防重複、每組 `g = 0` 歸零 | [查看筆記](problems/30-YKL29-UVA11417.md) |
 | 31 | YKL30 / UVa 10193 | All You Need Is Love | [二進位轉十進位 ＋ `__gcd`](concepts/number-theory-and-base.md) | `res = res * 2 + (c - '0')`、`Pair #t: ` 空格與 `!`、輸出句只有首字大寫 | [查看筆記](problems/31-YKL30-UVA10193.md) |
+| 33 | YKL32 / UVa 10008 | What's Cryptanalysis? | [26 格頻率統計 ＋ 免 `sort` 倒數掃描](concepts/array-and-frequency.md) | `cin >> n` 後必加 `cin.ignore(1000, '\n')`、`isalpha(c)` 過濾符號 | [查看筆記](problems/33-YKL32-UVA10008.md) |
 | 34 | YKL33 / UVa 299 | Train Swapping | [逆序數對 ＋ 兩層迴圈計數](concepts/sorting-and-median.md) | 不用真 `swap` 直接數 `a[i] > a[j]`、每組 `cnt = 0` 歸零、句尾 `swaps.` | [查看筆記](problems/34-YKL33-UVA299.md) |
 | 36 | YKL35 / UVa 11349 | Symmetric Matrix | [2D 壓平 1D ＋ `long long`](concepts/simulation-and-2d.md) | `cin >> ch >> ch >> n` 吃掉 `N =`、全數查 `< 0` 含正中央、`Non-symmetric.` 小寫 `s` 與句點 | [查看筆記](problems/36-YKL35-UVA11349.md) |
+| 44 | YKL43 / UVa 10420 | List of Conquests | [`map` 自動排序記帳 ＋ `getline` 吞尾](concepts/array-and-frequency.md) | `cin >> country` 接 `getline(cin, rest)` 免 `ignore`、勿打成全形逗號 `，` | [查看筆記](problems/44-YKL43-UVA10420.md) |
+| 45 | YKL44 / UVa 10226 | Hardwood species | [`map` 記帳 ＋ 百分比格式化](concepts/array-and-frequency.md) | 兩次 `getline` 吃空行、必乘 `100.0` 防整數除法、`if (k > 0)` 控組間空行 | [查看筆記](problems/45-YKL44-UVA10226.md) |
 
 ---
 
@@ -71,6 +74,8 @@ goal: CPE 穩拿 2 題以上
 | 2026-11-27 | YKL49 (11321) | `a % m` 不小心打成 `a & m`（編譯會過但答案全錯） | 餘數是 `%`（Shift+5），送出前掃一眼運算符號 |
 | 2026-11-28 | YKL09 (10931) | 空字串寫成 `string s = " ";`（多打空白），`reverse` 後尾巴多出空白吃 PE | 宣告空字串直接寫 `string s;`，連 `= ""` 都不用打！ |
 | 2026-11-29 | YKL16 (272) | 變數取名 `open` 觸發瘋狂程設防作弊「語量規範」禁字，編輯器整片粉紅報錯 | 絕不用 `open` 當變數名（改 `first`/`flag`）；變粉紅就先看「語量規範」！ |
+| 2026-12-03 | YKL43 (10420) | `getline(cin，rest)` 誤打成全形逗號 `，`（實戰編譯會直接報錯） | 打程式全程切半形輸入法，尤其逗號 `,` 和分號 `;`！ |
+| 2026-12-03 | YKL44 (10226) | 寫成 `100 * p.second / total`（整數相除捨去小數，如 `33.3333` 變 `33.0000`）吃 WA | 看到比例、平均、百分比，分子最前面一定要乘 `100.0`（或 `1.0`）！ |
 
 ---
 

@@ -23,12 +23,20 @@ related_problems:
 
 ## 6 種記帳本與查表用法
 
-1. **統計字母出現次數（26 格陣列，`YKL15`、`YKL32`）**
+1. **統計字母出現次數＋免 `sort` 倒數掃描（26 格陣列，`YKL15`、`YKL32`）**
    ```cpp
-   int cnt[26] = {};               // 26 格全部自動歸零
-   for (char c : s) {
-       if (isalpha(c)) cnt[toupper(c) - 'A']++;
+   int cnt[26] = {0}, maxCnt = 0;  // 26 格全部自動歸零
+   for (char c : line) {
+       if (isalpha(c)) {
+           int idx = toupper(c) - 'A';
+           cnt[idx]++;
+           maxCnt = max(maxCnt, cnt[idx]);
+       }
    }
+   // 外層次數由大到小（到 1 就停自動略過 0 次）、內層字母 A->Z，免寫 sort！
+   for (int f = maxCnt; f >= 1; f--)
+       for (int i = 0; i < 26; i++)
+           if (cnt[i] == f) cout << char('A' + i) << " " << f << endl;
    ```
 2. **ASCII 128 格計數＋雙層迴圈免 `sort`（`YKL23 / UVa 10062`）**
    - 口訣：**「`char` 自帶 ASCII 座號，進陣列直接查號加一」**；加 `c >= 32 && c < 128` 擋 `\r` 又防越界。
@@ -60,9 +68,11 @@ related_problems:
    seen.insert(sum);                // 登記進點名簿
    ```
 6. **統計字串並自動照字母排序（`map<string, int>`，`YKL43`、`YKL44`）**
+   - 口訣：**「`for (auto &p : mp)` ＝ 不影印整頁、直接從第一頁翻到最後一頁 `mp` 帳本，左邊標籤 `p.first`、右邊數字 `p.second`。」**
+   - 算百分比時記得前面放 `100.0` 防整數除法（`YKL44`）：`fixed << setprecision(4) << 100.0 * p.second / total`；多組測資把 `map` 宣告在迴圈內即可自動歸零。
    ```cpp
    map<string, int> mp;
-   mp[name]++;                      // 自動從 0 開始累加
+   mp[name]++;                      // 自動從 0 開始累加，且按字母 A->Z 排好
    for (auto &p : mp) {
        cout << p.first << " " << p.second << endl;
    }

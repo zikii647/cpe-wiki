@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-03 15:05] ✅ 批次同步：連收三題突破 35/49 AC！（#33 YKL32、#44 YKL43、#45 YKL44）
+- **新增 AC（3 題）**：[33-YKL32-UVA10008.md](problems/33-YKL32-UVA10008.md)（What's Cryptanalysis?）、[44-YKL43-UVA10420.md](problems/44-YKL43-UVA10420.md)（List of Conquests）、[45-YKL44-UVA10226.md](problems/45-YKL44-UVA10226.md)（Hardwood species），今日待辦 3/3 完賽，總進度推進至 **35 / 49（71%）**！
+- **概念卡與字典補強**：
+  - [array-and-frequency.md](concepts/array-and-frequency.md) 與 [syntax-glossary.md](syntax-glossary.md)：補入 `cnt[26]` 搭配 `maxCnt` 由大到小倒數掃描免 `sort`、`char('A' + i)`、`map<string, int>` 與 `for (auto &p : mp)` 零件拆解口訣（「左邊標籤 `p.first`、右邊數字 `p.second`」），以及 `fixed << setprecision(4)` 搭配 `100.0 * p.second / total` 百分比防整數除法口訣。
+  - [string-and-char.md](concepts/string-and-char.md) 與 [io-and-types.md](concepts/io-and-types.md)：補入小掃把 `cin.ignore(1000, '\n');`（連續 `getline` 千萬別加）、`cin >> country; getline(cin, rest);` 吞尾免 `ignore`、兩次 `getline` 吃開頭空行與 `while (getline(cin, s) && s != "")` 讀到空行結束。
+- **新增踩坑收錄（[index.md](index.md)）**：
+  - `YKL44 (10226)`：`100 * p.second / total` 整數相除吃 WA ➔ 看到比例／百分比分子最前面必乘 `100.0`（或 `1.0`）。
+  - `YKL43 (10420)`：`getline(cin，rest)` 誤打全形逗號 `，` ➔ 寫程式全程切半形輸入法。
+- **下一站建議**：`#27 YKL26 / UVa 10057`（A mid-summer nights dream）、`#32 YKL31 / UVa 10268`（498'）、`#35 YKL34 / UVa 10101`（Bangla Numbers）。
+
 ## [2026-12-03 01:04] ✅ 批次同步：達成保底目標 32/49 AC！（#34 YKL33、#36 YKL35 一次寫對）
 - **新增 AC（2 題）**：[34-YKL33-UVA299.md](problems/34-YKL33-UVA299.md)（Train Swapping）、[36-YKL35-UVA11349.md](problems/36-YKL35-UVA11349.md)（Symmetric Matrix），兩題皆一次寫對無新增踩坑，總進度推進至 **32 / 49（65%）**，正式達成保底 32 題里程碑！
 - **概念卡與字典補強**：

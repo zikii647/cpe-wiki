@@ -12,6 +12,7 @@ related_problems:
   - 28-YKL27-UVA11332
   - 30-YKL29-UVA11417
   - 36-YKL35-UVA11349
+  - 45-YKL44-UVA10226
 ---
 
 # 輸入外框與型別選擇（EOF / T 組 / `long long`）
@@ -52,10 +53,10 @@ related_problems:
        ...
    }
 
-   // 方法 B：有組數編號 t 時直接判斷 t > 1（如 YKL24）
-   if (t > 1) cout << endl;
-   cout << "Field #" << t++ << ":" << endl;
+   // 方法 B：有組數編號 t 時直接判斷 t > 1（或從 0 開始用 k > 0，如 YKL24、YKL44）
+   if (k > 0) cout << endl;
    ```
+   - **多組測資以空白行分隔（`YKL44 / UVa 10226`）**：`cin >> t;` 後連做兩次 `getline(cin, s)` 吃掉 `t` 後換行與第一組前空行，每組用 `while (getline(cin, s) && s != "")` 讀到空白行就換下一組。
 5. **吃掉輸入開頭的雜訊符號（如 `N = 3`，`YKL35 / UVa 11349`）**
    ```cpp
    char ch;
@@ -88,3 +89,4 @@ related_problems:
 * [第 28 題：YKL27 / UVa 11332（`while (cin >> n && n)` ＋ `long long`）](../problems/28-YKL27-UVA11332.md)
 * [第 30 題：YKL29 / UVa 11417（`while (cin >> n && n)`）](../problems/30-YKL29-UVA11417.md)
 * [第 36 題：YKL35 / UVa 11349（`cin >> ch >> ch >> n` 吃掉 `N =` ＋ `long long`）](../problems/36-YKL35-UVA11349.md)
+* [第 45 題：YKL44 / UVa 10226（兩次 `getline` 吃空行 ＋ `s != ""` ＋ `k > 0` 組間空行）](../problems/45-YKL44-UVA10226.md)

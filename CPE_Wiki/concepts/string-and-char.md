@@ -30,14 +30,17 @@ related_problems:
 
 ## 4 個必背招式
 
-1. **讀整行字串（`cin >>` 後面接 `getline` 必加 `cin.ignore()`）**
+1. **讀整行字串（`cin >>` 後面接 `getline` 必加小掃把 `cin.ignore(1000, '\n')`）**
+   - 口訣：**「`cin >>` 後面要接 `getline`，中間一定要用小掃把 `cin.ignore(1000, '\n')` 把 `\n` 掃掉；連續 `getline` 千萬別加，會吃掉首字母！」**
    ```cpp
    int n;
    cin >> n;
-   cin.ignore();          // 清掉數字後面殘留的換行符號！
+   cin.ignore(1000, '\n'); // 把數字後面殘留空白與換行一口氣掃乾淨！（YKL32）
    string s;
    getline(cin, s);
    ```
+   - **只取第一個單字、整行尾巴丟掉（`YKL43`）**：迴圈以 `cin >> country` 開頭時會自動跳過換行，接 `getline(cin, rest)` 吞掉剩餘人名，**不需要** `cin.ignore`。
+   - **多組測資以空行分隔（`YKL44`）**：`cin >> t;` 後連做兩次 `getline(cin, s);` 吃掉 `t` 後換行與第一組前空行，再用 `while (getline(cin, s) && s != "")` 讀到空行結束。
 2. **逐字元讀取保留原本排版＋開關切換（`YKL16 / UVa 272`）**
    ```cpp
    char c;
