@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-03 18:36] ✅ 同步進度：41/49 AC！（#38 YKL37 一次 AC，只剩最後 8 題）
+- **新增 AC（1 題）**：[38-YKL37-UVA10056.md](problems/38-YKL37-UVA10056.md)（What is the Probability?）一次送出即 AC 無踩坑，總進度推進至 **41 / 49（84%）**，只剩最後 8 題！（註：回報清單中的 `#32`、`#35` 已於前一筆 `18:25` 完成同步）
+- **概念卡與字典補強**：
+  - [math-formula.md](concepts/math-formula.md) 與 [syntax-glossary.md](syntax-glossary.md)：補入無窮等比級數機率公式 `(p * pow(q, i - 1)) / (1.0 - pow(q, n))`、`pow(q, k)` 小數次方使用時機（對比整數大次方勿用 `pow()`），以及 `p == 0` 必特判印 `"0.0000"` 防除以 0。
+- **下一站建議**：`#39 YKL38 / UVa 10242`（Fourth Point!!）。
+
 ## [2026-12-03 18:25] ✅ 批次同步：零踩坑突破 40 題大關！（40/49 AC，#32 YKL31、#35 YKL34）
 - **新增 AC（2 題）**：[32-YKL31-UVA10268.md](problems/32-YKL31-UVA10268.md)（498'）、[35-YKL34-UVA10101.md](problems/35-YKL34-UVA10101.md)（Bangla Numbers），兩題皆一次送出即 AC 無新增踩坑，總進度正式突破 40 大關來到 **40 / 49（82%）**，只剩最後 9 題！
 - **概念卡與字典補強**：
