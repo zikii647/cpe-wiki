@@ -1,6 +1,8 @@
 *.exe
 *.out
+*.bak
 __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+cpe_history_dump/

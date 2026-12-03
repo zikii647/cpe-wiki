@@ -1,0 +1,445 @@
+﻿exam_date,problem_index,uva_id,problem_name,examinee_ac_rate,attempted_ac_rate,submission_ac_rate,accepted_users,attempted_users,has_translation,has_code,source,pdf_link
+2026-10-06,1,10696,f91,80.14,91.39,65.82,1953,2137,True,True,cpe_guide,https://onlinejudge.org/external/106/10696.pdf
+2026-10-06,2,10252,Common Permutation,32.99,74.38,38.6,804,1081,True,True,cpe_guide,https://onlinejudge.org/external/102/10252.pdf
+2026-10-06,3,10935,Throwing cards away I,28.48,92.53,78.77,694,750,True,True,cpe_guide,https://onlinejudge.org/external/109/10935.pdf
+2026-10-06,4,10665,Diatribe against Pigeonholes,0.53,21.67,10.83,13,60,True,True,cpe_guide,https://onlinejudge.org/external/106/10665.pdf
+2026-10-06,5,10125,Sumsets,1.4,14.66,4.13,34,232,True,True,cpe_guide,https://onlinejudge.org/external/101/10125.pdf
+2026-10-06,6,10436,Cheapest way,0.45,50.0,29.73,11,22,True,True,cpe_guide,https://onlinejudge.org/external/104/10436.pdf
+2026-10-06,7,10154,Weights and Measures,0.33,14.81,3.02,8,54,True,True,cpe_guide,https://onlinejudge.org/external/101/10154.pdf
+2026-05-26,1,11639,Guard the Land,29.69,48.52,21.92,786,1620,True,True,cpe_guide,https://onlinejudge.org/external/116/11639.pdf
+2026-05-26,2,10189,Minesweeper,32.68,86.67,59.0,865,998,True,True,cpe_guide,https://onlinejudge.org/external/101/10189.pdf
+2026-05-26,3,11956,Brainfuck,8.8,83.51,60.36,233,279,True,True,cpe_guide,https://onlinejudge.org/external/119/11956.pdf
+2026-05-26,4,665,False coin,1.17,26.05,9.37,31,119,True,True,cpe_guide,https://onlinejudge.org/external/6/665.pdf
+2026-05-26,5,1062,Containers,1.89,66.67,58.14,50,75,True,True,cpe_guide,https://onlinejudge.org/external/10/1062.pdf
+2026-05-26,6,297,Quadtrees,0.34,39.13,32.14,9,23,False,True,cpe_guide,https://onlinejudge.org/external/2/297.pdf
+2026-05-26,7,11481,Arrange the Numbers,0.34,13.43,7.96,9,67,False,True,cpe_guide,https://onlinejudge.org/external/114/11481.pdf
+2026-03-24,1,10591,Happy Number,32.8,63.69,32.16,898,1410,True,True,cpe_guide,https://onlinejudge.org/external/105/10591.pdf
+2026-03-24,2,10010,Where's Waldorf?,8.14,76.63,53.86,223,291,True,True,cpe_guide,https://onlinejudge.org/external/100/10010.pdf
+2026-03-24,3,10226,Hardwood Species,15.16,79.5,38.57,415,522,True,True,cpe_guide,https://onlinejudge.org/external/102/10226.pdf
+2026-03-24,4,10365,Blocks,4.35,65.38,44.91,119,182,True,True,cpe_guide,https://onlinejudge.org/external/103/10365.pdf
+2026-03-24,5,11039,Building designing,3.14,63.24,25.37,86,136,True,True,cpe_guide,https://onlinejudge.org/external/110/11039.pdf
+2026-03-24,6,11526,H(n),1.1,4.15,0.99,30,723,True,True,cpe_guide,https://onlinejudge.org/external/115/11526.pdf
+2026-03-24,7,12063,Zeros and Ones,0.33,39.13,33.33,9,23,True,True,cpe_guide,https://onlinejudge.org/external/120/12063.pdf
+2025-12-09,1,10079,Pizza Cutting,59.28,79.34,38.89,1409,1776,False,True,cpe_guide,https://onlinejudge.org/external/100/10079.pdf
+2025-12-09,2,11321,Sort! Sort!! and Sort!!!,22.47,66.01,33.17,534,809,False,True,cpe_guide,https://onlinejudge.org/external/113/11321.pdf
+2025-12-09,3,706,LC-Display,13.76,86.05,78.04,327,380,False,False,cpe_guide,https://onlinejudge.org/external/7/706.pdf
+2025-12-09,4,1203,Argus,6.6,83.51,65.97,157,188,False,True,cpe_guide,https://onlinejudge.org/external/12/1203.pdf
+2025-12-09,5,10405,Longest Common Subsequence,4.59,61.58,20.72,109,177,False,True,cpe_guide,https://onlinejudge.org/external/104/10405.pdf
+2025-12-09,6,11806,Cheerleaders,0.21,20.0,9.8,5,25,False,True,cpe_guide,https://onlinejudge.org/external/118/11806.pdf
+2025-12-09,7,1660,Cable TV Network,0.67,51.61,42.11,16,31,False,True,cpe_guide,https://onlinejudge.org/external/16/1660.pdf
+2025-09-30,1,100,The 3n + 1 problem,59.11,85.53,45.73,1466,1714,False,True,cpe_guide,https://onlinejudge.org/external/1/100.pdf
+2025-09-30,2,483,Word Scramble,39.76,87.26,69.58,986,1130,False,True,cpe_guide,https://onlinejudge.org/external/4/483.pdf
+2025-09-30,3,673,Parentheses Balance,22.42,57.03,20.4,556,975,False,True,cpe_guide,https://onlinejudge.org/external/6/673.pdf
+2025-09-30,4,417,Word Index,6.17,73.91,55.04,153,207,False,True,cpe_guide,https://onlinejudge.org/external/4/417.pdf
+2025-09-30,5,907,Winterim Backpacking Trip,2.18,55.67,27.0,54,97,False,True,cpe_guide,https://onlinejudge.org/external/9/907.pdf
+2025-09-30,6,111,History Grading,0.85,65.63,46.67,21,32,False,True,cpe_guide,https://onlinejudge.org/external/1/111.pdf
+2025-09-30,7,13211,Geonosis,0.16,20.0,12.9,4,20,False,True,cpe_guide,https://onlinejudge.org/external/132/13211.pdf
+2025-05-20,1,11063,B2-Sequence,45.45,65.5,27.38,1143,1745,False,True,cpe_guide,https://onlinejudge.org/external/110/11063.pdf
+2025-05-20,2,541,Error Correction,33.72,90.21,79.62,848,940,False,True,cpe_guide,https://onlinejudge.org/external/5/541.pdf
+2025-05-20,3,441,Lotto,13.6,91.94,84.65,342,372,False,True,cpe_guide,https://onlinejudge.org/external/4/441.pdf
+2025-05-20,4,543,Goldbach's Conjecture,20.87,82.29,62.28,525,638,False,True,cpe_guide,https://onlinejudge.org/external/5/543.pdf
+2025-05-20,5,357,Let Me Count The Ways,4.37,54.19,28.57,110,203,False,True,cpe_guide,https://onlinejudge.org/external/3/357.pdf
+2025-05-20,6,10740,Not the Best,1.27,50.79,21.19,32,63,False,True,cpe_guide,https://onlinejudge.org/external/107/10740.pdf
+2025-05-20,7,1234,RACING,0.8,57.14,30.77,20,35,False,True,cpe_guide,https://onlinejudge.org/external/12/1234.pdf
+2025-03-25,1,11461,Square Numbers,71.93,83.04,43.59,1963,2364,False,True,cpe_guide,https://onlinejudge.org/external/114/11461.pdf
+2025-03-25,2,10327,Flip Sort,53.43,89.23,64.71,1458,1634,False,True,cpe_guide,https://onlinejudge.org/external/103/10327.pdf
+2025-03-25,3,10815,Andy’s First Dictionary,16.16,75.9,50.06,441,581,False,True,cpe_guide,https://onlinejudge.org/external/108/10815.pdf
+2025-03-25,4,13242,Pool Filling,3.11,47.22,13.43,85,180,False,True,cpe_guide,https://onlinejudge.org/external/132/p13242.pdf
+2025-03-25,5,12442,Forwarding Emails,4.54,66.67,49.8,124,186,False,True,cpe_guide,https://onlinejudge.org/external/124/12442.pdf
+2025-03-25,6,10690,Expression Again,0.37,18.87,8.0,10,53,False,True,cpe_guide,https://onlinejudge.org/external/106/10690.pdf
+2025-03-25,7,13204,Count these Permutations,0.77,32.81,21.65,21,64,False,False,cpe_guide,https://onlinejudge.org/external/132/13204.pdf
+2024-12-10,1,12250,Language Detection,67.38,86.24,49.59,1648,1911,False,True,cpe_guide,https://onlinejudge.org/external/122/12250.pdf
+2024-12-10,2,382,Perfection,59.77,93.96,80.02,1462,1556,False,True,cpe_guide,https://onlinejudge.org/external/3/382.pdf
+2024-12-10,3,10268,498-bis,22.57,87.07,65.33,552,634,False,True,cpe_guide,https://onlinejudge.org/external/102/p10268.pdf
+2024-12-10,4,10273,Eat or Not to Eat?,4.17,48.34,12.3,102,211,False,True,cpe_guide,https://onlinejudge.org/external/102/10273.pdf
+2024-12-10,5,10150,Doublets,0.41,22.22,8.06,10,45,False,True,cpe_guide,https://onlinejudge.org/external/101/10150.pdf
+2024-12-10,6,10626,Buying Coke,0.94,9.06,2.81,23,254,False,True,cpe_guide,https://onlinejudge.org/external/106/10626.pdf
+2024-12-10,7,1657,Game,0.08,16.67,14.29,2,12,False,True,cpe_guide,https://onlinejudge.org/external/16/1657.pdf
+2024-10-15,1,10008,What's Cryptanalysis?,42.92,88.87,73.8,1110,1249,False,True,cpe_guide,https://onlinejudge.org/external/100/10008.pdf
+2024-10-15,2,10107,What is the Median?,41.84,76.63,41.41,1082,1412,False,True,cpe_guide,https://onlinejudge.org/external/101/10107.pdf
+2024-10-15,3,10110,"Light, more light",20.61,66.21,39.22,533,805,False,True,cpe_guide,https://onlinejudge.org/external/101/10110.pdf
+2024-10-15,4,10539,Almost Prime Numbers,4.76,42.71,23.16,123,288,False,True,cpe_guide,https://onlinejudge.org/external/105/10539.pdf
+2024-10-15,5,10355,Superman,0.62,28.07,10.46,16,57,False,True,cpe_guide,https://onlinejudge.org/external/103/10355.pdf
+2024-10-15,6,12882,City Park,0.12,4.0,1.06,3,75,False,True,cpe_guide,https://onlinejudge.org/external/128/12882.pdf
+2024-10-15,7,1371,Period,0.0,0.0,0.0,0,23,False,True,cpe_guide,https://onlinejudge.org/external/13/1371.pdf
+2024-05-21,1,11634,Generate random numbers,30.17,81.76,60.4,726,888,False,True,cpe_guide,https://onlinejudge.org/external/116/11634.pdf
+2024-05-21,2,12015,Google is Feeling Lucky,45.93,92.47,81.19,1105,1195,False,True,cpe_guide,https://onlinejudge.org/external/120/12015.pdf
+2024-05-21,3,10908,Largest Squares,21.99,81.89,52.48,529,646,False,True,cpe_guide,https://onlinejudge.org/external/109/10908.pdf
+2024-05-21,4,10858,Unique Factorization,2.49,54.05,28.57,60,111,False,True,cpe_guide,https://onlinejudge.org/external/108/10858.pdf
+2024-05-21,5,11518,Dominos 2,10.1,77.88,47.46,243,312,False,True,cpe_guide,https://onlinejudge.org/external/115/11518.pdf
+2024-05-21,6,941,Permutations,3.82,74.19,42.4,92,124,False,True,cpe_guide,https://onlinejudge.org/external/9/941.pdf
+2024-05-21,7,1292,Strategic game,1.54,64.91,21.14,37,57,False,True,cpe_guide,https://onlinejudge.org/external/12/1292.pdf
+2024-04-23,1,10041,Vito's family,48.54,78.72,46.68,1295,1645,False,True,cpe_guide,https://onlinejudge.org/external/100/10041.pdf
+2024-04-23,2,573,The Snail,31.11,80.9,53.79,830,1026,False,True,cpe_guide,https://onlinejudge.org/external/5/573.pdf
+2024-04-23,3,11233,Deli Deli,25.79,94.25,73.98,688,730,False,True,cpe_guide,https://onlinejudge.org/external/112/11233.pdf
+2024-04-23,4,1118,Binary Stirling Numbers,8.51,63.76,24.95,227,356,False,True,cpe_guide,https://onlinejudge.org/external/11/1118.pdf
+2024-04-23,5,340,Master-Mind Hints,6.6,91.19,84.21,176,193,False,False,cpe_guide,https://onlinejudge.org/external/3/340.pdf
+2024-04-23,6,580,Critical Mass,3.49,85.32,55.36,93,109,False,False,cpe_guide,https://onlinejudge.org/external/5/580.pdf
+2024-04-23,7,10229,Modular Fibonacci,2.21,24.18,11.07,59,244,False,False,cpe_guide,https://onlinejudge.org/external/102/10229.pdf
+2023-12-12,1,392,Polynomial Showdown,46.31,75.23,42.0,1224,1627,False,True,cpe_guide,https://onlinejudge.org/external/3/392.pdf
+2023-12-12,2,10443,"Rock, Scissors, Paper",15.55,86.71,75.83,411,474,False,True,cpe_guide,https://onlinejudge.org/external/104/10443.pdf
+2023-12-12,3,10242,Fourth Point!!,20.09,76.07,36.6,531,698,False,True,cpe_guide,https://onlinejudge.org/external/102/10242.pdf
+2023-12-12,4,12546,LCM Pair Sum,1.21,47.06,29.63,32,68,False,True,cpe_guide,https://onlinejudge.org/external/125/12546.pdf
+2023-12-12,5,11121,Base -2,2.08,61.8,53.92,55,89,False,False,cpe_guide,https://onlinejudge.org/external/111/11121.pdf
+2023-12-12,6,12428,Enemy at the Gates,1.1,63.04,50.88,29,46,False,False,cpe_guide,https://onlinejudge.org/external/124/12428.pdf
+2023-12-12,7,10721,Bar Codes,0.64,47.22,35.42,17,36,False,False,cpe_guide,https://onlinejudge.org/external/107/10721.pdf
+2023-10-17,1,11576,Scrolling Sign,56.87,40.05,,779,1106,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11576.pdf
+2023-10-17,2,10093,An Easy Problem!,39.97,18.53,,788,1700,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10093.pdf
+2023-10-17,3,10161,Ant on a Chessboard,73.33,55.16,,795,1057,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10161.pdf
+2023-10-17,4,442,Matrix Chain Multiplication,79.55,78.36,,132,134,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/442.pdf
+2023-10-17,5,1193,Radar Installation,34.0,26.98,,50,63,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1193.pdf
+2023-10-17,6,10672,Marbles on a tree,50.0,40.82,,40,49,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10672.pdf
+2023-10-17,7,11175,From D to E and Back,16.0,12.9,,25,31,False,False,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11175.pdf
+2023-05-23,1,11934,Magic Formula,77.82,94.04,82.82,2053,2183,False,True,cpe_guide,https://onlinejudge.org/external/119/11934.pdf
+2023-05-23,2,11349,Symmetric Matrix,38.74,75.76,40.27,1022,1349,False,True,cpe_guide,https://onlinejudge.org/external/113/11349.pdf
+2023-05-23,3,834,Continued Fractions,32.45,86.12,57.96,856,994,False,False,cpe_guide,https://onlinejudge.org/external/8/834.pdf
+2023-05-23,4,12455,Bars,10.31,76.62,58.49,272,355,False,False,cpe_guide,https://onlinejudge.org/external/124/12455.pdf
+2023-05-23,5,512,Spreadsheet Tracking,1.82,55.81,31.79,48,86,False,False,cpe_guide,https://onlinejudge.org/external/5/512.pdf
+2023-05-23,6,828,Deciphering Messages,1.14,71.43,54.55,30,42,False,False,cpe_guide,https://onlinejudge.org/external/8/828.pdf
+2023-05-23,7,1714,Keyboarding,0.08,22.22,18.18,2,9,False,False,cpe_guide,https://onlinejudge.org/external/17/1714.pdf
+2023-03-21,1,10035,Primary Arithmetic,84.38,43.39,,2273,4420,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10035.pdf
+2023-03-21,2,11824,A Minimum Land Price,83.65,43.65,,1511,2896,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11824.pdf
+2023-03-21,3,13055,Inception,93.9,86.15,,934,1018,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/13055.pdf
+2023-03-21,4,11240,Antimonotonicity,68.94,54.55,,322,407,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11240.pdf
+2023-03-21,5,160,Factors and Factorials,83.06,70.07,,372,441,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/160.pdf
+2023-03-21,6,1366,Martian Mining,50.0,48.65,,36,37,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1366.pdf
+2023-03-21,7,11624,Fire!,63.21,38.07,,106,176,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11624.pdf
+2022-12-13,1,10931,Parity,63.43,82.98,59.56,1589,1915,False,True,cpe_guide,https://onlinejudge.org/external/109/10931.pdf
+2022-12-13,2,10789,Prime Frequency,38.08,85.41,58.03,954,1117,False,True,cpe_guide,https://onlinejudge.org/external/107/10789.pdf
+2022-12-13,3,10903,Rock-Paper-Scissors Tournament,20.44,84.77,63.29,512,604,False,True,cpe_guide,https://onlinejudge.org/external/109/10903.pdf
+2022-12-13,4,10336,Rank the Languages,8.14,84.3,61.45,204,242,False,False,cpe_guide,https://onlinejudge.org/external/103/10336.pdf
+2022-12-13,5,300,Maya Calendar,5.71,85.63,70.44,143,167,False,False,cpe_guide,https://onlinejudge.org/external/3/300.pdf
+2022-12-13,6,11584,Partitioning by Palindromes,1.52,50.67,40.43,38,75,False,False,cpe_guide,https://onlinejudge.org/external/115/11584.pdf
+2022-12-13,7,10635,The Art Gallery,1.04,41.94,25.49,26,62,False,False,cpe_guide,https://onlinejudge.org/external/106/10635.pdf
+2022-10-18,1,11332,Summing Digits,73.51,89.54,67.41,1729,1931,False,True,cpe_guide,https://onlinejudge.org/external/113/11332.pdf
+2022-10-18,2,11219,How old are you?,39.29,70.59,25.56,924,1309,False,True,cpe_guide,https://onlinejudge.org/external/112/11219.pdf
+2022-10-18,3,1339,Ancient Cipher,14.97,82.24,68.22,352,428,False,True,cpe_guide,https://onlinejudge.org/external/13/1339.pdf
+2022-10-18,4,11957,Checkers,3.95,56.36,30.59,93,165,False,False,cpe_guide,https://onlinejudge.org/external/119/11957.pdf
+2022-10-18,5,815,Flooded!,2.13,62.5,31.85,50,80,False,False,cpe_guide,https://onlinejudge.org/external/8/815.pdf
+2022-10-18,6,10397,Connect the Campus,0.98,58.97,45.1,23,39,False,False,cpe_guide,https://onlinejudge.org/external/103/10397.pdf
+2022-10-18,7,437,The Tower of Babylon,0.85,48.78,37.04,20,41,False,False,cpe_guide,https://onlinejudge.org/external/4/437.pdf
+2022-05-24,1,10190,"Divide, But Not Quite Conquer!",73.65,30.22,,1366,3329,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10190.pdf
+2022-05-24,2,11000,The Four in One Stadium,84.56,61.25,,1017,1404,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11000.pdf
+2022-05-24,3,12592,Slogan Learning of Princess,95.8,85.23,,500,562,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12592.pdf
+2022-05-24,4,1640,The Counting Problem,12.11,6.47,,289,541,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1640.pdf
+2022-05-24,5,108,Maximum Sum,68.75,60.0,,48,55,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/108.pdf
+2022-05-24,6,674,Coin Change,68.97,46.88,,87,128,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/674.pdf
+2022-05-24,7,1101,addmul,0.0,0.0,,5,5,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1101.pdf
+2022-03-22,1,12908,The book thief,92.36,75.94,,1545,1879,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12908.pdf
+2022-03-22,2,10642,Can You Solve It,67.52,32.9,,1450,2976,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10642.pdf
+2022-03-22,3,13171,Pixel Art,95.18,81.69,,1059,1234,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/13171.pdf
+2022-03-22,4,11360,Having Fun with Matrices,93.41,85.87,,501,545,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11360.pdf
+2022-03-22,5,10326,The Polynomial Equation,68.92,56.04,,148,182,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10326.pdf
+2022-03-22,6,12627,Erratic Expansion,26.19,19.3,,42,57,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12627.pdf
+2022-03-22,7,11659,Informants,28.13,18.0,,32,50,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11659.pdf
+2021-12-21,1,1260,Sales,61.41,92.13,78.04,1510,1639,False,True,cpe_guide,https://onlinejudge.org/external/12/1260.pdf
+2021-12-21,2,11728,Alternate Task,38.27,75.83,49.53,941,1241,False,True,cpe_guide,https://onlinejudge.org/external/117/11728.pdf
+2021-12-21,3,118,Mutant Flatworld Explorers,11.71,56.8,27.32,288,507,False,True,cpe_guide,https://onlinejudge.org/external/1/118.pdf
+2021-12-21,4,11078,Open Credit System,12.77,55.67,33.16,314,564,False,False,cpe_guide,https://onlinejudge.org/external/110/11078.pdf
+2021-12-21,5,10800,Not That Kind of Graph,3.05,67.57,50.68,75,111,False,False,cpe_guide,https://onlinejudge.org/external/108/10800.pdf
+2021-12-21,6,11792,Krochanska is Here!,0.37,50.0,47.37,9,18,False,False,cpe_guide,https://onlinejudge.org/external/117/11792.pdf
+2021-12-21,7,12911,Subset sum,0.2,14.29,8.2,5,35,False,False,cpe_guide,https://onlinejudge.org/external/129/12911.pdf
+2021-10-19,1,12959,Strategy Game,47.21,76.45,45.16,990,1295,False,True,cpe_guide,https://onlinejudge.org/external/129/12959.pdf
+2021-10-19,2,10222,Decode the Mad man,33.09,80.98,55.61,694,857,False,True,cpe_guide,https://onlinejudge.org/external/102/10222.pdf
+2021-10-19,3,12970,Alcoholic Pilots,10.82,38.87,18.32,227,584,False,True,cpe_guide,https://onlinejudge.org/external/129/12970.pdf
+2021-10-19,4,12869,Zeroes,7.82,59.64,37.36,164,275,False,False,cpe_guide,https://onlinejudge.org/external/128/12869.pdf
+2021-10-19,5,380,Call Forwarding,1.14,68.57,58.54,24,35,False,False,cpe_guide,https://onlinejudge.org/external/3/380.pdf
+2021-10-19,6,11258,String Partition,0.81,45.95,34.69,17,37,False,False,cpe_guide,https://onlinejudge.org/external/112/11258.pdf
+2021-10-19,7,437,The Tower of Babylon,0.62,50.0,38.24,13,26,False,False,cpe_guide,https://onlinejudge.org/external/4/437.pdf
+2021-03-23,1,12019,Doom's Day Algorithm,91.49,60.78,,1951,2937,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12019.pdf
+2021-03-23,2,10921,Find the Telephone,91.22,64.96,,1514,2126,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10921.pdf
+2021-03-23,3,725,Division,73.4,42.27,,391,679,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/725.pdf
+2021-03-23,4,11489,Integer Game,65.53,40.11,,322,526,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11489.pdf
+2021-03-23,5,12218,An Industrial Spy,75.44,59.72,,57,72,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12218.pdf
+2021-03-23,6,11495,Bubbles and Buckets,19.51,11.37,,123,211,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11495.pdf
+2021-03-23,7,709,Formatting Text,0.0,0.0,,13,25,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/709.pdf
+2020-12-22,1,11689,Soda Surpler,62.12,82.03,50.51,1392,1697,False,False,cpe_guide,https://onlinejudge.org/external/116/11689.pdf
+2020-12-22,2,10188,Automated Judge Script,8.84,69.96,42.95,198,283,False,False,cpe_guide,https://onlinejudge.org/external/101/10188.pdf
+2020-12-22,3,10415,Eb Alto Saxophone Player,24.72,89.5,77.7,554,619,False,True,cpe_guide,https://cpe.mcu.edu.tw/cpe/problemPdf/10415.pdf
+2020-12-22,4,11536,Smallest Sub-Array,1.16,19.12,8.25,26,136,False,False,cpe_guide,https://onlinejudge.org/external/115/11536.pdf
+2020-12-22,5,11960,Divisor Game,2.68,19.48,8.52,60,308,False,False,cpe_guide,https://onlinejudge.org/external/119/11960.pdf
+2020-12-22,6,12319,Edgetown’s Traffic Jams,0.54,85.71,75.0,12,14,False,False,cpe_guide,https://onlinejudge.org/external/123/12319.pdf
+2020-12-22,7,11633,Food portion size,0.13,33.33,33.33,3,9,False,False,cpe_guide,https://onlinejudge.org/external/116/11633.pdf
+2020-10-20,1,10050,Hartals,37.94,82.37,59.58,827,1004,False,True,cpe_guide,https://cdn.vjudge.net.cn/b1b7569ed4020e54b5d2a4ed47743499
+2020-10-20,2,458,The Decoder,44.95,80.79,47.43,980,1213,False,False,cpe_guide,https://onlinejudge.org/external/4/458.pdf
+2020-10-20,3,389,Basically Speaking,17.94,76.67,48.88,391,510,False,False,cpe_guide,https://onlinejudge.org/external/3/389.pdf
+2020-10-20,4,10267,Graphical Editor,3.62,42.93,16.46,79,184,False,False,cpe_guide,https://onlinejudge.org/external/102/10267.pdf
+2020-10-20,5,615,Is It A Tree?,3.17,60.53,39.88,69,114,False,False,cpe_guide,https://onlinejudge.org/external/6/615.pdf
+2020-10-20,6,1746,String Theory,0.09,13.33,11.11,2,15,False,False,cpe_guide,https://onlinejudge.org/external/17/1746.pdf
+2020-10-20,7,165,Stamps,0.96,31.34,18.92,21,67,False,False,cpe_guide,https://onlinejudge.org/external/1/165.pdf
+2020-06-09,1,11498,Division of Nlogonia,64.29,93.97,78.07,1278,1360,False,False,cpe_guide,https://onlinejudge.org/external/114/11498.pdf
+2020-06-09,2,10189,Minesweeper,37.68,77.7,33.48,749,964,False,True,cpe_guide,https://cpe.mcu.edu.tw/cpe/problemPdf/10189.pdf
+2020-06-09,3,1368,DNA Consensus String,16.45,64.62,22.2,327,506,False,False,cpe_guide,https://onlinejudge.org/external/13/1368.pdf
+2020-06-09,4,855,Lunch in Grid City,7.09,73.82,46.84,141,191,False,False,cpe_guide,https://onlinejudge.org/external/8/855.pdf
+2020-06-09,5,10191,Longest Nap,6.19,78.34,57.21,123,157,False,False,cpe_guide,https://onlinejudge.org/external/101/10191.pdf
+2020-06-09,6,10130,SuperSale,1.11,59.46,57.89,22,37,False,False,cpe_guide,https://onlinejudge.org/external/101/10130.pdf
+2020-06-09,7,10583,Ubiquitous Religions,2.46,56.32,45.37,49,87,False,False,cpe_guide,https://onlinejudge.org/external/105/10583.pdf
+2020-05-26,1,10268,498-bis,17.9,69.84,43.8,403,577,False,False,cpe_guide,https://onlinejudge.org/external/102/10268.pdf
+2020-05-26,2,263,Number Chains,17.58,68.75,40.2,396,576,False,False,cpe_guide,https://onlinejudge.org/external/2/263.pdf
+2020-05-26,3,1237,Expert Enough?,23.18,86.14,55.41,522,606,False,False,cpe_guide,https://onlinejudge.org/external/12/1237.pdf
+2020-05-26,4,12918,Lucky Thief,25.8,78.51,38.15,581,740,False,False,cpe_guide,https://onlinejudge.org/external/129/12918.pdf
+2020-05-26,5,1316,Supermarket,1.51,39.08,25.95,34,87,False,False,cpe_guide,https://onlinejudge.org/external/13/1316.pdf
+2020-05-26,6,11730,Number Transformation,0.8,12.68,6.98,18,142,False,False,cpe_guide,https://onlinejudge.org/external/117/11730.pdf
+2020-05-26,7,11284,Shopping Trip,0.13,30.0,23.08,3,10,False,False,cpe_guide,https://onlinejudge.org/external/112/11284.pdf
+2019-12-17,1,11677,Alarm Clock,76.68,88.37,44.05,2105,2382,False,False,cpe_guide,https://onlinejudge.org/external/116/11677.pdf
+2019-12-17,2,11417,GCD,42.59,76.56,41.23,1169,1527,False,True,cpe_guide,https://cpe.mcu.edu.tw/cpe/problemPdf/11417.pdf
+2019-12-17,3,12820,Cool Word,25.9,87.45,61.77,711,813,False,False,cpe_guide,https://onlinejudge.org/external/128/12820.pdf
+2019-12-17,4,10010,Where's Waldorf?,2.73,66.96,45.45,75,112,False,False,cpe_guide,https://onlinejudge.org/external/100/10010.pdf
+2019-12-17,5,13257,License Plates,1.46,45.98,39.22,40,87,False,False,cpe_guide,https://onlinejudge.org/external/132/13257.pdf
+2019-12-17,6,544,Heavy Cargo,0.73,60.61,44.44,20,33,False,False,cpe_guide,https://onlinejudge.org/external/5/544.pdf
+2019-12-17,7,11987,Almost Union-Find,1.13,46.97,37.35,31,66,False,False,cpe_guide,https://onlinejudge.org/external/119/11987.pdf
+2019-09-24,1,11349,Symmetric Matrix,27.98,59.86,26.51,601,1004,False,False,cpe_guide,https://onlinejudge.org/external/113/11349.pdf
+2019-09-24,2,11541,Decoding,32.17,80.72,60.93,691,856,False,False,cpe_guide,https://onlinejudge.org/external/115/11541.pdf
+2019-09-24,3,10813,Traditional BINGO,12.38,85.26,63.03,266,312,False,False,cpe_guide,https://onlinejudge.org/external/108/10813.pdf
+2019-09-24,4,255,Correct Move,3.72,70.8,49.08,80,113,False,False,cpe_guide,https://onlinejudge.org/external/2/255.pdf
+2019-09-24,5,679,Dropping Balls,2.28,76.56,68.06,49,64,False,False,cpe_guide,https://onlinejudge.org/external/6/679.pdf
+2019-09-24,6,10036,Divisibility,0.79,30.91,17.89,17,55,False,False,cpe_guide,https://onlinejudge.org/external/100/10036.pdf
+2019-09-24,7,11456,Trainsorting,0.37,11.27,7.08,8,71,False,False,cpe_guide,https://onlinejudge.org/external/114/11456.pdf
+2019-05-28,1,1594,Ducci Sequence,81.47,60.95,,1322,1767,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1594.pdf
+2019-05-28,2,11220,Decoding the message.,68.85,44.68,,427,658,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11220.pdf
+2019-05-28,3,10221,Satellites,69.08,30.62,,207,467,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10221.pdf
+2019-05-28,4,846,Steps,50.82,28.55,,364,648,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/846.pdf
+2019-05-28,5,1056,Degrees of Separation,71.79,49.12,,39,57,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1056.pdf
+2019-05-28,6,10810,Ultra-QuickSort,52.63,26.44,,209,416,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10810.pdf
+2019-05-28,7,12096,The SetStack Computer,0.0,0.0,,30,50,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12096.pdf
+2019-03-26,1,11678,Cards' Exchange,29.09,72.88,44.53,704,966,False,False,cpe_guide,https://onlinejudge.org/external/116/11678.pdf
+2019-03-26,2,1583,Digit Generator,44.3,87.3,61.75,1072,1228,False,False,cpe_guide,https://onlinejudge.org/external/15/1583.pdf
+2019-03-26,3,10420,List of Conquests,14.63,68.47,36.57,354,517,False,True,cpe_guide,https://onlinejudge.org/external/104/10420.pdf
+2019-03-26,4,10530,Guessing Game,18.72,80.18,51.01,453,565,False,False,cpe_guide,https://onlinejudge.org/external/105/10530.pdf
+2019-03-26,5,1207,AGTC,0.74,42.86,20.93,18,42,False,False,cpe_guide,https://onlinejudge.org/external/12/1207.pdf
+2019-03-26,6,11747,Heavy Cycle Edges,1.07,65.0,34.21,26,40,False,False,cpe_guide,https://onlinejudge.org/external/117/11747.pdf
+2019-03-26,7,10603,Fill,0.17,36.36,26.67,4,11,False,False,cpe_guide,https://onlinejudge.org/external/106/10603.pdf
+2018-12-18,1,11636,Hello World!,63.03,84.69,54.03,1654,1953,False,False,cpe_guide,https://onlinejudge.org/external/116/11636.pdf
+2018-12-18,2,10550,Combination Lock,20.54,77.89,47.95,539,692,False,False,cpe_guide,https://onlinejudge.org/external/105/10550.pdf
+2018-12-18,3,10101,Bangla Numbers,18.71,56.5,22.27,491,869,False,True,cpe_guide,https://cpe.mcu.edu.tw/cpe/problemPdf/10101.pdf
+2018-12-18,4,294,Divisors,4.73,75.61,56.36,124,164,False,False,cpe_guide,https://onlinejudge.org/external/2/294.pdf
+2018-12-18,5,1262,Password,1.11,90.63,82.86,29,32,False,False,cpe_guide,https://onlinejudge.org/external/12/1262.pdf
+2018-12-18,6,12385,Interesting Sequences,0.84,59.46,56.41,22,37,False,False,cpe_guide,https://onlinejudge.org/external/123/12385.pdf
+2018-12-18,7,12041,BFS (Binary Fibonacci String),0.19,13.51,8.77,5,37,False,False,cpe_guide,https://onlinejudge.org/external/120/12041.pdf
+2018-10-02,1,12650,Dangerous Dive,43.45,79.73,37.34,991,1243,False,False,cpe_guide,https://onlinejudge.org/external/126/12650.pdf
+2018-10-02,2,10409,Die Game,23.54,82.62,65.89,537,650,False,False,cpe_guide,https://onlinejudge.org/external/104/10409.pdf
+2018-10-02,3,145,Gondwanaland Telecom,5.92,61.36,37.82,135,220,False,False,cpe_guide,https://onlinejudge.org/external/1/145.pdf
+2018-10-02,4,11157,Dynamic Frog,0.83,44.19,26.03,19,43,False,False,cpe_guide,https://onlinejudge.org/external/111/11157.pdf
+2018-10-02,5,13185,DPA Numbers I,26.96,90.71,76.3,615,678,False,False,cpe_guide,https://onlinejudge.org/external/131/13185.pdf
+2018-10-02,6,12208,How Many Ones Needed?,0.88,8.51,3.19,20,235,False,False,cpe_guide,https://onlinejudge.org/external/122/12208.pdf
+2018-10-02,7,10364,Square,0.35,6.84,3.38,8,117,False,False,cpe_guide,https://onlinejudge.org/external/103/10364.pdf
+2018-05-29,1,11455,Behold My Quadrangle,78.78,34.54,,1753,3998,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11455.pdf
+2018-05-29,2,913,Joana and the Odd Numbers,75.77,41.82,,1259,2281,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/913.pdf
+2018-05-29,3,11321,Sort! Sort!! And Sort!!!,83.73,49.23,,418,711,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11321.pdf
+2018-05-29,4,686,Goldbach’s Conjecture (II),94.77,82.61,,421,483,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/686.pdf
+2018-05-29,5,514,Rails,78.17,51.87,,142,214,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/514.pdf
+2018-05-29,6,11908,Skyscraper,45.45,28.17,,44,71,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11908.pdf
+2018-05-29,7,12532,Interval Product,75.96,64.75,,104,122,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12532.pdf
+2018-03-27,1,488,Triangle Wave,82.74,41.45,,1773,3539,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/488.pdf
+2018-03-27,2,10633,Rare Easy Problem,52.28,27.76,,702,1322,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10633.pdf
+2018-03-27,3,118,Mutant Flatworld Explorers,53.62,22.96,,373,871,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/118.pdf
+2018-03-27,4,1730,Sum of MSLCM,34.34,26.36,,99,129,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1730.pdf
+2018-03-27,5,10004,Bicoloring,71.43,55.56,,49,63,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10004.pdf
+2018-03-27,6,10664,Luggage,38.89,22.05,,72,127,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10664.pdf
+2018-03-27,7,11085,Back to the 8-Queens,29.41,13.16,,17,38,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/11085.pdf
+2017-12-19,1,10591,Happy Number,30.17,61.37,29.94,764,1245,False,False,cpe_guide,https://onlinejudge.org/external/105/10591.pdf
+2017-12-19,2,10071,Back to High School Physics,74.29,88.81,50.61,1881,2118,False,False,cpe_guide,https://onlinejudge.org/external/100/10071.pdf
+2017-12-19,3,11233,Deli Deli,20.97,88.8,59.86,531,598,False,False,cpe_guide,https://onlinejudge.org/external/112/11233.pdf
+2017-12-19,4,10142,Australian Voting,0.87,43.14,29.33,22,51,False,False,cpe_guide,https://onlinejudge.org/external/101/10142.pdf
+2017-12-19,5,12382,Grid of Lamps,0.71,51.43,45.0,18,35,False,False,cpe_guide,https://onlinejudge.org/external/123/12382.pdf
+2017-12-19,6,10074,Take the Land,1.66,61.76,45.65,42,68,False,False,cpe_guide,https://onlinejudge.org/external/100/10074.pdf
+2017-12-19,7,437,The Tower of Babylon,0.32,44.44,33.33,8,18,False,False,cpe_guide,https://onlinejudge.org/external/4/437.pdf
+2017-09-26,1,11743,Credit Check,58.14,84.68,57.28,1078,1273,False,False,cpe_guide,https://onlinejudge.org/external/117/11743.pdf
+2017-09-26,2,299,Train Swapping,49.19,90.48,70.42,912,1008,False,True,cpe_guide,https://vjudge.net/problem/UVA-299
+2017-09-26,3,13190,Rockabye Tobby,19.58,83.45,48.02,363,435,False,False,cpe_guide,https://onlinejudge.org/external/131/13190.pdf
+2017-09-26,4,696,How Many Knights,4.64,62.77,33.86,86,137,False,False,cpe_guide,https://onlinejudge.org/external/6/696.pdf
+2017-09-26,5,11264,Coin Collector,1.08,28.99,15.5,20,69,False,False,cpe_guide,https://onlinejudge.org/external/112/11264.pdf
+2017-09-26,6,532,Dungeon Master,1.62,71.43,62.5,30,42,False,False,cpe_guide,https://onlinejudge.org/external/5/532.pdf
+2017-09-26,7,12223,Moving to Nuremberg,0.11,16.67,13.33,2,12,False,False,cpe_guide,https://onlinejudge.org/external/122/12223.pdf
+2017-05-23,1,1225,Digit Counting,82.25,52.6,,1437,2247,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1225.pdf
+2017-05-23,2,12195,Jingle Composing,90.28,57.4,,936,1472,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12195.pdf
+2017-05-23,3,10056,What is the Probability?,78.29,31.27,,387,969,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/10056.pdf
+2017-05-23,4,1200,A DP Problem,73.4,41.16,,203,362,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1200.pdf
+2017-05-23,5,12797,Letters,10.0,6.67,,20,30,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/12797.pdf
+2017-05-23,6,1208,Oreon,57.78,38.24,,45,68,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1208.pdf
+2017-05-23,7,1513,Movie collection,8.57,5.77,,35,52,False,True,cpe_mcu_official,https://cpe.mcu.edu.tw/cpe/problemPdf/1513.pdf
+2017-03-28,1,482,Permutation Arrays,14.26,57.3,38.65,310,541,False,False,cpe_guide,https://onlinejudge.org/external/4/482.pdf
+2017-03-28,2,10038,Jolly Jumpers,29.81,60.73,26.77,648,1067,False,True,cpe_guide,https://vjudge.net/problem/UVA-10038
+2017-03-28,3,496,Simply Subsets,8.42,69.85,50.27,183,262,False,False,cpe_guide,https://onlinejudge.org/external/4/496.pdf
+2017-03-28,4,993,Product of Digits,8.92,83.26,60.63,194,233,False,False,cpe_guide,https://onlinejudge.org/external/9/993.pdf
+2017-03-28,5,11067,Little Red Riding Hood,2.02,74.58,61.97,44,59,False,False,cpe_guide,https://onlinejudge.org/external/110/11067.pdf
+2017-03-28,6,122,Trees on the level,1.01,61.11,43.14,22,36,False,False,cpe_guide,https://onlinejudge.org/external/1/122.pdf
+2017-03-28,7,1650,Number String,0.14,12.5,9.38,3,24,False,False,cpe_guide,https://onlinejudge.org/external/16/1650.pdf
+2016-12-20,1,11364,Parking,56.58,89.16,66.06,1242,1393,False,False,cpe_guide,https://onlinejudge.org/external/113/11364.pdf
+2016-12-20,2,10242,Fourth Point!!,15.67,52.92,18.97,344,650,False,False,cpe_guide,https://onlinejudge.org/external/102/10242.pdf
+2016-12-20,3,865,Substitution Cypher,11.66,62.9,34.04,256,407,False,False,cpe_guide,https://onlinejudge.org/external/8/865.pdf
+2016-12-20,4,1644,Prime Gap,9.89,88.93,73.31,217,244,False,False,cpe_guide,https://onlinejudge.org/external/16/1644.pdf
+2016-12-20,5,10066,The Twin Towers,1.46,45.71,34.04,32,70,False,False,cpe_guide,https://onlinejudge.org/external/100/10066.pdf
+2016-12-20,6,10721,Bar Codes,0.23,21.74,15.15,5,23,False,False,cpe_guide,https://onlinejudge.org/external/107/10721.pdf
+2016-12-20,7,11401,Triangle Counting,1.32,26.36,12.72,29,110,False,False,cpe_guide,https://onlinejudge.org/external/114/11401.pdf
+2016-10-04,1,11192,Group Reverse,37.94,75.56,42.1,637,843,False,False,cpe_guide,https://onlinejudge.org/external/111/11192.pdf
+2016-10-04,2,1587,Box,24.9,58.96,25.09,418,709,False,False,cpe_guide,https://onlinejudge.org/external/15/1587.pdf
+2016-10-04,3,10415,Eb Alto Saxophone Player,12.21,76.78,46.59,205,267,False,False,cpe_guide,https://onlinejudge.org/external/104/10415.pdf
+2016-10-04,4,11344,The Huge One,2.74,48.42,28.05,46,95,False,False,cpe_guide,https://onlinejudge.org/external/113/11344.pdf
+2016-10-04,5,12694,Meeting Room Arrangement,2.44,68.33,44.09,41,60,False,False,cpe_guide,https://onlinejudge.org/external/126/12694.pdf
+2016-10-04,6,439,Knight Moves,1.07,56.25,43.9,18,32,False,False,cpe_guide,https://onlinejudge.org/external/4/439.pdf
+2016-10-04,7,11624,Fire!,0.24,22.22,12.12,4,18,False,False,cpe_guide,https://onlinejudge.org/external/116/11624.pdf
+2016-05-24,1,11942,Lumberjack Sequencing,70.17,87.57,54.77,1395,1593,False,False,cpe_guide,https://onlinejudge.org/external/119/11942.pdf
+2016-05-24,2,499,"What's The Frequency, Kenneth?",24.3,88.46,62.48,483,546,False,False,cpe_guide,https://onlinejudge.org/external/4/499.pdf
+2016-05-24,3,948,Fibonaccimal Base,29.53,84.95,59.17,587,691,False,True,cpe_guide,https://onlinejudge.org/external/9/948.pdf
+2016-05-24,4,10200,Prime Time,8.1,57.5,26.83,161,280,False,False,cpe_guide,https://onlinejudge.org/external/102/10200.pdf
+2016-05-24,5,11995,I Can Guess the Data Structure!,4.53,70.87,38.3,90,127,False,False,cpe_guide,https://onlinejudge.org/external/119/11995.pdf
+2016-05-24,6,10025,The ? 1 ? 2 ? ... ? n = k problem,2.01,64.52,57.97,40,62,False,False,cpe_guide,https://onlinejudge.org/external/100/10025.pdf
+2016-05-24,7,11472,Beautiful Numbers,0.2,18.18,15.38,4,22,False,False,cpe_guide,https://onlinejudge.org/external/114/11472.pdf
+2016-03-22,1,11764,Cricket Field,69.57,92.46,67.97,1422,1538,False,False,cpe_guide,https://onlinejudge.org/external/117/11764.pdf
+2016-03-22,2,10082,WERTYU,31.46,78.61,36.81,643,818,False,False,cpe_guide,https://onlinejudge.org/external/100/10082.pdf
+2016-03-22,3,10062,Tell me the frequencies!,19.91,81.89,59.59,407,497,False,True,cpe_guide,https://vjudge.net/problem/UVA-10062
+2016-03-22,4,406,Prime Cuts,11.11,86.31,64.12,227,263,False,False,cpe_guide,https://onlinejudge.org/external/4/406.pdf
+2016-03-22,5,10106,Product,7.58,65.13,35.07,155,238,False,False,cpe_guide,https://onlinejudge.org/external/101/10106.pdf
+2016-03-22,6,10026,Shoemaker's Problem,2.1,89.58,57.33,43,48,False,False,cpe_guide,https://onlinejudge.org/external/100/10026.pdf
+2016-03-22,7,10032,Tug of War,0.15,7.32,4.55,3,41,False,False,cpe_guide,https://onlinejudge.org/external/100/10032.pdf
+2015-12-22,1,11332,Summing Digits,66.78,86.83,60.36,1325,1526,False,False,cpe_guide,https://onlinejudge.org/external/113/11332.pdf
+2015-12-22,2,10487,Closest Sums,24.24,79.77,44.95,481,603,False,False,cpe_guide,https://onlinejudge.org/external/104/10487.pdf
+2015-12-22,3,706,LC-Display,12.25,86.17,76.18,243,282,False,False,cpe_guide,https://onlinejudge.org/external/7/706.pdf
+2015-12-22,4,10382,Watering Grass,0.3,25.0,14.63,6,24,False,False,cpe_guide,https://onlinejudge.org/external/103/10382.pdf
+2015-12-22,5,748,Exponentiation,1.51,62.5,35.29,30,48,False,False,cpe_guide,https://onlinejudge.org/external/7/748.pdf
+2015-12-22,6,10533,Digit Primes,3.68,37.24,17.38,73,196,False,False,cpe_guide,https://onlinejudge.org/external/105/10533.pdf
+2015-12-22,7,11003,Boxes,0.1,8.0,5.71,2,25,False,False,cpe_guide,https://onlinejudge.org/external/110/11003.pdf
+2015-10-06,1,455,Periodic Strings,20.18,49.19,22.21,333,677,False,False,cpe_guide,https://onlinejudge.org/external/4/455.pdf
+2015-10-06,2,490,Rotating Sentences,23.82,77.51,54.66,393,507,False,True,cpe_guide,https://onlinejudge.org/external/4/490.pdf
+2015-10-06,3,11389,The Bus Driver Problem,12.55,57.98,32.7,207,357,False,False,cpe_guide,https://onlinejudge.org/external/113/11389.pdf
+2015-10-06,4,967,Circular,2.79,54.76,24.73,46,84,False,False,cpe_guide,https://onlinejudge.org/external/9/967.pdf
+2015-10-06,5,378,Intersecting Lines,0.61,20.41,4.9,10,49,False,False,cpe_guide,https://onlinejudge.org/external/3/378.pdf
+2015-10-06,6,1632,Alibaba,0.0,0.0,0.0,0,5,False,False,cpe_guide,https://onlinejudge.org/external/16/1632.pdf
+2015-10-06,7,240,Variable Radix Huffman Encoding,0.06,100.0,100.0,1,1,False,False,cpe_guide,https://onlinejudge.org/external/2/240.pdf
+2015-05-26,1,1585,Score,57.59,82.51,59.9,1047,1269,False,False,cpe_guide,https://onlinejudge.org/external/15/1585.pdf
+2015-05-26,2,10474,Where is the marble,34.82,88.53,66.21,633,715,False,False,cpe_guide,https://onlinejudge.org/external/104/10474.pdf
+2015-05-26,3,10908,Largest Squares,14.52,74.16,41.57,264,356,False,False,cpe_guide,https://onlinejudge.org/external/109/10908.pdf
+2015-05-26,4,540,Team Queue,1.93,58.33,33.02,35,60,False,False,cpe_guide,https://onlinejudge.org/external/5/540.pdf
+2015-05-26,5,536,Tree Recovery,1.43,66.67,50.0,26,39,False,False,cpe_guide,https://onlinejudge.org/external/5/536.pdf
+2015-05-26,6,10369,Arctic Network,0.17,23.08,12.5,3,13,False,False,cpe_guide,https://onlinejudge.org/external/103/10369.pdf
+2015-05-26,7,714,Copying Books,0.17,15.0,11.54,3,20,False,False,cpe_guide,https://onlinejudge.org/external/7/714.pdf
+2015-03-24,1,591,Box of Bricks,60.79,78.77,31.78,1113,1413,False,False,cpe_guide,https://onlinejudge.org/external/5/591.pdf
+2015-03-24,2,10922,2 the 9s,19.72,64.81,31.09,361,557,False,False,cpe_guide,https://onlinejudge.org/external/109/10922.pdf
+2015-03-24,3,409,"Exeuses, Excuses!",5.68,66.24,35.25,104,157,False,False,cpe_guide,https://onlinejudge.org/external/4/409.pdf
+2015-03-24,4,11538,Chess Queen,2.08,48.1,30.89,38,79,False,False,cpe_guide,https://onlinejudge.org/external/115/11538.pdf
+2015-03-24,5,534,Frogger,0.55,27.78,20.0,10,36,False,False,cpe_guide,https://onlinejudge.org/external/5/534.pdf
+2015-03-24,6,242,Stamps and Envelope Size,0.38,58.33,38.89,7,12,False,False,cpe_guide,https://onlinejudge.org/external/2/242.pdf
+2015-03-24,7,302,John's trip,0.0,0.0,0.0,0,6,False,False,cpe_guide,https://onlinejudge.org/external/3/302.pdf
+2014-12-23,1,494,Kindergarten Counting Game,29.32,54.3,20.42,480,884,False,False,cpe_guide,https://onlinejudge.org/external/4/494.pdf
+2014-12-23,2,11054,Wine trading in Gergovig,15.76,78.66,49.52,258,328,False,False,cpe_guide,https://onlinejudge.org/external/110/11054.pdf
+2014-12-23,3,11005,Cheapest Base,7.15,86.67,72.67,117,135,False,False,cpe_guide,https://onlinejudge.org/external/110/11005.pdf
+2014-12-23,4,337,Interpreting Control Sequence,2.02,78.57,66.0,33,42,False,False,cpe_guide,https://onlinejudge.org/external/3/337.pdf
+2014-12-23,5,397,Equation Elation,1.34,51.16,36.07,22,43,False,False,cpe_guide,https://onlinejudge.org/external/3/397.pdf
+2014-12-23,6,798,Title Puzzle,0.0,0.0,0.0,0,7,False,False,cpe_guide,https://onlinejudge.org/external/7/798.pdf
+2014-12-23,7,820,Internet Bandwidth,0.12,9.09,5.88,2,22,False,False,cpe_guide,https://onlinejudge.org/external/8/820.pdf
+2014-09-23,1,579,ClockHands,54.55,83.03,55.88,504,607,False,False,cpe_guide,https://onlinejudge.org/external/5/579.pdf
+2014-09-23,2,10409,Die Game,30.41,87.27,72.8,281,322,False,False,cpe_guide,https://onlinejudge.org/external/104/10409.pdf
+2014-09-23,3,630,Anagrams (II),11.9,78.01,35.71,110,141,False,False,cpe_guide,https://onlinejudge.org/external/6/630.pdf
+2014-09-23,4,10763,Foreign Exchange,7.03,40.63,18.31,65,160,False,False,cpe_guide,https://onlinejudge.org/external/107/10763.pdf
+2014-09-23,5,10407,Simple division,2.27,50.0,26.58,21,42,False,False,cpe_guide,https://onlinejudge.org/external/104/10407.pdf
+2014-09-23,6,501,Black Box,1.41,50.0,39.39,13,26,False,False,cpe_guide,https://onlinejudge.org/external/5/501.pdf
+2014-09-23,7,753,A Plug for UNIX,0.0,0.0,0.0,0,5,False,False,cpe_guide,https://onlinejudge.org/external/7/753.pdf
+2014-05-27,1,10783,Odd Sum,82.87,93.13,65.14,1166,1252,False,False,cpe_guide,https://onlinejudge.org/external/107/10783.pdf
+2014-05-27,2,141,The Spot Game,3.06,42.16,27.39,43,102,False,False,cpe_guide,https://onlinejudge.org/external/1/141.pdf
+2014-05-27,3,105,The Skyline Problem,22.74,82.9,58.29,320,386,False,False,cpe_guide,https://onlinejudge.org/external/1/105.pdf
+2014-05-27,4,516,Prime Land,1.85,74.29,44.83,26,35,False,False,cpe_guide,https://onlinejudge.org/external/5/516.pdf
+2014-05-27,5,11039,Building designing,3.34,39.83,22.27,47,118,False,False,cpe_guide,https://onlinejudge.org/external/110/11039.pdf
+2014-05-27,6,10099,The Tourist Guide,0.71,55.56,35.71,10,18,False,False,cpe_guide,https://onlinejudge.org/external/100/10099.pdf
+2014-05-27,7,1101,addmul,0.0,0.0,0.0,0,7,False,False,cpe_guide,https://onlinejudge.org/external/11/1101.pdf
+2014-03-25,1,10931,Parity,48.99,76.71,40.07,728,949,False,False,cpe_guide,https://onlinejudge.org/external/109/10931.pdf
+2014-03-25,2,406,Prime Cuts,21.6,75.0,43.91,321,428,False,False,cpe_guide,https://onlinejudge.org/external/4/406.pdf
+2014-03-25,3,401,Palindromes,14.4,68.81,30.01,214,311,False,False,cpe_guide,https://onlinejudge.org/external/4/401.pdf
+2014-03-25,4,11040,Add bricks in the wall,7.6,88.28,74.83,113,128,False,False,cpe_guide,https://onlinejudge.org/external/110/11040.pdf
+2014-03-25,5,11094,Continents,0.61,24.32,14.52,9,37,False,False,cpe_guide,https://onlinejudge.org/external/110/11094.pdf
+2014-03-25,6,929,Number Maze,0.2,8.11,4.76,3,37,False,False,cpe_guide,https://onlinejudge.org/external/9/929.pdf
+2014-03-25,7,315,Network,0.07,10.0,5.56,1,10,False,False,cpe_guide,https://onlinejudge.org/external/3/315.pdf
+2013-12-17,1,12602,Nice Licence Plates,55.2,84.25,57.4,706,838,False,False,cpe_guide,https://onlinejudge.org/external/126/12602.pdf
+2013-12-17,2,10235,Simply Emirp,47.38,74.45,34.04,606,814,False,False,cpe_guide,https://onlinejudge.org/external/102/10235.pdf
+2013-12-17,3,11917,Do Your Own Homework!,19.78,89.72,58.29,253,282,False,False,cpe_guide,https://onlinejudge.org/external/119/11917.pdf
+2013-12-17,4,10666,The Eurocup is Here!,2.89,68.52,64.91,37,54,False,False,cpe_guide,https://onlinejudge.org/external/106/10666.pdf
+2013-12-17,5,657,The Die is Cast,1.17,46.88,28.85,15,32,False,False,cpe_guide,https://onlinejudge.org/external/6/657.pdf
+2013-12-17,6,12654,Patches,0.39,31.25,26.32,5,16,False,False,cpe_guide,https://onlinejudge.org/external/126/12654.pdf
+2013-12-17,7,288,Arithmetic Operations With Large Integers,0.16,16.67,11.11,2,12,False,False,cpe_guide,https://onlinejudge.org/external/2/288.pdf
+2013-10-01,1,10190,"Divide, But Not Quite Conquer!",54.13,73.53,33.46,439,597,False,True,cpe_guide,https://onlinejudge.org/external/101/10190.pdf
+2013-10-01,2,264,Count on Cantor,38.96,88.52,61.24,316,357,False,False,cpe_guide,https://onlinejudge.org/external/2/264.pdf
+2013-10-01,3,10018,Reverse and Add,32.31,93.57,68.95,262,280,False,False,cpe_guide,https://onlinejudge.org/external/100/10018.pdf
+2013-10-01,4,612,DNA Sorting,6.78,63.95,28.5,55,86,False,False,cpe_guide,https://onlinejudge.org/external/6/612.pdf
+2013-10-01,5,151,Power Crisis,5.55,86.54,70.31,45,52,False,False,cpe_guide,https://onlinejudge.org/external/1/151.pdf
+2013-10-01,6,11336,DRM,0.49,26.67,17.39,4,15,False,False,cpe_guide,https://onlinejudge.org/external/113/11336.pdf
+2013-10-01,7,10309,Turn the Lights Off,0.12,20.0,16.67,1,5,False,False,cpe_guide,https://onlinejudge.org/external/103/10309.pdf
+2013-05-28,1,10019,Funny Encryption Method,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10019.html
+2013-05-28,2,12503,Robot Instructions,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/125/12503.html
+2013-05-28,3,11639,Guard the Land,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/116/11639.html
+2013-05-28,4,11475,Extend to Palindrome,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/114/11475.html
+2013-05-28,5,245,Uncompress,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/2/245.html
+2013-05-28,6,10954,Add All,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/109/10954.html
+2013-05-28,7,10090,Marbles,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10090.html
+2013-03-26,1,382,Perfection,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/3/382.html
+2013-03-26,2,494,Kindergarten Counting Game,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/4/494.html
+2013-03-26,3,737,Gleaming the Cubes,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/7/737.html
+2013-03-26,4,10633,Rare Easy Problem,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/106/10633.html
+2013-03-26,5,722,Lakes,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/7/722.html
+2013-03-26,6,10308,Roads in the North,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/103/10308.html
+2013-03-26,7,10296,Jogging Trails,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/102/10296.html
+2012-12-18,1,11332,Summing Digits,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/113/11332.html
+2012-12-18,2,12439,February 29,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/124/12439.html
+2012-12-18,3,10038,Jolly Jumpers,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10038.html
+2012-12-18,4,821,Page Hopping,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/8/821.html
+2012-12-18,5,1210,Sum of Consecutive Prime Numbers,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/12/1210.html
+2012-12-18,6,10905,Children's Game,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/109/10905.html
+2012-12-18,7,10162,Last Digit,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/101/10162.html
+2012-09-25,1,11713,Abstract Names,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/117/11713.html
+2012-09-25,2,10170,The Hotel with Infinite Rooms,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/101/10170.html
+2012-09-25,3,10050,Hartals,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10050.html
+2012-09-25,4,10193,All You Need Is Love,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/101/10193.html
+2012-09-25,5,11286,Conformity,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/112/11286.html
+2012-09-25,6,12335,Lexicographic Order,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/123/12335.html
+2012-09-25,7,166,Making Change,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/1/166.html
+2012-05-29,1,11063,B2-sequence,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/110/11063.html
+2012-05-29,2,12149,Feynman,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/121/12149.html
+2012-05-29,3,118,Mutant Flatworld Explorers,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/1/118.html
+2012-05-29,4,10684,The jackpot,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/106/10684.html
+2012-05-29,5,10718,Bit Mask,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/107/10718.html
+2012-05-29,6,10700,Camel trading,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/107/10700.html
+2012-05-29,7,10404,Bachet's Game,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/104/10404.html
+2012-03-27,1,11005,Cheapest Base,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/110/11005.html
+2012-03-27,2,11001,Necklace,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/110/11001.html
+2012-03-27,3,10908,Largest Squares,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/109/10908.html
+2012-03-27,4,10020,Minimal Coverage,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10020.html
+2012-03-27,5,495,Fibonacci Freeze,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/4/495.html
+2012-03-27,6,10042,Smith Numbers,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10042.html
+2012-03-27,7,719,Glass Beads,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/7/719.html
+2011-12-20,1,10994,Simple Addition,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/109/10994.html
+2011-12-20,2,10929,You can say 11,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/109/10929.html
+2011-12-20,3,12019,Doom's Day Algorithm,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/120/12019.html
+2011-12-20,4,299,Train Swapping,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/2/299.html
+2011-12-20,5,572,Oil Deposits,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/5/572.html
+2011-12-20,6,11030,Predator II,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/110/11030.html
+2011-12-20,7,10254,The Priest Mathematician,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/102/10254.html
+2011-09-27,1,10642,Can You Solve It,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/106/10642.html
+2011-09-27,2,10008,What's Cryptanalysis?,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10008.html
+2011-09-27,3,256,Quirksome Squares,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/2/256.html
+2011-09-27,4,151,Power Crisis,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/1/151.html
+2011-09-27,5,10137,The Trip,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/101/10137.html
+2011-09-27,6,10177,(2/3/4)-D Sqr/Rects/Cubes/Boxes?,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/101/10177.html
+2011-09-27,7,10534,Wavio Sequence,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/105/10534.html
+2011-05-25,1,10035,Primary Arithmetic,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/100/10035.html
+2011-05-25,2,272,TeX Quotes,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/2/272.html
+2011-05-25,3,476,Points in Figures: Rectangles,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/4/476.html
+2011-05-25,4,374,Big Mod,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/3/374.html
+2011-05-25,5,10104,Euclid Problem,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/101/10104.html
+2011-05-25,6,532,Dungeon Master,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/5/532.html
+2011-05-25,7,147,Dollars,,,,,,False,True,cpe_mcu_official,http://uva.onlinejudge.org/external/1/147.html
+2010-12-23,1,10242,Fourth Point!!,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/102/10242.pdf
+2010-12-23,2,11150,Cola,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/111/11150.pdf
+2010-12-23,3,10465,Homer Simpson,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/104/10465.pdf
+2010-12-23,4,10035,Primary Arithmetic,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/100/10035.pdf
+2010-12-23,5,10125,Sumsets,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/101/10125.pdf
+2010-12-23,6,10856,Recover Factorial,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/108/10856.pdf
+2010-10-11,1,11286,Conformity,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/112/11286.pdf
+2010-10-11,2,10107,What is the Median?,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/101/10107.pdf
+2010-10-11,3,10176,Ocean Deep! Make it shallow!!,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/101/10176.pdf
+2010-10-11,4,10617,Again Palindromes,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/106/10617.pdf
+2010-10-11,5,10415,Eb Alto Saxophone Player,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/104/10415.pdf
+2010-06-09,1,100,The 3n + 1 problem,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/1/100.pdf
+2010-06-09,2,10012,How Big Is It?,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/100/10012.pdf
+2010-06-09,3,10015,Joseph's Cousin,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/100/10015.pdf
+2010-06-09,4,10664,Luggage,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/106/10664.pdf
+2010-06-09,5,10085,The Most Distant State,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/100/10085.pdf
+2010-06-09,6,10579,Fibonacci Numbers,,,,,,False,False,cpe_mcu_official,https://uva.onlinejudge.org/external/105/10579.pdf

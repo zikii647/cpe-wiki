@@ -1507,23 +1507,23 @@ const SPRINT_PLAN = [
     ]
   },
   {
-    stage: '階段二｜12/04 – 12/06：依 12/08 輪值重排（必補剩餘 ＋ Tier A/B 缺口 ＋ 第 2 題積木）',
+    stage: '階段二｜12/04 – 12/06：依 64 場全歷史輪值重排（必補剩餘 3 題 Tier A ＋ 缺口 ＋ 第 2 題積木）',
     badge: '避開已考 11 題',
     days: [
       {
-        id: '2026-12-04', label: '12/04 (五)', title: '🔥 剩餘頭號必補（10415＋11005）＋ Tier A 暖身',
-        desc: '優先收掉剩餘最危險兩題：YKL46 (10415，Tier A #2 冷卻 6.0 年＋12月) 與 YKL47 (11005，Tier B 12.0 年＋進位缺口)；接著翻看已刷 Tier A 的 10409 與 10931。',
-        ykls: ['YKL46', 'YKL47', 'YKL39', 'YKL09']
+        id: '2026-12-04', label: '12/04 (五)', title: '🔥 剩餘頭號雙核（10415＋11005）＋ Tier A+ 暖身',
+        desc: '優先收掉剩餘最危險兩題：YKL46 (10415，64 場 3 次超高頻 #1＋12月) 與 YKL47 (11005，晉升 Tier A 冷卻 12.0 年＋進位缺口)；接著翻看已刷 3 次高頻的 10242（3次全12月）與 10035。',
+        ykls: ['YKL46', 'YKL47', 'YKL38', 'YKL11']
       },
       {
-        id: '2026-12-05', label: '12/05 (六)', title: '⭐ 補完極短題（490＋10093）＋ Tier A 全數覆盤',
-        desc: '補完剩餘 CP 值最高的 YKL42 (490，15行) 與 YKL48 (10093，進位整除)；再把其餘已刷 Tier A（11332、11349、10242）用遮碼功能默想一遍。',
-        ykls: ['YKL42', 'YKL48', 'YKL27', 'YKL35', 'YKL38']
+        id: '2026-12-05', label: '12/05 (六)', title: '🔥 補齊 118（升級 Tier A+ #2）＋ 短碼（490＋10093）',
+        desc: '64 場數據顯示 YKL45 (118) 其實考過 3 次全 Q3，建議改列補完；順手收掉極短的 YKL42 (490，15行) 與 YKL48 (10093，進位整除)，再覆盤已刷 Tier A（11332、10409、10931）。',
+        ykls: ['YKL45', 'YKL42', 'YKL48', 'YKL27', 'YKL39', 'YKL09']
       },
       {
-        id: '2026-12-06', label: '12/06 (日)', title: '🧱 Tier B 缺口複習 ＋ 第 2 題保底 4 塊積木特訓',
-        desc: '掃描 2026 質數/GCD/排序缺口重點題（10235、11417、10062、10193），並到「速查 → 考場＆第 2 題積木」把 set 判環、stack、queue、stringstream 各手打 1 次（建議練 UVa 673 與 10591）。',
-        ykls: ['YKL28', 'YKL29', 'YKL23', 'YKL30'],
+        id: '2026-12-06', label: '12/06 (日)', title: '🧱 Tier A/B 缺口覆盤 ＋ 第 2 題保底 4 塊積木特訓',
+        desc: '掃描其餘高頻冷卻題（10038、299、10050、12019、11349）與 2026 質數/GCD/排序缺口（10235、11417、10062、10193），並到「速查 → 考場＆第 2 題積木」把 set 判環、stack、queue、stringstream 各手打 1 次。',
+        ykls: ['YKL18', 'YKL33', 'YKL28', 'YKL29', 'YKL23'],
         hasQ2Btn: true
       }
     ]
@@ -1533,9 +1533,9 @@ const SPRINT_PLAN = [
     badge: '穩拿 2 題',
     days: [
       {
-        id: '2026-12-07', label: '12/07 (一)', title: '不開新難題！Tier A 閃卡 ＋ 4 塊積木 ＋ 踩坑掃描',
-        desc: '只複習「閃卡 → 🔥 Tier A」與「🎯 排除已考」；有餘力瞄一眼 YKL45 (118) 10 秒口訣即可（可維持戰略取捨）。睡前看一次踩坑紀錄與 4 塊積木地雷。',
-        ykls: ['YKL46', 'YKL47', 'YKL39', 'YKL38', 'YKL45'],
+        id: '2026-12-07', label: '12/07 (一)', title: '不開新難題！Tier A+ 閃卡 ＋ 4 塊積木 ＋ 踩坑掃描',
+        desc: '只複習「閃卡 → 🔥 Tier A（15 題）」與「🎯 排除已考」，重點再瞄一遍 5 題 3 次超高頻（10415、118、11332、10035、10242）。睡前看一次踩坑紀錄與 4 塊積木地雷。',
+        ykls: ['YKL46', 'YKL45', 'YKL27', 'YKL11', 'YKL38'],
         hasQ2Btn: true
       },
       {
@@ -1614,13 +1614,15 @@ function renderRoadmap() {
       `;
     }).join('');
 
+    const tierATodoUvas = tierAProbs.filter(p => p.state !== 'ac').map(p => p.uva);
+    const tierATodoText = tierATodoUvas.length ? `，剩 UVa ${tierATodoUvas.join('、')}` : '，已全數制霸！';
     body = `
       <section class="plan-hero">
-        <div class="plan-hero-title">12/08 穩拿 2 題衝刺儀表板</div>
-        <div class="plan-hero-sub">階段一已完成 ${stage1Ac}/12 題；最後 4 天聚焦 🔥 Tier A（6 題）、⭐ Tier B 缺口與第 2 題保底 4 塊積木，近兩年已考 11 題放心跳過！</div>
+        <div class="plan-hero-title">12/08 穩拿 2 題衝刺儀表板（64 場全歷史版）</div>
+        <div class="plan-hero-sub">階段一已完成 ${stage1Ac}/12 題；依 64 場官網完整輪值，最後 4 天聚焦 🔥 Tier A（${tierAProbs.length} 題，含 5 題 3 次超高頻）、⭐ Tier B 缺口與第 2 題保底 4 塊積木，近兩年已考 11 題放心跳過！</div>
         <div class="plan-bar-row">
           <div class="plan-bar-head">
-            <span>🔥 Tier A 高頻冷卻完賽（${tierAAc} / ${tierAProbs.length}，剩 UVa 10415）</span>
+            <span>🔥 Tier A 高頻冷卻完賽（${tierAAc} / ${tierAProbs.length}${tierATodoText}）</span>
             <span class="plan-bar-pct green">${tierAPct}%</span>
           </div>
           <div class="plan-track"><div class="plan-fill core" style="width:${tierAPct}%"></div></div>
@@ -1635,7 +1637,7 @@ function renderRoadmap() {
       </section>
       ${stagesHtml}
       <div class="plan-tip-box">
-        點上方題目按鈕就能直接讀 10 秒精髓與極簡程式碼，手機離線也能複習；剩餘 5 題優先順序：<strong>10415 → 11005 → 490 → 10093</strong>（118 維持戰略取捨）。
+        點上方題目按鈕就能直接讀 10 秒精髓與極簡程式碼，手機離線也能複習；64 場全歷史剩餘 5 題優先順序：<strong>10415 → 11005 → 118 → 490 → 10093</strong>（前三題皆為 🔥 Tier A）。
       </div>
     `;
   } else {

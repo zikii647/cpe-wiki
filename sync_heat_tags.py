@@ -27,25 +27,27 @@ BASE_DIR = Path(__file__).resolve().parent
 METRICS_PATH = BASE_DIR / "cpe_2026_1208_pack" / "cpe_analysis_metrics.json"
 PROBLEMS_DIR = BASE_DIR / "CPE_Wiki" / "problems"
 
-# 2026 缺口或 12 月慣性重點附註（聚焦保底 2 題範圍）
+# 2026 缺口或 12 月慣性重點附註（聚焦保底 2 題範圍，依 64 場全歷史更新）
 GAP_NOTES: dict[str, str] = {
-    "10415": "前次為 12 月場 · 剩餘 5 題最高優先",
+    "10415": "全歷史 3 次超高頻 #1 · 前次 12 月 · 剩餘 5 題最高優先",
+    "118": "全歷史 3 次超高頻全 Q3 · 前次 12 月 · 補齊升級為 Tier A+",
+    "11332": "全歷史 3 次全 Q1 · 兩次在 12 月",
+    "10035": "全歷史 3 次超高頻 · 逐位進位模擬",
+    "10242": "2010/12、2016/12、2023/12 三次全在 12 月",
+    "11005": "2 次冷卻 12 年 · 前次 12 月 · 補 2026 進位制缺口",
     "10931": "前次為 12 月場 · 補 2026 進位制缺口",
-    "10242": "2016/12 與 2023/12 兩次皆在 12 月",
     "10235": "前次為 12 月場 · 補 2026 質數缺口",
-    "11005": "前次為 12 月場 · 補 2026 進位制缺口",
     "11417": "前次為 12 月場 · 補 2026 GCD 缺口",
     "10062": "Q1–Q3 自訂排序與字串核心重點",
-    "118": "前次為 12 月場 · 規則偏雜可依時間取捨",
     "10093": "進位制整除（補 2026 進位缺口）",
     "10193": "二進位＋GCD（補 2026 雙缺口）",
-    "10929": "大數模 11（進位與大數）",
+    "10929": "大數模 11（進位與大數，前次 12 月）",
     "10019": "進位制數 1",
 }
 
 
 def build_heat_info(entry: dict) -> dict[str, str]:
-    """將 cpe_analysis_metrics.json 單筆輪值資料轉為標準化熱度資訊。"""
+    """將 cpe_analysis_metrics.json 單筆輪值資料轉為標準化熱度資訊（64 場全歷史版）。"""
     uva = str(entry["uva_id"])
     raw_tier = entry["tier"]
     cnt = entry["count"]
@@ -58,39 +60,40 @@ def build_heat_info(entry: dict) -> dict[str, str]:
     extra_suffix = f" · {extra}" if extra else ""
 
     if raw_tier == "TierA_HighFreq_Cold3Y+":
+        is_top = cnt >= 3
         return {
             "heat_tier": "tier_a",
-            "heat_badge": "🔥 Tier A",
-            "heat_label": "🔥 Tier A 高頻冷卻",
-            "heat_detail": f"出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
+            "heat_badge": "🔥 Tier A+" if is_top else "🔥 Tier A",
+            "heat_label": "🔥 Tier A+ 超高頻冷卻" if is_top else "🔥 Tier A 高頻冷卻",
+            "heat_detail": f"64 場出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
         }
     if raw_tier == "TierB_Once_LongCold":
         return {
             "heat_tier": "tier_b",
             "heat_badge": "⭐ Tier B",
             "heat_label": "⭐ Tier B 超久未出",
-            "heat_detail": f"出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
+            "heat_detail": f"64 場出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
         }
     if raw_tier == "Excluded_2025_2026":
         return {
             "heat_tier": "excluded",
             "heat_badge": "❄️ 近兩年已考",
             "heat_label": "❄️ 近兩年已考排除",
-            "heat_detail": f"{last_date}{last_pos} 剛考過 · 距今 {yrs:.1f} 年 < 歷史最短重出 3.66 年，低優先",
+            "heat_detail": f"{last_date}{last_pos} 剛考過 · 距今 {yrs:.1f} 年 < 新制最短重出 2.74 年，低優先",
         }
     if raw_tier in ("TierA2_HighFreq_2024", "Cooldown_2024"):
         return {
             "heat_tier": "excluded",
             "heat_badge": "❄️ 2024 已考",
             "heat_label": "❄️ 2024 已考排除（冷卻中）",
-            "heat_detail": f"{last_date}{last_pos} 已考過 · 距今 {yrs:.1f} 年 < 歷史最短重出 3.66 年，低優先",
+            "heat_detail": f"{last_date}{last_pos} 已考過 · 距今 {yrs:.1f} 年 < 新制最短重出 2.74 年，低優先",
         }
     # TierC_UnseenInDataset_Cold3Y+
     return {
         "heat_tier": "tier_c",
         "heat_badge": "📋 Tier C",
-        "heat_label": "📋 Tier C 近 3 年未出",
-        "heat_detail": f"資料集無舊紀錄 · 確定近 3 年 11 場未出{extra_suffix}",
+        "heat_label": "📋 Tier C 全歷史未出",
+        "heat_detail": f"64 場全歷史 (2010–2026) 從未考過{extra_suffix}",
     }
 
 

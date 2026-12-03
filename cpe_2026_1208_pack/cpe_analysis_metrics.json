@@ -1,21 +1,24 @@
 {
   "dataset_meta": {
-    "json_count": 301,
-    "csv_count": 301,
-    "total_exams": 43,
-    "first_exam": "2013-10-01",
+    "json_count": 444,
+    "csv_count": 444,
+    "total_exams": 64,
+    "first_exam": "2010-06-09",
     "last_exam": "2026-10-06",
     "coverage_2024_2026": "73/77 (自動文本/程式碼) + 4/77 (UVa補齊)",
-    "coverage_2013_2023": "29/224 (自動文本/程式碼)",
-    "coverage_dec13": "25/91 (自動) + 66/91 (UVa補齊)"
+    "coverage_2013_2023": "148/367 (自動文本/程式碼)",
+    "coverage_dec13": "39/111 (自動) + 67/111 (UVa補齊)"
   },
   "dim1_cpe49": {
-    "total_exams_checked": 43,
-    "zero_hit_exams": [],
+    "total_exams_checked": 64,
+    "zero_hit_exams": [
+      "2010-10-11",
+      "2013-03-26"
+    ],
     "position_dist_all_43": {
-      "1": 14,
-      "2": 16,
-      "3": 13
+      "1": 25,
+      "2": 23,
+      "3": 22
     },
     "position_dist_2024_2026_11": {
       "1": 5,
@@ -23,29 +26,240 @@
       "3": 3
     },
     "repeat_interval_years_stats": {
-      "count": 9,
-      "min": 3.66,
-      "max": 8.99,
-      "avg": 5.99,
+      "count": 28,
+      "min": 0.42,
+      "max": 15.31,
+      "avg": 6.86,
       "values": [
+        0.42,
+        2.74,
+        3.01,
+        3.16,
         3.66,
+        3.74,
         4.02,
         4.22,
+        4.27,
         4.54,
+        5.77,
+        5.83,
         5.96,
+        5.98,
+        5.99,
         6.82,
         6.98,
+        7.53,
+        8.07,
+        8.64,
         8.72,
-        8.99
+        8.99,
+        9.26,
+        10.48,
+        11.82,
+        12.97,
+        13.05,
+        15.31
       ]
     },
     "high_freq_cold_2025_2026": [
+      {
+        "uva_id": "10415",
+        "name": "Eb Alto Saxophone Player",
+        "count": 3,
+        "last_date": "2020-12-22",
+        "gap_recorded_exams": 22,
+        "years_since_last": 5.96,
+        "all_dates": [
+          "2010-10-11",
+          "2016-10-04",
+          "2020-12-22"
+        ],
+        "positions": [
+          5,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "118",
+        "name": "Mutant Flatworld Explorers",
+        "count": 3,
+        "last_date": "2021-12-21",
+        "gap_recorded_exams": 19,
+        "years_since_last": 4.96,
+        "all_dates": [
+          "2012-05-29",
+          "2018-03-27",
+          "2021-12-21"
+        ],
+        "positions": [
+          3,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11332",
+        "name": "Summing Digits",
+        "count": 3,
+        "last_date": "2022-10-18",
+        "gap_recorded_exams": 16,
+        "years_since_last": 4.14,
+        "all_dates": [
+          "2012-12-18",
+          "2015-12-22",
+          "2022-10-18"
+        ],
+        "positions": [
+          1,
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10035",
+        "name": "Primary Arithmetic",
+        "count": 3,
+        "last_date": "2023-03-21",
+        "gap_recorded_exams": 14,
+        "years_since_last": 3.72,
+        "all_dates": [
+          "2010-12-23",
+          "2011-05-25",
+          "2023-03-21"
+        ],
+        "positions": [
+          4,
+          1,
+          1
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2023-03-21",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10242",
+        "name": "Fourth Point!!",
+        "count": 3,
+        "last_date": "2023-12-12",
+        "gap_recorded_exams": 11,
+        "years_since_last": 2.99,
+        "all_dates": [
+          "2010-12-23",
+          "2016-12-20",
+          "2023-12-12"
+        ],
+        "positions": [
+          1,
+          2,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10908",
+        "name": "Largest Squares",
+        "count": 3,
+        "last_date": "2024-05-21",
+        "gap_recorded_exams": 9,
+        "years_since_last": 2.55,
+        "all_dates": [
+          "2012-03-27",
+          "2015-05-26",
+          "2024-05-21"
+        ],
+        "positions": [
+          3,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-05-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "TierA2_HighFreq_2024"
+      },
+      {
+        "uva_id": "11005",
+        "name": "Cheapest Base",
+        "count": 2,
+        "last_date": "2014-12-23",
+        "gap_recorded_exams": 46,
+        "years_since_last": 11.96,
+        "all_dates": [
+          "2012-03-27",
+          "2014-12-23"
+        ],
+        "positions": [
+          1,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10038",
+        "name": "Jolly Jumpers",
+        "count": 2,
+        "last_date": "2017-03-28",
+        "gap_recorded_exams": 37,
+        "years_since_last": 9.7,
+        "all_dates": [
+          "2012-12-18",
+          "2017-03-28"
+        ],
+        "positions": [
+          3,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "299",
+        "name": "Train Swapping",
+        "count": 2,
+        "last_date": "2017-09-26",
+        "gap_recorded_exams": 35,
+        "years_since_last": 9.2,
+        "all_dates": [
+          "2011-12-20",
+          "2017-09-26"
+        ],
+        "positions": [
+          4,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
       {
         "uva_id": "10409",
         "name": "Die Game",
         "count": 2,
         "last_date": "2018-10-02",
-        "gap_recorded_exams": 25,
+        "gap_recorded_exams": 31,
         "years_since_last": 8.18,
         "all_dates": [
           "2014-09-23",
@@ -61,41 +275,81 @@
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "10415",
-        "name": "Eb Alto Saxophone Player",
+        "uva_id": "10050",
+        "name": "Hartals",
         "count": 2,
-        "last_date": "2020-12-22",
-        "gap_recorded_exams": 17,
-        "years_since_last": 5.96,
+        "last_date": "2020-10-20",
+        "gap_recorded_exams": 23,
+        "years_since_last": 6.13,
         "all_dates": [
-          "2016-10-04",
-          "2020-12-22"
+          "2012-09-25",
+          "2020-10-20"
         ],
         "positions": [
           3,
-          3
+          1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "11332",
-        "name": "Summing Digits",
+        "uva_id": "12019",
+        "name": "Doom's Day Algorithm",
         "count": 2,
-        "last_date": "2022-10-18",
-        "gap_recorded_exams": 14,
-        "years_since_last": 4.14,
+        "last_date": "2021-03-23",
+        "gap_recorded_exams": 21,
+        "years_since_last": 5.71,
         "all_dates": [
-          "2015-12-22",
-          "2022-10-18"
+          "2011-12-20",
+          "2021-03-23"
+        ],
+        "positions": [
+          3,
+          1
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2021-03-23",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10642",
+        "name": "Can You Solve It?",
+        "count": 2,
+        "last_date": "2022-03-22",
+        "gap_recorded_exams": 18,
+        "years_since_last": 4.71,
+        "all_dates": [
+          "2011-09-27",
+          "2022-03-22"
+        ],
+        "positions": [
+          1,
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-03-22",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10190",
+        "name": "Divide, But Not Quite Conquer!",
+        "count": 2,
+        "last_date": "2022-05-24",
+        "gap_recorded_exams": 17,
+        "years_since_last": 4.54,
+        "all_dates": [
+          "2013-10-01",
+          "2022-05-24"
         ],
         "positions": [
           1,
           1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-05-24",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
@@ -105,7 +359,7 @@
         "name": "Parity",
         "count": 2,
         "last_date": "2022-12-13",
-        "gap_recorded_exams": 13,
+        "gap_recorded_exams": 15,
         "years_since_last": 3.99,
         "all_dates": [
           "2014-03-25",
@@ -125,7 +379,7 @@
         "name": "Symmetric Matrix",
         "count": 2,
         "last_date": "2023-05-23",
-        "gap_recorded_exams": 12,
+        "gap_recorded_exams": 13,
         "years_since_last": 3.55,
         "all_dates": [
           "2019-09-24",
@@ -141,41 +395,21 @@
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "10242",
-        "name": "Fourth Point!!",
+        "uva_id": "10008",
+        "name": "What's Cryptanalysis?",
         "count": 2,
-        "last_date": "2023-12-12",
-        "gap_recorded_exams": 11,
-        "years_since_last": 2.99,
+        "last_date": "2024-10-15",
+        "gap_recorded_exams": 8,
+        "years_since_last": 2.15,
         "all_dates": [
-          "2016-12-20",
-          "2023-12-12"
+          "2011-09-27",
+          "2024-10-15"
         ],
         "positions": [
           2,
-          3
+          1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierA_HighFreq_Cold3Y+"
-      },
-      {
-        "uva_id": "10908",
-        "name": "Largest Squares",
-        "count": 2,
-        "last_date": "2024-05-21",
-        "gap_recorded_exams": 9,
-        "years_since_last": 2.55,
-        "all_dates": [
-          "2015-05-26",
-          "2024-05-21"
-        ],
-        "positions": [
-          3,
-          3
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2024-05-21/3",
+        "last_url": "https://cpe.guide/courses/previous/2024-10-15/1",
         "appeared_2025_2026": false,
         "appeared_2024_2026": true,
         "tier": "TierA2_HighFreq_2024"
@@ -203,11 +437,181 @@
     ],
     "high_freq_cold_2024_2026": [
       {
+        "uva_id": "10415",
+        "name": "Eb Alto Saxophone Player",
+        "count": 3,
+        "last_date": "2020-12-22",
+        "gap_recorded_exams": 22,
+        "years_since_last": 5.96,
+        "all_dates": [
+          "2010-10-11",
+          "2016-10-04",
+          "2020-12-22"
+        ],
+        "positions": [
+          5,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "118",
+        "name": "Mutant Flatworld Explorers",
+        "count": 3,
+        "last_date": "2021-12-21",
+        "gap_recorded_exams": 19,
+        "years_since_last": 4.96,
+        "all_dates": [
+          "2012-05-29",
+          "2018-03-27",
+          "2021-12-21"
+        ],
+        "positions": [
+          3,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11332",
+        "name": "Summing Digits",
+        "count": 3,
+        "last_date": "2022-10-18",
+        "gap_recorded_exams": 16,
+        "years_since_last": 4.14,
+        "all_dates": [
+          "2012-12-18",
+          "2015-12-22",
+          "2022-10-18"
+        ],
+        "positions": [
+          1,
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10035",
+        "name": "Primary Arithmetic",
+        "count": 3,
+        "last_date": "2023-03-21",
+        "gap_recorded_exams": 14,
+        "years_since_last": 3.72,
+        "all_dates": [
+          "2010-12-23",
+          "2011-05-25",
+          "2023-03-21"
+        ],
+        "positions": [
+          4,
+          1,
+          1
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2023-03-21",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10242",
+        "name": "Fourth Point!!",
+        "count": 3,
+        "last_date": "2023-12-12",
+        "gap_recorded_exams": 11,
+        "years_since_last": 2.99,
+        "all_dates": [
+          "2010-12-23",
+          "2016-12-20",
+          "2023-12-12"
+        ],
+        "positions": [
+          1,
+          2,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11005",
+        "name": "Cheapest Base",
+        "count": 2,
+        "last_date": "2014-12-23",
+        "gap_recorded_exams": 46,
+        "years_since_last": 11.96,
+        "all_dates": [
+          "2012-03-27",
+          "2014-12-23"
+        ],
+        "positions": [
+          1,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10038",
+        "name": "Jolly Jumpers",
+        "count": 2,
+        "last_date": "2017-03-28",
+        "gap_recorded_exams": 37,
+        "years_since_last": 9.7,
+        "all_dates": [
+          "2012-12-18",
+          "2017-03-28"
+        ],
+        "positions": [
+          3,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "299",
+        "name": "Train Swapping",
+        "count": 2,
+        "last_date": "2017-09-26",
+        "gap_recorded_exams": 35,
+        "years_since_last": 9.2,
+        "all_dates": [
+          "2011-12-20",
+          "2017-09-26"
+        ],
+        "positions": [
+          4,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
         "uva_id": "10409",
         "name": "Die Game",
         "count": 2,
         "last_date": "2018-10-02",
-        "gap_recorded_exams": 25,
+        "gap_recorded_exams": 31,
         "years_since_last": 8.18,
         "all_dates": [
           "2014-09-23",
@@ -223,41 +627,81 @@
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "10415",
-        "name": "Eb Alto Saxophone Player",
+        "uva_id": "10050",
+        "name": "Hartals",
         "count": 2,
-        "last_date": "2020-12-22",
-        "gap_recorded_exams": 17,
-        "years_since_last": 5.96,
+        "last_date": "2020-10-20",
+        "gap_recorded_exams": 23,
+        "years_since_last": 6.13,
         "all_dates": [
-          "2016-10-04",
-          "2020-12-22"
+          "2012-09-25",
+          "2020-10-20"
         ],
         "positions": [
           3,
-          3
+          1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "11332",
-        "name": "Summing Digits",
+        "uva_id": "12019",
+        "name": "Doom's Day Algorithm",
         "count": 2,
-        "last_date": "2022-10-18",
-        "gap_recorded_exams": 14,
-        "years_since_last": 4.14,
+        "last_date": "2021-03-23",
+        "gap_recorded_exams": 21,
+        "years_since_last": 5.71,
         "all_dates": [
-          "2015-12-22",
-          "2022-10-18"
+          "2011-12-20",
+          "2021-03-23"
+        ],
+        "positions": [
+          3,
+          1
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2021-03-23",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10642",
+        "name": "Can You Solve It?",
+        "count": 2,
+        "last_date": "2022-03-22",
+        "gap_recorded_exams": 18,
+        "years_since_last": 4.71,
+        "all_dates": [
+          "2011-09-27",
+          "2022-03-22"
+        ],
+        "positions": [
+          1,
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-03-22",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10190",
+        "name": "Divide, But Not Quite Conquer!",
+        "count": 2,
+        "last_date": "2022-05-24",
+        "gap_recorded_exams": 17,
+        "years_since_last": 4.54,
+        "all_dates": [
+          "2013-10-01",
+          "2022-05-24"
         ],
         "positions": [
           1,
           1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-05-24",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
@@ -267,7 +711,7 @@
         "name": "Parity",
         "count": 2,
         "last_date": "2022-12-13",
-        "gap_recorded_exams": 13,
+        "gap_recorded_exams": 15,
         "years_since_last": 3.99,
         "all_dates": [
           "2014-03-25",
@@ -287,7 +731,7 @@
         "name": "Symmetric Matrix",
         "count": 2,
         "last_date": "2023-05-23",
-        "gap_recorded_exams": 12,
+        "gap_recorded_exams": 13,
         "years_since_last": 3.55,
         "all_dates": [
           "2019-09-24",
@@ -301,43 +745,113 @@
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
-      },
-      {
-        "uva_id": "10242",
-        "name": "Fourth Point!!",
-        "count": 2,
-        "last_date": "2023-12-12",
-        "gap_recorded_exams": 11,
-        "years_since_last": 2.99,
-        "all_dates": [
-          "2016-12-20",
-          "2023-12-12"
-        ],
-        "positions": [
-          2,
-          3
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierA_HighFreq_Cold3Y+"
       }
     ],
     "long_cold_once_gap15plus": [
       {
-        "uva_id": "10190",
-        "name": "Divide, But Not Quite Conquer!",
+        "uva_id": "11150",
+        "name": "Cola",
         "count": 1,
-        "last_date": "2013-10-01",
-        "gap_recorded_exams": 42,
-        "years_since_last": 13.19,
+        "last_date": "2010-12-23",
+        "gap_recorded_exams": 61,
+        "years_since_last": 15.96,
         "all_dates": [
-          "2013-10-01"
+          "2010-12-23"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "272",
+        "name": "TeX Quotes",
+        "count": 1,
+        "last_date": "2011-05-25",
+        "gap_recorded_exams": 60,
+        "years_since_last": 15.54,
+        "all_dates": [
+          "2011-05-25"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-05-25",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10929",
+        "name": "You can say 11",
+        "count": 1,
+        "last_date": "2011-12-20",
+        "gap_recorded_exams": 58,
+        "years_since_last": 14.97,
+        "all_dates": [
+          "2011-12-20"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10170",
+        "name": "The Hotel with Infinite Rooms",
+        "count": 1,
+        "last_date": "2012-09-25",
+        "gap_recorded_exams": 55,
+        "years_since_last": 14.2,
+        "all_dates": [
+          "2012-09-25"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-09-25",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10193",
+        "name": "All You Need Is Love",
+        "count": 1,
+        "last_date": "2012-09-25",
+        "gap_recorded_exams": 55,
+        "years_since_last": 14.2,
+        "all_dates": [
+          "2012-09-25"
+        ],
+        "positions": [
+          4
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-09-25",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10019",
+        "name": "Funny Encryption Method",
+        "count": 1,
+        "last_date": "2013-05-28",
+        "gap_recorded_exams": 52,
+        "years_since_last": 13.53,
+        "all_dates": [
+          "2013-05-28"
         ],
         "positions": [
           1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2013-10-01/1",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2013-05-28",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierB_Once_LongCold"
@@ -347,7 +861,7 @@
         "name": "Simply Emirp",
         "count": 1,
         "last_date": "2013-12-17",
-        "gap_recorded_exams": 41,
+        "gap_recorded_exams": 50,
         "years_since_last": 12.97,
         "all_dates": [
           "2013-12-17"
@@ -365,7 +879,7 @@
         "name": "Odd Sum",
         "count": 1,
         "last_date": "2014-05-27",
-        "gap_recorded_exams": 39,
+        "gap_recorded_exams": 48,
         "years_since_last": 12.53,
         "all_dates": [
           "2014-05-27"
@@ -379,29 +893,11 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "11005",
-        "name": "Cheapest Base",
-        "count": 1,
-        "last_date": "2014-12-23",
-        "gap_recorded_exams": 37,
-        "years_since_last": 11.96,
-        "all_dates": [
-          "2014-12-23"
-        ],
-        "positions": [
-          3
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
-      },
-      {
         "uva_id": "10922",
         "name": "2 the 9s",
         "count": 1,
         "last_date": "2015-03-24",
-        "gap_recorded_exams": 36,
+        "gap_recorded_exams": 45,
         "years_since_last": 11.71,
         "all_dates": [
           "2015-03-24"
@@ -419,7 +915,7 @@
         "name": "Rotating Sentences",
         "count": 1,
         "last_date": "2015-10-06",
-        "gap_recorded_exams": 34,
+        "gap_recorded_exams": 43,
         "years_since_last": 11.17,
         "all_dates": [
           "2015-10-06"
@@ -437,7 +933,7 @@
         "name": "Tell me the frequencies!",
         "count": 1,
         "last_date": "2016-03-22",
-        "gap_recorded_exams": 32,
+        "gap_recorded_exams": 41,
         "years_since_last": 10.71,
         "all_dates": [
           "2016-03-22"
@@ -455,7 +951,7 @@
         "name": "Fibonaccimal Base",
         "count": 1,
         "last_date": "2016-05-24",
-        "gap_recorded_exams": 31,
+        "gap_recorded_exams": 40,
         "years_since_last": 10.54,
         "all_dates": [
           "2016-05-24"
@@ -469,37 +965,19 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "10038",
-        "name": "Jolly Jumpers",
+        "uva_id": "10056",
+        "name": "What is the Probability?",
         "count": 1,
-        "last_date": "2017-03-28",
-        "gap_recorded_exams": 28,
-        "years_since_last": 9.7,
+        "last_date": "2017-05-23",
+        "gap_recorded_exams": 36,
+        "years_since_last": 9.54,
         "all_dates": [
-          "2017-03-28"
+          "2017-05-23"
         ],
         "positions": [
-          2
+          3
         ],
-        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
-      },
-      {
-        "uva_id": "299",
-        "name": "Train Swapping",
-        "count": 1,
-        "last_date": "2017-09-26",
-        "gap_recorded_exams": 27,
-        "years_since_last": 9.2,
-        "all_dates": [
-          "2017-09-26"
-        ],
-        "positions": [
-          2
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2017-05-23",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierB_Once_LongCold"
@@ -509,7 +987,7 @@
         "name": "Back to High School Physics",
         "count": 1,
         "last_date": "2017-12-19",
-        "gap_recorded_exams": 26,
+        "gap_recorded_exams": 34,
         "years_since_last": 8.97,
         "all_dates": [
           "2017-12-19"
@@ -527,7 +1005,7 @@
         "name": "Bangla Numbers",
         "count": 1,
         "last_date": "2018-12-18",
-        "gap_recorded_exams": 24,
+        "gap_recorded_exams": 30,
         "years_since_last": 7.97,
         "all_dates": [
           "2018-12-18"
@@ -545,7 +1023,7 @@
         "name": "List of Conquests",
         "count": 1,
         "last_date": "2019-03-26",
-        "gap_recorded_exams": 23,
+        "gap_recorded_exams": 29,
         "years_since_last": 7.7,
         "all_dates": [
           "2019-03-26"
@@ -559,11 +1037,29 @@
         "tier": "TierB_Once_LongCold"
       },
       {
+        "uva_id": "10221",
+        "name": "Satellites",
+        "count": 1,
+        "last_date": "2019-05-28",
+        "gap_recorded_exams": 28,
+        "years_since_last": 7.53,
+        "all_dates": [
+          "2019-05-28"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2019-05-28",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
         "uva_id": "11417",
         "name": "GCD",
         "count": 1,
         "last_date": "2019-12-17",
-        "gap_recorded_exams": 21,
+        "gap_recorded_exams": 26,
         "years_since_last": 6.98,
         "all_dates": [
           "2019-12-17"
@@ -577,29 +1073,11 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "10050",
-        "name": "Hartals",
-        "count": 1,
-        "last_date": "2020-10-20",
-        "gap_recorded_exams": 18,
-        "years_since_last": 6.13,
-        "all_dates": [
-          "2020-10-20"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
-      },
-      {
         "uva_id": "10222",
         "name": "Decode the Mad man",
         "count": 1,
         "last_date": "2021-10-19",
-        "gap_recorded_exams": 16,
+        "gap_recorded_exams": 20,
         "years_since_last": 5.14,
         "all_dates": [
           "2021-10-19"
@@ -611,86 +1089,12 @@
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierB_Once_LongCold"
-      },
-      {
-        "uva_id": "118",
-        "name": "Mutant Flatworld Explorers",
-        "count": 1,
-        "last_date": "2021-12-21",
-        "gap_recorded_exams": 15,
-        "years_since_last": 4.96,
-        "all_dates": [
-          "2021-12-21"
-        ],
-        "positions": [
-          3
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
       }
     ],
     "unseen_in_dataset": [
       {
-        "uva_id": "272",
-        "name": "TeX Quotes",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10019",
-        "name": "Funny Encryption Method",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10035",
-        "name": "Primary Arithmetic",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
         "uva_id": "10055",
         "name": "Hashmat the Brave Warrior",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10056",
-        "name": "What is the Probability?",
         "count": 0,
         "last_date": "Never(in dataset)",
         "gap_recorded_exams": null,
@@ -717,120 +1121,8 @@
         "tier": "TierC_UnseenInDataset_Cold3Y+"
       },
       {
-        "uva_id": "10093",
-        "name": "An Easy Problem!",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10170",
-        "name": "The Hotel with Infinite Rooms",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10193",
-        "name": "All You Need Is Love",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10221",
-        "name": "Satellites",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10642",
-        "name": "Can You Solve It?",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
         "uva_id": "10812",
         "name": "Beat the Spread!",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10929",
-        "name": "You can say 11",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "11150",
-        "name": "Cola",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "12019",
-        "name": "Doom's Day Algorithm",
         "count": 0,
         "last_date": "Never(in dataset)",
         "gap_recorded_exams": null,
@@ -844,6 +1136,66 @@
       }
     ],
     "excluded_2025_2026": [
+      {
+        "uva_id": "11063",
+        "name": "B2-Sequence",
+        "count": 2,
+        "last_date": "2025-05-20",
+        "gap_recorded_exams": 5,
+        "years_since_last": 1.55,
+        "all_dates": [
+          "2012-05-29",
+          "2025-05-20"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-05-20/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "100",
+        "name": "The 3n + 1 problem",
+        "count": 2,
+        "last_date": "2025-09-30",
+        "gap_recorded_exams": 4,
+        "years_since_last": 1.19,
+        "all_dates": [
+          "2010-06-09",
+          "2025-09-30"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-09-30/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11321",
+        "name": "Sort! Sort!! and Sort!!!",
+        "count": 2,
+        "last_date": "2025-12-09",
+        "gap_recorded_exams": 3,
+        "years_since_last": 1.0,
+        "all_dates": [
+          "2018-05-29",
+          "2025-12-09"
+        ],
+        "positions": [
+          3,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-12-09/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
       {
         "uva_id": "10189",
         "name": "Minesweeper",
@@ -878,60 +1230,6 @@
           1
         ],
         "last_url": "https://cpe.guide/courses/previous/2025-03-25/1",
-        "appeared_2025_2026": true,
-        "appeared_2024_2026": true,
-        "tier": "Excluded_2025_2026"
-      },
-      {
-        "uva_id": "11063",
-        "name": "B2-Sequence",
-        "count": 1,
-        "last_date": "2025-05-20",
-        "gap_recorded_exams": 5,
-        "years_since_last": 1.55,
-        "all_dates": [
-          "2025-05-20"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2025-05-20/1",
-        "appeared_2025_2026": true,
-        "appeared_2024_2026": true,
-        "tier": "Excluded_2025_2026"
-      },
-      {
-        "uva_id": "100",
-        "name": "The 3n + 1 problem",
-        "count": 1,
-        "last_date": "2025-09-30",
-        "gap_recorded_exams": 4,
-        "years_since_last": 1.19,
-        "all_dates": [
-          "2025-09-30"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2025-09-30/1",
-        "appeared_2025_2026": true,
-        "appeared_2024_2026": true,
-        "tier": "Excluded_2025_2026"
-      },
-      {
-        "uva_id": "11321",
-        "name": "Sort! Sort!! and Sort!!!",
-        "count": 1,
-        "last_date": "2025-12-09",
-        "gap_recorded_exams": 3,
-        "years_since_last": 1.0,
-        "all_dates": [
-          "2025-12-09"
-        ],
-        "positions": [
-          2
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2025-12-09/2",
         "appeared_2025_2026": true,
         "appeared_2024_2026": true,
         "tier": "Excluded_2025_2026"
@@ -975,11 +1273,203 @@
     ],
     "full_table": [
       {
+        "uva_id": "10415",
+        "name": "Eb Alto Saxophone Player",
+        "count": 3,
+        "last_date": "2020-12-22",
+        "gap_recorded_exams": 22,
+        "years_since_last": 5.96,
+        "all_dates": [
+          "2010-10-11",
+          "2016-10-04",
+          "2020-12-22"
+        ],
+        "positions": [
+          5,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "118",
+        "name": "Mutant Flatworld Explorers",
+        "count": 3,
+        "last_date": "2021-12-21",
+        "gap_recorded_exams": 19,
+        "years_since_last": 4.96,
+        "all_dates": [
+          "2012-05-29",
+          "2018-03-27",
+          "2021-12-21"
+        ],
+        "positions": [
+          3,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "11332",
+        "name": "Summing Digits",
+        "count": 3,
+        "last_date": "2022-10-18",
+        "gap_recorded_exams": 16,
+        "years_since_last": 4.14,
+        "all_dates": [
+          "2012-12-18",
+          "2015-12-22",
+          "2022-10-18"
+        ],
+        "positions": [
+          1,
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10035",
+        "name": "Primary Arithmetic",
+        "count": 3,
+        "last_date": "2023-03-21",
+        "gap_recorded_exams": 14,
+        "years_since_last": 3.72,
+        "all_dates": [
+          "2010-12-23",
+          "2011-05-25",
+          "2023-03-21"
+        ],
+        "positions": [
+          4,
+          1,
+          1
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2023-03-21",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10242",
+        "name": "Fourth Point!!",
+        "count": 3,
+        "last_date": "2023-12-12",
+        "gap_recorded_exams": 11,
+        "years_since_last": 2.99,
+        "all_dates": [
+          "2010-12-23",
+          "2016-12-20",
+          "2023-12-12"
+        ],
+        "positions": [
+          1,
+          2,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10908",
+        "name": "Largest Squares",
+        "count": 3,
+        "last_date": "2024-05-21",
+        "gap_recorded_exams": 9,
+        "years_since_last": 2.55,
+        "all_dates": [
+          "2012-03-27",
+          "2015-05-26",
+          "2024-05-21"
+        ],
+        "positions": [
+          3,
+          3,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2024-05-21/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": true,
+        "tier": "TierA2_HighFreq_2024"
+      },
+      {
+        "uva_id": "11005",
+        "name": "Cheapest Base",
+        "count": 2,
+        "last_date": "2014-12-23",
+        "gap_recorded_exams": 46,
+        "years_since_last": 11.96,
+        "all_dates": [
+          "2012-03-27",
+          "2014-12-23"
+        ],
+        "positions": [
+          1,
+          3
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10038",
+        "name": "Jolly Jumpers",
+        "count": 2,
+        "last_date": "2017-03-28",
+        "gap_recorded_exams": 37,
+        "years_since_last": 9.7,
+        "all_dates": [
+          "2012-12-18",
+          "2017-03-28"
+        ],
+        "positions": [
+          3,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "299",
+        "name": "Train Swapping",
+        "count": 2,
+        "last_date": "2017-09-26",
+        "gap_recorded_exams": 35,
+        "years_since_last": 9.2,
+        "all_dates": [
+          "2011-12-20",
+          "2017-09-26"
+        ],
+        "positions": [
+          4,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
         "uva_id": "10409",
         "name": "Die Game",
         "count": 2,
         "last_date": "2018-10-02",
-        "gap_recorded_exams": 25,
+        "gap_recorded_exams": 31,
         "years_since_last": 8.18,
         "all_dates": [
           "2014-09-23",
@@ -995,41 +1485,81 @@
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "10415",
-        "name": "Eb Alto Saxophone Player",
+        "uva_id": "10050",
+        "name": "Hartals",
         "count": 2,
-        "last_date": "2020-12-22",
-        "gap_recorded_exams": 17,
-        "years_since_last": 5.96,
+        "last_date": "2020-10-20",
+        "gap_recorded_exams": 23,
+        "years_since_last": 6.13,
         "all_dates": [
-          "2016-10-04",
-          "2020-12-22"
+          "2012-09-25",
+          "2020-10-20"
         ],
         "positions": [
           3,
-          3
+          1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2020-12-22/3",
+        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "11332",
-        "name": "Summing Digits",
+        "uva_id": "12019",
+        "name": "Doom's Day Algorithm",
         "count": 2,
-        "last_date": "2022-10-18",
-        "gap_recorded_exams": 14,
-        "years_since_last": 4.14,
+        "last_date": "2021-03-23",
+        "gap_recorded_exams": 21,
+        "years_since_last": 5.71,
         "all_dates": [
-          "2015-12-22",
-          "2022-10-18"
+          "2011-12-20",
+          "2021-03-23"
+        ],
+        "positions": [
+          3,
+          1
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2021-03-23",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10642",
+        "name": "Can You Solve It?",
+        "count": 2,
+        "last_date": "2022-03-22",
+        "gap_recorded_exams": 18,
+        "years_since_last": 4.71,
+        "all_dates": [
+          "2011-09-27",
+          "2022-03-22"
+        ],
+        "positions": [
+          1,
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-03-22",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierA_HighFreq_Cold3Y+"
+      },
+      {
+        "uva_id": "10190",
+        "name": "Divide, But Not Quite Conquer!",
+        "count": 2,
+        "last_date": "2022-05-24",
+        "gap_recorded_exams": 17,
+        "years_since_last": 4.54,
+        "all_dates": [
+          "2013-10-01",
+          "2022-05-24"
         ],
         "positions": [
           1,
           1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2022-10-18/1",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-05-24",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierA_HighFreq_Cold3Y+"
@@ -1039,7 +1569,7 @@
         "name": "Parity",
         "count": 2,
         "last_date": "2022-12-13",
-        "gap_recorded_exams": 13,
+        "gap_recorded_exams": 15,
         "years_since_last": 3.99,
         "all_dates": [
           "2014-03-25",
@@ -1059,7 +1589,7 @@
         "name": "Symmetric Matrix",
         "count": 2,
         "last_date": "2023-05-23",
-        "gap_recorded_exams": 12,
+        "gap_recorded_exams": 13,
         "years_since_last": 3.55,
         "all_dates": [
           "2019-09-24",
@@ -1075,41 +1605,21 @@
         "tier": "TierA_HighFreq_Cold3Y+"
       },
       {
-        "uva_id": "10242",
-        "name": "Fourth Point!!",
+        "uva_id": "10008",
+        "name": "What's Cryptanalysis?",
         "count": 2,
-        "last_date": "2023-12-12",
-        "gap_recorded_exams": 11,
-        "years_since_last": 2.99,
+        "last_date": "2024-10-15",
+        "gap_recorded_exams": 8,
+        "years_since_last": 2.15,
         "all_dates": [
-          "2016-12-20",
-          "2023-12-12"
+          "2011-09-27",
+          "2024-10-15"
         ],
         "positions": [
           2,
-          3
+          1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2023-12-12/3",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierA_HighFreq_Cold3Y+"
-      },
-      {
-        "uva_id": "10908",
-        "name": "Largest Squares",
-        "count": 2,
-        "last_date": "2024-05-21",
-        "gap_recorded_exams": 9,
-        "years_since_last": 2.55,
-        "all_dates": [
-          "2015-05-26",
-          "2024-05-21"
-        ],
-        "positions": [
-          3,
-          3
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2024-05-21/3",
+        "last_url": "https://cpe.guide/courses/previous/2024-10-15/1",
         "appeared_2025_2026": false,
         "appeared_2024_2026": true,
         "tier": "TierA2_HighFreq_2024"
@@ -1135,6 +1645,66 @@
         "tier": "TierA2_HighFreq_2024"
       },
       {
+        "uva_id": "11063",
+        "name": "B2-Sequence",
+        "count": 2,
+        "last_date": "2025-05-20",
+        "gap_recorded_exams": 5,
+        "years_since_last": 1.55,
+        "all_dates": [
+          "2012-05-29",
+          "2025-05-20"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-05-20/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "100",
+        "name": "The 3n + 1 problem",
+        "count": 2,
+        "last_date": "2025-09-30",
+        "gap_recorded_exams": 4,
+        "years_since_last": 1.19,
+        "all_dates": [
+          "2010-06-09",
+          "2025-09-30"
+        ],
+        "positions": [
+          1,
+          1
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-09-30/1",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
+        "uva_id": "11321",
+        "name": "Sort! Sort!! and Sort!!!",
+        "count": 2,
+        "last_date": "2025-12-09",
+        "gap_recorded_exams": 3,
+        "years_since_last": 1.0,
+        "all_dates": [
+          "2018-05-29",
+          "2025-12-09"
+        ],
+        "positions": [
+          3,
+          2
+        ],
+        "last_url": "https://cpe.guide/courses/previous/2025-12-09/2",
+        "appeared_2025_2026": true,
+        "appeared_2024_2026": true,
+        "tier": "Excluded_2025_2026"
+      },
+      {
         "uva_id": "10189",
         "name": "Minesweeper",
         "count": 2,
@@ -1155,19 +1725,109 @@
         "tier": "Excluded_2025_2026"
       },
       {
-        "uva_id": "10190",
-        "name": "Divide, But Not Quite Conquer!",
+        "uva_id": "11150",
+        "name": "Cola",
         "count": 1,
-        "last_date": "2013-10-01",
-        "gap_recorded_exams": 42,
-        "years_since_last": 13.19,
+        "last_date": "2010-12-23",
+        "gap_recorded_exams": 61,
+        "years_since_last": 15.96,
         "all_dates": [
-          "2013-10-01"
+          "2010-12-23"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "272",
+        "name": "TeX Quotes",
+        "count": 1,
+        "last_date": "2011-05-25",
+        "gap_recorded_exams": 60,
+        "years_since_last": 15.54,
+        "all_dates": [
+          "2011-05-25"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-05-25",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10929",
+        "name": "You can say 11",
+        "count": 1,
+        "last_date": "2011-12-20",
+        "gap_recorded_exams": 58,
+        "years_since_last": 14.97,
+        "all_dates": [
+          "2011-12-20"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10170",
+        "name": "The Hotel with Infinite Rooms",
+        "count": 1,
+        "last_date": "2012-09-25",
+        "gap_recorded_exams": 55,
+        "years_since_last": 14.2,
+        "all_dates": [
+          "2012-09-25"
+        ],
+        "positions": [
+          2
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-09-25",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10193",
+        "name": "All You Need Is Love",
+        "count": 1,
+        "last_date": "2012-09-25",
+        "gap_recorded_exams": 55,
+        "years_since_last": 14.2,
+        "all_dates": [
+          "2012-09-25"
+        ],
+        "positions": [
+          4
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-09-25",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
+        "uva_id": "10019",
+        "name": "Funny Encryption Method",
+        "count": 1,
+        "last_date": "2013-05-28",
+        "gap_recorded_exams": 52,
+        "years_since_last": 13.53,
+        "all_dates": [
+          "2013-05-28"
         ],
         "positions": [
           1
         ],
-        "last_url": "https://cpe.guide/courses/previous/2013-10-01/1",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2013-05-28",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierB_Once_LongCold"
@@ -1177,7 +1837,7 @@
         "name": "Simply Emirp",
         "count": 1,
         "last_date": "2013-12-17",
-        "gap_recorded_exams": 41,
+        "gap_recorded_exams": 50,
         "years_since_last": 12.97,
         "all_dates": [
           "2013-12-17"
@@ -1195,7 +1855,7 @@
         "name": "Odd Sum",
         "count": 1,
         "last_date": "2014-05-27",
-        "gap_recorded_exams": 39,
+        "gap_recorded_exams": 48,
         "years_since_last": 12.53,
         "all_dates": [
           "2014-05-27"
@@ -1209,29 +1869,11 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "11005",
-        "name": "Cheapest Base",
-        "count": 1,
-        "last_date": "2014-12-23",
-        "gap_recorded_exams": 37,
-        "years_since_last": 11.96,
-        "all_dates": [
-          "2014-12-23"
-        ],
-        "positions": [
-          3
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2014-12-23/3",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
-      },
-      {
         "uva_id": "10922",
         "name": "2 the 9s",
         "count": 1,
         "last_date": "2015-03-24",
-        "gap_recorded_exams": 36,
+        "gap_recorded_exams": 45,
         "years_since_last": 11.71,
         "all_dates": [
           "2015-03-24"
@@ -1249,7 +1891,7 @@
         "name": "Rotating Sentences",
         "count": 1,
         "last_date": "2015-10-06",
-        "gap_recorded_exams": 34,
+        "gap_recorded_exams": 43,
         "years_since_last": 11.17,
         "all_dates": [
           "2015-10-06"
@@ -1267,7 +1909,7 @@
         "name": "Tell me the frequencies!",
         "count": 1,
         "last_date": "2016-03-22",
-        "gap_recorded_exams": 32,
+        "gap_recorded_exams": 41,
         "years_since_last": 10.71,
         "all_dates": [
           "2016-03-22"
@@ -1285,7 +1927,7 @@
         "name": "Fibonaccimal Base",
         "count": 1,
         "last_date": "2016-05-24",
-        "gap_recorded_exams": 31,
+        "gap_recorded_exams": 40,
         "years_since_last": 10.54,
         "all_dates": [
           "2016-05-24"
@@ -1299,37 +1941,19 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "10038",
-        "name": "Jolly Jumpers",
+        "uva_id": "10056",
+        "name": "What is the Probability?",
         "count": 1,
-        "last_date": "2017-03-28",
-        "gap_recorded_exams": 28,
-        "years_since_last": 9.7,
+        "last_date": "2017-05-23",
+        "gap_recorded_exams": 36,
+        "years_since_last": 9.54,
         "all_dates": [
-          "2017-03-28"
+          "2017-05-23"
         ],
         "positions": [
-          2
+          3
         ],
-        "last_url": "https://cpe.guide/courses/previous/2017-03-28/2",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
-      },
-      {
-        "uva_id": "299",
-        "name": "Train Swapping",
-        "count": 1,
-        "last_date": "2017-09-26",
-        "gap_recorded_exams": 27,
-        "years_since_last": 9.2,
-        "all_dates": [
-          "2017-09-26"
-        ],
-        "positions": [
-          2
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2017-09-26/2",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2017-05-23",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierB_Once_LongCold"
@@ -1339,7 +1963,7 @@
         "name": "Back to High School Physics",
         "count": 1,
         "last_date": "2017-12-19",
-        "gap_recorded_exams": 26,
+        "gap_recorded_exams": 34,
         "years_since_last": 8.97,
         "all_dates": [
           "2017-12-19"
@@ -1357,7 +1981,7 @@
         "name": "Bangla Numbers",
         "count": 1,
         "last_date": "2018-12-18",
-        "gap_recorded_exams": 24,
+        "gap_recorded_exams": 30,
         "years_since_last": 7.97,
         "all_dates": [
           "2018-12-18"
@@ -1375,7 +1999,7 @@
         "name": "List of Conquests",
         "count": 1,
         "last_date": "2019-03-26",
-        "gap_recorded_exams": 23,
+        "gap_recorded_exams": 29,
         "years_since_last": 7.7,
         "all_dates": [
           "2019-03-26"
@@ -1389,11 +2013,29 @@
         "tier": "TierB_Once_LongCold"
       },
       {
+        "uva_id": "10221",
+        "name": "Satellites",
+        "count": 1,
+        "last_date": "2019-05-28",
+        "gap_recorded_exams": 28,
+        "years_since_last": 7.53,
+        "all_dates": [
+          "2019-05-28"
+        ],
+        "positions": [
+          3
+        ],
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2019-05-28",
+        "appeared_2025_2026": false,
+        "appeared_2024_2026": false,
+        "tier": "TierB_Once_LongCold"
+      },
+      {
         "uva_id": "11417",
         "name": "GCD",
         "count": 1,
         "last_date": "2019-12-17",
-        "gap_recorded_exams": 21,
+        "gap_recorded_exams": 26,
         "years_since_last": 6.98,
         "all_dates": [
           "2019-12-17"
@@ -1407,29 +2049,11 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "10050",
-        "name": "Hartals",
-        "count": 1,
-        "last_date": "2020-10-20",
-        "gap_recorded_exams": 18,
-        "years_since_last": 6.13,
-        "all_dates": [
-          "2020-10-20"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2020-10-20/1",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierB_Once_LongCold"
-      },
-      {
         "uva_id": "10222",
         "name": "Decode the Mad man",
         "count": 1,
         "last_date": "2021-10-19",
-        "gap_recorded_exams": 16,
+        "gap_recorded_exams": 20,
         "years_since_last": 5.14,
         "all_dates": [
           "2021-10-19"
@@ -1443,19 +2067,19 @@
         "tier": "TierB_Once_LongCold"
       },
       {
-        "uva_id": "118",
-        "name": "Mutant Flatworld Explorers",
+        "uva_id": "10093",
+        "name": "An Easy Problem!",
         "count": 1,
-        "last_date": "2021-12-21",
-        "gap_recorded_exams": 15,
-        "years_since_last": 4.96,
+        "last_date": "2023-10-17",
+        "gap_recorded_exams": 12,
+        "years_since_last": 3.14,
         "all_dates": [
-          "2021-12-21"
+          "2023-10-17"
         ],
         "positions": [
-          3
+          2
         ],
-        "last_url": "https://cpe.guide/courses/previous/2021-12-21/3",
+        "last_url": "https://cpe.mcu.edu.tw/cpe/test_data/2023-10-17",
         "appeared_2025_2026": false,
         "appeared_2024_2026": false,
         "tier": "TierB_Once_LongCold"
@@ -1479,24 +2103,6 @@
         "tier": "Cooldown_2024"
       },
       {
-        "uva_id": "10008",
-        "name": "What's Cryptanalysis?",
-        "count": 1,
-        "last_date": "2024-10-15",
-        "gap_recorded_exams": 8,
-        "years_since_last": 2.15,
-        "all_dates": [
-          "2024-10-15"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2024-10-15/1",
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": true,
-        "tier": "Cooldown_2024"
-      },
-      {
         "uva_id": "11461",
         "name": "Square Numbers",
         "count": 1,
@@ -1510,60 +2116,6 @@
           1
         ],
         "last_url": "https://cpe.guide/courses/previous/2025-03-25/1",
-        "appeared_2025_2026": true,
-        "appeared_2024_2026": true,
-        "tier": "Excluded_2025_2026"
-      },
-      {
-        "uva_id": "11063",
-        "name": "B2-Sequence",
-        "count": 1,
-        "last_date": "2025-05-20",
-        "gap_recorded_exams": 5,
-        "years_since_last": 1.55,
-        "all_dates": [
-          "2025-05-20"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2025-05-20/1",
-        "appeared_2025_2026": true,
-        "appeared_2024_2026": true,
-        "tier": "Excluded_2025_2026"
-      },
-      {
-        "uva_id": "100",
-        "name": "The 3n + 1 problem",
-        "count": 1,
-        "last_date": "2025-09-30",
-        "gap_recorded_exams": 4,
-        "years_since_last": 1.19,
-        "all_dates": [
-          "2025-09-30"
-        ],
-        "positions": [
-          1
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2025-09-30/1",
-        "appeared_2025_2026": true,
-        "appeared_2024_2026": true,
-        "tier": "Excluded_2025_2026"
-      },
-      {
-        "uva_id": "11321",
-        "name": "Sort! Sort!! and Sort!!!",
-        "count": 1,
-        "last_date": "2025-12-09",
-        "gap_recorded_exams": 3,
-        "years_since_last": 1.0,
-        "all_dates": [
-          "2025-12-09"
-        ],
-        "positions": [
-          2
-        ],
-        "last_url": "https://cpe.guide/courses/previous/2025-12-09/2",
         "appeared_2025_2026": true,
         "appeared_2024_2026": true,
         "tier": "Excluded_2025_2026"
@@ -1605,64 +2157,8 @@
         "tier": "Excluded_2025_2026"
       },
       {
-        "uva_id": "272",
-        "name": "TeX Quotes",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10019",
-        "name": "Funny Encryption Method",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10035",
-        "name": "Primary Arithmetic",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
         "uva_id": "10055",
         "name": "Hashmat the Brave Warrior",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10056",
-        "name": "What is the Probability?",
         "count": 0,
         "last_date": "Never(in dataset)",
         "gap_recorded_exams": null,
@@ -1689,120 +2185,8 @@
         "tier": "TierC_UnseenInDataset_Cold3Y+"
       },
       {
-        "uva_id": "10093",
-        "name": "An Easy Problem!",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10170",
-        "name": "The Hotel with Infinite Rooms",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10193",
-        "name": "All You Need Is Love",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10221",
-        "name": "Satellites",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10642",
-        "name": "Can You Solve It?",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
         "uva_id": "10812",
         "name": "Beat the Spread!",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "10929",
-        "name": "You can say 11",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "11150",
-        "name": "Cola",
-        "count": 0,
-        "last_date": "Never(in dataset)",
-        "gap_recorded_exams": null,
-        "years_since_last": null,
-        "all_dates": [],
-        "positions": [],
-        "last_url": null,
-        "appeared_2025_2026": false,
-        "appeared_2024_2026": false,
-        "tier": "TierC_UnseenInDataset_Cold3Y+"
-      },
-      {
-        "uva_id": "12019",
-        "name": "Doom's Day Algorithm",
         "count": 0,
         "last_date": "Never(in dataset)",
         "gap_recorded_exams": null,
@@ -2063,27 +2447,27 @@
     },
     "dec13_all91": {
       "Q1-Q3": {
-        "n": 39,
+        "n": 46,
         "distribution": [
           {
             "category": "數學與數論組合",
-            "count": 18,
-            "pct": 46.2
+            "count": 20,
+            "pct": 43.5
           },
           {
             "category": "模擬與矩陣實作",
-            "count": 10,
-            "pct": 25.6
+            "count": 15,
+            "pct": 32.6
           },
           {
             "category": "字串處理",
             "count": 7,
-            "pct": 17.9
+            "pct": 15.2
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
             "count": 4,
-            "pct": 10.3
+            "pct": 8.7
           },
           {
             "category": "動態規劃 (DP)",
@@ -2103,37 +2487,37 @@
         ]
       },
       "Q4-Q5": {
-        "n": 26,
+        "n": 30,
         "distribution": [
           {
             "category": "數學與數論組合",
-            "count": 7,
-            "pct": 26.9
+            "count": 8,
+            "pct": 26.7
           },
           {
             "category": "模擬與矩陣實作",
-            "count": 5,
-            "pct": 19.2
+            "count": 7,
+            "pct": 23.3
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
             "count": 5,
-            "pct": 19.2
+            "pct": 16.7
           },
           {
             "category": "BFS / DFS / 回溯",
-            "count": 4,
-            "pct": 15.4
+            "count": 5,
+            "pct": 16.7
           },
           {
             "category": "動態規劃 (DP)",
             "count": 3,
-            "pct": 11.5
+            "pct": 10.0
           },
           {
             "category": "字串處理",
             "count": 2,
-            "pct": 7.7
+            "pct": 6.7
           },
           {
             "category": "圖論進階 (最短路 / MST / 網路流)",
@@ -2143,37 +2527,37 @@
         ]
       },
       "Q6-Q7": {
-        "n": 26,
+        "n": 30,
         "distribution": [
           {
             "category": "動態規劃 (DP)",
             "count": 10,
-            "pct": 38.5
+            "pct": 33.3
           },
           {
             "category": "數學與數論組合",
             "count": 6,
-            "pct": 23.1
+            "pct": 20.0
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 5,
+            "pct": 16.7
           },
           {
             "category": "圖論進階 (最短路 / MST / 網路流)",
             "count": 5,
-            "pct": 19.2
+            "pct": 16.7
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
             "count": 2,
-            "pct": 7.7
+            "pct": 6.7
           },
           {
             "category": "BFS / DFS / 回溯",
             "count": 2,
-            "pct": 7.7
-          },
-          {
-            "category": "模擬與矩陣實作",
-            "count": 1,
-            "pct": 3.8
+            "pct": 6.7
           },
           {
             "category": "字串處理",
@@ -2185,27 +2569,27 @@
     },
     "y2013_2023_auto_only": {
       "Q1-Q3": {
-        "n": 29,
+        "n": 80,
         "distribution": [
           {
             "category": "模擬與矩陣實作",
-            "count": 16,
-            "pct": 55.2
+            "count": 60,
+            "pct": 75.0
           },
           {
             "category": "數學與數論組合",
-            "count": 10,
-            "pct": 34.5
+            "count": 14,
+            "pct": 17.5
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
-            "count": 2,
-            "pct": 6.9
+            "count": 4,
+            "pct": 5.0
           },
           {
             "category": "字串處理",
-            "count": 1,
-            "pct": 3.4
+            "count": 2,
+            "pct": 2.5
           },
           {
             "category": "動態規劃 (DP)",
@@ -2225,35 +2609,35 @@
         ]
       },
       "Q4-Q5": {
-        "n": 0,
+        "n": 34,
         "distribution": [
           {
             "category": "模擬與矩陣實作",
-            "count": 0,
-            "pct": 0.0
-          },
-          {
-            "category": "字串處理",
-            "count": 0,
-            "pct": 0.0
+            "count": 23,
+            "pct": 67.6
           },
           {
             "category": "數學與數論組合",
-            "count": 0,
-            "pct": 0.0
+            "count": 5,
+            "pct": 14.7
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
-            "count": 0,
-            "pct": 0.0
+            "count": 2,
+            "pct": 5.9
           },
           {
             "category": "動態規劃 (DP)",
-            "count": 0,
-            "pct": 0.0
+            "count": 2,
+            "pct": 5.9
           },
           {
             "category": "BFS / DFS / 回溯",
+            "count": 2,
+            "pct": 5.9
+          },
+          {
+            "category": "字串處理",
             "count": 0,
             "pct": 0.0
           },
@@ -2265,40 +2649,40 @@
         ]
       },
       "Q6-Q7": {
-        "n": 0,
+        "n": 34,
         "distribution": [
           {
             "category": "模擬與矩陣實作",
-            "count": 0,
-            "pct": 0.0
-          },
-          {
-            "category": "字串處理",
-            "count": 0,
-            "pct": 0.0
-          },
-          {
-            "category": "數學與數論組合",
-            "count": 0,
-            "pct": 0.0
-          },
-          {
-            "category": "STL / 排序 / 貪心 / 二分",
-            "count": 0,
-            "pct": 0.0
+            "count": 21,
+            "pct": 61.8
           },
           {
             "category": "動態規劃 (DP)",
-            "count": 0,
-            "pct": 0.0
+            "count": 5,
+            "pct": 14.7
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 4,
+            "pct": 11.8
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 2,
+            "pct": 5.9
           },
           {
             "category": "BFS / DFS / 回溯",
-            "count": 0,
-            "pct": 0.0
+            "count": 1,
+            "pct": 2.9
           },
           {
             "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 1,
+            "pct": 2.9
+          },
+          {
+            "category": "字串處理",
             "count": 0,
             "pct": 0.0
           }
@@ -2307,32 +2691,32 @@
     },
     "y2013_2023_all_with_unlabeled": {
       "Q1-Q3": {
-        "n": 96,
+        "n": 159,
         "distribution": [
           {
-            "category": "未分類 (無文本)",
-            "count": 46,
-            "pct": 47.9
+            "category": "模擬與矩陣實作",
+            "count": 64,
+            "pct": 40.3
           },
           {
-            "category": "模擬與矩陣實作",
-            "count": 20,
-            "pct": 20.8
+            "category": "未分類 (無文本)",
+            "count": 57,
+            "pct": 35.8
           },
           {
             "category": "數學與數論組合",
-            "count": 18,
-            "pct": 18.8
+            "count": 23,
+            "pct": 14.5
           },
           {
             "category": "字串處理",
-            "count": 7,
-            "pct": 7.3
+            "count": 8,
+            "pct": 5.0
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
-            "count": 5,
-            "pct": 5.2
+            "count": 7,
+            "pct": 4.4
           },
           {
             "category": "動態規劃 (DP)",
@@ -2352,42 +2736,42 @@
         ]
       },
       "Q4-Q5": {
-        "n": 64,
+        "n": 106,
         "distribution": [
           {
             "category": "未分類 (無文本)",
-            "count": 42,
-            "pct": 65.6
-          },
-          {
-            "category": "數學與數論組合",
-            "count": 7,
-            "pct": 10.9
+            "count": 50,
+            "pct": 47.2
           },
           {
             "category": "模擬與矩陣實作",
-            "count": 4,
-            "pct": 6.2
+            "count": 27,
+            "pct": 25.5
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 12,
+            "pct": 11.3
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
-            "count": 4,
-            "pct": 6.2
+            "count": 6,
+            "pct": 5.7
           },
           {
             "category": "BFS / DFS / 回溯",
-            "count": 3,
+            "count": 5,
             "pct": 4.7
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 4,
+            "pct": 3.8
           },
           {
             "category": "字串處理",
             "count": 2,
-            "pct": 3.1
-          },
-          {
-            "category": "動態規劃 (DP)",
-            "count": 2,
-            "pct": 3.1
+            "pct": 1.9
           },
           {
             "category": "圖論進階 (最短路 / MST / 網路流)",
@@ -2397,42 +2781,42 @@
         ]
       },
       "Q6-Q7": {
-        "n": 64,
+        "n": 102,
         "distribution": [
           {
             "category": "未分類 (無文本)",
-            "count": 40,
-            "pct": 62.5
-          },
-          {
-            "category": "動態規劃 (DP)",
-            "count": 11,
-            "pct": 17.2
-          },
-          {
-            "category": "數學與數論組合",
-            "count": 5,
-            "pct": 7.8
-          },
-          {
-            "category": "圖論進階 (最短路 / MST / 網路流)",
-            "count": 4,
-            "pct": 6.2
-          },
-          {
-            "category": "STL / 排序 / 貪心 / 二分",
-            "count": 2,
-            "pct": 3.1
-          },
-          {
-            "category": "BFS / DFS / 回溯",
-            "count": 2,
-            "pct": 3.1
+            "count": 44,
+            "pct": 43.1
           },
           {
             "category": "模擬與矩陣實作",
-            "count": 0,
-            "pct": 0.0
+            "count": 21,
+            "pct": 20.6
+          },
+          {
+            "category": "動態規劃 (DP)",
+            "count": 16,
+            "pct": 15.7
+          },
+          {
+            "category": "數學與數論組合",
+            "count": 7,
+            "pct": 6.9
+          },
+          {
+            "category": "STL / 排序 / 貪心 / 二分",
+            "count": 6,
+            "pct": 5.9
+          },
+          {
+            "category": "圖論進階 (最短路 / MST / 網路流)",
+            "count": 5,
+            "pct": 4.9
+          },
+          {
+            "category": "BFS / DFS / 回溯",
+            "count": 3,
+            "pct": 2.9
           },
           {
             "category": "字串處理",
@@ -2761,317 +3145,317 @@
     }
   },
   "dim2_stl_usage_all_coded": {
-    "total_coded_problems": 100,
+    "total_coded_problems": 219,
     "overall": [
       {
         "feature": "vector",
-        "count": 56,
-        "pct": 56.0
+        "count": 72,
+        "pct": 32.9
       },
       {
         "feature": "pair / tuple",
         "count": 27,
-        "pct": 27.0
+        "pct": 12.3
       },
       {
         "feature": "stringstream / getline",
-        "count": 17,
-        "pct": 17.0
-      },
-      {
-        "feature": "字元統計 / 大小寫處理",
-        "count": 17,
-        "pct": 17.0
+        "count": 24,
+        "pct": 11.0
       },
       {
         "feature": "sort",
+        "count": 24,
+        "pct": 11.0
+      },
+      {
+        "feature": "字元統計 / 大小寫處理",
+        "count": 20,
+        "pct": 9.1
+      },
+      {
+        "feature": "DP (背包/LCS/LIS/記憶化)",
+        "count": 20,
+        "pct": 9.1
+      },
+      {
+        "feature": "map / unordered_map",
+        "count": 19,
+        "pct": 8.7
+      },
+      {
+        "feature": "質數篩法 / 質因數",
         "count": 15,
-        "pct": 15.0
+        "pct": 6.8
       },
       {
         "feature": "排列組合 / 排容",
         "count": 14,
-        "pct": 14.0
+        "pct": 6.4
       },
       {
-        "feature": "map / unordered_map",
-        "count": 13,
-        "pct": 13.0
+        "feature": "memset / fill",
+        "count": 14,
+        "pct": 6.4
       },
       {
-        "feature": "DP (背包/LCS/LIS/記憶化)",
-        "count": 12,
-        "pct": 12.0
-      },
-      {
-        "feature": "質數篩法 / 質因數",
-        "count": 10,
-        "pct": 10.0
-      },
-      {
-        "feature": "進位制 / 大數",
-        "count": 8,
-        "pct": 8.0
+        "feature": "gcd / sqrt / math",
+        "count": 14,
+        "pct": 6.4
       },
       {
         "feature": "BFS / DFS / 回溯",
+        "count": 12,
+        "pct": 5.5
+      },
+      {
+        "feature": "進位制 / 大數",
+        "count": 10,
+        "pct": 4.6
+      },
+      {
+        "feature": "set / unordered_set",
         "count": 8,
-        "pct": 8.0
+        "pct": 3.7
+      },
+      {
+        "feature": "queue / deque",
+        "count": 6,
+        "pct": 2.7
+      },
+      {
+        "feature": "二分搜尋",
+        "count": 6,
+        "pct": 2.7
       },
       {
         "feature": "GCD / LCM / 模運算",
         "count": 6,
-        "pct": 6.0
-      },
-      {
-        "feature": "set / unordered_set",
-        "count": 6,
-        "pct": 6.0
-      },
-      {
-        "feature": "memset / fill",
-        "count": 5,
-        "pct": 5.0
-      },
-      {
-        "feature": "gcd / sqrt / math",
-        "count": 5,
-        "pct": 5.0
+        "pct": 2.7
       },
       {
         "feature": "Dijkstra / Floyd / MST / Max-Flow",
-        "count": 4,
-        "pct": 4.0
-      },
-      {
-        "feature": "二分搜尋",
-        "count": 4,
-        "pct": 4.0
-      },
-      {
-        "feature": "queue / deque",
-        "count": 3,
-        "pct": 3.0
+        "count": 5,
+        "pct": 2.3
       },
       {
         "feature": "priority_queue",
-        "count": 3,
-        "pct": 3.0
+        "count": 4,
+        "pct": 1.8
       },
       {
         "feature": "lower_bound / upper_bound",
+        "count": 4,
+        "pct": 1.8
+      },
+      {
+        "feature": "stack",
+        "count": 4,
+        "pct": 1.8
+      },
+      {
+        "feature": "前綴和 / 滑動視窗",
         "count": 2,
-        "pct": 2.0
+        "pct": 0.9
       },
       {
         "feature": "bitset",
         "count": 2,
-        "pct": 2.0
-      },
-      {
-        "feature": "stack",
-        "count": 1,
-        "pct": 1.0
-      },
-      {
-        "feature": "前綴和 / 滑動視窗",
-        "count": 1,
-        "pct": 1.0
+        "pct": 0.9
       }
     ],
     "by_bucket": {
       "Q1-Q3": {
-        "n": 61,
+        "n": 112,
         "top_features": [
           {
             "feature": "vector",
-            "count": 28,
-            "pct": 45.9
+            "count": 32,
+            "pct": 28.6
           },
           {
             "feature": "stringstream / getline",
-            "count": 13,
-            "pct": 21.3
+            "count": 16,
+            "pct": 14.3
           },
           {
             "feature": "字元統計 / 大小寫處理",
-            "count": 13,
-            "pct": 21.3
+            "count": 15,
+            "pct": 13.4
+          },
+          {
+            "feature": "sort",
+            "count": 12,
+            "pct": 10.7
           },
           {
             "feature": "pair / tuple",
             "count": 11,
-            "pct": 18.0
+            "pct": 9.8
           },
           {
             "feature": "map / unordered_map",
-            "count": 8,
-            "pct": 13.1
-          },
-          {
-            "feature": "sort",
-            "count": 8,
-            "pct": 13.1
+            "count": 9,
+            "pct": 8.0
           },
           {
             "feature": "排列組合 / 排容",
             "count": 7,
-            "pct": 11.5
+            "pct": 6.2
+          },
+          {
+            "feature": "gcd / sqrt / math",
+            "count": 7,
+            "pct": 6.2
           },
           {
             "feature": "進位制 / 大數",
             "count": 6,
-            "pct": 9.8
+            "pct": 5.4
           },
           {
             "feature": "set / unordered_set",
             "count": 6,
-            "pct": 9.8
+            "pct": 5.4
           },
           {
             "feature": "質數篩法 / 質因數",
             "count": 6,
-            "pct": 9.8
+            "pct": 5.4
           },
           {
             "feature": "GCD / LCM / 模運算",
             "count": 4,
-            "pct": 6.6
-          },
-          {
-            "feature": "gcd / sqrt / math",
-            "count": 3,
-            "pct": 4.9
+            "pct": 3.6
           }
         ]
       },
       "Q4-Q5": {
-        "n": 20,
+        "n": 54,
         "top_features": [
           {
             "feature": "vector",
-            "count": 15,
-            "pct": 75.0
+            "count": 22,
+            "pct": 40.7
           },
           {
             "feature": "pair / tuple",
             "count": 8,
-            "pct": 40.0
-          },
-          {
-            "feature": "map / unordered_map",
-            "count": 4,
-            "pct": 20.0
-          },
-          {
-            "feature": "sort",
-            "count": 4,
-            "pct": 20.0
+            "pct": 14.8
           },
           {
             "feature": "質數篩法 / 質因數",
-            "count": 4,
-            "pct": 20.0
+            "count": 8,
+            "pct": 14.8
+          },
+          {
+            "feature": "map / unordered_map",
+            "count": 7,
+            "pct": 13.0
+          },
+          {
+            "feature": "sort",
+            "count": 7,
+            "pct": 13.0
           },
           {
             "feature": "DP (背包/LCS/LIS/記憶化)",
-            "count": 4,
-            "pct": 20.0
+            "count": 6,
+            "pct": 11.1
           },
           {
-            "feature": "排列組合 / 排容",
-            "count": 3,
-            "pct": 15.0
-          },
-          {
-            "feature": "二分搜尋",
-            "count": 3,
-            "pct": 15.0
+            "feature": "BFS / DFS / 回溯",
+            "count": 6,
+            "pct": 11.1
           },
           {
             "feature": "stringstream / getline",
-            "count": 3,
-            "pct": 15.0
-          },
-          {
-            "feature": "BFS / DFS / 回溯",
-            "count": 3,
-            "pct": 15.0
-          },
-          {
-            "feature": "字元統計 / 大小寫處理",
-            "count": 2,
-            "pct": 10.0
-          },
-          {
-            "feature": "lower_bound / upper_bound",
-            "count": 2,
-            "pct": 10.0
-          }
-        ]
-      },
-      "Q6-Q7": {
-        "n": 19,
-        "top_features": [
-          {
-            "feature": "vector",
-            "count": 13,
-            "pct": 68.4
-          },
-          {
-            "feature": "pair / tuple",
-            "count": 8,
-            "pct": 42.1
-          },
-          {
-            "feature": "DP (背包/LCS/LIS/記憶化)",
-            "count": 8,
-            "pct": 42.1
-          },
-          {
-            "feature": "BFS / DFS / 回溯",
-            "count": 5,
-            "pct": 26.3
-          },
-          {
-            "feature": "Dijkstra / Floyd / MST / Max-Flow",
             "count": 4,
-            "pct": 21.1
+            "pct": 7.4
+          },
+          {
+            "feature": "gcd / sqrt / math",
+            "count": 4,
+            "pct": 7.4
           },
           {
             "feature": "memset / fill",
             "count": 4,
-            "pct": 21.1
+            "pct": 7.4
+          },
+          {
+            "feature": "字元統計 / 大小寫處理",
+            "count": 3,
+            "pct": 5.6
+          },
+          {
+            "feature": "排列組合 / 排容",
+            "count": 3,
+            "pct": 5.6
+          }
+        ]
+      },
+      "Q6-Q7": {
+        "n": 53,
+        "top_features": [
+          {
+            "feature": "vector",
+            "count": 18,
+            "pct": 34.0
+          },
+          {
+            "feature": "DP (背包/LCS/LIS/記憶化)",
+            "count": 14,
+            "pct": 26.4
+          },
+          {
+            "feature": "pair / tuple",
+            "count": 8,
+            "pct": 15.1
+          },
+          {
+            "feature": "memset / fill",
+            "count": 8,
+            "pct": 15.1
+          },
+          {
+            "feature": "BFS / DFS / 回溯",
+            "count": 6,
+            "pct": 11.3
+          },
+          {
+            "feature": "Dijkstra / Floyd / MST / Max-Flow",
+            "count": 5,
+            "pct": 9.4
+          },
+          {
+            "feature": "sort",
+            "count": 5,
+            "pct": 9.4
           },
           {
             "feature": "排列組合 / 排容",
             "count": 4,
-            "pct": 21.1
-          },
-          {
-            "feature": "sort",
-            "count": 3,
-            "pct": 15.8
-          },
-          {
-            "feature": "priority_queue",
-            "count": 2,
-            "pct": 10.5
-          },
-          {
-            "feature": "GCD / LCM / 模運算",
-            "count": 2,
-            "pct": 10.5
+            "pct": 7.5
           },
           {
             "feature": "進位制 / 大數",
-            "count": 2,
-            "pct": 10.5
+            "count": 4,
+            "pct": 7.5
           },
           {
-            "feature": "字元統計 / 大小寫處理",
-            "count": 2,
-            "pct": 10.5
+            "feature": "stringstream / getline",
+            "count": 4,
+            "pct": 7.5
+          },
+          {
+            "feature": "map / unordered_map",
+            "count": 3,
+            "pct": 5.7
+          },
+          {
+            "feature": "priority_queue",
+            "count": 3,
+            "pct": 5.7
           }
         ]
       }
@@ -3476,27 +3860,27 @@
     },
     "bucket_dist_dec13": {
       "Q1-Q3": {
-        "n": 39,
+        "n": 46,
         "distribution": [
           {
             "category": "數學與數論組合",
-            "count": 18,
-            "pct": 46.2
+            "count": 20,
+            "pct": 43.5
           },
           {
             "category": "模擬與矩陣實作",
-            "count": 10,
-            "pct": 25.6
+            "count": 15,
+            "pct": 32.6
           },
           {
             "category": "字串處理",
             "count": 7,
-            "pct": 17.9
+            "pct": 15.2
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
             "count": 4,
-            "pct": 10.3
+            "pct": 8.7
           },
           {
             "category": "動態規劃 (DP)",
@@ -3516,37 +3900,37 @@
         ]
       },
       "Q4-Q5": {
-        "n": 26,
+        "n": 30,
         "distribution": [
           {
             "category": "數學與數論組合",
-            "count": 7,
-            "pct": 26.9
+            "count": 8,
+            "pct": 26.7
           },
           {
             "category": "模擬與矩陣實作",
-            "count": 5,
-            "pct": 19.2
+            "count": 7,
+            "pct": 23.3
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
             "count": 5,
-            "pct": 19.2
+            "pct": 16.7
           },
           {
             "category": "BFS / DFS / 回溯",
-            "count": 4,
-            "pct": 15.4
+            "count": 5,
+            "pct": 16.7
           },
           {
             "category": "動態規劃 (DP)",
             "count": 3,
-            "pct": 11.5
+            "pct": 10.0
           },
           {
             "category": "字串處理",
             "count": 2,
-            "pct": 7.7
+            "pct": 6.7
           },
           {
             "category": "圖論進階 (最短路 / MST / 網路流)",
@@ -3556,37 +3940,37 @@
         ]
       },
       "Q6-Q7": {
-        "n": 26,
+        "n": 30,
         "distribution": [
           {
             "category": "動態規劃 (DP)",
             "count": 10,
-            "pct": 38.5
+            "pct": 33.3
           },
           {
             "category": "數學與數論組合",
             "count": 6,
-            "pct": 23.1
+            "pct": 20.0
+          },
+          {
+            "category": "模擬與矩陣實作",
+            "count": 5,
+            "pct": 16.7
           },
           {
             "category": "圖論進階 (最短路 / MST / 網路流)",
             "count": 5,
-            "pct": 19.2
+            "pct": 16.7
           },
           {
             "category": "STL / 排序 / 貪心 / 二分",
             "count": 2,
-            "pct": 7.7
+            "pct": 6.7
           },
           {
             "category": "BFS / DFS / 回溯",
             "count": 2,
-            "pct": 7.7
-          },
-          {
-            "category": "模擬與矩陣實作",
-            "count": 1,
-            "pct": 3.8
+            "pct": 6.7
           },
           {
             "category": "字串處理",
@@ -3723,78 +4107,78 @@
         "category": "BFS / DFS / 回溯",
         "y2026_count": 1,
         "y2026_per_exam": 0.33,
-        "dec13_count": 6,
-        "dec13_per_exam": 0.46,
+        "dec13_count": 7,
+        "dec13_per_exam": 0.44,
         "y2425_count": 6,
         "y2425_per_exam": 0.75,
-        "expected_in_3_exams": 1.95,
-        "gap_expected_minus_actual": 0.95
+        "expected_in_3_exams": 1.92,
+        "gap_expected_minus_actual": 0.92
       },
       {
         "category": "數學與數論組合",
         "y2026_count": 5,
         "y2026_per_exam": 1.67,
-        "dec13_count": 31,
-        "dec13_per_exam": 2.38,
+        "dec13_count": 34,
+        "dec13_per_exam": 2.12,
         "y2425_count": 14,
         "y2425_per_exam": 1.75,
-        "expected_in_3_exams": 5.92,
-        "gap_expected_minus_actual": 0.92
+        "expected_in_3_exams": 5.64,
+        "gap_expected_minus_actual": 0.64
       },
       {
         "category": "圖論進階 (最短路 / MST / 網路流)",
         "y2026_count": 1,
         "y2026_per_exam": 0.33,
         "dec13_count": 5,
-        "dec13_per_exam": 0.38,
+        "dec13_per_exam": 0.31,
         "y2425_count": 4,
         "y2425_per_exam": 0.5,
-        "expected_in_3_exams": 1.38,
-        "gap_expected_minus_actual": 0.38
+        "expected_in_3_exams": 1.3,
+        "gap_expected_minus_actual": 0.3
       },
       {
         "category": "動態規劃 (DP)",
         "y2026_count": 3,
         "y2026_per_exam": 1.0,
         "dec13_count": 13,
-        "dec13_per_exam": 1.0,
+        "dec13_per_exam": 0.81,
         "y2425_count": 9,
         "y2425_per_exam": 1.12,
-        "expected_in_3_exams": 3.24,
-        "gap_expected_minus_actual": 0.24
+        "expected_in_3_exams": 3.05,
+        "gap_expected_minus_actual": 0.05
       },
       {
         "category": "模擬與矩陣實作",
         "y2026_count": 4,
         "y2026_per_exam": 1.33,
-        "dec13_count": 16,
-        "dec13_per_exam": 1.23,
+        "dec13_count": 27,
+        "dec13_per_exam": 1.69,
         "y2425_count": 9,
         "y2425_per_exam": 1.12,
-        "expected_in_3_exams": 3.49,
-        "gap_expected_minus_actual": -0.51
+        "expected_in_3_exams": 3.97,
+        "gap_expected_minus_actual": -0.03
       },
       {
         "category": "STL / 排序 / 貪心 / 二分",
         "y2026_count": 4,
         "y2026_per_exam": 1.33,
         "dec13_count": 11,
-        "dec13_per_exam": 0.85,
+        "dec13_per_exam": 0.69,
         "y2425_count": 9,
         "y2425_per_exam": 1.12,
-        "expected_in_3_exams": 3.08,
-        "gap_expected_minus_actual": -0.92
+        "expected_in_3_exams": 2.92,
+        "gap_expected_minus_actual": -1.08
       },
       {
         "category": "字串處理",
         "y2026_count": 3,
         "y2026_per_exam": 1.0,
         "dec13_count": 9,
-        "dec13_per_exam": 0.69,
+        "dec13_per_exam": 0.56,
         "y2425_count": 5,
         "y2425_per_exam": 0.62,
-        "expected_in_3_exams": 1.95,
-        "gap_expected_minus_actual": -1.05
+        "expected_in_3_exams": 1.81,
+        "gap_expected_minus_actual": -1.19
       }
     ],
     "subtopic_gaps": [
@@ -3802,8 +4186,8 @@
         "subtopic": "BFS 最短路 / 圖論連通塊 (DFS/Flood Fill)",
         "y2026_count": 0,
         "y2026_problems": [],
-        "dec13_count": 6,
-        "dec13_per_exam": 0.46,
+        "dec13_count": 7,
+        "dec13_per_exam": 0.44,
         "y2425_count": 6,
         "y2425_per_exam": 0.75
       },
@@ -3812,7 +4196,7 @@
         "y2026_count": 0,
         "y2026_problems": [],
         "dec13_count": 8,
-        "dec13_per_exam": 0.62,
+        "dec13_per_exam": 0.5,
         "y2425_count": 4,
         "y2425_per_exam": 0.5
       },
@@ -3821,16 +4205,7 @@
         "y2026_count": 0,
         "y2026_problems": [],
         "dec13_count": 7,
-        "dec13_per_exam": 0.54,
-        "y2425_count": 3,
-        "y2425_per_exam": 0.38
-      },
-      {
-        "subtopic": "MST / 並查集 (DSU) / Floyd-Warshall / Max-Flow",
-        "y2026_count": 0,
-        "y2026_problems": [],
-        "dec13_count": 5,
-        "dec13_per_exam": 0.38,
+        "dec13_per_exam": 0.44,
         "y2425_count": 3,
         "y2425_per_exam": 0.38
       },
@@ -3838,17 +4213,26 @@
         "subtopic": "質數篩法 / 質因數 / GCD / LCM",
         "y2026_count": 0,
         "y2026_problems": [],
-        "dec13_count": 8,
-        "dec13_per_exam": 0.62,
+        "dec13_count": 9,
+        "dec13_per_exam": 0.56,
         "y2425_count": 2,
         "y2425_per_exam": 0.25
+      },
+      {
+        "subtopic": "MST / 並查集 (DSU) / Floyd-Warshall / Max-Flow",
+        "y2026_count": 0,
+        "y2026_problems": [],
+        "dec13_count": 5,
+        "dec13_per_exam": 0.31,
+        "y2425_count": 3,
+        "y2425_per_exam": 0.38
       },
       {
         "subtopic": "回溯搜尋 (Backtracking / 組合枚舉)",
         "y2026_count": 0,
         "y2026_problems": [],
         "dec13_count": 3,
-        "dec13_per_exam": 0.23,
+        "dec13_per_exam": 0.19,
         "y2425_count": 3,
         "y2425_per_exam": 0.38
       },
@@ -3857,7 +4241,7 @@
         "y2026_count": 0,
         "y2026_problems": [],
         "dec13_count": 1,
-        "dec13_per_exam": 0.08,
+        "dec13_per_exam": 0.06,
         "y2425_count": 2,
         "y2425_per_exam": 0.25
       },
@@ -3868,7 +4252,7 @@
           "10-06 Q7 UVa 10154 (Weights and Measures)"
         ],
         "dec13_count": 6,
-        "dec13_per_exam": 0.46,
+        "dec13_per_exam": 0.38,
         "y2425_count": 5,
         "y2425_per_exam": 0.62
       },
@@ -3880,13 +4264,70 @@
           "10-06 Q4 UVa 10665 (Diatribe against Pigeonholes)"
         ],
         "dec13_count": 5,
-        "dec13_per_exam": 0.38,
+        "dec13_per_exam": 0.31,
         "y2425_count": 6,
         "y2425_per_exam": 0.75
       }
     ]
   },
   "non_cpe49_repeats": [
+    {
+      "uva_id": "10125",
+      "problem_name": "Sumsets",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2010-12-23",
+          "problem_index": 5,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23"
+        },
+        {
+          "exam_date": "2026-10-06",
+          "problem_index": 5,
+          "url": "https://cpe.guide/courses/previous/2026-10-06/5"
+        }
+      ],
+      "span_years": 15.79,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "10107",
+      "problem_name": "What is the Median?",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2010-10-11",
+          "problem_index": 2,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-10-11"
+        },
+        {
+          "exam_date": "2024-10-15",
+          "problem_index": 2,
+          "url": "https://cpe.guide/courses/previous/2024-10-15/2"
+        }
+      ],
+      "span_years": 14.01,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "11639",
+      "problem_name": "Guard the Land",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2013-05-28",
+          "problem_index": 3,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2013-05-28"
+        },
+        {
+          "exam_date": "2026-05-26",
+          "problem_index": 1,
+          "url": "https://cpe.guide/courses/previous/2026-05-26/1"
+        }
+      ],
+      "span_years": 12.99,
+      "repeated_in_2024_2026": true
+    },
     {
       "uva_id": "11039",
       "problem_name": "Building designing",
@@ -3904,6 +4345,25 @@
         }
       ],
       "span_years": 11.82,
+      "repeated_in_2024_2026": true
+    },
+    {
+      "uva_id": "382",
+      "problem_name": "Perfection",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2013-03-26",
+          "problem_index": 1,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2013-03-26"
+        },
+        {
+          "exam_date": "2024-12-10",
+          "problem_index": 2,
+          "url": "https://cpe.guide/courses/previous/2024-12-10/2"
+        }
+      ],
+      "span_years": 11.71,
       "repeated_in_2024_2026": true
     },
     {
@@ -4007,6 +4467,44 @@
       "repeated_in_2024_2026": false
     },
     {
+      "uva_id": "1101",
+      "problem_name": "addmul",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2014-05-27",
+          "problem_index": 7,
+          "url": "https://cpe.guide/courses/previous/2014-05-27/7"
+        },
+        {
+          "exam_date": "2022-05-24",
+          "problem_index": 7,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2022-05-24"
+        }
+      ],
+      "span_years": 7.99,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "10664",
+      "problem_name": "Luggage",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2010-06-09",
+          "problem_index": 4,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-06-09"
+        },
+        {
+          "exam_date": "2018-03-27",
+          "problem_index": 6,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2018-03-27"
+        }
+      ],
+      "span_years": 7.8,
+      "repeated_in_2024_2026": false
+    },
+    {
       "uva_id": "10721",
       "problem_name": "Bar Codes",
       "count": 2,
@@ -4026,6 +4524,82 @@
       "repeated_in_2024_2026": false
     },
     {
+      "uva_id": "11624",
+      "problem_name": "Fire!",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2016-10-04",
+          "problem_index": 7,
+          "url": "https://cpe.guide/courses/previous/2016-10-04/7"
+        },
+        {
+          "exam_date": "2023-03-21",
+          "problem_index": 7,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2023-03-21"
+        }
+      ],
+      "span_years": 6.46,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "532",
+      "problem_name": "Dungeon Master",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2011-05-25",
+          "problem_index": 6,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-05-25"
+        },
+        {
+          "exam_date": "2017-09-26",
+          "problem_index": 6,
+          "url": "https://cpe.guide/courses/previous/2017-09-26/6"
+        }
+      ],
+      "span_years": 6.34,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "10633",
+      "problem_name": "Rare Easy Problem",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2013-03-26",
+          "problem_index": 4,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2013-03-26"
+        },
+        {
+          "exam_date": "2018-03-27",
+          "problem_index": 2,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2018-03-27"
+        }
+      ],
+      "span_years": 5.0,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "151",
+      "problem_name": "Power Crisis",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2011-09-27",
+          "problem_index": 4,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-09-27"
+        },
+        {
+          "exam_date": "2013-10-01",
+          "problem_index": 5,
+          "url": "https://cpe.guide/courses/previous/2013-10-01/5"
+        }
+      ],
+      "span_years": 2.01,
+      "repeated_in_2024_2026": false
+    },
+    {
       "uva_id": "406",
       "problem_name": "Prime Cuts",
       "count": 2,
@@ -4042,6 +4616,44 @@
         }
       ],
       "span_years": 1.99,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "11286",
+      "problem_name": "Conformity",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2010-10-11",
+          "problem_index": 1,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-10-11"
+        },
+        {
+          "exam_date": "2012-09-25",
+          "problem_index": 5,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-09-25"
+        }
+      ],
+      "span_years": 1.96,
+      "repeated_in_2024_2026": false
+    },
+    {
+      "uva_id": "494",
+      "problem_name": "Kindergarten Counting Game",
+      "count": 2,
+      "appearances": [
+        {
+          "exam_date": "2013-03-26",
+          "problem_index": 2,
+          "url": "https://cpe.mcu.edu.tw/cpe/test_data/2013-03-26"
+        },
+        {
+          "exam_date": "2014-12-23",
+          "problem_index": 1,
+          "url": "https://cpe.guide/courses/previous/2014-12-23/1"
+        }
+      ],
+      "span_years": 1.74,
       "repeated_in_2024_2026": false
     }
   ],
@@ -5547,6 +6159,344 @@
     }
   ],
   "classified_dec13": [
+    {
+      "exam_date": "2010-12-23",
+      "year": 2010,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "10242",
+      "problem_name": "Fourth Point!!",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+      "pdf_link": "https://uva.onlinejudge.org/external/102/10242.pdf",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "uva_catalog",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": [
+        "平行四邊形",
+        "幾何向量"
+      ]
+    },
+    {
+      "exam_date": "2010-12-23",
+      "year": 2010,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "11150",
+      "problem_name": "Cola",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+      "pdf_link": "https://uva.onlinejudge.org/external/111/11150.pdf",
+      "is_cpe49": true,
+      "primary_category": "未分類 (無文本)",
+      "label_source": "unlabeled",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2010-12-23",
+      "year": 2010,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10465",
+      "problem_name": "Homer Simpson",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+      "pdf_link": "https://uva.onlinejudge.org/external/104/10465.pdf",
+      "is_cpe49": false,
+      "primary_category": "未分類 (無文本)",
+      "label_source": "unlabeled",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2010-12-23",
+      "year": 2010,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "10035",
+      "problem_name": "Primary Arithmetic",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+      "pdf_link": "https://uva.onlinejudge.org/external/100/10035.pdf",
+      "is_cpe49": true,
+      "primary_category": "未分類 (無文本)",
+      "label_source": "unlabeled",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2010-12-23",
+      "year": 2010,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "10125",
+      "problem_name": "Sumsets",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+      "pdf_link": "https://uva.onlinejudge.org/external/101/10125.pdf",
+      "is_cpe49": false,
+      "primary_category": "未分類 (無文本)",
+      "label_source": "unlabeled",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2010-12-23",
+      "year": 2010,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10856",
+      "problem_name": "Recover Factorial",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2010-12-23",
+      "pdf_link": "https://uva.onlinejudge.org/external/108/10856.pdf",
+      "is_cpe49": false,
+      "primary_category": "未分類 (無文本)",
+      "label_source": "unlabeled",
+      "has_valid_code": false,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "10994",
+      "problem_name": "Simple Addition",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/109/10994.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "10929",
+      "problem_name": "You can say 11",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/109/10929.html",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "12019",
+      "problem_name": "Doom's Day Algorithm",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/120/12019.html",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "299",
+      "problem_name": "Train Swapping",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/2/299.html",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "572",
+      "problem_name": "Oil Deposits",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/5/572.html",
+      "is_cpe49": false,
+      "primary_category": "BFS / DFS / 回溯",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "BFS / DFS / 回溯",
+        "memset / fill"
+      ]
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "11030",
+      "problem_name": "Predator II",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/110/11030.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2011-12-20",
+      "year": 2011,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "10254",
+      "problem_name": "The Priest Mathematician",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2011-12-20",
+      "pdf_link": "http://uva.onlinejudge.org/external/102/10254.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "進位制 / 大數"
+      ]
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 1,
+      "uva_id": "11332",
+      "problem_name": "Summing Digits",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/113/11332.html",
+      "is_cpe49": true,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 2,
+      "uva_id": "12439",
+      "problem_name": "February 29",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/124/12439.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 3,
+      "uva_id": "10038",
+      "problem_name": "Jolly Jumpers",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/100/10038.html",
+      "is_cpe49": true,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 4,
+      "uva_id": "821",
+      "problem_name": "Page Hopping",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/8/821.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 5,
+      "uva_id": "1210",
+      "problem_name": "Sum of Consecutive Prime Numbers",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/12/1210.html",
+      "is_cpe49": false,
+      "primary_category": "數學與數論組合",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "質數篩法 / 質因數"
+      ]
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 6,
+      "uva_id": "10905",
+      "problem_name": "Children's Game",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/109/10905.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": [
+        "sort",
+        "vector"
+      ]
+    },
+    {
+      "exam_date": "2012-12-18",
+      "year": 2012,
+      "month": 12,
+      "problem_index": 7,
+      "uva_id": "10162",
+      "problem_name": "Last Digit",
+      "url": "https://cpe.mcu.edu.tw/cpe/test_data/2012-12-18",
+      "pdf_link": "http://uva.onlinejudge.org/external/101/10162.html",
+      "is_cpe49": false,
+      "primary_category": "模擬與矩陣實作",
+      "label_source": "text_code",
+      "has_valid_code": true,
+      "has_valid_text": false,
+      "features": []
+    },
     {
       "exam_date": "2013-12-17",
       "year": 2013,
