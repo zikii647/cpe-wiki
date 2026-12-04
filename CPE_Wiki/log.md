@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-04 22:42] ✅ 批次同步：收下 Tier A #48 YKL47 衝破 45/49 AC！（另 #47 YKL46 已完碼待確認送出 AC）
+- **新增 AC（1 題）**：[48-YKL47-UVA11005.md](problems/48-YKL47-UVA11005.md)（Cheapest Base，🔥 Tier A 補 2026 進位制缺口）釐清題意後一次 AC，總進度推進至 **45 / 49（92%）**！
+- **練習中進度（1 題）**：[47-YKL46-UVA10415.md](problems/47-YKL46-UVA10415.md)（Eb Alto Saxophone Player，🔥 Tier A+ #1）已完成最終無 bug 程式碼並存檔，待於瘋狂程設確認送出 AC（確認後即達 46 / 49）。
+- **個人踩坑紀錄（補進 [index.md](index.md) 雷區表）**：`YKL46 (10415)` 初始化 `map` 時多處漏打 key 與 value `{...}` 中間的逗號 `,`（如 `{'e'{2,3,4,7,8}}`）吃 CE ➔ 口訣：「`map` 大括號配對裡，`'鍵'` 跟 `{值}` 中間一定要有半形逗號 `,`！」
+- **概念卡與語法字典補強**：
+  - [array-and-frequency.md](concepts/array-and-frequency.md)：新增 `map<char, vector<int>>` 指法查表字典 ＋ 前後狀態對比 `cur[11]` / `pre[11]`（`cur[i] == 1 && pre[i] == 0` 才計數）。
+  - [number-theory-and-base.md](concepts/number-theory-and-base.md)：新增短除法直接查價錢（不轉字串）＋ `do { ... } while (x > 0);` 防 `N = 0` ＋ `long long mn = 1e18;` 找最小。
+  - [syntax-glossary.md](syntax-glossary.md)：補入 `do...while`、`long long mn = 1e18;`（「找最小先設超大 `1e18`，找最大先設超小 `0`」）、`map<char, vector<int>>` 查表逗號防雷與 `if (i > 1) cout << " ";` 行尾空白控制。
+- **下一站建議**：確認 `#47 (10415)` 送出 AC 後，趁進位制手感接續 `#49 YKL48 (10093)` 或直接攻下最後一題高熱度 `#46 YKL45 (118)`。
+
 ## [2026-12-04 02:03] 🚀 補齊銘傳官網全歷史 64 場（444 題）：預測報告全面升級 ＋ 全站熱度標籤與課表大更新
 - **補齊 21 場缺漏考題**：透過 `crawl_cpe_history.py` 與 `merge_cpe_history.py` 整合銘傳 CPE 官網 `2010-06-09 ～ 2026-10-06` 全部 64 場（444 題，補入 119 題官方 C++ 解答與全歷史官方答對率），並重跑 `analyze_cpe.py` 更新 `cpe_analysis_metrics.json`。
 - **重大數據翻盤與熱度升級**：`🔥 Tier A` 由 6 題擴增至 **15 題**（揭曉 **5 題歷史考過 3 次的 Tier A+ 超高頻王炸**：`10415`、`118`、`11332`、`10035`、`10242`，其中 `10242` 三次全在 12 月），`⭐ Tier B` 20 題，`📋 Tier C` 全歷史未出收斂至僅剩 **3 題**（`10055`、`10057`、`10812`），`❄️ 已考排除` 維持 11 題（低於新制最短重出 2.74 年）。

@@ -21,7 +21,7 @@ related_problems:
 
 ---
 
-## 6 種記帳本與查表用法
+## 7 種記帳本與查表用法
 
 1. **統計字母出現次數＋免 `sort` 倒數掃描（26 格陣列，`YKL15`、`YKL32`）**
    ```cpp
@@ -75,5 +75,20 @@ related_problems:
    mp[name]++;                      // 自動從 0 開始累加，且按字母 A->Z 排好
    for (auto &p : mp) {
        cout << p.first << " " << p.second << endl;
+   }
+   ```
+7. **`map<char, vector<int>>` 指法字典 ＋ 前後狀態對比 `cur[] / pre[]`（`YKL46 / UVa 10415`）**
+   - 左邊放字元鍵、右邊放對應編號清單，一次建表重複查詢（注意大括號內 `'鍵'` 與 `{值}` 中間必有半形逗號 `,`）。
+   - 用 `cur[11]` 與 `pre[11]` 對比前後狀態：只有「這一音要按、上一音沒按」（`cur[i] == 1 && pre[i] == 0`）才 `cnt[i]++`，最後 `pre[i] = cur[i]` 交棒；輸出用 `if (i > 1) cout << " ";` 控制行尾無空白。
+   ```cpp
+   map<char, vector<int>> mp = {{'c', {2,3,4,7,8,9,10}}, {'C', {3}}};
+   int cnt[11] = {}, pre[11] = {};
+   for (char c : s) {
+       int cur[11] = {};
+       for (int f : mp[c]) cur[f] = 1;
+       for (int i = 1; i <= 10; i++) {
+           if (cur[i] == 1 && pre[i] == 0) cnt[i]++;
+           pre[i] = cur[i];
+       }
    }
    ```
