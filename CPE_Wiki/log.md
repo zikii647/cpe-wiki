@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-04 22:58] ✅ 批次同步：零踩坑衝破 47/49 AC！（#47 YKL46、#49 YKL48 雙雙 AC，只剩最後 2 題）
+- **新增 AC（2 題）**：[47-YKL46-UVA10415.md](problems/47-YKL46-UVA10415.md)（Eb Alto Saxophone Player，🔥 Tier A+ #1 正式提交 AC）與 [49-YKL48-UVA10093.md](problems/49-YKL48-UVA10093.md)（An Easy Problem!，⭐ Tier B 一次 AC 無踩坑），總進度推進至 **47 / 49（96%）**，只剩最後 2 題！
+- **概念卡與語法字典補強**：
+  - [number-theory-and-base.md](concepts/number-theory-and-base.md)：新增 $b$ 進位整除 $(b-1)$ 判斷法（各位數總和 `sum % (b - 1) == 0`）、62 進位字元轉數值與 `max(2, maxD + 1)` 擋 `0` 防除以 0。
+  - [syntax-glossary.md](syntax-glossary.md)：補入 `isdigit(c)` / `isupper(c)` / `islower(c)`（字元身分證小警衛）與 62 進位字元轉換（`c - '0'`、`c - 'A' + 10`、`c - 'a' + 36`）。
+- **最後 2 題剩餘清單**：`#46 YKL45 / UVa 118`（🔥 Tier A+ #2）與 `#43 YKL42 / UVa 490`（⭐ Tier B）。
+
 ## [2026-12-04 22:42] ✅ 批次同步：收下 Tier A #48 YKL47 衝破 45/49 AC！（另 #47 YKL46 已完碼待確認送出 AC）
 - **新增 AC（1 題）**：[48-YKL47-UVA11005.md](problems/48-YKL47-UVA11005.md)（Cheapest Base，🔥 Tier A 補 2026 進位制缺口）釐清題意後一次 AC，總進度推進至 **45 / 49（92%）**！
 - **練習中進度（1 題）**：[47-YKL46-UVA10415.md](problems/47-YKL46-UVA10415.md)（Eb Alto Saxophone Player，🔥 Tier A+ #1）已完成最終無 bug 程式碼並存檔，待於瘋狂程設確認送出 AC（確認後即達 46 / 49）。
