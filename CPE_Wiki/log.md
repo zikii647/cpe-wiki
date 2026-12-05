@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-05 21:23] ✅ 批次同步：Tier A+ 全 5 題全數 AC！衝破 48/49 AC（#46 YKL45 AC，只剩最後 1 題）
+- **新增 AC（1 題）**：[46-YKL45-UVA118.md](problems/46-YKL45-UVA118.md)（Mutant Flatworld Explorers，🔥 Tier A+ #2 全歷史 3 次全 Q3）完成 AC，總進度推進至 **48 / 49（98%）**，Tier A+ 5 題全數收齊，只剩最後 1 題！（註：同份對話紀錄中的 `#47`、`#49` 已於 12/04 完成同步，已去重不重複計算。）
+- **個人踩坑紀錄（補進 [index.md](index.md) 雷區表）**：`YKL45 (118)` 把移動的 `else { x = nx; y = ny; }` 誤包進外層出界 `if` 裡，變成跟 `if (!scent[x][y])` 配對吃 WA ➔ 口訣：「巢狀 `if/else` 寫完一定要對齊檢查大括號 `{}`，`else` 要跟外層的出界判斷配對！」
+- **概念卡與語法字典補強**：
+  - [simulation-and-2d.md](concepts/simulation-and-2d.md)：新增第 7 塊積木「順時針方向表 `NESW` ＋ 伸腳試探 `(nx, ny)` ＋ 氣味表 `scent[x][y]`」，補充右轉 `(d + 1) % 4`、左轉 `(d + 3) % 4` 與 `break;` 僅跳出內層迴圈重點。
+  - [syntax-glossary.md](syntax-glossary.md)：補入 `break;` 僅跳出最近迴圈提醒、`bool scent[55][55] = {};` 全初始化為 `false` 與 `dirs.find(ch)` 查方向編號用法。
+- **最後 1 題剩餘清單**：`#43 YKL42 / UVa 490`（Rotating Sentences，⭐ Tier B，15 行極短碼，收下即達 49/49 全清）。
+
 ## [2026-12-04 22:58] ✅ 批次同步：零踩坑衝破 47/49 AC！（#47 YKL46、#49 YKL48 雙雙 AC，只剩最後 2 題）
 - **新增 AC（2 題）**：[47-YKL46-UVA10415.md](problems/47-YKL46-UVA10415.md)（Eb Alto Saxophone Player，🔥 Tier A+ #1 正式提交 AC）與 [49-YKL48-UVA10093.md](problems/49-YKL48-UVA10093.md)（An Easy Problem!，⭐ Tier B 一次 AC 無踩坑），總進度推進至 **47 / 49（96%）**，只剩最後 2 題！
 - **概念卡與語法字典補強**：
