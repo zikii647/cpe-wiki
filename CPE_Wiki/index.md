@@ -16,13 +16,11 @@ goal: 2026/12/08 CPE 穩拿 2 題（不碰超綱 DP/圖論）
 
 > **熱度分級**：`🔥 Tier A+`（出現 3 次且冷卻 ≥ 3 年，5 題絕對核心）｜`🔥 Tier A`（出現 2 次且冷卻 ≥ 3 年，10 題高頻冷卻）｜`⭐ Tier B`（出現 1 次且冷卻 3–16 年，20 題）｜`📋 Tier C`（64 場全歷史從未考過，僅剩 3 題）｜`❄️ 已考排除`（2025–2026 剛考 7 題 ＋ 2024 冷卻 4 題，全數低於新制最短重出間隔 2.74 年）。
 
-### 剩餘最後 1 題補完順序（Tier A+ 全 5 題與 `#46`–`#49` 皆已 AC！）
+### 🎉 49 / 49 全數 AC！（全面轉入考前最後 3 天精準複習）
 
-| 優先 | 題號 | 題目名稱 | 12/08 熱度 | 重排理由與行動建議 | 筆記連結 |
-| :---: | :--- | :--- | :--- | :--- | :--- |
-| **#1** | YKL42 / UVa 490 | Rotating Sentences | **⭐ Tier B** | 冷卻 43 場 / 11.2 年，僅 15 行極短碼，收下即達 49/49 全清 | [查看筆記](problems/43-YKL42-UVA490.md) |
+> 全部 49 題已於 **2026/12/05** 正式 100% 全清！最後 3 天（12/05～12/07）請全力聚焦下方 **Tier A+ / Tier A 高頻閃卡** 與 **第 2 題保底 4 塊積木**。
 
-### 已刷 48 題最後 3 天複習優先順序
+### 全 49 題最後 3 天複習優先順序
 
 | 複習梯隊 | 涵蓋題目 | 最後 3 天複習策略 |
 | :--- | :--- | :--- |
@@ -35,7 +33,7 @@ goal: 2026/12/08 CPE 穩拿 2 題（不碰超綱 DP/圖論）
 
 ---
 
-## 一、已收錄題目（48 / 49 AC）
+## 一、已收錄題目（49 / 49 AC · 100% 全清！）
 
 | 順序 | 題號 | 題目名稱 | 12/08 熱度 | 核心概念 | 關鍵地雷 | 筆記連結 |
 | :---: | :--- | :--- | :---: | :--- | :--- | :--- |
@@ -81,6 +79,7 @@ goal: 2026/12/08 CPE 穩拿 2 題（不碰超綱 DP/圖論）
 | 40 | YKL39 / UVa 10409 | Die Game | 🔥 Tier A | [骰子三面模擬 ＋ 對面用 `7` 減](concepts/simulation-and-2d.md) | 翻滾前先存 `old_t`、每組重置 `t=1, n=2, w=3`（考場可拿橡皮擦比劃） | [查看筆記](problems/40-YKL39-UVA10409.md) |
 | 41 | YKL40 / UVa 10908 | Largest Square | ❄️ 2024 已考 | [2D 網格由中心向外擴圈模擬](concepts/simulation-and-2d.md) | 開頭必先印 `M N Q`、四向邊界先檢再查叛徒、邊長為 `2 * k + 1` | [查看筆記](problems/41-YKL40-UVA10908.md) |
 | 42 | YKL41 / UVa 10019 | Funny Encryption Method | ⭐ Tier B | [自訂數 `1` 函式 ＋ 十六進位切位](concepts/number-theory-and-base.md) | 先算 `b1` 再切 `m % 10` 算 `b2`、不用真轉 16 進位 | [查看筆記](problems/42-YKL41-UVA10019.md) |
+| 43 | YKL42 / UVa 490 | Rotating Sentences | ⭐ Tier B | [2D 字元順時針旋轉 90 度 ＋ `getline`](concepts/simulation-and-2d.md) | 外層 `c` 管字數內層 `r` 倒著數、`(int)size()` 防下溢、短句補 `' '` | [查看筆記](problems/43-YKL42-UVA490.md) |
 | 44 | YKL43 / UVa 10420 | List of Conquests | ⭐ Tier B | [`map` 自動排序記帳 ＋ `getline` 吞尾](concepts/array-and-frequency.md) | `cin >> country` 接 `getline(cin, rest)` 免 `ignore`、勿打成全形逗號 `，` | [查看筆記](problems/44-YKL43-UVA10420.md) |
 | 45 | YKL44 / UVa 10226 | Hardwood species | ❄️ 近兩年已考 | [`map` 記帳 ＋ 百分比格式化](concepts/array-and-frequency.md) | 兩次 `getline` 吃空行、必乘 `100.0` 防整數除法、`if (k > 0)` 控組間空行 | [查看筆記](problems/45-YKL44-UVA10226.md) |
 | 46 | YKL45 / UVa 118 | Mutant Flatworld Explorers | 🔥 Tier A+ | [順時針方向表 `NESW` ＋ 氣味表 `scent[][]`](concepts/simulation-and-2d.md) | 左轉 `(d+3)%4`、氣味記掉落前 `(x,y)`、巢狀 `if/else` 大括號別錯位 | [查看筆記](problems/46-YKL45-UVA118.md) |
