@@ -627,6 +627,9 @@ def collect_data() -> dict:
     exam_path = WIKI_DIR / "exam-guide.md"
     exam_html = md_to_html(exam_path.read_text(encoding="utf-8"), hide_first_h1=True) if exam_path.exists() else ""
 
+    star1_path = WIKI_DIR / "star1-extra.md"
+    star1_html = md_to_html(star1_path.read_text(encoding="utf-8"), hide_first_h1=True) if star1_path.exists() else ""
+
     syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")
 
     log_path = WIKI_DIR / "log.md"
@@ -647,6 +650,7 @@ def collect_data() -> dict:
         "roadmap": roadmap,
         "cheat_html": cheat_html,
         "exam_html": exam_html,
+        "star1_html": star1_html,
         "syntax_groups": syntax_groups,
         "log_html": log_html,
         "log_timeline": log_timeline,

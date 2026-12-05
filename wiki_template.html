@@ -1414,9 +1414,29 @@ function openConcept(slug) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+const STAR1_CORE5 = [
+  { id: '12503', title: 'UVA12503 Robot Instructions', hint: '冷卻 13.5 年 · 陣列存歷史動作模擬' },
+  { id: '11728', title: 'UVA11728 Alternate Task', hint: '12 月 Q2 · 暴力建表 1..1000 反查' },
+  { id: '11917', title: 'UVA11917 Do Your Own Homework!', hint: '12 月 Q3 · map<string, int> 查表' },
+  { id: '10282', title: 'UVA10282 Babelfish', hint: '保底積木 · map + stringstream' },
+  { id: '10935', title: 'UVA10935 Throwing cards away I', hint: '保底積木 · queue 先進先出標準題' },
+];
+function getStar1Done() {
+  try { return JSON.parse(localStorage.getItem('cpe_star1_done_v1') || '{}'); } catch (e) { return {}; }
+}
+function toggleStar1Done(id) {
+  const m = getStar1Done();
+  m[id] = !m[id];
+  try { localStorage.setItem('cpe_star1_done_v1', JSON.stringify(m)); } catch (e) {}
+  renderCheat();
+}
+
 function renderCheat() {
+  const star1Done = getStar1Done();
+  const star1Cnt = STAR1_CORE5.filter(x => star1Done[x.id]).length;
   const subs = [
     ['exam', '考場＆第 2 題積木'],
+    ['star1', `⭐ 非49一星精選 (${star1Cnt}/5)`],
     ['cheat', '極簡起手式'],
     ['pitfalls', `踩坑紀錄 (${DATA.pitfalls.length})`],
     ['log', '更新日誌'],
@@ -1439,6 +1459,35 @@ function renderCheat() {
           <h1>CPE 考場須知、瘋狂程設介面與第 2 題保底 4 塊積木</h1>
         </div>
         ${DATA.exam_html}
+      </article>
+    `;
+  } else if (cheatSub === 'star1') {
+    const checkList = STAR1_CORE5.map(item => {
+      const done = !!star1Done[item.id];
+      return `
+        <button type="button" onclick="toggleStar1Done('${item.id}')" style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;border-radius:12px;border:1.5px solid ${done ? 'var(--sage-bdr, #86efac)' : 'var(--line, #e7dfd3)'};background:${done ? 'var(--sage-bg, #ecfdf5)' : 'var(--card, #fffdf9)'};cursor:pointer;gap:10px;">
+          <div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--ink);${done ? 'text-decoration:line-through;opacity:.75;' : ''}">${done ? '✅' : '⬜'} ${escapeHtml(item.title)}</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${escapeHtml(item.hint)}</div>
+          </div>
+          <span style="font-size:12px;font-weight:600;color:${done ? '#15803d' : 'var(--muted)'};white-space:nowrap;">${done ? '已練' : '點此打卡'}</span>
+        </button>
+      `;
+    }).join('');
+    body = `
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">獨立於 CPE49 · 考前第 2 題衝刺</span>
+          <h1>⭐ 非 CPE49 一顆星精選（5 題必練 ＋ 2 題速看）</h1>
+        </div>
+        <div style="margin:12px 0 20px;padding:14px;border-radius:14px;background:var(--bg-soft, #faf5ec);border:1px solid var(--line, #e7dfd3);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:14.5px;">📌 瘋狂程設必練 5 題獨立打卡（不影響 CPE49 49/49 計數）</strong>
+            <span style="font-size:13px;font-weight:700;color:var(--accent);">${star1Cnt} / 5 完成</span>
+          </div>
+          ${checkList}
+        </div>
+        ${DATA.star1_html || ''}
       </article>
     `;
   } else if (cheatSub === 'cheat') {
@@ -2170,6 +2219,9 @@ function aiBuildContext(q) {
   });
   if (/考場|須知|幾點|報到|證件|帶什麼|瘋狂|介面|規則|考試|第2題|第二題|積木|stack|queue|set|stringstream|熱度|tier|輪值/i.test(q) && DATA.exam_html) {
     ctx += '■ 考場須知與第 2 題保底 4 塊積木：\n' + aiHtmlToText(DATA.exam_html).slice(0, 6500) + '\n\n';
+  }
+  if (/一星|非49|12503|11728|11917|10282|10935|494|10633|11764|11689|10082|10550|陌生題/i.test(q) && DATA.star1_html) {
+    ctx += '■ 非 CPE49 一顆星精選（5 題必練＋2 題速看）：\n' + aiHtmlToText(DATA.star1_html).slice(0, 6000) + '\n\n';
   }
   return ctx;
 }
