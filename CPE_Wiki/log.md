@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-05 22:25] 🔄 進度同步：最後 1 題 #43 YKL42 已完碼待送出 AC！（目前維持 48/49 AC）
+- **練習中進度（1 題）**：[43-YKL42-UVA490.md](problems/43-YKL42-UVA490.md)（Rotating Sentences，⭐ Tier B）已完成最終程式碼並體檢無誤，先保留 `status: TODO` 待於瘋狂程設確認送出 AC（確認後即正式達成 **49 / 49 全清**！）。註：同份對話紀錄中的 `#49`、`#47`、`#46` 皆已完成 AC 同步，不重複計數。
+- **概念卡與語法字典補強**：
+  - [simulation-and-2d.md](concepts/simulation-and-2d.md)：新增第 8 塊積木「2D 字元順時針旋轉 90 度（`YKL42`）」與口訣（「外層 `c` 管字數、內層 `r` 倒著數；沒 `[r]` 算幾句，有 `[r]` 算幾個字」）。
+  - [syntax-glossary.md](syntax-glossary.md)：於 `s.size()` 補入 `(int)s.size()` / `(int)lines.size()` 轉型防下溢與 `lines.size()` vs `lines[r].size()` 區分口訣。
+
 ## [2026-12-05 21:23] ✅ 批次同步：Tier A+ 全 5 題全數 AC！衝破 48/49 AC（#46 YKL45 AC，只剩最後 1 題）
 - **新增 AC（1 題）**：[46-YKL45-UVA118.md](problems/46-YKL45-UVA118.md)（Mutant Flatworld Explorers，🔥 Tier A+ #2 全歷史 3 次全 Q3）完成 AC，總進度推進至 **48 / 49（98%）**，Tier A+ 5 題全數收齊，只剩最後 1 題！（註：同份對話紀錄中的 `#47`、`#49` 已於 12/04 完成同步，已去重不重複計算。）
 - **個人踩坑紀錄（補進 [index.md](index.md) 雷區表）**：`YKL45 (118)` 把移動的 `else { x = nx; y = ny; }` 誤包進外層出界 `if` 裡，變成跟 `if (!scent[x][y])` 配對吃 WA ➔ 口訣：「巢狀 `if/else` 寫完一定要對齊檢查大括號 `{}`，`else` 要跟外層的出界判斷配對！」

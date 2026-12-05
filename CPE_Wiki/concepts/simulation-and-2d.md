@@ -18,7 +18,7 @@ related_problems:
 
 ---
 
-## 7 個必備積木
+## 8 個必備積木
 
 1. **區間端點可能倒著給（`min / max` 防呆，保留原輸出順序，`YKL08 / UVa 100`）**
    ```cpp
@@ -73,6 +73,19 @@ related_problems:
    if (nx < 0 || ny < 0 || nx > maxX || ny > maxY) {
        if (!scent[x][y]) { scent[x][y] = true; lost = true; break; }
    } else { x = nx; y = ny; } // 注意 else 要跟外層出界 if 對齊！
+   ```
+8. **2D 字元順時針旋轉 90 度（`YKL42 / UVa 490`）**
+   - 用 `vector<string> lines` 搭配 `while (getline(cin, s))` 連空白整行讀入並記錄最長長度 `maxLen`。
+   - 外層 `c` 跑字元位置 `0` → `maxLen - 1`，內層 `r` 倒數句子 `(int)lines.size() - 1` → `0`，有字印 `lines[r][c]`，短句補 `' '` 對齊。
+   - 口訣：**「看輸出由上往下念（最右直行＝第 1 句）；外層 `c` 管字數、內層 `r` 倒著數；沒 `[r]` 算幾句，有 `[r]` 算幾個字！」**
+   ```cpp
+   for (int c = 0; c < maxLen; c++) {
+       for (int r = (int)lines.size() - 1; r >= 0; r--) {
+           if (c < (int)lines[r].size()) cout << lines[r][c];
+           else cout << ' ';
+       }
+       cout << endl;
+   }
    ```
 
 > **考場策略**：四層迴圈容易腦袋打結，考場先挑短題穩拿 2 題，2D 模擬長題留後面拼！

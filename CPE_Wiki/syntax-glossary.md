@@ -65,9 +65,10 @@ tags: [C++, 語法字典, 白話教學, 新手必背]
 ### `string s;` — 開一個空字串（最省力又防呆！）
 - **白話重點**：C++ 的 `string` 宣告時預設本來就是空的，**直接寫 `string s;` 就好**，不要寫 `string s = " ";`（多一個空白鍵會害你在 `reverse` 後吃 Presentation Error！）。
 
-### `s.size()` — 拿尺量字串長度
+### `s.size()` / `(int)lines.size()` — 拿尺量長度（先轉 `(int)` 防下溢）
 - **生活譬喻**：問 `s`：「你裡面總共裝了幾個字？」
 - **範例**：`s = "abc"` ➔ `s.size()` 是 `3`，格子編號是 `0, 1, 2`。寫迴圈掃過每個字：`for (int i = 0; i < (int)s.size(); i++)`。
+- **防雷轉型（`YKL42`）**：做 `max(maxLen, (int)s.size())` 或 `(int)lines.size() - 1` 時先轉 `(int)`，避免無號數相減下溢或 `max()` 型別報錯！口訣：**「沒 `[r]` 算整本有幾句（`lines.size()`），有 `[r]` 算這句有幾個字（`lines[r].size()`）！」**
 
 ### `getline(cin, s)` 與 `cin.ignore(1000, '\n');` — 整行打包讀取與小掃把
 - **生活譬喻**：`cin >> s` 很挑食，一看到空白鍵就停；`getline(cin, s)` 會一路讀到 **Enter（換行）** 才停！
