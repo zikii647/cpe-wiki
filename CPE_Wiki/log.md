@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-06 23:00] 🎉 非49一星精選 5/5 全數一次 AC 收官！UVa 10282、10935 零踩坑過關
+- **新增 AC（非 CPE49 加練最後 2 題，皆於瘋狂程設一次過關、零踩坑；`CPE49` 維持 49/49）**：
+  - `UVA10282` Babelfish（空行分段讀取 `getline` ＋ `stringstream` 拆兩詞 ＋ `map<string, string>` 雙語查表與 `mp.count(q) == 0` 防呆）
+  - `UVA10935` Throwing cards away I（`queue<int>` 先進先出模擬發牌 ＋ `bool first` 精準控制 `n = 1` 冒號後無多餘空白與單複數 `cards`/`card`）
+- **專區與網頁更新（[star1-extra.md](star1-extra.md)）**：完整存檔 5 題 AC 程式碼與實戰口訣，網頁「⭐ 非49一星精選」獨立打卡條正式達成 **5 / 5 完成**！
+- **語法字典補強（[syntax-glossary.md](syntax-glossary.md)）**：補入空行分段讀取口訣、`stringstream` 拆固定雙詞、`map<string, string>` 雙語查表、`queue<int>` 丟牌移底標準三行，以及 `bool first` 逗號與 `n = 1` 格式控制。
+- **下一步**：第 2 題保底積木的 `stringstream`、`map`、`queue` 均已實戰 AC；下次可補齊最後一塊積木 **`stack`（括號配對題型）**，或直接複習 🔥 Tier A（10 題）。
+
 ## [2026-12-06 20:35] ⭐ 非49一星精選連收 3 題（3/5 一次 AC）：UVa 12503、11728、11917
 - **新增 AC（非 CPE49 加練 3 題，皆於瘋狂程設一次過關；`CPE49` 維持 49/49）**：
   - `UVA12503` Robot Instructions（歷史動作陣列模擬）

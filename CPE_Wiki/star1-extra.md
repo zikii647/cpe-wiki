@@ -24,7 +24,7 @@ tags: [非CPE49, 一顆星, 第2題保底, 64場歷屆分析, 瘋狂程設]
 
 ---
 
-## 二、✅ 必練 5 題（目前 3 / 5 AC，全部在瘋狂程設「CPE 一顆星」）
+## 二、✅ 必練 5 題（5 / 5 全數 AC 🎉，全部在瘋狂程設「CPE 一顆星」）
 
 這 5 題同時收錄於兩份清單，而且剛好把 `CPE49` 較少練到的題型與第 2 題保底積木（`map`、`stringstream`、`queue`、建表反查、指令模擬）一次補齊：
 
@@ -33,12 +33,12 @@ tags: [非CPE49, 一顆星, 第2題保底, 64場歷屆分析, 瘋狂程設]
 | **1** | **✅ 已 AC** | **`UVA12503`** Robot Instructions | 2013-05 Q2（**冷卻 13.5 年**） | 陣列 `mv[i]` 存第 `i` 步移動量（`-1` / `+1`），遇到 `SAME AS k` 直接查 `mv[k]`！ |
 | **2** | **✅ 已 AC** | **`UVA11728`** Alternate Task | **2021-12 Q2**（12 月考過、冷卻 5 年） | 範圍只有 `S <= 1000`，開程式先暴力建表算 `1..1000` 的因數總和，大數覆蓋小數查表秒殺！ |
 | **3** | **✅ 已 AC** | **`UVA11917`** Do Your Own Homework! | **2013-12 Q3**（12 月考過、冷卻 13 年） | 純 `map<string, int>` 存科目天數，用 `mp.count(hw) == 0` 防呆再比對 `<= d`、`<= d + 5`。 |
-| **4** | ⬜ 待練 | **`UVA10282`** Babelfish | 兩份清單雙收錄（保底積木） | 一次練完 **空行分隔 ＋ `stringstream` 拆兩詞 ＋ `map<string, string>` 翻譯查詢**！ |
-| **5** | ⬜ 待練 | **`UVA10935`** Throwing cards away I | 2026-10 Q3（冷卻中，練積木用） | **`queue<int>`（先進先出）** 最標準 15 行練習題，寫過一次考場遇到佇列就穩拿。 |
+| **4** | **✅ 已 AC** | **`UVA10282`** Babelfish | 兩份清單雙收錄（保底積木） | 一次練完 **空行分隔 ＋ `stringstream` 拆兩詞 ＋ `map<string, string>` 翻譯查詢**！ |
+| **5** | **✅ 已 AC** | **`UVA10935`** Throwing cards away I | 2026-10 Q3（冷卻中，練積木用） | **`queue<int>`（先進先出）** 最標準 15 行練習題，寫過一次考場遇到佇列就穩拿。 |
 
 ---
 
-## 二之二、💾 已 AC 程式碼存檔與實戰口訣（3 / 5）
+## 二之二、💾 已 AC 程式碼存檔與實戰口訣（5 / 5 全清 🎉）
 
 ### 1. `UVA12503` Robot Instructions（2026/12/06 一次 AC）
 - **核心觀念**：模擬指令 ＋ 紀錄歷史動作陣列（用 `mv[i]` 記住第 `i` 步位移，遇到 `SAME AS k` 直接查 `mv[k]`）。
@@ -127,6 +127,63 @@ int main() {
         } else {
             cout << "Late" << endl;
         }
+    }
+}
+```
+
+### 4. `UVA10282` Babelfish（2026/12/06 一次 AC）
+- **核心觀念**：**空行分段讀取**（`while (getline(cin, line) && line != "")`）＋ **`stringstream` 拆兩詞**（`ss >> eng >> fgn;`）＋ **`map<string, string>` 雙語查表**（外文當 key、英文當 value）。
+- **實戰口訣**：「遇到空行分段要用 `getline`，不能直接 `cin >>` 會把空行跳過吃錯段；查無此字一樣先用 `mp.count(q) == 0` 當守門員，避免自動補空字串吃 WA！」
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    map<string, string> mp;
+    string line;
+    while (getline(cin, line) && line != "") {
+        stringstream ss(line);
+        string eng, fgn;
+        ss >> eng >> fgn;
+        mp[fgn] = eng;
+    }
+    string q;
+    while (cin >> q) {
+        if (mp.count(q) == 0) cout << "eh" << endl;
+        else cout << mp[q] << endl;
+    }
+}
+```
+
+### 5. `UVA10935` Throwing cards away I（2026/12/06 一次 AC）
+- **核心觀念**：**`queue<int>` 先進先出模擬排隊**（「丟 1 張、下 1 張移到底」寫成 `q.pop(); q.push(q.front()); q.pop();`）＋ **`bool first = true;`** 精準控制逗號與 `n = 1` 格式。
+- **實戰口訣**：「`n = 1` 冒號後不可多印空白（第一張才印 `" " + q.front()`，之後印 `", " + q.front()`）；第一行 `cards` 有 `s`、第二行 `card` 沒 `s`！」
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n;
+    while (cin >> n && n) {
+        queue<int> q;
+        for (int i = 1; i <= n; i++) q.push(i);
+        cout << "Discarded cards:";
+        bool first = true;
+        while (q.size() > 1) {
+            if (first) {
+                cout << " " << q.front();
+                first = false;
+            } else {
+                cout << ", " << q.front();
+            }
+            q.pop();
+            q.push(q.front());
+            q.pop();
+        }
+        cout << endl;
+        cout << "Remaining card: " << q.front() << endl;
     }
 }
 ```
