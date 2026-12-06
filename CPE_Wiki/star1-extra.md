@@ -24,17 +24,112 @@ tags: [非CPE49, 一顆星, 第2題保底, 64場歷屆分析, 瘋狂程設]
 
 ---
 
-## 二、✅ 必練 5 題（全部在瘋狂程設「CPE 一顆星」，可直接點開送測）
+## 二、✅ 必練 5 題（目前 3 / 5 AC，全部在瘋狂程設「CPE 一顆星」）
 
 這 5 題同時收錄於兩份清單，而且剛好把 `CPE49` 較少練到的題型與第 2 題保底積木（`map`、`stringstream`、`queue`、建表反查、指令模擬）一次補齊：
 
-| # | 瘋狂程設題號 | 歷屆紀錄與冷卻 | 必練原因與核心技巧 |
-| :---: | :--- | :--- | :--- |
-| **1** | **`UVA12503`** Robot Instructions | 2013-05 Q2（**冷卻 13.5 年**） | 陣列 `move[i]` 存第 `i` 步移動量（`-1` / `+1`），遇到 `SAME AS k` 直接查 `move[k]`！ |
-| **2** | **`UVA11728`** Alternate Task | **2021-12 Q2**（12 月考過、冷卻 5 年） | 範圍只有 `S <= 1000`，開程式先暴力建表算 `1..1000` 的因數總和，查表秒殺！ |
-| **3** | **`UVA11917`** Do Your Own Homework! | **2013-12 Q3**（12 月考過、冷卻 13 年） | 純 `map<string, int>` 存科目天數，查表比對 `<= D`、`<= D + 5` 或沒寫／超時。 |
-| **4** | **`UVA10282`** Babelfish | 兩份清單雙收錄（保底積木） | 一次練完 **空行分隔 ＋ `stringstream` 拆兩詞 ＋ `map<string, string>` 翻譯查詢**！ |
-| **5** | **`UVA10935`** Throwing cards away I | 2026-10 Q3（冷卻中，練積木用） | **`queue<int>`（先進先出）** 最標準 15 行練習題，寫過一次考場遇到佇列就穩拿。 |
+| # | 狀態 | 瘋狂程設題號 | 歷屆紀錄與冷卻 | 必練原因與核心技巧 |
+| :---: | :---: | :--- | :--- | :--- |
+| **1** | **✅ 已 AC** | **`UVA12503`** Robot Instructions | 2013-05 Q2（**冷卻 13.5 年**） | 陣列 `mv[i]` 存第 `i` 步移動量（`-1` / `+1`），遇到 `SAME AS k` 直接查 `mv[k]`！ |
+| **2** | **✅ 已 AC** | **`UVA11728`** Alternate Task | **2021-12 Q2**（12 月考過、冷卻 5 年） | 範圍只有 `S <= 1000`，開程式先暴力建表算 `1..1000` 的因數總和，大數覆蓋小數查表秒殺！ |
+| **3** | **✅ 已 AC** | **`UVA11917`** Do Your Own Homework! | **2013-12 Q3**（12 月考過、冷卻 13 年） | 純 `map<string, int>` 存科目天數，用 `mp.count(hw) == 0` 防呆再比對 `<= d`、`<= d + 5`。 |
+| **4** | ⬜ 待練 | **`UVA10282`** Babelfish | 兩份清單雙收錄（保底積木） | 一次練完 **空行分隔 ＋ `stringstream` 拆兩詞 ＋ `map<string, string>` 翻譯查詢**！ |
+| **5** | ⬜ 待練 | **`UVA10935`** Throwing cards away I | 2026-10 Q3（冷卻中，練積木用） | **`queue<int>`（先進先出）** 最標準 15 行練習題，寫過一次考場遇到佇列就穩拿。 |
+
+---
+
+## 二之二、💾 已 AC 程式碼存檔與實戰口訣（3 / 5）
+
+### 1. `UVA12503` Robot Instructions（2026/12/06 一次 AC）
+- **核心觀念**：模擬指令 ＋ 紀錄歷史動作陣列（用 `mv[i]` 記住第 `i` 步位移，遇到 `SAME AS k` 直接查 `mv[k]`）。
+- **避雷提醒**：1-based 迴圈（`1` 到 `n`）時陣列永遠多開 5 格寫 `int mv[105];`，避免 `n == 100` 時 `mv[100]` 剛好越界 1 格！
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int t;
+    cin >> t;
+    while (t--) {
+        int n;
+        cin >> n;
+        int mv[105]; // 1-based 迴圈到 n<=100，多開 5 格防越界！
+        int pos = 0;
+        for (int i = 1; i <= n; i++) {
+            string cmd;
+            cin >> cmd;
+            if (cmd == "LEFT") mv[i] = -1;
+            else if (cmd == "RIGHT") mv[i] = 1;
+            else {
+                int k;
+                cin >> cmd >> k; // 吃掉 "AS" 再讀 k
+                mv[i] = mv[k];
+            }
+            pos += mv[i];
+        }
+        cout << pos << endl;
+    }
+}
+```
+
+### 2. `UVA11728` Alternate Task（2026/12/06 一次 AC）
+- **核心觀念**：暴力預處理建表 ＋ 陣列查表（「考前先寫好小抄」）。枚舉 `n = 1 ~ 1000` 算出因數和，由小到大更新 `ans[sum] = n` 讓較大的 `n` 自動覆蓋較小的 `n`，讀到 `S` 直接查表 `ans[S]`。
+- **避雷口訣**：「範圍小先建表，大數在後自動蓋；`{x}` 只填第一格，全體設非 0 值用 `for` 迴圈或 `vector<int> ans(1005, -1);`！」
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int ans[1005];
+    for (int i = 0; i <= 1000; i++) ans[i] = -1; // 非 0 預設值不能寫 = -1 或 = {-1}
+    for (int n = 1; n <= 1000; n++) {
+        int sum = 0;
+        for (int d = 1; d <= n; d++) {
+            if (n % d == 0) sum += d;
+        }
+        if (sum <= 1000) ans[sum] = n; // 由小到大枚舉，大的 n 自動覆蓋
+    }
+    int s, c = 1;
+    while (cin >> s && s != 0) {
+        cout << "Case " << c++ << ": " << ans[s] << endl;
+    }
+}
+```
+
+### 3. `UVA11917` Do Your Own Homework!（2026/12/06 一次 AC）
+- **核心觀念**：`map<string, int>` 記帳本查表（宣告在每組測資迴圈內即可自動清空）。
+- **避雷口訣**：「查無此人先用 `mp.count(hw) == 0` 當守門員，別直接寫 `mp[hw]` 否則會自動補 `0` 導致誤判成 `0 <= d` 吃 WA！」
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int t;
+    cin >> t;
+    for (int c = 1; c <= t; c++) {
+        int n, d, days;
+        string sub, hw;
+        map<string, int> mp;
+        cin >> n;
+        while (n--) {
+            cin >> sub >> days;
+            mp[sub] = days;
+        }
+        cin >> d >> hw;
+        cout << "Case " << c << ": ";
+        if (mp.count(hw) == 0 || mp[hw] > d + 5) {
+            cout << "Do your own homework!" << endl;
+        } else if (mp[hw] <= d) {
+            cout << "Yesss" << endl;
+        } else {
+            cout << "Late" << endl;
+        }
+    }
+}
+```
 
 ---
 

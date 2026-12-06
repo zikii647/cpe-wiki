@@ -1415,14 +1415,19 @@ function openConcept(slug) {
 }
 
 const STAR1_CORE5 = [
-  { id: '12503', title: 'UVA12503 Robot Instructions', hint: '冷卻 13.5 年 · 陣列存歷史動作模擬' },
-  { id: '11728', title: 'UVA11728 Alternate Task', hint: '12 月 Q2 · 暴力建表 1..1000 反查' },
-  { id: '11917', title: 'UVA11917 Do Your Own Homework!', hint: '12 月 Q3 · map<string, int> 查表' },
-  { id: '10282', title: 'UVA10282 Babelfish', hint: '保底積木 · map + stringstream' },
-  { id: '10935', title: 'UVA10935 Throwing cards away I', hint: '保底積木 · queue 先進先出標準題' },
+  { id: '12503', title: 'UVA12503 Robot Instructions', hint: '冷卻 13.5 年 · 陣列存歷史動作模擬（12/06 一次 AC）', ac: true },
+  { id: '11728', title: 'UVA11728 Alternate Task', hint: '12 月 Q2 · 暴力建表 1..1000 反查（12/06 一次 AC）', ac: true },
+  { id: '11917', title: 'UVA11917 Do Your Own Homework!', hint: '12 月 Q3 · map<string, int> + count() 防呆（12/06 一次 AC）', ac: true },
+  { id: '10282', title: 'UVA10282 Babelfish', hint: '保底積木 · map + stringstream（下一題預定）', ac: false },
+  { id: '10935', title: 'UVA10935 Throwing cards away I', hint: '保底積木 · queue 先進先出標準題', ac: false },
 ];
 function getStar1Done() {
-  try { return JSON.parse(localStorage.getItem('cpe_star1_done_v1') || '{}'); } catch (e) { return {}; }
+  const base = {};
+  STAR1_CORE5.forEach(x => { if (x.ac) base[x.id] = true; });
+  try {
+    const saved = JSON.parse(localStorage.getItem('cpe_star1_done_v1') || '{}');
+    return Object.assign(base, saved);
+  } catch (e) { return base; }
 }
 function toggleStar1Done(id) {
   const m = getStar1Done();
