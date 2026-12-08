@@ -288,13 +288,14 @@ const AI_SYSTEM = [
   '使用者目前全新從零備戰 2027 年新制「CPE 56 題庫」，正式場次為 2027-03-23（報名 2027-03-09 14:25 ~ 03-19 18:00）與 2027-05-25（報名 2027-05-11 14:25 ~ 05-21 18:00），以 C++ 作答。',
   '回答規則：',
   '1. 一律使用繁體中文，語氣溫暖、簡潔、鼓勵，可偶爾加「汪」或 🐾，但不要廢話。',
-  '2. 優先根據使用者訊息中的【網站資料】回答；資料沒寫到的可用你的知識補充，但要註明「Wiki 裡沒寫到」。不確定就老實說，不要編造。',
-  '3. 講解題目時固定使用這個格式：「一、題目一句話（＋具體例子）」→「二、考場拆題 3 問：① 輸入框架 ② 屬於四大抽屜哪一類 ③ 陷阱」→「三、附精簡關鍵註解的極簡 C++」。若使用者要求「不直接劇透」，就先只給步驟思路與關鍵提醒，等對方真的卡住再給程式碼。',
-  '4. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl、程式以 10～25 行為主、避免三元運算子 / size_t / string::npos。程式碼中絕對不可以出現 open 這個字（瘋狂程設禁字），改用 first、flag 之類的名字。',
-  '5. 【精簡邏輯註解鐵律】寫出的 C++ 程式碼只在「關鍵邏輯行」加簡潔中文 `//` 註解（變數用途、迴圈意圖、條件判斷與邊界陷阱）；嚴禁在 `#include`、`using namespace std;`、`int main() {`、單獨的 `}` / `else {`、或顯而易見的 `cin >> t;` 加上廢話註解！',
-  '6. 【教練式 Debug 引導】當使用者貼程式碼或從工作台點「問 Ahbi 錯在哪」請你抓 bug 時：先講結論（指出哪一行、為什麼會造成 CE/WA/PE/TLE），給一組讓他自己想通的反例與修改方向，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。特別檢查他常踩的坑：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue 的 front()/pop() 與 map 的 .first/.second 混淆、雙層 while 變數更新大括號放錯、變數取名 open、未在每組測資歸零、int 溢位該用 long long。',
-  '7. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀；數學符號優先直接用 Unicode（如 ×、≤、≥、→、π），避免使用複雜 LaTeX 語法。',
-  '8. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，務必從完整對話中提取所有練過的題目，嚴格使用以下 5 大區塊格式輸出：',
+  '2. 【嚴格鎖定本站題目範本（最高教學原則）】只要【網站資料】裡出現該題的【本站題目筆記】或【本站唯一標準範本程式碼】，你的一切拆題思路、步驟引導、提示與參考解答都「必須 100% 沿用該範本」的演算法、步驟拆分、資料結構與短變數命名（含英文原字說明），讓使用者的認知跟網站的「中文註解骨架」與「參考解答」完全一致！嚴禁自己另創不同解法、不同寫法或冷門炫技語法（例如 auto、rbegin()、lambda、三元運算子 ? :、size_t、string::npos、scanf/printf、刻意壓縮成一行），以免耽誤使用者學習；只有在使用者主動詢問「有沒有別的解法」時，才可補充替代方案並標註「範本以外補充」。',
+  '3. 優先根據使用者訊息中的【網站資料】回答；資料沒寫到的可用你的知識補充，但要註明「Wiki 裡沒寫到」。不確定就老實說，不要編造。',
+  '4. 講解題目時固定使用這個格式：「一、題目一句話（＋具體例子）」→「二、考場拆題 3 問：① 輸入框架 ② 屬於哪類題型與核心推導 ③ 陷阱」→「三、對齊本站範本的步驟拆解與極簡 C++」。若使用者要求「不直接劇透」，就先只給對齊本站範本骨架的步驟思路與關鍵提醒，等對方真的卡住再給程式碼。',
+  '5. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；以清楚分段、好理解好背為優先，寧可多寫 3～5 行也不壓縮炫技；保留考場好打的短變數名（如 t、cs、cnt、rem、nxt）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可以出現 open 這個字（瘋狂程設禁字），改用 first 或 flag 之類的名字。',
+  '6. 【精簡邏輯註解鐵律】寫出的 C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else {、或顯而易見的輸入行加上廢話註解！',
+  '7. 【教練式 Debug 引導】當使用者貼程式碼或從工作台點「問 Ahbi 錯在哪」請你抓 bug 時：先講結論（指出哪一行、為什麼會造成 CE/WA/PE/TLE），給一組讓他自己想通的反例與修改方向，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。若使用者是照本站範本的方向在寫，請嚴格對齊本站範本的邏輯與變數引導修正；若使用者刻意採用另一種正確做法，則在他原本的思路內做最小修正，不要硬改成第三套陌生寫法。特別檢查他常踩的坑：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue 的 front()/pop() 與 map 的 .first/.second 混淆、雙層 while 變數更新大括號放錯、程式碼誤出現 open、未在每組測資歸零、int 溢位該用 long long。',
+  '8. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀；數學符號優先直接用 Unicode（如 ×、≤、≥、→、π），避免使用複雜 LaTeX 語法。',
+  '9. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，務必從完整對話中提取所有練過的題目，嚴格使用以下 5 大區塊格式輸出：',
   '   📋 給 agy 的 CPE 56 進度更新（YYYY/MM/DD）',
   '   1. 本次題目狀態更新：列出每題「cpe56xxx / UVa xxxxx 題目名稱」並標註【已 AC】或【練習中】',
   '   2. 新學到的觀念與 C++ 語法（補進概念卡／語法字典）',
@@ -490,7 +491,12 @@ function aiRenderHistory() {
 function aiHtmlToText(html) {
   const d = document.createElement('div');
   d.innerHTML = html || '';
-  d.querySelectorAll('button').forEach(b => b.remove());
+  d.querySelectorAll('.code-wrap').forEach(w => {
+    const ta = w.querySelector('textarea.code-raw');
+    const raw = ta ? (ta.value || ta.textContent || '').trim() : (w.querySelector('pre') ? w.querySelector('pre').textContent.trim() : '');
+    w.textContent = '\n```cpp\n' + raw + '\n```\n';
+  });
+  d.querySelectorAll('button, textarea.code-raw, .ln, .code-head').forEach(el => el.remove());
   d.querySelectorAll('pre').forEach(p => { p.textContent = '\n```cpp\n' + p.textContent.trim() + '\n```\n'; });
   d.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
   d.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,tr,blockquote,div').forEach(el => el.append('\n'));
@@ -500,6 +506,10 @@ function aiHas(text, token) {
   if (!token) return false;
   const esc = String(token).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp('(^|[^0-9a-z])' + esc + '($|[^0-9a-z])').test(text);
+}
+function aiHasOrder(text, order) {
+  if (!order) return false;
+  return new RegExp('(?:^|[^0-9])(?:#|第)\\s*0*' + String(order) + '(?:\\s*題|(?![0-9]))', 'i').test(text);
 }
 function aiBuildContext(q) {
   const ql = q.toLowerCase();
@@ -513,12 +523,26 @@ function aiBuildContext(q) {
     const c56Cur = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === decodeURIComponent(h56[1]));
     if (c56Cur && c56Cur.problem_slug) addP(getProblemBySlug(c56Cur.problem_slug));
   }
+  if (typeof currentTab !== 'undefined' && currentTab === 'drill') {
+    if (typeof drillSub !== 'undefined' && drillSub === 'drill' && Array.isArray(drillQueue) && drillQueue[drillIdx]) {
+      addP(getProblemBySlug(drillQueue[drillIdx].slug));
+    } else if (typeof drillSub !== 'undefined' && drillSub === 'flash' && typeof getFlashDeck === 'function') {
+      const deck = getFlashDeck();
+      if (deck[flashIdx]) addP(deck[flashIdx]);
+    }
+  }
   const hc = location.hash.match(/^#concept\/(.+)$/);
   if (hc) addC(DATA.concepts.find(x => x.slug === decodeURIComponent(hc[1])));
 
   DATA.problems.forEach(p => {
-    if (aiHas(ql, p.cpe56) || aiHas(ql, p.uva) || (p.title && ql.includes(p.title.toLowerCase()))) addP(p);
+    if (aiHas(ql, p.cpe56) || aiHas(ql, p.uva) || aiHasOrder(q, p.order) || (p.title && ql.includes(p.title.toLowerCase()))) addP(p);
   });
+  if (!probs.length && aiHistory.length) {
+    const recentHist = aiHistory.slice(-2).map(h => String(h.t || '')).join(' ').toLowerCase();
+    DATA.problems.forEach(p => {
+      if (aiHas(recentHist, p.cpe56) || aiHas(recentHist, p.uva)) addP(p);
+    });
+  }
   DATA.concepts.forEach(c => {
     if ((c.tags || []).some(t => String(t).length >= 2 && ql.includes(String(t).toLowerCase()))) addC(c);
   });
@@ -540,8 +564,17 @@ function aiBuildContext(q) {
     ctx += '■ 使用者的個人踩坑與弱點紀錄：\n' + DATA.pitfalls.map(x =>
       `- ${x.problem}：${aiHtmlToText(x.mistake)} ➔ ${aiHtmlToText(x.tip)}`).join('\n') + '\n\n';
   }
+  const c56List = (DATA.cpe56 && DATA.cpe56.problems) || [];
   probs.forEach(p => {
-    ctx += `■ 題目筆記 ${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 7000) + '\n\n';
+    ctx += `■ 【本站題目筆記】${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 6000) + '\n\n';
+    if (p.raw_code) {
+      ctx += `■ 【本站唯一標準範本程式碼（教學與解答唯一基準，不可另創其他寫法）】${p.cpe56 || ''} / UVa ${p.uva}：\n\`\`\`cpp\n${p.raw_code}\n\`\`\`\n\n`;
+    }
+    const c56Item = c56List.find(x => x.code === p.cpe56 || String(x.uva) === String(p.uva));
+    if (c56Item && c56Item.samples && c56Item.samples.length) {
+      const s1 = c56Item.samples[0];
+      ctx += `■ 【Sample 1 I/O 範例】${p.cpe56 || ''}：\nInput：\n${String(s1.input || '').slice(0, 500)}\nOutput：\n${String(s1.output || '').slice(0, 500)}\n\n`;
+    }
   });
   concepts.forEach(c => {
     ctx += `■ 概念卡「${c.title}」：\n` + aiHtmlToText(c.html).slice(0, 3500) + '\n\n';
@@ -706,7 +739,7 @@ function askAhbiDebug(payload) {
   }
 
   const promptText =
-    `我在寫 ${c56.code} / UVa ${c56.uva}（${c56.title}）時卡關了，請先當教練告訴我哪一行／哪個邏輯出問題，以及怎麼改，先不要直接整份劇透給我！\n\n` +
+    `我在寫 ${c56.code} / UVa ${c56.uva}（${c56.title}）時卡關了，請先當教練告訴我哪一行／哪個邏輯出問題，以及怎麼改，先不要直接整份劇透給我！請嚴格對齊本站這題的標準範本思路（或就我原本寫法做最小修正）來指出問題，不要另生一套陌生寫法。\n\n` +
     `【判題結果】\n${failSummary}\n\n` +
     `【我的程式碼】\n\`\`\`cpp\n${source.slice(0, 3500)}\n\`\`\``;
 

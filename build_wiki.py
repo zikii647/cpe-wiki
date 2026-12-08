@@ -619,8 +619,8 @@ def extract_summary(body: str) -> str:
     return ""
 
 
-def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool]:
-    """抽取閃卡背面（解題重點＋極簡 AC 碼）與盲寫專用的「中文註解骨架」。"""
+def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool, str]:
+    """抽取閃卡背面（解題重點＋極簡 AC 碼）、盲寫專用的「中文註解骨架」，以及純淨原始程式碼 `raw_code`。"""
     parts: list[str] = []
     m_ess = re.search(r"##\s*二、[^\n]*\n(.*?)(?=\n---|\n##\s*三、)", body, re.S)
     if m_ess:
@@ -629,6 +629,7 @@ def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool]:
     m_code = re.search(r"```(?:cpp|c\+\+)\n(.*?)```", body, re.S)
     skeleton_html = ""
     has_comments = False
+    raw_code = ""
     if m_code:
         raw_code = m_code.group(1).strip("\n")
         full_block, has_comments = render_code_block(
@@ -639,7 +640,7 @@ def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool]:
             skeleton_html, _ = render_code_block(
                 raw_code, "cpp", allow_modes=True, default_mode="skeleton", label="中文註解骨架（照步驟盲寫）"
             )
-    return "\n".join(parts), skeleton_html, has_comments
+    return "\n".join(parts), skeleton_html, has_comments, raw_code
 
 
 def collect_data() -> dict:
@@ -662,7 +663,7 @@ def collect_data() -> dict:
             order = int(meta.get("order", 999))
             cpe56_code = str(meta.get("cpe56", ""))
 
-            flash_back, skeleton_html, has_comments = extract_flash_and_skeleton(body)
+            flash_back, skeleton_html, has_comments, raw_code = extract_flash_and_skeleton(body)
             prob_obj = {
                 "slug": slug,
                 "order": order,
@@ -676,6 +677,7 @@ def collect_data() -> dict:
                 "flash_back": flash_back,
                 "skeleton_html": skeleton_html,
                 "has_comments": has_comments,
+                "raw_code": raw_code,
                 "html": md_to_html(body, hide_first_h1=True, allow_code_mask=True),
             }
             problems.append(prob_obj)

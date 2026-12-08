@@ -1556,7 +1556,7 @@ function askAhbiAboutCpe56(code) {
   if (panel && !panel.classList.contains('open')) toggleBot();
   const inp = document.getElementById('botInput');
   if (inp) {
-    inp.value = `請用「題目一句話 → 考場拆題 3 問 → 關鍵輸入輸出與地雷提醒」帶我思考 ${c56.code} / UVa ${c56.uva}（${c56.title}，主題：${c56.category}），先給我骨架思路不直接劇透完整答案！`;
+    inp.value = `請完全對齊本站這題的標準筆記與範本思路，不要另生別套寫法，用「題目一句話 → 考場拆題 3 問 → 關鍵輸入輸出與地雷提醒」帶我思考 ${c56.code} / UVa ${c56.uva}（${c56.title}，主題：${c56.category}），先給我骨架思路不直接劇透完整答案！`;
     if (typeof aiAutoGrow === 'function') aiAutoGrow();
     inp.focus();
   }
