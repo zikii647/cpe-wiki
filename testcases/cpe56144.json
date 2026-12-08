@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "4\n5 5\n.Z..B\n..Z..\nZ...Z\n.Z...\nA....\n3 2\nZB\n.Z\nAZ\n6 5\n....B\n.....\n.....\n..Z..\n.....\nA..Z.\n3 3\nZZ.\n...\nAB.\n",
-    "output": "King Peter, you can't go now!\nMinimal possible length of a trip is 2\nKing Peter, you can't go now!\nMinimal possible length of a trip is 1\n"
+    "output": "King Peter, you can't go now!\nMinimal possible length of a trip is 2\nKing Peter, you can't go now!\nMinimal possible length of a trip is 1\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：騎士攻擊不到終點 B（目標格不受馬步封鎖）",
+    "input": "2\n3 3\n.Z.\n...\nA.B\n1 2\nAB\n",
+    "output": "Minimal possible length of a trip is 2\nMinimal possible length of a trip is 1\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：起點與周圍全被騎士馬步封鎖無法通行",
+    "input": "2\n4 4\nA...\n..Z.\n.Z..\n...B\n4 4\nA..B\n....\n.ZZ.\n....\n",
+    "output": "Minimal possible length of a trip is 3\nMinimal possible length of a trip is 3\n",
+    "hidden": true
   }
 ]

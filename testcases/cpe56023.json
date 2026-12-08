@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "2\n3 2\nCAT\nTED\n3 3\nCAT\nATE\nTEA\n",
-    "output": "5\n5\n"
+    "output": "5\n5\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：完全重疊 (同一字) 與完全不重疊",
+    "input": "2\n4 3\nABCD\nABCD\nABCD\n4 2\nABCD\nEFGH\n",
+    "output": "4\n8\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：逐字平移最大重疊 k-1 測試",
+    "input": "2\n5 4\nABCDE\nBCDEA\nCDEAB\nDEABC\n1 3\nA\nA\nB\n",
+    "output": "8\n2\n",
+    "hidden": true
   }
 ]

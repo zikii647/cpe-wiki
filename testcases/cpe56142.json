@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "1\n2 5\nAcetaminophen 20\nLoratadine 30\n",
-    "output": "20 Acetaminophen\n30 Loratadine\n40 Acetaminophen\n60 Acetaminophen\n60 Loratadine\n"
+    "output": "20 Acetaminophen\n30 Loratadine\n40 Acetaminophen\n60 Acetaminophen\n60 Loratadine\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：所有藥同時刻撞期須嚴格照輸入順序輸出",
+    "input": "1\n3 6\nFirstMed 10\nSecondMed 10\nThirdMed 10\n",
+    "output": "10 FirstMed\n10 SecondMed\n10 ThirdMed\n20 FirstMed\n20 SecondMed\n20 ThirdMed\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：不同週期交錯與最小公倍數撞期",
+    "input": "2\n3 7\nAlpha 2\nBeta 3\nGamma 6\n2 4\nPillA 5\nPillB 7\n",
+    "output": "2 Alpha\n3 Beta\n4 Alpha\n6 Alpha\n6 Beta\n6 Gamma\n8 Alpha\n5 PillA\n7 PillB\n10 PillA\n14 PillB\n",
+    "hidden": true
   }
 ]

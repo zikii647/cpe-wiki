@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "3\nab\nabc\nbca\n",
-    "output": "ab\nba\n\nabc\nacb\nbac\nbca\ncab\ncba\n\nabc\nacb\nbac\nbca\ncab\ncba\n"
+    "output": "ab\nba\n\nabc\nacb\nbac\nbca\ncab\ncba\n\nabc\nacb\nbac\nbca\ncab\ncba\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：字元全相同與單字元測試（不可印重複排列）",
+    "input": "3\naaaa\nz\naab\n",
+    "output": "aaaa\n\nz\n\naab\naba\nbaa\n\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：大小寫字母＋數字混合按 ASCII 排序",
+    "input": "2\nBbA\n210\n",
+    "output": "ABb\nAbB\nBAb\nBbA\nbAB\nbBA\n\n012\n021\n102\n120\n201\n210\n\n",
+    "hidden": true
   }
 ]

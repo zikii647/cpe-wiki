@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "3\nowe\ntoo\ntheee\n",
-    "output": "1\n2\n3\n"
+    "output": "1\n2\n3\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：one 與 two 各自單字元錯字邊界",
+    "input": "6\none\nxne\nonx\ntwo\nxwo\ntwx\n",
+    "output": "1\n1\n1\n2\n2\n2\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：長度 5 必為 three 與高干擾拼寫",
+    "input": "4\nthrea\ntwexx\nooo\nttt\n",
+    "output": "3\n3\n2\n2\n",
+    "hidden": true
   }
 ]

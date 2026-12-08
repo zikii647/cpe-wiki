@@ -32,6 +32,7 @@ const MASTERY_STORE = 'cpe_mastery_v1';
 const LOCAL_AC_STORE = 'cpe56_local_ac_v1';
 const SRS_STORE = 'cpe56_srs_v1';
 const DRAFT_STORE_PREFIX = 'cpe56_draft_';
+const NOTES_STORE = 'cpe56_notes_v1';
 const SRS_INTERVALS = [1, 3, 7, 14, 30];
 const SEARCH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
 
@@ -222,12 +223,52 @@ function masteryDotHtml(uva) {
     : '尚未盲寫紀錄';
   return `<span class="mastery-dot ${lvl}" title="${escapeHtml(tip)}"></span>`;
 }
+function loadPersonalNotes() {
+  try { return JSON.parse(localStorage.getItem(NOTES_STORE) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function getPersonalNote(code) {
+  const m = loadPersonalNotes();
+  return String(m[String(code)] || '');
+}
+function savePersonalNote(code, text) {
+  const m = loadPersonalNotes();
+  const key = String(code);
+  const val = String(text || '');
+  if (val.trim()) m[key] = val;
+  else delete m[key];
+  try { localStorage.setItem(NOTES_STORE, JSON.stringify(m)); } catch (e) {}
+  const st = document.getElementById('wsNoteSaved');
+  if (st) st.textContent = val.trim() ? '已自動保存' : '尚未填寫';
+}
+function collectAllDrafts() {
+  const drafts = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(DRAFT_STORE_PREFIX)) {
+        const code = k.slice(DRAFT_STORE_PREFIX.length);
+        const v = localStorage.getItem(k);
+        if (v !== null && v.trim() && v !== CPP_STARTER_TEMPLATE) drafts[code] = v;
+      }
+    }
+  } catch (e) {}
+  return drafts;
+}
+function restoreAllDrafts(drafts) {
+  if (!drafts || typeof drafts !== 'object') return;
+  Object.keys(drafts).forEach(code => {
+    try { localStorage.setItem(DRAFT_STORE_PREFIX + code, String(drafts[code])); } catch (e) {}
+  });
+}
 function exportMasteryJson() {
   const payload = {
     exported_at: new Date().toISOString(),
     mastery: loadMastery(),
     localAc: loadLocalAc(),
-    srs: loadSrs()
+    srs: loadSrs(),
+    drafts: collectAllDrafts(),
+    notes: loadPersonalNotes()
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -235,7 +276,7 @@ function exportMasteryJson() {
   a.download = `cpe56-backup-${todayStr()}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('已匯出熟練度／AC／複習進度 JSON');
+  showToast('已匯出完整備份（含 AC、熟練度、草稿與筆記）');
 }
 function triggerImportMastery() {
   const inp = document.createElement('input');
@@ -252,8 +293,12 @@ function triggerImportMastery() {
           saveMastery(obj.mastery);
           if (obj.localAc && typeof obj.localAc === 'object') saveLocalAc(obj.localAc);
           if (obj.srs && typeof obj.srs === 'object') saveSrs(obj.srs);
+          if (obj.drafts && typeof obj.drafts === 'object') restoreAllDrafts(obj.drafts);
+          if (obj.notes && typeof obj.notes === 'object') {
+            try { localStorage.setItem(NOTES_STORE, JSON.stringify(obj.notes)); } catch (err) {}
+          }
           updateHeaderProgress();
-          showToast('已成功還原完整學習紀錄！');
+          showToast('已成功還原完整學習紀錄（含草稿與筆記）！');
           renderMain();
         } else {
           showToast('JSON 格式不符，找不到 mastery 欄位');
@@ -607,8 +652,8 @@ const CPE_SNIPPETS = [
   },
   {
     title: 'map 次數統計 + 巡覽',
-    tags: 'map 計數 count 字典 查表',
-    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (auto p : mp) {\n    cout << p.first << " " << p.second << endl;\n}`
+    tags: 'map 計數 count 字典 查表 iterator',
+    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (map<string, int>::iterator it = mp.begin(); it != mp.end(); it++) {\n    cout << it->first << " " << it->second << endl;\n}`
   },
   {
     title: 'queue / stack 佇列與堆疊',
@@ -727,10 +772,11 @@ function stripCppCommentsStringsClient(src) {
     .replace(/'(?:\\.|[^'\\])*'/g, "''");
 }
 function scanCodeWarningsClient(source) {
-  const cleaned = stripCppCommentsStringsClient(source);
+  const raw = String(source || '');
+  const cleaned = stripCppCommentsStringsClient(raw);
   const warnings = [];
-  if (/\bopen\b/.test(cleaned)) {
-    warnings.push({ level: 'error', title: '瘋狂程設禁字警告：open', detail: '偵測到識別字 `open`，考場系統會整片報紅，請改用 `first` 或 `flag`。' });
+  if (/\bopen\b/i.test(raw)) {
+    warnings.push({ level: 'error', title: '瘋狂程設禁字警告：open', detail: '程式碼（含註解與字串）偵測到禁字 `open`，考場系統可能會整片報紅，請改用 `first` 或 `flag`。' });
   }
   if (/\bsize_t\b/.test(cleaned) || cleaned.includes('string::npos')) {
     warnings.push({ level: 'warn', title: '型別提醒：避免 size_t / string::npos', detail: '建議改用一般 `int` 索引與比對旗標，比較不易溢位。' });
@@ -878,6 +924,7 @@ async function runCloudJudge(c56, source, mode, customIn) {
     results.push({
       name: c.name || `Sample ${i + 1}`,
       verdict,
+      hidden: !!c.hidden,
       time_ms: r.time_ms || 0,
       input: String(c.input || '').replace(/\r\n/g, '\n'),
       expected: String(c.output || '').replace(/\r\n/g, '\n'),
@@ -1038,6 +1085,50 @@ function renderDiffLinesHtml(text, hitLine) {
   }).join('');
 }
 
+function translateCppCompileError(errText) {
+  const lines = String(errText || '').split('\n');
+  const tips = [];
+  const seen = new Set();
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    const m = ln.match(/(?:^|\b(?:main\.cpp|<source>|[^:\s]+\.cpp)):(\d+):(?:\d+:)?\s*error:\s*(.+)$/i);
+    if (!m) continue;
+    const lineNo = parseInt(m[1], 10);
+    const body = m[2];
+    let msg = '';
+    if (/expected ['`‘]?;['`’]?/.test(body)) msg = `第 ${lineNo} 行（或上一行結尾）可能少了分號 ;`;
+    else if (/was not declared in this scope/.test(body)) msg = `第 ${lineNo} 行出現未宣告的變數或函式（檢查拼字、大小寫或宣告位置）`;
+    else if (/expected ['`‘]?\}['`’]?/.test(body)) msg = `第 ${lineNo} 行附近可能少了右大括號 }`;
+    else if (/expected ['`‘]?\)['`’]?/.test(body)) msg = `第 ${lineNo} 行可能少了右括號 )`;
+    else if (/no match for ['`‘]?operator(<<|>>)['`’]?/.test(body)) msg = `第 ${lineNo} 行的 cin >> 或 cout << 型別不合，無法直接輸入／輸出整個物件`;
+    else if (/redeclaration of/.test(body)) msg = `第 ${lineNo} 行的變數在同一區塊被重複宣告了`;
+    else if (/invalid types/.test(body)) msg = `第 ${lineNo} 行疑似拿非陣列變數當陣列用 [ ]（例如把 int 當陣列）`;
+    else if (/expected primary-expression/.test(body)) msg = `第 ${lineNo} 行語法不完整（檢查是否多打符號、漏寫條件或括號不對稱）`;
+    if (msg) {
+      const key = `${lineNo}:${msg}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        tips.push({ line: lineNo, msg });
+        if (tips.length >= 4) break;
+      }
+    }
+  }
+  return tips;
+}
+
+function wsJumpToLine(lineNo) {
+  const ed = document.getElementById('wsCodeEditor');
+  if (!ed) return;
+  const lines = ed.value.split('\n');
+  const target = Math.max(1, Math.min(lineNo, lines.length));
+  let pos = 0;
+  for (let i = 0; i < target - 1; i++) pos += lines[i].length + 1;
+  ed.focus();
+  ed.setSelectionRange(pos, pos + (lines[target - 1] || '').length);
+  ed.scrollTop = Math.max(0, (target - 4) * 22);
+  wsSyncScroll();
+}
+
 function renderJudgeResult(res, c56) {
   const box = document.getElementById('wsJudgeResult');
   if (!box) return;
@@ -1055,12 +1146,25 @@ function renderJudgeResult(res, c56) {
   }
 
   if (v === 'CE') {
+    const ceTips = translateCppCompileError(res.compile_error || '');
+    const ceTipsHtml = ceTips.length ? `
+      <div class="ce-tips-box">
+        <div class="ce-tips-title">💡 白話診斷提示</div>
+        ${ceTips.map(t => `
+          <div class="ce-tip-item">
+            <span>• ${escapeHtml(t.msg)}</span>
+            <button type="button" class="ce-line-link" onclick="wsJumpToLine(${t.line})">跳到第 ${t.line} 行</button>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
     box.innerHTML = `
       ${warnsHtml}
       <div class="verdict-banner v-ce">
         <span>❌ Compilation Error（編譯錯誤）</span>
         <button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi 錯在哪</button>
       </div>
+      ${ceTipsHtml}
       <pre class="ce-pre">${escapeHtml(res.compile_error || '未知編譯錯誤')}</pre>
     `;
     return;
@@ -1097,7 +1201,10 @@ function renderJudgeResult(res, c56) {
     acExtra = `
       <div style="font-size:12.5px;margin-top:4px;font-weight:500;">
         已標記本題 AC（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
-        ${nextItem ? `<div style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button></div>` : ''}
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${nextItem ? `<button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">🐾 請 Ahbi 出 1 題觀念小測驗</button>
+        </div>
       </div>
     `;
   }
@@ -1115,13 +1222,15 @@ function renderJudgeResult(res, c56) {
   const casesHtml = (res.results || []).map(r => {
     const badge = r.verdict === 'AC' ? '✅ AC' : (r.verdict === 'PE' ? '⚠ PE' : `❌ ${escapeHtml(r.verdict)}`);
     const showDiff = r.verdict !== 'AC';
+    const caseTitle = r.hidden ? `🔒 ${escapeHtml(r.name)}` : escapeHtml(r.name);
     return `
       <div class="case-res">
         <div class="case-res-head">
-          <span>${escapeHtml(r.name)} · ${badge}${r.diff_line ? `（第 ${r.diff_line} 行差異）` : ''}</span>
+          <span>${caseTitle} · ${badge}${r.diff_line ? `（第 ${r.diff_line} 行差異）` : ''}</span>
           <span style="color:var(--muted);">${r.time_ms || 0} ms</span>
         </div>
         ${showDiff ? `
+          ${r.input ? `<details class="case-in-details"><summary>查看這組測試輸入（找出沒考慮到的邊界條件）</summary><pre class="diff-pre">${escapeHtml(r.input)}</pre></details>` : ''}
           <div class="diff-grid">
             <div class="diff-col">
               <div class="sample-col-lbl">你的輸出（· 代表空白 / ↵ 代表換行）</div>
@@ -1341,9 +1450,12 @@ function openCpe56Problem(code) {
 
   const renderSamplesHtml = samples => {
     if (!samples || !samples.length) {
-      return '<div style="font-size:13px;color:var(--muted);padding:8px 0;">此題尚無內建範例測資（請開左側原題 PDF 看題目範例，並可用右側「自訂輸入測試」驗證；匯入 CodingPass 後將全數支援一鍵 Judge）。</div>';
+      return '<div style="font-size:13px;color:var(--muted);padding:8px 0;">此題尚無內建範例測資（請開左側原題 PDF 看題目範例，並可用右側「自訂輸入測試」驗證）。</div>';
     }
-    return samples.map(s => `
+    const visibleSamples = samples.filter(s => !s.hidden);
+    const hiddenCnt = samples.length - visibleSamples.length;
+    const shown = visibleSamples.length ? visibleSamples : samples.slice(0, 1);
+    return shown.map(s => `
       <div class="sample-box">
         <div class="sample-head">
           <span>${escapeHtml(s.name || 'Sample')}</span>
@@ -1360,14 +1472,20 @@ function openCpe56Problem(code) {
           </div>
         </div>
       </div>
-    `).join('');
+    `).join('') + (hiddenCnt > 0 ? `<div class="hidden-tc-pill">🔒 另內建 ${hiddenCnt} 組隱藏邊界測資（按下「編譯並 Judge」自動驗證，防止 Sample 假 AC）</div>` : '');
   };
+
+  const statementHtml = prob && prob.summary ? `
+    <div class="stmt-card">
+      <div class="stmt-label">中文題意（不劇透解法，看懂再開始寫）</div>
+      <div>${prob.summary}</div>
+    </div>
+  ` : '';
 
   const hintStageHtml = prob ? `
     <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
-      <summary><span>💡 階段 1 提示：題意摘要 ＋ 精簡邏輯骨架（點此展開）</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
+      <summary><span>💡 階段 1 提示：精簡邏輯骨架（點此展開）</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
       <div class="hint-body">
-        ${prob.summary ? `<p style="margin-top:0;"><strong>一句話：</strong>${prob.summary}</p>` : ''}
         ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
       </div>
     </details>
@@ -1375,6 +1493,9 @@ function openCpe56Problem(code) {
       <summary><span>📖 階段 2 參考：解題精髓 ＋ 參考程式碼（點此展開）</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
       <div class="hint-body">
         ${prob.flash_back || prob.html}
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">🐾 看完了？請 Ahbi 出 1 題觀念小測驗（驗證真的懂了）</button>
+        </div>
       </div>
     </details>
   ` : `
@@ -1384,6 +1505,7 @@ function openCpe56Problem(code) {
   `;
 
   const draftCode = wsLoadDraft(code);
+  const personalNote = getPersonalNote(code);
 
   document.getElementById('app').innerHTML = `
     <div class="ws-topbar">
@@ -1419,11 +1541,21 @@ function openCpe56Problem(code) {
 
         <div id="ytSlot"></div>
 
+        ${statementHtml}
+
         <div class="ws-sec-title">Sample 測資預覽</div>
         <div id="sampleSlot">${renderSamplesHtml(c56.samples || [])}</div>
 
         <div class="ws-sec-title">分階段提示（預設隱藏，卡住再拆鎖）</div>
         ${hintStageHtml}
+
+        <details class="note-details" ${personalNote.trim() ? 'open' : ''}>
+          <summary>
+            <span>📝 我的易錯便利貼（SRS 到期重寫前必看）</span>
+            <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
+          </summary>
+          <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
+        </details>
 
         <div class="ws-sec-title">歷屆出題紀錄（${totalExams} 場統計）</div>
         <div class="tag-row">${appsHtml}</div>
@@ -1455,7 +1587,7 @@ function openCpe56Problem(code) {
             <button class="bot-qbtn" onclick="wsClearEditor()">清空</button>
             <button class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
           </div>
-          <span style="font-size:11.5px;color:var(--muted);">Ctrl + Enter 直接判題 · 草稿自動存檔</span>
+          <span style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Shift+Tab 反縮排</span>
         </div>
 
         <div class="code-editor-shell">
@@ -1493,6 +1625,11 @@ function openCpe56Problem(code) {
     </div>
   `;
 
+  const noteEl = document.getElementById('wsPersonalNote');
+  if (noteEl) {
+    noteEl.addEventListener('input', () => savePersonalNote(code, noteEl.value));
+  }
+
   const ed = document.getElementById('wsCodeEditor');
   if (ed) {
     wsSyncHighlight();
@@ -1502,11 +1639,52 @@ function openCpe56Problem(code) {
     });
     ed.addEventListener('scroll', wsSyncScroll);
     ed.addEventListener('keydown', e => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && e.shiftKey) {
+        e.preventDefault();
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const lineStart = val.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
+        let lineEnd = val.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = val.length;
+        const block = val.slice(lineStart, lineEnd);
+        let removedBeforeStart = 0, totalRemoved = 0;
+        const lines = block.split('\n').map((ln, idx) => {
+          const m = ln.match(/^(?: {1,4}|\t)/);
+          const d = m ? m[0].length : 0;
+          if (idx === 0) removedBeforeStart = Math.min(d, s - lineStart);
+          totalRemoved += d;
+          return ln.slice(d);
+        });
+        ed.value = val.slice(0, lineStart) + lines.join('\n') + val.slice(lineEnd);
+        ed.selectionStart = Math.max(lineStart, s - removedBeforeStart);
+        ed.selectionEnd = Math.max(lineStart, end - totalRemoved);
+        wsSaveDraft(code, ed.value);
+        wsSyncHighlight();
+      } else if (e.key === 'Tab') {
         e.preventDefault();
         const s = ed.selectionStart, end = ed.selectionEnd;
         ed.value = ed.value.slice(0, s) + '    ' + ed.value.slice(end);
         ed.selectionStart = ed.selectionEnd = s + 4;
+        wsSaveDraft(code, ed.value);
+        wsSyncHighlight();
+      } else if (e.key === '/' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const lineStart = val.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
+        let lineEnd = val.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = val.length;
+        const lines = val.slice(lineStart, lineEnd).split('\n');
+        const allCommented = lines.every(ln => !ln.trim() || /^\s*\/\//.test(ln));
+        const newLines = lines.map(ln => {
+          if (!ln.trim()) return ln;
+          if (allCommented) return ln.replace(/^(\s*)\/\/\s?/, '$1');
+          return ln.replace(/^(\s*)/, '$1// ');
+        });
+        const joined = newLines.join('\n');
+        ed.value = val.slice(0, lineStart) + joined + val.slice(lineEnd);
+        ed.selectionStart = lineStart;
+        ed.selectionEnd = lineStart + joined.length;
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

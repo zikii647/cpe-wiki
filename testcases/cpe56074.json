@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "1\nRCRFCRFFCCRRC\n",
-    "output": "Case #1:\n|             _\n|  _/\\_/\\    /\n| /      \\__/\n+---------------\n"
+    "output": "Case #1:\n|             _\n|  _/\\_/\\    /\n| /      \\__/\n+---------------\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：純上升 RRRR 與純下降 FFFF 與純持平 CCCC",
+    "input": "3\nRRRR\nFFFF\nCCCC\n",
+    "output": "Case #1:\n|    /\n|   /\n|  /\n| /\n+------\n\nCase #2:\n| \\\n|  \\\n|   \\\n|    \\\n+------\n\nCase #3:\n| ____\n+------\n\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：先急漲後破底再反彈＋每列清除尾端空白",
+    "input": "2\nRRFFFFFCRRC\nRCF\n",
+    "output": "Case #1:\n|  /\\\n| /  \\\n|     \\     _\n|      \\   /\n|       \\_/\n+-------------\n\nCase #2:\n|  _\n| / \\\n+-----\n\n",
+    "hidden": true
   }
 ]

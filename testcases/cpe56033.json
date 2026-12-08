@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "4\n\n01/01/2007\n10/02/2007\n\n09/06/2007\n28/02/1871\n\n12/11/2007\n01/01/1984\n\n28/02/2005\n29/02/2004\n",
-    "output": "Case #1: Invalid birth date\nCase #2: Check birth date\nCase #3: 23\nCase #4: 0\n"
+    "output": "Case #1: Invalid birth date\nCase #2: Check birth date\nCase #3: 23\nCase #4: 0\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：剛滿 130 歲（合規）vs 131 歲（Check）",
+    "input": "3\n01/03/2000\n01/03/1870\n01/03/2000\n28/02/1869\n15/05/2000\n15/05/2000\n",
+    "output": "Case #1: 130\nCase #2: Check birth date\nCase #3: 0\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：同月差 1 天未滿歲與尚未出生",
+    "input": "3\n14/05/2000\n15/05/1999\n10/01/2000\n11/01/2000\n01/01/2000\n31/12/2000\n",
+    "output": "Case #1: 0\nCase #2: Invalid birth date\nCase #3: Invalid birth date\n",
+    "hidden": true
   }
 ]

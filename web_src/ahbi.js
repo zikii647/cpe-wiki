@@ -379,6 +379,22 @@ function aiClearChat() {
   document.getElementById('botMessages').innerHTML = '';
   showToast('對話紀錄已清除');
 }
+function aiNewChat() {
+  if (aiBusy) aiStop();
+  aiHistory = [];
+  aiSaveHistory();
+  const box = document.getElementById('botMessages');
+  if (box) box.innerHTML = '';
+  const m56 = location.hash.match(/^#cpe56\/(.+)$/);
+  const code = m56 ? decodeURIComponent(m56[1]) : '';
+  const c56 = code ? ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code) : null;
+  addBotMsg(
+    c56
+      ? `汪！已開啟新對話 🐾 目前你正在看 <strong>${escapeHtml(c56.code)} / UVa ${escapeHtml(c56.uva)}（${escapeHtml(c56.title)}）</strong>，可以直接針對這題提問或抓 bug！`
+      : `汪！已開啟新對話 🐾 直接問我 CPE 56 題目、語法，或打開工作台再問我！`
+  );
+  if (typeof showToast === 'function') showToast('已開啟新對話');
+}
 
 function aiAutoGrow() {
   const t = document.getElementById('botInput');
@@ -770,6 +786,31 @@ function askAhbiDebug(payload) {
       { label: '填入 API key', fn: () => aiToggleSettings(true), keep: true }
     ]
   );
+}
+
+function askAhbiQuiz(code) {
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code);
+  if (!c56) return;
+  const panel = document.getElementById('botPanel');
+  if (panel && !panel.classList.contains('open')) toggleBot();
+  const quizQ = `我剛練習／看完 ${c56.code} / UVa ${c56.uva}（${c56.title}），請嚴格對齊本站這題的標準範本，只出 1 題簡短的「觀念或邊界陷阱小測驗」（例如問輸入結束條件、型別、某行邏輯為什麼這樣寫，或給一組邊界測資問輸出會是什麼）來確認我真的懂了！請先不要公佈答案，等我回答後再給我評分與講解。`;
+  if (aiGetKey()) {
+    if (aiBusy) {
+      showToast('Ahbi 還在回覆中，稍等一下');
+      return;
+    }
+    aiAsk(quizQ);
+    return;
+  }
+  const inp = document.getElementById('botInput');
+  if (inp) {
+    inp.value = quizQ;
+    if (typeof aiAutoGrow === 'function') aiAutoGrow();
+    inp.focus();
+  }
+  addBotMsg('離線模式下未啟用 AI 出題，可以先看題庫裡的「常見地雷」自測，或在右上角設定填入 Gemini API key 讓我即時出題考你！', [
+    { label: '填入 API key', fn: () => aiToggleSettings(true), keep: true }
+  ]);
 }
 
 // ===== 頂部跑道小雪納瑞 =====

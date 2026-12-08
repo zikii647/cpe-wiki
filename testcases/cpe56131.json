@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "tarp\ngiven\nscore\nrefund\nonly\ntrap\nwork\nearn\ncourse\npepper\npart\nXXXXXX\nresco\nnfudre\naptr\nsett\noresuc\nXXXXXX\n",
-    "output": "score\n******\nrefund\n******\npart\ntarp\ntrap\n******\nNOT A VALID WORD\n******\ncourse\n******\n"
+    "output": "score\n******\nrefund\n******\npart\ntarp\ntrap\n******\nNOT A VALID WORD\n******\ncourse\n******\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：單一組多筆解答字典序排序與無解驗證",
+    "input": "eat\ntea\nate\nbat\ntab\nXXXXXX\naet\nzzz\nXXXXXX\n",
+    "output": "ate\neat\ntea\n******\nNOT A VALID WORD\n******\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：含重複字母的字根精準比對",
+    "input": "abba\nbaba\naaab\naabb\nXXXXXX\naabb\nbaaa\nbabaa\nXXXXXX\n",
+    "output": "aabb\nabba\nbaba\n******\naaab\n******\nNOT A VALID WORD\n******\n",
+    "hidden": true
   }
 ]

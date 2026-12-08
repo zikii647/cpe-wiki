@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "2\n01232009\n01232008\n",
-    "output": "1 10/30/2009 scorpio\n2 10/29/2008 scorpio\n"
+    "output": "1 10/30/2009 scorpio\n2 10/29/2008 scorpio\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：閏年 02/29 受孕與跨年摩羯水瓶邊界",
+    "input": "3\n02292004\n04152007\n01012000\n",
+    "output": "1 12/05/2004 sagittarius\n2 01/20/2008 capricorn\n3 10/07/2000 libra\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：各星座切換點前後精準測試",
+    "input": "3\n05202006\n10232010\n12312007\n",
+    "output": "1 02/24/2007 pisces\n2 07/30/2011 leo\n3 10/06/2008 libra\n",
+    "hidden": true
   }
 ]

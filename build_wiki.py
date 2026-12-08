@@ -720,8 +720,9 @@ def collect_data() -> dict:
                             "name": str(c.get("name") or f"Sample {idx}"),
                             "input": str(c.get("input", ""))[:4000],
                             "output": str(c.get("output", ""))[:4000],
+                            "hidden": bool(c.get("hidden", False)),
                         }
-                        for idx, c in enumerate(raw_cases[:2], 1)
+                        for idx, c in enumerate(raw_cases[:4], 1)
                         if isinstance(c, dict)
                     ]
             except Exception:

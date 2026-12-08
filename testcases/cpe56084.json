@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "1\n\n1 2 10 I\n3 1 11 C\n1 2 19 R\n1 2 21 C\n1 1 25 C\n",
-    "output": "1 2 66\n3 1 11\n"
+    "output": "1 2 66\n3 1 11\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：同題 AC 後重複提交 I/C 必須忽略、純錯誤也有榜",
+    "input": "1\n\n1 1 10 I\n1 1 20 C\n1 1 30 I\n1 1 40 C\n2 1 5 R\n2 2 10 I\n3 1 5 C\n",
+    "output": "3 1 5\n1 1 40\n2 0 0\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：多組測資清空歸零＋同分同罰時依隊號排序",
+    "input": "2\n\n5 1 10 C\n2 1 10 C\n1 2 5 I\n\n9 1 100 C\n3 2 50 C\n",
+    "output": "2 1 10\n5 1 10\n1 0 0\n\n3 1 50\n9 1 100\n",
+    "hidden": true
   }
 ]

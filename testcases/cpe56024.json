@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "1-HOME-SWEET-HOME\nMY-MISERABLE-JOB\n",
-    "output": "1-4663-79338-4663\n69-647372253-562\n"
+    "output": "1-4663-79338-4663\n69-647372253-562\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：A-Z 全字母表覆蓋（含 4 碼按鍵 P-S 與 W-Z）",
+    "input": "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n01-01-PQRS-WXYZ\n",
+    "output": "22233344455566677778889999\n01-01-7777-9999\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：連續數字 0/1 與連字號混合",
+    "input": "000-111-AAA-ZZZ\nCPE-56-WIN\n",
+    "output": "000-111-222-999\n273-56-946\n",
+    "hidden": true
   }
 ]

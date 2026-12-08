@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "3 9\n0 99\n12 27\n-1 -1\n",
-    "output": "6\n1\n15\n"
+    "output": "6\n1\n15\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：0 0 不可提前結束＋極限跨界 0 與 99",
+    "input": "0 0\n0 99\n99 0\n0 50\n50 0\n-1 -1\n",
+    "output": "0\n1\n1\n50\n50\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：雙向恰好 49/50/51 切換距離",
+    "input": "10 59\n10 60\n10 61\n42 42\n-1 -1\n",
+    "output": "49\n50\n49\n0\n",
+    "hidden": true
   }
 ]

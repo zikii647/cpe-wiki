@@ -142,11 +142,11 @@ def scan_code_warnings(source: str) -> list[dict[str, str]]:
     """掃描瘋狂程設禁字與高風險語法習慣。"""
     cleaned = strip_cpp_comments_and_strings(source)
     warnings: list[dict[str, str]] = []
-    if re.search(r"\bopen\b", cleaned):
+    if re.search(r"\bopen\b", source, re.I):
         warnings.append({
             "level": "error",
             "title": "瘋狂程設禁字警告：open",
-            "detail": "偵測到識別字 `open`，在正式考場的語量規範會直接標紅報錯，建議改用 `first` 或 `flag`。",
+            "detail": "程式碼（含註解與字串）偵測到禁字 `open`，正式考場系統可能會整片標紅報錯，建議改用 `first` 或 `flag`。",
         })
     if re.search(r"\bsize_t\b", cleaned) or "string::npos" in cleaned:
         warnings.append({
@@ -163,7 +163,7 @@ def scan_code_warnings(source: str) -> list[dict[str, str]]:
     return warnings
 
 
-def load_testcases(code: str, uva: str = "") -> list[dict[str, str]]:
+def load_testcases(code: str, uva: str = "") -> list[dict]:
     """依序從 testcases/<code>.json、testcases/<uva>.json 或資料夾讀取測資。"""
     if not TESTCASE_DIR.exists():
         return []
@@ -183,6 +183,7 @@ def load_testcases(code: str, uva: str = "") -> list[dict[str, str]]:
                             "name": str(c.get("name") or f"測資 {idx}"),
                             "input": str(c.get("input", "")),
                             "output": str(c.get("output", "")),
+                            "hidden": bool(c.get("hidden", False)),
                         }
                         for idx, c in enumerate(raw, 1)
                     ]
@@ -190,7 +191,7 @@ def load_testcases(code: str, uva: str = "") -> list[dict[str, str]]:
                 pass
         sub_dir = TESTCASE_DIR / key
         if sub_dir.is_dir():
-            cases: list[dict[str, str]] = []
+            cases: list[dict] = []
             for in_file in sorted(sub_dir.glob("*.in")):
                 out_file = in_file.with_suffix(".out")
                 if not out_file.exists():
@@ -200,6 +201,7 @@ def load_testcases(code: str, uva: str = "") -> list[dict[str, str]]:
                         "name": in_file.stem,
                         "input": in_file.read_text(encoding="utf-8", errors="replace"),
                         "output": out_file.read_text(encoding="utf-8", errors="replace"),
+                        "hidden": False,
                     })
             if cases:
                 return cases
@@ -349,6 +351,7 @@ def evaluate_submission(payload: dict, gpp: str | None, std_flag: str) -> dict:
                     "name": str(c.get("name") or f"Sample {i}"),
                     "input": str(c.get("input", "")),
                     "output": str(c.get("output", "")),
+                    "hidden": bool(c.get("hidden", False)),
                 }
                 for i, c in enumerate(payload["custom_cases"], 1)
                 if isinstance(c, dict)
@@ -385,6 +388,7 @@ def evaluate_submission(payload: dict, gpp: str | None, std_flag: str) -> dict:
             results.append({
                 "name": case.get("name") or f"測資 {idx}",
                 "verdict": v,
+                "hidden": bool(case.get("hidden", False)),
                 "time_ms": ms,
                 "input": normalize_newlines(case["input"]),
                 "expected": normalize_newlines(case["output"]),

@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "55 27\n55 27\n9 24 1995\n9 24\n1 2 3\n1 2 3 4\n1 2 3\n4 5 6\n1 2\n2 3\n",
-    "output": "A equals B\nB is a proper subset of A\nA is a proper subset of B\nA and B are disjoint\nI'm confused!\n"
+    "output": "A equals B\nB is a proper subset of A\nA is a proper subset of B\nA and B are disjoint\nI'm confused!\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：元素打亂順序且含重複時集合仍應相等",
+    "input": "3 1 2 2 1\n2 3 1\n10 20\n20 10 30\n",
+    "output": "A equals B\nA is a proper subset of B\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：五種集合關係各出現一次綜合測試",
+    "input": "100 200 300\n200\n5\n6\n4 5\n5 6\n1 2\n1 2 3\n7 8\n8 7\n",
+    "output": "B is a proper subset of A\nA and B are disjoint\nI'm confused!\nA is a proper subset of B\nA equals B\n",
+    "hidden": true
   }
 ]

@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "4\nC\nC6H5OH\nNH2CH2COOH\nC12H22O11\n",
-    "output": "12.010\n94.108\n75.070\n342.296\n"
+    "output": "12.010\n94.108\n75.070\n342.296\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：省略數字 1 與多位數係數混合",
+    "input": "3\nH2O\nCH3COOH\nC100H202\n",
+    "output": "18.016\n60.052\n1404.616\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：單原子與大分子式計算",
+    "input": "3\nN\nO2\nC75H118N20O22\n",
+    "output": "14.010\n32.000\n1651.894\n",
+    "hidden": true
   }
 ]

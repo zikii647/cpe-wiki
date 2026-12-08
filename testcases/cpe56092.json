@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "5\n9\n10\n26\n27\n100\n",
-    "output": "30\n34\n82\n54\n130\n"
+    "output": "30\n34\n82\n54\n130\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：極小 n=1 與質數只能長條排列 (n=997)",
+    "input": "3\n1\n2\n997\n",
+    "output": "6\n10\n3990\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：完全立方與合成數最佳表面積",
+    "input": "3\n8\n64\n1000\n",
+    "output": "24\n96\n600\n",
+    "hidden": true
   }
 ]

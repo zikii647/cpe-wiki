@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "4 4\n*...\n....\n.*..\n....\n3 5\n**...\n.....\n.*...\n0 0\n",
-    "output": "Field #1:\n*100\n2210\n1*10\n1110\n\nField #2:\n**100\n33200\n1*100\n"
+    "output": "Field #1:\n*100\n2210\n1*10\n1110\n\nField #2:\n**100\n33200\n1*100\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：1x1 最小地圖（單雷與無雷）與全雷",
+    "input": "1 1\n*\n1 1\n.\n2 2\n**\n**\n0 0\n",
+    "output": "Field #1:\n*\n\nField #2:\n0\n\nField #3:\n**\n**\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：棋盤格間隔地雷與組間空行格式",
+    "input": "3 3\n*.*\n.*.\n*.*\n2 4\n....\n*..*\n0 0\n",
+    "output": "Field #1:\n*3*\n3*3\n*3*\n\nField #2:\n1111\n*11*\n",
+    "hidden": true
   }
 ]

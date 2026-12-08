@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "3\n2\n6\n130000000\n",
-    "output": "YES\nYES\nNO\n"
+    "output": "YES\nYES\nNO\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：極小值 n=1,2,3 檢查",
+    "input": "3\n1\n2\n3\n",
+    "output": "NO\nYES\nYES\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：10^9 等級大數測試",
+    "input": "4\n999999998\n999999999\n1000000000\n987654321\n",
+    "output": "YES\nYES\nNO\nYES\n",
+    "hidden": true
   }
 ]

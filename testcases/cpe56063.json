@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "4\n1\n7\n-2\n0\n",
-    "output": "Case #1: 1\nCase #2: 11011\nCase #3: 10\nCase #4: 0\n"
+    "output": "Case #1: 1\nCase #2: 11011\nCase #3: 10\nCase #4: 0\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：小正負數 (-1, -2, -3, 2) 負二進位借位",
+    "input": "4\n-1\n-2\n-3\n2\n",
+    "output": "Case #1: 11\nCase #2: 10\nCase #3: 1101\nCase #4: 110\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：±10^9 極值轉換與 0 特判",
+    "input": "3\n-1000000000\n1000000000\n0\n",
+    "output": "Case #1: 11000101101001010100101000000000\nCase #2: 1001100111011111101111000000000\nCase #3: 0\n",
+    "hidden": true
   }
 ]

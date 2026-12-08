@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "1\nnorth\n3\nnorth\neast\nsouth\n0\n",
-    "output": "5\n1\n"
+    "output": "5\n1\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：同一方向連滾 4 次回頂點 1",
+    "input": "4\nnorth\nnorth\nnorth\nnorth\n4\neast\neast\neast\neast\n0\n",
+    "output": "1\n1\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：四向混合滾動與多組測資頂部重設",
+    "input": "5\nwest\nsouth\neast\nnorth\nwest\n2\nsouth\neast\n0\n",
+    "output": "2\n3\n",
+    "hidden": true
   }
 ]

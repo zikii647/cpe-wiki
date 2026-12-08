@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "3\n13 25 39 40 55 62 68 77 88 95\n88 62 77 20 40 10 99 56 45 36\n91 78 61 59 54 49 43 33 26 18\n",
-    "output": "Lumberjacks:\nOrdered\nUnordered\nOrdered\n"
+    "output": "Lumberjacks:\nOrdered\nUnordered\nOrdered\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：含相等數值遞增／遞減／全同（仍屬 Ordered）",
+    "input": "3\n1 1 2 2 3 3 4 4 5 5\n9 9 8 8 7 7 6 6 5 5\n7 7 7 7 7 7 7 7 7 7\n",
+    "output": "Lumberjacks:\nOrdered\nOrdered\nOrdered\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：前 9 個嚴格排序最後第 10 個轉折破壞",
+    "input": "2\n1 2 3 4 5 6 7 8 9 8\n10 9 8 7 6 5 4 3 2 3\n",
+    "output": "Lumberjacks:\nUnordered\nUnordered\n",
+    "hidden": true
   }
 ]

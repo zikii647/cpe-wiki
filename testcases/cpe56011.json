@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "\"To be or not to be,\" quoth the Bard, \"that\nis the question\".\nThe programming contestant replied: \"I must disagree.\nTo `C' or not to `C', that is The Question!\"\n",
-    "output": "``To be or not to be,'' quoth the Bard, ``that\nis the question''.\nThe programming contestant replied: ``I must disagree.\nTo `C' or not to `C', that is The Question!''\n"
+    "output": "``To be or not to be,'' quoth the Bard, ``that\nis the question''.\nThe programming contestant replied: ``I must disagree.\nTo `C' or not to `C', that is The Question!''\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：跨行配對引號與純文字混合",
+    "input": "\"Start on line one\nand close on line two\"\nNo quotes on this line.\n\"\"\n\"A\" \"B\"\n",
+    "output": "``Start on line one\nand close on line two''\nNo quotes on this line.\n``''\n``A'' ``B''\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：連續單雙引號與空白保留",
+    "input": "   \"Hello\"   'world'   \n\"\"\"\"\"\"\nTab\there \"quoted\tword\"\n",
+    "output": "   ``Hello''   'world'   \n``''``''``''\nTab\there ``quoted\tword''\n",
+    "hidden": true
   }
 ]

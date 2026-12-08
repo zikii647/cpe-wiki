@@ -2,6 +2,19 @@
   {
     "name": "Sample 1",
     "input": "2\n2008-January-15\n15\n2007-February-28\n1\n",
-    "output": "Case 1: 2008-January-30\nCase 2: 2007-March-01\n"
+    "output": "Case 1: 2008-January-30\nCase 2: 2007-March-01\n",
+    "hidden": false
+  },
+  {
+    "name": "隱藏測資 1：百年平年 (1900) vs 400 年閏年 (2000)",
+    "input": "3\n1900-February-28\n1\n2000-February-28\n2\n2024-February-28\n1\n",
+    "output": "Case 1: 1900-March-01\nCase 2: 2000-March-01\nCase 3: 2024-February-29\n",
+    "hidden": true
+  },
+  {
+    "name": "隱藏測資 2：K=0 不變與跨千年多日進位",
+    "input": "2\n2026-January-01\n0\n1999-December-31\n1000\n",
+    "output": "Case 1: 2026-January-01\nCase 2: 2002-September-26\n",
+    "hidden": true
   }
 ]
