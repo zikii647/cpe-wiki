@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "3\nab\nabc\nbca\n",
+    "output": "ab\nba\n\nabc\nacb\nbac\nbca\ncab\ncba\n\nabc\nacb\nbac\nbca\ncab\ncba\n"
+  }
+]

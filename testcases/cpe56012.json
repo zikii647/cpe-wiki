@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "2\n2008-January-15\n15\n2007-February-28\n1\n",
+    "output": "Case 1: 2008-January-30\nCase 2: 2007-March-01\n"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "1\n\n1 2 10 I\n3 1 11 C\n1 2 19 R\n1 2 21 C\n1 1 25 C\n",
+    "output": "1 2 66\n3 1 11\n"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "tarp\ngiven\nscore\nrefund\nonly\ntrap\nwork\nearn\ncourse\npepper\npart\nXXXXXX\nresco\nnfudre\naptr\nsett\noresuc\nXXXXXX\n",
+    "output": "score\n******\nrefund\n******\npart\ntarp\ntrap\n******\nNOT A VALID WORD\n******\ncourse\n******\n"
+  }
+]

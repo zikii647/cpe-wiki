@@ -1,0 +1,2253 @@
+const DATA = JSON.parse(document.getElementById('wiki-data').textContent);
+let currentTab = 'problems';
+let searchQuery = '';
+let syntaxQuery = '';
+
+// 題庫狀態
+let cpe56View = 'map';   // 'map' | 'list'
+let probFilter = 'all';  // 'all' | 'ac' | 'todo' | 'history' | 'weak'
+
+// 盲寫與閃卡狀態
+let drillSub = 'drill'; // 'drill' | 'flash'
+let drillScope = 'cpe56_all'; // 'cpe56_all' | 'cpe56_ac' | 'weak'
+let drillQueue = [];
+let drillIdx = 0;
+let drillReveal = 0; // 0: 題意, 1: 註解骨架, 2: 完整解答
+let drillLastCat = '';
+let timerSec = 0;
+let timerRunning = false;
+let timerHandle = null;
+
+// 閃卡狀態
+let flashMode = 'cpe56_notes';
+let flashIdx = 0;
+let flashFlipped = false;
+
+// 積木 / 速查 / 進度子頁
+let conceptSub = 'syntax';
+let cheatSub = 'exam';
+let roadSub = 'cpe56_map';
+
+const MASTERY_STORE = 'cpe_mastery_v1';
+const LOCAL_AC_STORE = 'cpe56_local_ac_v1';
+const SRS_STORE = 'cpe56_srs_v1';
+const DRAFT_STORE_PREFIX = 'cpe56_draft_';
+const SRS_INTERVALS = [1, 3, 7, 14, 30];
+const SEARCH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+
+function addDaysStr(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function daysBetween(d1, d2) {
+  if (!d1 || !d2) return 999;
+  const t1 = new Date(d1 + 'T00:00:00');
+  const t2 = new Date(d2 + 'T00:00:00');
+  return Math.max(0, Math.round((t2 - t1) / 86400000));
+}
+
+function getExamDays(dateStr) {
+  const target = dateStr || DATA.exam_date;
+  if (!target) return 0;
+  const exam = new Date(target + 'T18:00:00+08:00');
+  return Math.max(0, Math.ceil((exam - new Date()) / 86400000));
+}
+
+function getExamRegStatus(ex) {
+  if (!ex || !ex.reg_start || !ex.reg_end) return '';
+  const now = new Date();
+  const s = new Date(ex.reg_start.replace(' ', 'T') + ':00+08:00');
+  const e = new Date(ex.reg_end.replace(' ', 'T') + ':00+08:00');
+  if (now < s) {
+    const d = Math.ceil((s - now) / 86400000);
+    return `距開放報名約 ${d} 天`;
+  }
+  if (now <= e) return '🟢 報名進行中！';
+  return '報名已截止';
+}
+
+function renderExamScheduleCards() {
+  const exams = DATA.exams || [];
+  if (!exams.length) return '';
+  return `
+    <div class="exam-schedule-grid">
+      ${exams.map(ex => {
+        const dLeft = getExamDays(ex.date);
+        const regHint = getExamRegStatus(ex);
+        return `
+          <div class="exam-card">
+            <div class="exam-card-head">
+              <span class="exam-card-title">📅 ${escapeHtml(ex.label || ex.date)}</span>
+              <span class="tag">${dLeft > 0 ? `距檢定 ${dLeft} 天` : '檢定日'}</span>
+            </div>
+            <div class="exam-reg-line">
+              檢定日：<strong>${escapeHtml(ex.date)}（${escapeHtml(ex.weekday || '二')}）</strong><br>
+              報名時段：<code>${escapeHtml(ex.reg_start)}</code> ~ <code>${escapeHtml(ex.reg_end)}</code><br>
+              狀態：<span style="font-weight:600;color:var(--accent);">${escapeHtml(regHint)}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== 熟練度、本地 AC 與 SRS 記憶曲線儲存 =====
+function loadMastery() {
+  try { return JSON.parse(localStorage.getItem(MASTERY_STORE) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveMastery(m) {
+  try { localStorage.setItem(MASTERY_STORE, JSON.stringify(m)); } catch (e) {}
+}
+function loadLocalAc() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_AC_STORE) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveLocalAc(m) {
+  try { localStorage.setItem(LOCAL_AC_STORE, JSON.stringify(m)); } catch (e) {}
+}
+function isCpe56Ac(item) {
+  if (!item) return false;
+  if (item.state === 'ac') return true;
+  const lac = loadLocalAc();
+  return !!lac[String(item.code)];
+}
+function getCpe56State(item) {
+  return isCpe56Ac(item) ? 'ac' : (item && item.state ? item.state : 'todo');
+}
+function getCpe56StateText(item) {
+  return isCpe56Ac(item) ? '已 AC' : (item && item.status_text ? item.status_text : '待練');
+}
+function setLocalCpe56Ac(code, flag, meta) {
+  const lac = loadLocalAc();
+  if (flag) {
+    lac[String(code)] = Object.assign({ at: todayStr() }, meta || {});
+  } else {
+    delete lac[String(code)];
+  }
+  saveLocalAc(lac);
+  updateHeaderProgress();
+}
+function getCpe56ProgressStats() {
+  const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const totalCount = probs.length || DATA.total_count || 56;
+  const acCount = probs.filter(p => isCpe56Ac(p)).length;
+  const pct = totalCount ? Math.round((acCount / totalCount) * 100) : 0;
+  return { acCount, totalCount, pct };
+}
+function loadSrs() {
+  try { return JSON.parse(localStorage.getItem(SRS_STORE) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+function saveSrs(m) {
+  try { localStorage.setItem(SRS_STORE, JSON.stringify(m)); } catch (e) {}
+}
+function recordSrsReview(code, quality) {
+  const srs = loadSrs();
+  const key = String(code);
+  const prev = srs[key] || { step: -1 };
+  let step = prev.step == null ? -1 : prev.step;
+  if (quality === 'good') step = Math.min(SRS_INTERVALS.length - 1, step + 1);
+  else if (quality === 'hard') step = Math.max(0, Math.min(step, 1));
+  else step = 0;
+  const days = SRS_INTERVALS[step] || 1;
+  const today = todayStr();
+  srs[key] = { step, days, last: today, next: addDaysStr(today, days) };
+  saveSrs(srs);
+  return srs[key];
+}
+function getDueSrsProblems() {
+  const srs = loadSrs();
+  const today = todayStr();
+  const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const due = [];
+  probs.forEach(p => {
+    const rec = srs[String(p.code)];
+    if (rec && rec.next && rec.next <= today) {
+      due.push({ problem: p, srs: rec, overdue: daysBetween(rec.next, today) });
+    }
+  });
+  due.sort((a, b) => b.overdue - a.overdue || a.problem.order - b.problem.order);
+  return due;
+}
+function getMasteryEntry(uva) {
+  const m = loadMastery();
+  return m[String(uva)] || null;
+}
+function setMastery(uva, level, reRender) {
+  const m = loadMastery();
+  const key = String(uva);
+  const prev = m[key] || { count: 0 };
+  m[key] = { level, last: todayStr(), count: (prev.count || 0) + 1 };
+  saveMastery(m);
+  const c56 = findCpe56ByUva(key);
+  if (c56) {
+    recordSrsReview(c56.code, level === 'green' ? 'good' : (level === 'yellow' ? 'hard' : 'again'));
+  }
+  const lbl = level === 'green' ? '🟢 秒寫出來' : level === 'yellow' ? '🟡 卡一下' : '🔴 忘了重練';
+  showToast(`已記錄 UVa ${key}：${lbl}`);
+  if (reRender === 'drill') renderDrill();
+  else if (reRender === 'problem') {
+    const slug = findProblemSlugByUva(key);
+    if (slug) openProblem(slug);
+  }
+}
+function masteryDotHtml(uva) {
+  const e = getMasteryEntry(uva);
+  const lvl = e ? e.level : 'none';
+  const tip = e
+    ? `${e.level === 'green' ? '🟢 秒寫' : e.level === 'yellow' ? '🟡 卡一下' : '🔴 忘了'} · 上次 ${e.last}（練過 ${e.count || 1} 次）`
+    : '尚未盲寫紀錄';
+  return `<span class="mastery-dot ${lvl}" title="${escapeHtml(tip)}"></span>`;
+}
+function exportMasteryJson() {
+  const payload = {
+    exported_at: new Date().toISOString(),
+    mastery: loadMastery(),
+    localAc: loadLocalAc(),
+    srs: loadSrs()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cpe56-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('已匯出熟練度／AC／複習進度 JSON');
+}
+function triggerImportMastery() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const obj = JSON.parse(String(ev.target.result || '{}'));
+        if (obj.mastery && typeof obj.mastery === 'object') {
+          saveMastery(obj.mastery);
+          if (obj.localAc && typeof obj.localAc === 'object') saveLocalAc(obj.localAc);
+          if (obj.srs && typeof obj.srs === 'object') saveSrs(obj.srs);
+          updateHeaderProgress();
+          showToast('已成功還原完整學習紀錄！');
+          renderMain();
+        } else {
+          showToast('JSON 格式不符，找不到 mastery 欄位');
+        }
+      } catch (err) {
+        showToast('讀取 JSON 失敗，請確認檔案格式');
+      }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+// ===== 索引 helper =====
+function getProblemBySlug(slug) {
+  return (DATA.problems || []).find(x => x.slug === slug) || null;
+}
+function findProblemSlugByUva(uva) {
+  const u = String(uva);
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => String(x.uva) === u && x.problem_slug);
+  if (c56) return c56.problem_slug;
+  const p = (DATA.problems || []).find(x => String(x.uva) === u);
+  return p ? p.slug : '';
+}
+function findCpe56ByUva(uva) {
+  const u = String(uva);
+  return (DATA.cpe56 && DATA.cpe56.problems || []).find(x => String(x.uva) === u) || null;
+}
+
+// ===== 三款主題切換 =====
+const THEMES = [
+  { id: 'cream', label: '奶油', meta: '#faf7f2' },
+  { id: 'midnight', label: '深夜', meta: '#11141a' },
+  { id: 'berry', label: '草莓', meta: '#fbf6f7' },
+];
+function applyTheme(id) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  document.documentElement.setAttribute('data-theme', t.id);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = t.label;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t.meta);
+  try { localStorage.setItem('cpe_theme_v2', t.id); } catch (e) {}
+}
+function cycleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'cream';
+  const idx = THEMES.findIndex(x => x.id === cur);
+  const next = THEMES[(idx + 1) % THEMES.length];
+  applyTheme(next.id);
+  showToast(`已切換為「${next.label}」主題`);
+}
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('cpe_theme_v2'); } catch (e) {}
+  applyTheme(saved || 'cream');
+})();
+
+// ===== 頂部列初始化與同步 =====
+function updateHeaderProgress() {
+  const st = getCpe56ProgressStats();
+  const fill = document.getElementById('progFill');
+  const pctEl = document.getElementById('progPct');
+  const acEl = document.getElementById('acPill');
+  if (fill) fill.style.width = st.pct + '%';
+  if (pctEl) pctEl.textContent = st.pct + '%';
+  if (acEl) acEl.textContent = `${st.acCount}/${st.totalCount}`;
+}
+(function initHeader() {
+  updateHeaderProgress();
+  document.getElementById('updatedText').textContent = `CPE 56 實戰工作台 · 更新於 ${DATA.updated_at}`;
+  const diffDays = getExamDays();
+  document.getElementById('examPill').textContent = diffDays > 0 ? `距 3 月場約 ${diffDays} 天` : '目標 2027/03';
+})();
+
+function setNavActive(tab) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+}
+
+function setWorkspaceWide(isWide) {
+  const app = document.getElementById('app');
+  if (app) app.classList.toggle('wide', !!isWide);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  setWorkspaceWide(false);
+  setNavActive(tab);
+  history.replaceState(null, '', '#' + tab);
+  renderMain();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderMain() {
+  if (currentTab === 'problems') renderProblems();
+  else if (currentTab === 'drill') renderDrill();
+  else if (currentTab === 'concepts') renderConcepts();
+  else if (currentTab === 'cheat') renderCheat();
+  else if (currentTab === 'roadmap') renderRoadmap();
+}
+
+function statusBadgeHtml(state, text) {
+  const cls = state === 'ac' ? 'badge-ac' : state === 'wip' ? 'badge-wip' : 'badge-todo';
+  return `<span class="badge ${cls}">${escapeHtml(text || (state === 'ac' ? '已 AC' : state === 'wip' ? '練習中' : '待練'))}</span>`;
+}
+
+function historyBadgeHtml(item) {
+  const cnt = item && item.history_count ? item.history_count : 0;
+  if (!cnt) return '';
+  const tip = (item.appearances || []).map(a => `${a.date} Q${a.pos || '?'}`).join(' / ');
+  return `<span class="badge badge-hist" title="歷屆考過：${escapeHtml(tip)}">歷屆 ${cnt} 次</span>`;
+}
+
+function timeGreeting() {
+  const h = new Date().getHours();
+  if (h < 5)  return '夜深了，盲寫完這題就早點休息。';
+  if (h < 12) return '早安，趁精神好抽一題做註解骨架盲寫吧！';
+  if (h < 18) return '午安，每刷一題都附上逐行註解，吸收更快。';
+  return '晚上好，今天也穩穩推進 CPE 56！';
+}
+
+function renderSrsBanner() {
+  const due = getDueSrsProblems();
+  if (!due.length) return '';
+  const show = due.slice(0, 6);
+  return `
+    <section class="srs-card">
+      <div class="srs-head">
+        <div>
+          <div class="srs-title">📅 今日記憶曲線複習（${due.length} 題到期 · 建議不看提示重寫）</div>
+          <div class="srs-sub">依 1 → 3 → 7 → 14 → 30 天間隔排程，獨立寫出 AC 自動拉長複習週期。</div>
+        </div>
+      </div>
+      <div class="srs-pills">
+        ${show.map(d => `
+          <button class="srs-pill" onclick="openCpe56Problem('${escapeHtml(d.problem.code)}')">
+            <span>${escapeHtml(d.problem.code)} (${escapeHtml(d.problem.uva)})</span>
+            <span style="color:var(--muted);font-weight:500;">${escapeHtml(d.problem.title)}</span>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderHero() {
+  const st = getCpe56ProgressStats();
+  const diffDays = getExamDays();
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const mastery = loadMastery();
+  const weakCnt = c56.filter(p => {
+    const e = mastery[String(p.uva)];
+    return isCpe56Ac(p) && e && (e.level === 'red' || e.level === 'yellow');
+  }).length;
+  const neverDrilledAc = c56.filter(p => isCpe56Ac(p) && !mastery[String(p.uva)]).length;
+  const nextTodo = c56.find(p => !isCpe56Ac(p));
+
+  return `
+    <section class="hero-card">
+      <div class="hero-row">
+        <div>
+          <p class="hero-greet">${timeGreeting()}</p>
+          <div class="hero-meta">
+            <span>2027 CPE 56 進度 <strong>${st.acCount} / ${st.totalCount} AC</strong>（${st.pct}%）</span>
+            <span>正式場 <strong>2027-03-23</strong>（約 <strong>${diffDays} 天</strong>）· <strong>05-25</strong></span>
+            <span>盲寫待覆盤 <strong>${weakCnt + neverDrilledAc} 題</strong></span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-actions">
+        ${nextTodo ? `<button class="btn btn-primary" onclick="openCpe56Problem('${escapeHtml(nextTodo.code)}')">▶ 開始寫題：${escapeHtml(nextTodo.code)} (${escapeHtml(nextTodo.uva)})</button>` : ''}
+        <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">🎯 盲寫抽考</button>
+        <button class="btn btn-ghost" onclick="openCheatDrawer()">🧰 語法小抄</button>
+        <button class="btn btn-ghost" onclick="roadSub='cpe56_map';switchTab('roadmap')">📅 報名與考期</button>
+      </div>
+    </section>
+    ${renderSrsBanner()}
+  `;
+}
+
+// ===== 分頁 1：CPE 56 題庫 =====
+function renderProblems() {
+  setWorkspaceWide(false);
+  const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const c56Cats = (DATA.cpe56 && DATA.cpe56.categories) || [];
+  const q = searchQuery.trim().toLowerCase();
+  const mastery = loadMastery();
+  const acCnt = c56Probs.filter(p => isCpe56Ac(p)).length;
+  const todoCnt = c56Probs.filter(p => !isCpe56Ac(p)).length;
+  const histCnt = c56Probs.filter(p => p.history_count > 0).length;
+  const weakCnt = c56Probs.filter(p => {
+    const e = mastery[String(p.uva)];
+    return e && (e.level === 'red' || e.level === 'yellow');
+  }).length;
+
+  const filtered = c56Probs.filter(p => {
+    const pAc = isCpe56Ac(p);
+    if (probFilter === 'ac' && !pAc) return false;
+    if (probFilter === 'todo' && pAc) return false;
+    if (probFilter === 'history' && !(p.history_count > 0)) return false;
+    if (probFilter === 'weak') {
+      const e = mastery[String(p.uva)];
+      if (!e || (e.level !== 'red' && e.level !== 'yellow')) return false;
+    }
+    if (!q) return true;
+    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.note || ''}`.toLowerCase().includes(q);
+  });
+
+  const filters = [
+    ['all', `全部 (${c56Probs.length})`],
+    ['ac', `已 AC (${acCnt})`],
+    ['todo', `待練 (${todoCnt})`],
+    ['history', `歷屆考過 (${histCnt})`],
+    ['weak', `紅黃燈急救 (${weakCnt})`],
+  ];
+
+  const viewToggle = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="filter-row" style="margin-bottom:0;flex:1;">
+        ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';renderProblems()">${lbl}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="chip ${cpe56View === 'map' ? 'active' : ''}" onclick="cpe56View='map';renderProblems()">🗺️ 主題地圖</button>
+        <button class="chip ${cpe56View === 'list' ? 'active' : ''}" onclick="cpe56View='list';renderProblems()">📄 列表</button>
+      </div>
+    </div>
+  `;
+
+  let body = '';
+  if (cpe56View === 'map' && !q && probFilter === 'all') {
+    const catCards = c56Cats.map(cat => {
+      const items = c56Probs.filter(p => p.category_id === cat.id);
+      const catAc = items.filter(p => isCpe56Ac(p)).length;
+      return `
+        <div class="cat-card">
+          <div class="cat-head">
+            <div class="cat-title"><span class="cat-num">${escapeHtml(cat.id)}</span>${escapeHtml(cat.name)}</div>
+            <span class="cat-prog">${catAc} / ${items.length} AC</span>
+          </div>
+          <div class="cat-prob-list">
+            ${items.map(p => {
+              const pState = getCpe56State(p);
+              return `
+                <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''}" onclick="openCpe56Problem('${p.code}')">
+                  <div class="cat-prob-main">
+                    <div class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}${p.has_local_cases ? ' · 🧪可Judge' : ''}</div>
+                    <div class="cat-prob-name">${escapeHtml(p.title)}</div>
+                  </div>
+                  <div class="cat-prob-right">
+                    ${masteryDotHtml(p.uva)}
+                    ${historyBadgeHtml(p)}
+                    ${statusBadgeHtml(pState, getCpe56StateText(p))}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+    body = `${viewToggle}<div class="cat-grid">${catCards}</div>`;
+  } else {
+    const cards = filtered.length ? filtered.map(p => {
+      const pState = getCpe56State(p);
+      return `
+        <div class="card" onclick="openCpe56Problem('${p.code}')">
+          <div class="card-top">
+            <span class="card-id">#${String(p.order).padStart(2,'0')} · ${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
+            <div class="card-badges">
+              ${masteryDotHtml(p.uva)}
+              ${historyBadgeHtml(p)}
+              ${statusBadgeHtml(pState, getCpe56StateText(p))}
+            </div>
+          </div>
+          <div class="card-title">${escapeHtml(p.title)}</div>
+          <div class="card-summary">${escapeHtml(p.category)}${p.note ? ' · ' + escapeHtml(p.note) : ''}${p.last_date ? ' · 最近考出 ' + escapeHtml(p.last_date) : ''}</div>
+          <div class="tag-row">
+            <span class="tag">${escapeHtml(p.category_id)} ${escapeHtml(p.category)}</span>
+            ${p.has_local_cases ? '<span class="tag">🧪 可直接 Judge</span>' : ''}
+            <a class="ext-link-pill" href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 原題 PDF</a>
+            <a class="ext-link-pill" href="${escapeHtml(p.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ 解答影片</a>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div class="empty">找不到符合條件的 CPE 56 題目</div>`;
+    body = `${viewToggle}<div class="card-list grid-2">${cards}</div>`;
+  }
+
+  document.getElementById('app').innerHTML = `
+    ${renderHero()}
+    <div class="search-wrap">
+      <span class="search-ico">${SEARCH_SVG}</span>
+      <input class="search-box" type="search" placeholder="搜尋代碼（cpe56021）、UVa 題號（12289）、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+    </div>
+    ${body}
+  `;
+}
+
+function onSearch(val) {
+  searchQuery = val;
+  renderProblems();
+  const box = document.querySelector('.search-box');
+  if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
+}
+
+// ===== 站內 YouTube、本機 Judge 工作台與語法小抄抽屜 =====
+let wsCurrentCode = '';
+let wsUsedHint = false;
+let wsShowYt = false;
+let wsJudgeOnline = null; // null | true | false
+let wsJudgeBase = '';
+let wsLastJudge = null;
+let wsCustomInOpen = false;
+let wsTimerSec = 0;
+let wsTimerRunning = false;
+let wsTimerHandle = null;
+let cheatDrawerQuery = '';
+
+const CPP_STARTER_TEMPLATE = `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    
+}
+`;
+
+const CPE_SNIPPETS = [
+  {
+    title: '極簡起手式模板',
+    tags: 'main 標頭 起手式 template',
+    code: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n}`
+  },
+  {
+    title: '三大輸入外框（EOF / T組 / 0結束）',
+    tags: 'while cin eof 輸入 框架',
+    code: `// 1. 讀到檔尾 EOF\nint n;\nwhile (cin >> n) {\n}\n\n// 2. 先給 T 組\nint t; cin >> t;\nwhile (t--) {\n}\n\n// 3. 讀到 0 0 結束\nlong long a, b;\nwhile (cin >> a >> b && (a || b)) {\n}`
+  },
+  {
+    title: '整行讀取 getline + 吃掉殘留換行',
+    tags: 'getline cin.ignore 字串 空白',
+    code: `int t;\ncin >> t;\ncin.ignore(1000, '\\n'); // 吃掉數字後面的換行符\nwhile (t--) {\n    string s;\n    getline(cin, s);\n}`
+  },
+  {
+    title: 'stringstream 用空白切單字／數字',
+    tags: 'stringstream sstream split 切字串',
+    code: `string line, word;\nwhile (getline(cin, line)) {\n    stringstream ss(line);\n    while (ss >> word) {\n        // 逐一處理每個 word\n    }\n}`
+  },
+  {
+    title: 'vector 排序（升序 / 降序 / 自訂）',
+    tags: 'vector sort greater 自訂比較',
+    code: `vector<int> a(n);\nsort(a.begin(), a.end()); // 由小到大\nsort(a.begin(), a.end(), greater<int>()); // 由大到小`
+  },
+  {
+    title: 'map 次數統計 + 巡覽',
+    tags: 'map 計數 count 字典 查表',
+    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (auto p : mp) {\n    cout << p.first << " " << p.second << endl;\n}`
+  },
+  {
+    title: 'queue / stack 佇列與堆疊',
+    tags: 'queue stack front top pop push',
+    code: `queue<int> q;\nq.push(x); q.front(); q.pop();\n\nstack<char> st;\nst.push(c); st.top(); st.pop();`
+  },
+  {
+    title: '小數位數 fixed + setprecision 與 __gcd',
+    tags: 'double fixed setprecision gcd 數學',
+    code: `cout << fixed << setprecision(3) << ans << endl;\nint g = __gcd(a, b);`
+  }
+];
+
+function extractYoutubeId(url) {
+  if (!url) return '';
+  let m = String(url).match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  m = String(url).match(/[?&]v=([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  m = String(url).match(/\/embed\/([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  return '';
+}
+
+function renderYtEmbedHtml(url, code) {
+  const vid = extractYoutubeId(url);
+  if (!vid) {
+    return `<div class="yt-wrap"><div class="yt-warn">此題影片網址格式無法內嵌，請點擊 <a href="${escapeHtml(url)}" target="_blank" rel="noopener">原頁開啟 YouTube</a>。</div></div>`;
+  }
+  if (location.protocol === 'file:') {
+    return `
+      <div class="yt-wrap">
+        <div class="yt-warn">
+          <strong>提示：雙擊本地 <code>file://</code> 開啟時，YouTube 安全政策會擋下內嵌播放器（錯誤 153）。</strong><br>
+          👉 建議雙擊資料夾內的 <code>啟動CPE56工作台.bat</code> 用 <code>http://127.0.0.1:8765</code> 開啟（可同時站內看片＋自動 Judge），或暫時點右側直接開新分頁：
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-primary btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">↗ 前往 YouTube 觀看</a>
+            <button class="btn btn-ghost btn-sm" onclick="toggleYtPlayer('${escapeHtml(code)}')">收起</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?rel=0`;
+  return `
+    <div class="yt-wrap">
+      <div class="yt-frame-box">
+        <iframe src="${embedSrc}" title="CPE 56 解答影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <div class="yt-bar">
+        <span>站內播放（若學校網路或頻道限制內嵌，可改用原頁開啟）</span>
+        <div style="display:flex;gap:6px;">
+          <a class="ext-link-pill" href="${escapeHtml(url)}" target="_blank" rel="noopener">↗ 原頁開啟</a>
+          <button class="ext-link-pill" onclick="toggleYtPlayer('${escapeHtml(code)}')">收起影片</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleYtPlayer(code) {
+  wsShowYt = !wsShowYt;
+  const slot = document.getElementById('ytSlot');
+  const btn = document.getElementById('ytToggleBtn');
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  if (!slot || !c56) return;
+  slot.innerHTML = wsShowYt ? renderYtEmbedHtml(c56.video_url, code) : '';
+  if (btn) btn.textContent = wsShowYt ? '⏹ 收起解答影片' : '▶ 站內看解答影片';
+}
+
+function getJudgeCandidates() {
+  if (location.protocol.startsWith('http') && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    return [''];
+  }
+  return ['http://127.0.0.1:8765'];
+}
+
+async function probeJudgeServer() {
+  const pill = document.getElementById('judgeStatusPill');
+  const saveBtn = document.getElementById('wsSaveBtn');
+  for (const base of getJudgeCandidates()) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 1300);
+      const res = await fetch(base + '/api/health', { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (res.ok) {
+        const info = await res.json();
+        wsJudgeBase = base;
+        wsJudgeOnline = !!info.ok;
+        if (pill) {
+          pill.className = 'judge-status-pill ' + (wsJudgeOnline ? 'online' : 'cloud');
+          pill.textContent = wsJudgeOnline
+            ? `● 本機 g++ 已連線 (${info.std_flag || 'g++'})`
+            : '☁ 雲端 Online Judge 就緒（手機可用）';
+        }
+        if (saveBtn) saveBtn.disabled = false;
+        return info;
+      }
+    } catch (e) {}
+  }
+  wsJudgeOnline = false;
+  if (pill) {
+    pill.className = 'judge-status-pill cloud';
+    pill.textContent = '☁ 雲端 Online Judge 就緒（電腦/手機通用）';
+  }
+  if (saveBtn) saveBtn.disabled = true;
+  return null;
+}
+
+function stripCppCommentsStringsClient(src) {
+  return String(src || '')
+    .replace(/\/\/[^\n]*/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+    .replace(/'(?:\\.|[^'\\])*'/g, "''");
+}
+function scanCodeWarningsClient(source) {
+  const cleaned = stripCppCommentsStringsClient(source);
+  const warnings = [];
+  if (/\bopen\b/.test(cleaned)) {
+    warnings.push({ level: 'error', title: '瘋狂程設禁字警告：open', detail: '偵測到識別字 `open`，考場系統會整片報紅，請改用 `first` 或 `flag`。' });
+  }
+  if (/\bsize_t\b/.test(cleaned) || cleaned.includes('string::npos')) {
+    warnings.push({ level: 'warn', title: '型別提醒：避免 size_t / string::npos', detail: '建議改用一般 `int` 索引與比對旗標，比較不易溢位。' });
+  }
+  if (cleaned.includes('return 0;')) {
+    warnings.push({ level: 'info', title: '極簡風格小提醒', detail: 'CPE C++ `main()` 結尾可省略 `return 0;`。' });
+  }
+  return warnings;
+}
+function compareOutputClient(actualRaw, expectedRaw) {
+  const norm = s => String(s || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const aStr = norm(actualRaw).replace(/\n+$/, '');
+  const eStr = norm(expectedRaw).replace(/\n+$/, '');
+  const findDiff = () => {
+    const al = aStr.split('\n'), el = eStr.split('\n');
+    const lim = Math.min(al.length, el.length);
+    for (let i = 0; i < lim; i++) if (al[i] !== el[i]) return i + 1;
+    return al.length !== el.length ? lim + 1 : 0;
+  };
+  if (aStr === eStr) return { verdict: 'AC', diff_line: 0 };
+  if (aStr.replace(/\s+/g, '') === eStr.replace(/\s+/g, '')) return { verdict: 'PE', diff_line: findDiff() };
+  return { verdict: 'WA', diff_line: findDiff() };
+}
+
+async function execViaJudge0(source, stdin) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch('https://ce.judge0.com/submissions?base64_encoded=false&wait=true', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source_code: source, language_id: 54, stdin: stdin || '' }),
+      signal: ctrl.signal
+    });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error('Judge0 HTTP ' + res.status);
+    const j = await res.json();
+    const sid = j.status && j.status.id;
+    const ms = j.time ? Math.round(parseFloat(j.time) * 1000) : 0;
+    if (sid === 6) return { ok: true, engine: '☁ 雲端 Judge0', ce: j.compile_output || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: ms };
+    if (sid === 5) return { ok: true, engine: '☁ 雲端 Judge0', ce: '', status: 'TLE', stdout: j.stdout || '', stderr: '執行逾時', time_ms: ms };
+    if (sid && sid >= 7) return { ok: true, engine: '☁ 雲端 Judge0', ce: '', status: 'RE', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || 'Runtime Error', time_ms: ms };
+    return { ok: true, engine: '☁ 雲端 Judge0', ce: '', status: 'OK', stdout: j.stdout || '', stderr: j.stderr || '', time_ms: ms };
+  } catch (e) {
+    clearTimeout(tid);
+    throw e;
+  }
+}
+
+async function execViaGodbolt(source, stdin) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const res = await fetch('https://godbolt.org/api/compiler/g142/compile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        source,
+        compiler: 'g142',
+        options: {
+          userArguments: '-O2',
+          compilerOptions: { executorRequest: true },
+          executeParameters: { stdin: stdin || '' },
+          filters: { execute: true }
+        }
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error('Godbolt HTTP ' + res.status);
+    const g = await res.json();
+    const joinLines = arr => Array.isArray(arr) ? arr.map(x => x.text || '').join('\n') : '';
+    const buildErr = g.buildResult ? joinLines(g.buildResult.stderr) : '';
+    if (g.buildResult && g.buildResult.code !== 0) {
+      return { ok: true, engine: '☁ 雲端 Godbolt', ce: buildErr || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: g.execTime || 0 };
+    }
+    if (g.timedOut) {
+      return { ok: true, engine: '☁ 雲端 Godbolt', ce: '', status: 'TLE', stdout: joinLines(g.stdout), stderr: '執行逾時', time_ms: g.execTime || 0 };
+    }
+    const outStr = Array.isArray(g.stdout) ? g.stdout.map(x => x.text || '').join('\n') : '';
+    const errStr = joinLines(g.stderr);
+    const status = g.code === 0 ? 'OK' : 'RE';
+    return { ok: true, engine: '☁ 雲端 Godbolt', ce: '', status, stdout: outStr, stderr: errStr, time_ms: g.execTime || 0 };
+  } catch (e) {
+    clearTimeout(tid);
+    throw e;
+  }
+}
+
+async function execCloudCpp(source, stdin) {
+  try {
+    return await execViaJudge0(source, stdin);
+  } catch (e1) {
+    return await execViaGodbolt(source, stdin);
+  }
+}
+
+async function runCloudJudge(c56, source, mode, customIn) {
+  const warnings = scanCodeWarningsClient(source);
+  if (!source.trim()) {
+    return { engine: '☁ 雲端 Judge', verdict: 'CE', compile_error: '程式碼是空的，請先輸入 C++ 程式碼。', warnings, results: [] };
+  }
+  if (mode === 'run') {
+    const r = await execCloudCpp(source, customIn);
+    if (r.status === 'CE') return { engine: r.engine, verdict: 'CE', compile_error: r.ce, warnings, results: [] };
+    return {
+      engine: r.engine,
+      verdict: r.status === 'OK' ? 'RUN_OK' : r.status,
+      stdout: String(r.stdout || '').replace(/\r\n/g, '\n'),
+      stderr: r.stderr || '',
+      time_ms: r.time_ms || 0,
+      warnings,
+      results: []
+    };
+  }
+  const cases = c56.samples || [];
+  if (!cases.length) {
+    return {
+      engine: '☁ 雲端 Judge',
+      verdict: 'NO_CASES',
+      message: '這題尚未匯入範例測資，請先用「自訂輸入測試」貼上原題範例測試，或於電腦匯入 CodingPass 測資包。',
+      warnings,
+      results: []
+    };
+  }
+  const results = [];
+  let passed = 0, maxMs = 0, overall = 'AC', engineUsed = '☁ 雲端 Judge';
+  const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4 };
+  for (let i = 0; i < cases.length; i++) {
+    const c = cases[i];
+    const r = await execCloudCpp(source, c.input || '');
+    engineUsed = r.engine || engineUsed;
+    if (r.status === 'CE') {
+      return { engine: engineUsed, verdict: 'CE', compile_error: r.ce, warnings, results: [] };
+    }
+    maxMs = Math.max(maxMs, r.time_ms || 0);
+    let verdict = r.status, diffLine = 0;
+    if (r.status === 'OK') {
+      const cmp = compareOutputClient(r.stdout || '', c.output || '');
+      verdict = cmp.verdict;
+      diffLine = cmp.diff_line;
+    }
+    if (verdict === 'AC') passed++;
+    if ((prio[verdict] || 9) > (prio[overall] || 0)) overall = verdict;
+    results.push({
+      name: c.name || `Sample ${i + 1}`,
+      verdict,
+      time_ms: r.time_ms || 0,
+      input: String(c.input || '').replace(/\r\n/g, '\n'),
+      expected: String(c.output || '').replace(/\r\n/g, '\n'),
+      actual: String(r.stdout || '').replace(/\r\n/g, '\n'),
+      stderr: r.stderr || '',
+      diff_line: diffLine
+    });
+  }
+  return { engine: engineUsed, verdict: overall, passed, total: cases.length, max_time_ms: maxMs, warnings, results };
+}
+
+function highlightCppEditor(code) {
+  const src = String(code || '').replace(/\r\n/g, '\n');
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|^([ \t]*#\s*include)([ \t]*)(<[^>\n]+>|"(?:\\.|[^"\\\n])*")|^([ \t]*#[a-zA-Z_]\w*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(open)\b|\b(using|namespace|return|if|else|for|while|do|switch|case|default|break|continue|struct|class|const|static|true|false|nullptr|sizeof|typedef|typename|template)\b|\b(int|long|double|float|char|bool|void|short|unsigned|signed|string|vector|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|pair|auto)\b|\b(std|cin|cout|endl|getline|sort|reverse|min|max|abs|swap|push_back|pop_back|push|pop|front|top|empty|size|clear|begin|end|find|insert|erase|count|substr|stoi|stoll|to_string|printf|scanf|main)\b|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[uUlLfF]*)\b/gm;
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    if (m.index > last) out += escapeHtml(src.slice(last, m.index));
+    if (m[1] !== undefined) out += `<span class="ed-cmt">${escapeHtml(m[1])}</span>`;
+    else if (m[2] !== undefined) out += `<span class="ed-pre">${escapeHtml(m[2])}</span>${escapeHtml(m[3])}<span class="ed-str">${escapeHtml(m[4])}</span>`;
+    else if (m[5] !== undefined) out += `<span class="ed-pre">${escapeHtml(m[5])}</span>`;
+    else if (m[6] !== undefined) out += `<span class="ed-str">${escapeHtml(m[6])}</span>`;
+    else if (m[7] !== undefined) out += `<span class="ed-ban" title="瘋狂程設禁字">${escapeHtml(m[7])}</span>`;
+    else if (m[8] !== undefined) out += `<span class="ed-kw">${escapeHtml(m[8])}</span>`;
+    else if (m[9] !== undefined) out += `<span class="ed-type">${escapeHtml(m[9])}</span>`;
+    else if (m[10] !== undefined) out += `<span class="ed-fn">${escapeHtml(m[10])}</span>`;
+    else if (m[11] !== undefined) out += `<span class="ed-num">${escapeHtml(m[11])}</span>`;
+    last = re.lastIndex;
+  }
+  if (last < src.length) out += escapeHtml(src.slice(last));
+  return out;
+}
+
+function wsSyncScroll() {
+  const ed = document.getElementById('wsCodeEditor');
+  const hl = document.getElementById('wsCodeHighlight');
+  const gut = document.getElementById('wsEditorGutter');
+  if (!ed) return;
+  if (hl) {
+    hl.scrollTop = ed.scrollTop;
+    hl.scrollLeft = ed.scrollLeft;
+  }
+  if (gut) gut.scrollTop = ed.scrollTop;
+}
+
+function wsSyncHighlight() {
+  const ed = document.getElementById('wsCodeEditor');
+  const inner = document.getElementById('wsCodeHighlightInner');
+  const gut = document.getElementById('wsEditorGutter');
+  if (!ed) return;
+  const val = String(ed.value || '').replace(/\r\n/g, '\n');
+  if (inner) {
+    const html = highlightCppEditor(val);
+    inner.innerHTML = val.endsWith('\n') ? html + ' ' : (html || ' ');
+  }
+  if (gut) {
+    const count = Math.max(1, val.split('\n').length);
+    const nums = [];
+    for (let i = 1; i <= count; i++) nums.push(i);
+    gut.textContent = nums.join('\n');
+  }
+  wsSyncScroll();
+}
+
+function wsInsertSym(sym) {
+  const ed = document.getElementById('wsCodeEditor');
+  if (!ed) return;
+  const s = ed.selectionStart || 0;
+  const end = ed.selectionEnd || 0;
+  ed.value = ed.value.slice(0, s) + sym + ed.value.slice(end);
+  const pos = sym === '""' || sym === '{}' || sym === '()' ? s + 1 : s + sym.length;
+  ed.selectionStart = ed.selectionEnd = pos;
+  wsSaveDraft(wsCurrentCode, ed.value);
+  wsSyncHighlight();
+  ed.focus();
+}
+
+function wsUpdateTimerUi() {
+  const el = document.getElementById('wsTimerVal');
+  const btn = document.getElementById('wsTimerBtn');
+  if (el) el.textContent = formatTimer(wsTimerSec);
+  if (btn) btn.textContent = wsTimerRunning ? '暫停' : '計時';
+}
+function wsToggleTimer() {
+  if (wsTimerRunning) {
+    clearInterval(wsTimerHandle);
+    wsTimerRunning = false;
+  } else {
+    wsTimerRunning = true;
+    wsTimerHandle = setInterval(() => {
+      wsTimerSec++;
+      const el = document.getElementById('wsTimerVal');
+      if (el) el.textContent = formatTimer(wsTimerSec);
+    }, 1000);
+  }
+  wsUpdateTimerUi();
+}
+function wsResetTimer() {
+  clearInterval(wsTimerHandle);
+  wsTimerRunning = false;
+  wsTimerSec = 0;
+  wsUpdateTimerUi();
+}
+
+function wsLoadDraft(code) {
+  try {
+    const saved = localStorage.getItem(DRAFT_STORE_PREFIX + code);
+    return saved !== null ? saved : CPP_STARTER_TEMPLATE;
+  } catch (e) { return CPP_STARTER_TEMPLATE; }
+}
+function wsSaveDraft(code, val) {
+  try { localStorage.setItem(DRAFT_STORE_PREFIX + code, val); } catch (e) {}
+}
+function wsInsertTemplate() {
+  const ed = document.getElementById('wsCodeEditor');
+  if (!ed) return;
+  if (ed.value.trim() && !confirm('目前編輯區有內容，確定要用空白起手式覆蓋嗎？')) return;
+  ed.value = CPP_STARTER_TEMPLATE;
+  wsSaveDraft(wsCurrentCode, ed.value);
+  wsSyncHighlight();
+  ed.focus();
+}
+function wsClearEditor() {
+  const ed = document.getElementById('wsCodeEditor');
+  if (!ed) return;
+  if (ed.value.trim() && !confirm('確定清空目前程式碼？')) return;
+  ed.value = '';
+  wsSaveDraft(wsCurrentCode, '');
+  wsSyncHighlight();
+  ed.focus();
+}
+function wsUseSampleInput(encodedInput) {
+  const txt = decodeURIComponent(encodedInput);
+  const box = document.getElementById('wsCustomInput');
+  const det = document.getElementById('wsCustomDetails');
+  if (det) det.open = true;
+  if (box) {
+    box.value = txt;
+    box.focus();
+    showToast('已將範例輸入帶入自訂測試區');
+  }
+}
+
+function visualizeWhitespace(line) {
+  return escapeHtml(line)
+    .replace(/ /g, '<span class="diff-ws">·</span>')
+    .replace(/\t/g, '<span class="diff-ws">→</span>');
+}
+function renderDiffLinesHtml(text, hitLine) {
+  const norm = String(text || '').replace(/\r\n/g, '\n');
+  if (!norm) return '<span style="color:var(--muted);">（無輸出）</span>';
+  return norm.split('\n').map((ln, idx) => {
+    const content = visualizeWhitespace(ln) + '<span class="diff-ws">↵</span>';
+    return hitLine && idx + 1 === hitLine
+      ? `<span class="diff-line-hit">${content}</span>`
+      : `<span>${content}\n</span>`;
+  }).join('');
+}
+
+function renderJudgeResult(res, c56) {
+  const box = document.getElementById('wsJudgeResult');
+  if (!box) return;
+  wsLastJudge = res;
+  const v = res.verdict || 'ERR';
+  const warnsHtml = (res.warnings || []).map(w => `
+    <div class="warn-banner ${escapeHtml(w.level || 'warn')}">
+      <strong>${escapeHtml(w.title)}</strong>：${escapeHtml(w.detail)}
+    </div>
+  `).join('');
+
+  if (v === 'NO_CASES' || v === 'NO_COMPILER') {
+    box.innerHTML = `${warnsHtml}<div class="verdict-banner v-info"><span>${escapeHtml(res.message || res.compile_error || '無法判題')}</span></div>`;
+    return;
+  }
+
+  if (v === 'CE') {
+    box.innerHTML = `
+      ${warnsHtml}
+      <div class="verdict-banner v-ce">
+        <span>❌ Compilation Error（編譯錯誤）</span>
+        <button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi 錯在哪</button>
+      </div>
+      <pre class="ce-pre">${escapeHtml(res.compile_error || '未知編譯錯誤')}</pre>
+    `;
+    return;
+  }
+
+  if (v === 'RUN_OK' || (res.stdout !== undefined && (!res.results || !res.results.length))) {
+    const cls = v === 'RUN_OK' ? 'v-ac' : 'v-tle';
+    const title = v === 'RUN_OK' ? `▶ 自訂執行完成（${res.time_ms || 0} ms）` : `⚠ ${escapeHtml(v)}（${res.time_ms || 0} ms）`;
+    box.innerHTML = `
+      ${warnsHtml}
+      <div class="verdict-banner ${cls}">
+        <span>${title}</span>
+        ${v !== 'RUN_OK' ? '<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi</button>' : ''}
+      </div>
+      <div class="case-res">
+        <div class="case-res-head"><span>程式標準輸出 (stdout)</span></div>
+        <div class="diff-col" style="border:none;"><pre class="diff-pre">${renderDiffLinesHtml(res.stdout || '', 0)}</pre></div>
+        ${res.stderr ? `<div class="diff-col" style="border-top:1px solid var(--border);color:var(--red);"><pre class="diff-pre">${escapeHtml(res.stderr)}</pre></div>` : ''}
+      </div>
+    `;
+    return;
+  }
+
+  const allAc = v === 'AC';
+  let acExtra = '';
+  if (allAc && c56) {
+    setLocalCpe56Ac(c56.code, true, { usedHint: wsUsedHint, timeSec: wsTimerSec });
+    const srsRec = recordSrsReview(c56.code, wsUsedHint ? 'hard' : 'good');
+    const cList = (DATA.cpe56 && DATA.cpe56.problems) || [];
+    const curIdx = cList.findIndex(x => x.code === c56.code);
+    const nextItem = curIdx >= 0 && curIdx < cList.length - 1 ? cList[curIdx + 1] : null;
+    const badgeEl = document.getElementById('wsAcBadgeSlot');
+    if (badgeEl) badgeEl.innerHTML = statusBadgeHtml('ac', '已 AC');
+    acExtra = `
+      <div style="font-size:12.5px;margin-top:4px;font-weight:500;">
+        已標記本題 AC（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
+        ${nextItem ? `<div style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button></div>` : ''}
+      </div>
+    `;
+  }
+
+  const engineTag = res.engine ? ` · ${escapeHtml(res.engine)}` : '';
+  const bannerCls = v === 'AC' ? 'v-ac' : (v === 'PE' ? 'v-pe' : 'v-wa');
+  const titleMap = {
+    AC: `✅ Accepted（通過 ${res.passed}/${res.total} · ${res.max_time_ms || 0} ms${engineTag}）`,
+    PE: `⚠ Presentation Error（空白或換行格式差異 · ${res.passed}/${res.total}${engineTag}）`,
+    WA: `❌ Wrong Answer（答案不符 · 通過 ${res.passed}/${res.total}${engineTag}）`,
+    TLE: `⏱ Time Limit Exceeded（超時${engineTag}）`,
+    RE: `💥 Runtime Error（執行期崩潰${engineTag}）`
+  };
+
+  const casesHtml = (res.results || []).map(r => {
+    const badge = r.verdict === 'AC' ? '✅ AC' : (r.verdict === 'PE' ? '⚠ PE' : `❌ ${escapeHtml(r.verdict)}`);
+    const showDiff = r.verdict !== 'AC';
+    return `
+      <div class="case-res">
+        <div class="case-res-head">
+          <span>${escapeHtml(r.name)} · ${badge}${r.diff_line ? `（第 ${r.diff_line} 行差異）` : ''}</span>
+          <span style="color:var(--muted);">${r.time_ms || 0} ms</span>
+        </div>
+        ${showDiff ? `
+          <div class="diff-grid">
+            <div class="diff-col">
+              <div class="sample-col-lbl">你的輸出（· 代表空白 / ↵ 代表換行）</div>
+              <pre class="diff-pre">${renderDiffLinesHtml(r.actual, r.diff_line)}</pre>
+            </div>
+            <div class="diff-col">
+              <div class="sample-col-lbl">預期答案</div>
+              <pre class="diff-pre">${renderDiffLinesHtml(r.expected, r.diff_line)}</pre>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  box.innerHTML = `
+    ${warnsHtml}
+    <div class="verdict-banner ${bannerCls}">
+      <div style="flex:1;min-width:200px;">
+        <div>${titleMap[v] || escapeHtml(v)}</div>
+        ${acExtra}
+      </div>
+      ${!allAc ? '<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi 錯在哪（不劇透）</button>' : ''}
+    </div>
+    ${casesHtml}
+  `;
+}
+
+async function runWorkspaceJudge(mode) {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === wsCurrentCode);
+  const ed = document.getElementById('wsCodeEditor');
+  const box = document.getElementById('wsJudgeResult');
+  const customIn = (document.getElementById('wsCustomInput') || {}).value || '';
+  if (!ed || !c56 || !box) return;
+  const source = ed.value;
+  wsSaveDraft(c56.code, source);
+
+  if (wsJudgeOnline) {
+    box.innerHTML = `<div class="verdict-banner v-info"><span>⏳ 本機 g++ 編譯判題中...</span></div>`;
+    const base = wsJudgeBase || getJudgeCandidates()[0] || '';
+    try {
+      const res = await fetch(base + '/api/judge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: c56.code,
+          uva: c56.uva,
+          source,
+          mode,
+          custom_input: customIn,
+          custom_cases: c56.samples || []
+        })
+      });
+      const data = await res.json();
+      data.engine = '本機 g++';
+      renderJudgeResult(data, c56);
+      return;
+    } catch (err) {
+      wsJudgeOnline = false;
+    }
+  }
+
+  box.innerHTML = `<div class="verdict-banner v-info"><span>☁ 雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
+  try {
+    const data = await runCloudJudge(c56, source, mode, customIn);
+    const pill = document.getElementById('judgeStatusPill');
+    if (pill) {
+      pill.className = 'judge-status-pill cloud';
+      pill.textContent = `${data.engine || '☁ 雲端 Online Judge'} 就緒`;
+    }
+    renderJudgeResult(data, c56);
+  } catch (err2) {
+    box.innerHTML = `
+      <div class="verdict-banner v-wa">
+        <div>
+          <div>⚠ 本機與雲端 Online Judge 暫時皆無法連線</div>
+          <div style="font-size:12.5px;font-weight:500;margin-top:4px;">
+            請確認網路連線，或在電腦執行 <code>CPE_Practice\\啟動CPE56工作台.bat</code> 使用零延遲本機 <code>g++</code> 判題。
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+async function saveWorkspaceCode() {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === wsCurrentCode);
+  const ed = document.getElementById('wsCodeEditor');
+  if (!c56 || !ed) return;
+  const base = wsJudgeBase || getJudgeCandidates()[0] || '';
+  try {
+    const res = await fetch(base + '/api/save-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: c56.code, uva: c56.uva, source: ed.value })
+    });
+    const data = await res.json();
+    if (data.ok) showToast(`已存檔至 my_cpe56/${c56.code}_UVA${c56.uva}.cpp`);
+    else showToast(data.error || '存檔失敗');
+  } catch (e) {
+    showToast('需啟動本機工作台才能存檔到硬碟');
+  }
+}
+
+function triggerDebugFromWorkspace() {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === wsCurrentCode);
+  const ed = document.getElementById('wsCodeEditor');
+  if (!c56 || !ed) return;
+  if (typeof askAhbiDebug === 'function') {
+    askAhbiDebug({ c56, source: ed.value, judge: wsLastJudge });
+  }
+}
+
+function resetLocalAcForCurrent() {
+  if (!wsCurrentCode) return;
+  setLocalCpe56Ac(wsCurrentCode, false);
+  const srs = loadSrs();
+  delete srs[wsCurrentCode];
+  saveSrs(srs);
+  showToast('已重置本題為「待練」狀態');
+  openCpe56Problem(wsCurrentCode);
+}
+
+// ===== 語法小抄滑出抽屜 =====
+function renderCheatDrawerBody() {
+  const q = cheatDrawerQuery.trim().toLowerCase();
+  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
+  const itemsHtml = list.length ? list.map((it, idx) => `
+    <div class="snippet-card">
+      <div class="snippet-top">
+        <span class="snippet-title">${escapeHtml(it.title)}</span>
+        <div style="display:flex;gap:5px;">
+          <button class="bot-qbtn" onclick="copySnippet(${idx})">複製</button>
+          ${wsCurrentCode ? `<button class="bot-qbtn" onclick="insertSnippet(${idx})">插入編輯區</button>` : ''}
+        </div>
+      </div>
+      <pre class="snippet-pre">${escapeHtml(it.code)}</pre>
+    </div>
+  `).join('') : '<div class="empty">找不到符合的語法積木</div>';
+
+  const bodyEl = document.getElementById('cheatDrawerList');
+  if (bodyEl) bodyEl.innerHTML = itemsHtml;
+}
+function copySnippet(idx) {
+  const q = cheatDrawerQuery.trim().toLowerCase();
+  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
+  const item = list[idx];
+  if (!item) return;
+  navigator.clipboard.writeText(item.code).then(() => showToast(`已複製：${item.title}`));
+}
+function insertSnippet(idx) {
+  const q = cheatDrawerQuery.trim().toLowerCase();
+  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
+  const item = list[idx];
+  const ed = document.getElementById('wsCodeEditor');
+  if (!item || !ed) return;
+  const start = ed.selectionStart || 0;
+  const end = ed.selectionEnd || 0;
+  ed.value = ed.value.slice(0, start) + item.code + ed.value.slice(end);
+  wsSaveDraft(wsCurrentCode, ed.value);
+  wsSyncHighlight();
+  closeCheatDrawer();
+  ed.focus();
+  showToast(`已插入：${item.title}`);
+}
+function openCheatDrawer() {
+  const bd = document.getElementById('cheatDrawerBackdrop');
+  const dr = document.getElementById('cheatDrawer');
+  if (!bd || !dr) return;
+  dr.innerHTML = `
+    <div class="drawer-head">
+      <strong style="font-size:15px;">🧰 考場語法小抄抽屜</strong>
+      <button class="bot-qbtn" onclick="closeCheatDrawer()">✕ 關閉</button>
+    </div>
+    <div style="padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
+      <input class="search-box" style="padding-left:12px;" type="search" placeholder="篩選語法（如 getline、sort、map、queue）" value="${escapeHtml(cheatDrawerQuery)}" oninput="cheatDrawerQuery=this.value;renderCheatDrawerBody()">
+    </div>
+    <div class="drawer-body" id="cheatDrawerList"></div>
+  `;
+  renderCheatDrawerBody();
+  bd.classList.add('open');
+  dr.classList.add('open');
+}
+function closeCheatDrawer() {
+  const bd = document.getElementById('cheatDrawerBackdrop');
+  const dr = document.getElementById('cheatDrawer');
+  if (bd) bd.classList.remove('open');
+  if (dr) dr.classList.remove('open');
+}
+
+// ===== 打開 CPE 56 雙欄練習工作台（不先劇透，56 題統一入口） =====
+function openCpe56Problem(code) {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  if (!c56) return;
+  setNavActive('problems');
+  setWorkspaceWide(true);
+  history.pushState(null, '', '#cpe56/' + code);
+
+  wsCurrentCode = code;
+  wsUsedHint = false;
+  wsShowYt = false;
+  wsLastJudge = null;
+  wsResetTimer();
+
+  const prob = c56.problem_slug ? getProblemBySlug(c56.problem_slug) : null;
+  const idx = DATA.cpe56.problems.findIndex(x => x.code === code);
+  const prev = idx > 0 ? DATA.cpe56.problems[idx - 1] : null;
+  const next = idx < DATA.cpe56.problems.length - 1 ? DATA.cpe56.problems[idx + 1] : null;
+  const pState = getCpe56State(c56);
+  const pStateText = getCpe56StateText(c56);
+  const mEntry = getMasteryEntry(c56.uva);
+
+  const appsHtml = (c56.appearances && c56.appearances.length)
+    ? c56.appearances.map(a => `<span class="tag">${escapeHtml(a.date)} · Q${a.pos || '?'}${a.ac_rate != null ? ` (AC率 ${a.ac_rate}%)` : ''}</span>`).join('')
+    : '<span class="tag">65 場歷屆未曾出現（新題型）</span>';
+
+  const renderSamplesHtml = samples => {
+    if (!samples || !samples.length) {
+      return '<div style="font-size:13px;color:var(--muted);padding:8px 0;">此題尚無內建範例測資（請開左側原題 PDF 看題目範例，並可用右側「自訂輸入測試」驗證；匯入 CodingPass 後將全數支援一鍵 Judge）。</div>';
+    }
+    return samples.map(s => `
+      <div class="sample-box">
+        <div class="sample-head">
+          <span>${escapeHtml(s.name || 'Sample')}</span>
+          <button class="bot-qbtn" onclick="wsUseSampleInput('${encodeURIComponent(s.input || '')}')">帶入右側自訂輸入 ↗</button>
+        </div>
+        <div class="sample-cols">
+          <div class="sample-col">
+            <div class="sample-col-lbl">Sample Input</div>
+            <pre class="sample-pre">${escapeHtml(s.input || '')}</pre>
+          </div>
+          <div class="sample-col">
+            <div class="sample-col-lbl">Sample Output</div>
+            <pre class="sample-pre">${escapeHtml(s.output || '')}</pre>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  const hintStageHtml = prob ? `
+    <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
+      <summary><span>💡 階段 1 提示：題意摘要 ＋ 精簡邏輯骨架（點此展開）</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
+      <div class="hint-body">
+        ${prob.summary ? `<p style="margin-top:0;"><strong>一句話：</strong>${prob.summary}</p>` : ''}
+        ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
+      </div>
+    </details>
+    <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
+      <summary><span>📖 階段 2 參考：解題精髓 ＋ 參考程式碼（點此展開）</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
+      <div class="hint-body">
+        ${prob.flash_back || prob.html}
+      </div>
+    </details>
+  ` : `
+    <div style="padding:11px 13px;border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.65;">
+      這題尚未寫入參考筆記：可以先看原題 PDF 或站內解答影片，自己寫寫看；若卡住可點上方 <strong>🐾 請 Ahbi 拆這題（給方向不直接劇透）</strong>！
+    </div>
+  `;
+
+  const draftCode = wsLoadDraft(code);
+
+  document.getElementById('app').innerHTML = `
+    <div class="ws-topbar">
+      <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回 CPE 56 題庫</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
+        ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
+      </div>
+    </div>
+
+    <div class="ws-grid">
+      <section class="ws-card ws-left">
+        <div class="card-top">
+          <span class="card-id">#${String(c56.order).padStart(2,'0')} · ${escapeHtml(c56.code)} · UVa ${escapeHtml(c56.uva)}</span>
+          <div class="card-badges">
+            ${masteryDotHtml(c56.uva)}
+            <span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>
+          </div>
+        </div>
+        <h1 class="ws-title">${escapeHtml(c56.title)}</h1>
+        <div class="tag-row">
+          <span class="tag">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)}</span>
+          ${c56.note ? `<span class="tag">${escapeHtml(c56.note)}</span>` : ''}
+        </div>
+
+        <div class="ws-actions">
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">📄 原題 PDF</a>
+          <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">▶ 站內看解答影片</button>
+          <a class="btn btn-ghost btn-sm" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">↗ YT 原頁</a>
+          <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">🧰 語法小抄</button>
+          <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">🐾 請 Ahbi 拆這題</button>
+        </div>
+
+        <div id="ytSlot"></div>
+
+        <div class="ws-sec-title">Sample 測資預覽</div>
+        <div id="sampleSlot">${renderSamplesHtml(c56.samples || [])}</div>
+
+        <div class="ws-sec-title">分階段提示（預設隱藏，卡住再拆鎖）</div>
+        ${hintStageHtml}
+
+        <div class="ws-sec-title">歷屆出題紀錄（65 場統計）</div>
+        <div class="tag-row">${appsHtml}</div>
+
+        <div class="mastery-bar" style="margin-top:14px;padding-top:10px;">
+          <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
+          <div class="mastery-btns">
+            <button class="m-btn ${mEntry && mEntry.level==='green' ? 'active-green' : ''}" onclick="setMastery('${escapeHtml(c56.uva)}','green','none');openCpe56Problem('${escapeHtml(c56.code)}')">🟢 秒寫</button>
+            <button class="m-btn ${mEntry && mEntry.level==='yellow' ? 'active-yellow' : ''}" onclick="setMastery('${escapeHtml(c56.uva)}','yellow','none');openCpe56Problem('${escapeHtml(c56.code)}')">🟡 卡一下</button>
+            <button class="m-btn ${mEntry && mEntry.level==='red' ? 'active-red' : ''}" onclick="setMastery('${escapeHtml(c56.uva)}','red','none');openCpe56Problem('${escapeHtml(c56.code)}')">🔴 忘了</button>
+            ${isCpe56Ac(c56) ? '<button class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">↺ 重設未練</button>' : ''}
+          </div>
+        </div>
+      </section>
+
+      <section class="ws-card ws-right">
+        <div class="ide-head">
+          <span class="judge-status-pill" id="judgeStatusPill">檢查本機 Judge 中...</span>
+          <div class="timer-bar">
+            <span>⏱ <span id="wsTimerVal">00:00</span></span>
+            <button class="btn btn-ghost btn-sm" id="wsTimerBtn" onclick="wsToggleTimer()">計時</button>
+            <button class="btn btn-ghost btn-sm" onclick="wsResetTimer()">歸零</button>
+          </div>
+        </div>
+
+        <div class="ide-toolbar">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
+            <button class="bot-qbtn" onclick="wsClearEditor()">清空</button>
+            <button class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
+          </div>
+          <span style="font-size:11.5px;color:var(--muted);">Ctrl + Enter 直接判題 · 草稿自動存檔</span>
+        </div>
+
+        <div class="code-editor-shell">
+          <div class="code-gutter" id="wsEditorGutter" aria-hidden="true">1</div>
+          <div class="code-stage">
+            <pre class="code-highlight" id="wsCodeHighlight" aria-hidden="true"><code id="wsCodeHighlightInner"></code></pre>
+            <textarea class="code-editor" id="wsCodeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在這裡寫 C++ 程式碼...">${escapeHtml(draftCode)}</textarea>
+          </div>
+        </div>
+        <div class="mobile-sym-bar" aria-label="快速插入 C++ 符號">
+          <button type="button" class="sym-btn" onclick="wsInsertSym('{}')">{}</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym(';')">;</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym(' << ')">&lt;&lt;</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym(' >> ')">&gt;&gt;</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym(' &amp;&amp; ')">&amp;&amp;</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym(' || ')">||</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym(' != ')">!=</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym('&quot;&quot;')">""</button>
+          <button type="button" class="sym-btn" onclick="wsInsertSym('endl;')">endl;</button>
+        </div>
+
+        <div class="ide-run-row">
+          <button class="btn btn-primary" onclick="runWorkspaceJudge('judge')">▶ 編譯並 Judge</button>
+          <button class="btn btn-ghost" onclick="runWorkspaceJudge('run')">🧪 自訂輸入測試</button>
+          <button class="btn btn-ghost" id="wsSaveBtn" onclick="saveWorkspaceCode()">💾 存檔 .cpp</button>
+        </div>
+
+        <details id="wsCustomDetails" style="margin-top:10px;">
+          <summary style="font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;">自訂測資輸入（Custom Input）</summary>
+          <textarea class="custom-in-box" id="wsCustomInput" spellcheck="false" placeholder="貼上你想自己測的輸入資料..."></textarea>
+        </details>
+
+        <div class="judge-result" id="wsJudgeResult"></div>
+      </section>
+    </div>
+  `;
+
+  const ed = document.getElementById('wsCodeEditor');
+  if (ed) {
+    wsSyncHighlight();
+    ed.addEventListener('input', () => {
+      wsSaveDraft(code, ed.value);
+      wsSyncHighlight();
+    });
+    ed.addEventListener('scroll', wsSyncScroll);
+    ed.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        ed.value = ed.value.slice(0, s) + '    ' + ed.value.slice(end);
+        ed.selectionStart = ed.selectionEnd = s + 4;
+        wsSaveDraft(code, ed.value);
+        wsSyncHighlight();
+      } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        runWorkspaceJudge('judge');
+      } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const before = ed.value.slice(0, s);
+        const after = ed.value.slice(end);
+        const lineStart = before.lastIndexOf('\n') + 1;
+        const indentMatch = before.slice(lineStart).match(/^[ \t]*/);
+        let indent = indentMatch ? indentMatch[0] : '';
+        if (before.trimEnd().endsWith('{')) indent += '    ';
+        ed.value = before + '\n' + indent + after;
+        ed.selectionStart = ed.selectionEnd = s + 1 + indent.length;
+        wsSaveDraft(code, ed.value);
+        wsSyncHighlight();
+      }
+    });
+  }
+  if (typeof botApplyDock === 'function') botApplyDock(false);
+
+  probeJudgeServer().then(info => {
+    if (!info) return;
+    if (!(c56.samples && c56.samples.length)) {
+      const base = wsJudgeBase || '';
+      fetch(`${base}/api/testcases/${encodeURIComponent(c56.code)}?uva=${encodeURIComponent(c56.uva)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.cases && d.cases.length) {
+            const slot = document.getElementById('sampleSlot');
+            if (slot) slot.innerHTML = renderSamplesHtml(d.cases.slice(0, 2));
+          }
+        }).catch(() => {});
+    }
+  });
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function askAhbiAboutCpe56(code) {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  if (!c56) return;
+  wsUsedHint = true;
+  const panel = document.getElementById('botPanel');
+  if (panel && !panel.classList.contains('open')) toggleBot();
+  const inp = document.getElementById('botInput');
+  if (inp) {
+    inp.value = `請用「題目一句話 → 考場拆題 3 問 → 關鍵輸入輸出與地雷提醒」帶我思考 ${c56.code} / UVa ${c56.uva}（${c56.title}，主題：${c56.category}），先給我骨架思路不直接劇透完整答案！`;
+    if (typeof aiAutoGrow === 'function') aiAutoGrow();
+    inp.focus();
+  }
+}
+
+function openProblem(slug, defaultMode) {
+  const p = getProblemBySlug(slug);
+  if (!p) return;
+  setNavActive('problems');
+  setWorkspaceWide(false);
+  history.pushState(null, '', '#problem/' + slug);
+
+  const idx = DATA.problems.findIndex(x => x.slug === slug);
+  const prev = idx > 0 ? DATA.problems[idx - 1] : null;
+  const next = idx < DATA.problems.length - 1 ? DATA.problems[idx + 1] : null;
+  const c56 = findCpe56ByUva(p.uva);
+  const mEntry = getMasteryEntry(p.uva);
+
+  const extLinks = c56 ? `
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+      <span class="badge badge-hist">CPE 56｜${escapeHtml(c56.category_id)} ${escapeHtml(c56.category)} (${escapeHtml(c56.code)})</span>
+      <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">📄 原題 PDF</a>
+      <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">▶ 解答影片</a>
+      ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
+    </div>
+  ` : '';
+
+  document.getElementById('app').innerHTML = `
+    <button class="back-btn" onclick="switchTab('problems')">← 回題庫</button>
+    <article class="article">
+      <div class="article-header">
+        <div class="card-top">
+          <span class="card-id">${c56 ? escapeHtml(c56.code) + ' · ' : ''}${p.ykl ? escapeHtml(p.ykl) + ' · ' : ''}UVa ${escapeHtml(p.uva)}</span>
+          <div class="card-badges">
+            <span class="card-stars">${'★'.repeat(p.difficulty || 1)}</span>
+            ${masteryDotHtml(p.uva)}
+            ${statusBadgeHtml(p.state, p.status_text)}
+          </div>
+        </div>
+        <h1>${escapeHtml(p.title)}</h1>
+        <div class="tag-row">${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+        ${extLinks}
+        <div class="mastery-bar" style="margin-top:12px;padding-top:10px;">
+          <span style="font-size:12.5px;color:var(--muted);">熟練度打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
+          <div class="mastery-btns">
+            <button class="m-btn ${mEntry && mEntry.level==='green' ? 'active-green' : ''}" onclick="setMastery('${escapeHtml(p.uva)}','green','problem')">🟢 秒寫</button>
+            <button class="m-btn ${mEntry && mEntry.level==='yellow' ? 'active-yellow' : ''}" onclick="setMastery('${escapeHtml(p.uva)}','yellow','problem')">🟡 卡一下</button>
+            <button class="m-btn ${mEntry && mEntry.level==='red' ? 'active-red' : ''}" onclick="setMastery('${escapeHtml(p.uva)}','red','problem')">🔴 忘了</button>
+          </div>
+        </div>
+      </div>
+      ${p.html}
+    </article>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;max-width:780px;margin-left:auto;margin-right:auto;">
+      ${prev ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${prev.slug}')">← ${escapeHtml(prev.ykl || prev.cpe56 || prev.uva)}</button>` : '<span></span>'}
+      ${next ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${next.slug}')">${escapeHtml(next.ykl || next.cpe56 || next.uva)} →</button>` : '<span></span>'}
+    </div>
+  `;
+  if (defaultMode) {
+    document.querySelectorAll('.code-wrap').forEach(w => applyCodeWrapMode(w, defaultMode));
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// ===== 程式碼 4 模式控制（含註解 / 註解骨架 / 純淨版 / 全遮） =====
+function applyCodeWrapMode(wrap, mode) {
+  if (!wrap) return;
+  wrap.classList.remove('mode-full', 'mode-skeleton', 'mode-clean', 'mode-mask', 'masked');
+  wrap.classList.add('mode-' + mode);
+  wrap.querySelectorAll('.code-btn[data-mode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+}
+
+function setCodeMode(btn, mode) {
+  const wrap = btn.closest('.code-wrap');
+  applyCodeWrapMode(wrap, mode);
+}
+
+function toggleMask(btn) {
+  const wrap = btn.closest('.code-wrap');
+  const isMask = wrap.classList.contains('mode-mask') || wrap.classList.contains('masked');
+  applyCodeWrapMode(wrap, isMask ? 'full' : 'mask');
+}
+
+function copyCode(btn) {
+  const raw = btn.closest('.code-wrap').querySelector('.code-raw').value;
+  navigator.clipboard.writeText(raw).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '已複製';
+    setTimeout(() => btn.textContent = orig, 1400);
+  });
+}
+
+// ===== 分頁 2：盲寫抽考 & 均衡輪巡 ＋ 10 秒閃卡（純 CPE 56） =====
+function buildDrillPool() {
+  const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const mastery = loadMastery();
+  const today = todayStr();
+
+  let pool = [];
+  if (drillScope === 'cpe56_ac') {
+    pool = c56Probs.filter(x => isCpe56Ac(x)).map(x => ({
+      uva: String(x.uva),
+      code: x.code,
+      title: x.title,
+      catId: x.category_id,
+      catName: x.category,
+      slug: x.problem_slug || '',
+    }));
+  } else if (drillScope === 'weak') {
+    pool = c56Probs.filter(x => {
+      const e = mastery[String(x.uva)];
+      return !e || e.level === 'red' || e.level === 'yellow';
+    }).map(x => ({
+      uva: String(x.uva), code: x.code, title: x.title, catId: x.category_id, catName: x.category, slug: x.problem_slug || ''
+    }));
+  } else if (drillScope.startsWith('cat_')) {
+    const cid = drillScope.slice(4);
+    pool = c56Probs.filter(x => x.category_id === cid).map(x => ({
+      uva: String(x.uva), code: x.code, title: x.title, catId: x.category_id, catName: x.category, slug: x.problem_slug || ''
+    }));
+  } else {
+    pool = c56Probs.map(x => ({
+      uva: String(x.uva), code: x.code, title: x.title, catId: x.category_id, catName: x.category, slug: x.problem_slug || ''
+    }));
+  }
+
+  // 均衡輪巡權重：紅燈 > 黃燈 > 沒練過 > 久沒寫，避免連續同主題
+  pool.forEach(item => {
+    const e = mastery[item.uva];
+    let score = 0;
+    if (!e) score += 450;
+    else if (e.level === 'red') score += 1000;
+    else if (e.level === 'yellow') score += 650;
+    else score += 100;
+    score += Math.min(300, daysBetween(e ? e.last : '', today) * 25);
+    if (drillLastCat && item.catId === drillLastCat) score -= 120;
+    item._weight = score + Math.random() * 40;
+  });
+  pool.sort((a, b) => b._weight - a._weight);
+  return pool;
+}
+
+function formatTimer(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+function toggleDrillTimer() {
+  if (timerRunning) {
+    clearInterval(timerHandle);
+    timerRunning = false;
+  } else {
+    timerRunning = true;
+    timerHandle = setInterval(() => {
+      timerSec++;
+      const el = document.getElementById('drillTimerVal');
+      if (el) el.textContent = formatTimer(timerSec);
+    }, 1000);
+  }
+  const btn = document.getElementById('drillTimerBtn');
+  if (btn) btn.textContent = timerRunning ? '暫停' : '開始計時';
+}
+function resetDrillTimer() {
+  clearInterval(timerHandle);
+  timerRunning = false;
+  timerSec = 0;
+  const el = document.getElementById('drillTimerVal');
+  if (el) el.textContent = '00:00';
+  const btn = document.getElementById('drillTimerBtn');
+  if (btn) btn.textContent = '開始計時';
+}
+
+function nextDrillCard() {
+  drillQueue = buildDrillPool();
+  drillIdx = 0;
+  drillReveal = 0;
+  resetDrillTimer();
+  renderDrill();
+}
+
+function renderDrill() {
+  const subBar = `
+    <div class="filter-row">
+      <button class="chip ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';renderDrill()">🎯 盲寫抽考 & 均衡輪巡</button>
+      <button class="chip ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';renderDrill()">🃏 10 秒快刷閃卡</button>
+    </div>
+  `;
+
+  if (drillSub === 'flash') {
+    renderFlashContent(subBar);
+    return;
+  }
+
+  if (!drillQueue.length) {
+    drillQueue = buildDrillPool();
+    drillIdx = 0;
+  }
+  if (drillIdx >= drillQueue.length) drillIdx = 0;
+  const item = drillQueue[drillIdx] || null;
+  const prob = item ? getProblemBySlug(item.slug) : null;
+  const mEntry = item ? getMasteryEntry(item.uva) : null;
+
+  const c56AcCnt = ((DATA.cpe56 && DATA.cpe56.problems) || []).filter(x => isCpe56Ac(x)).length;
+  const scopes = [
+    ['cpe56_all', '全部 56 題輪巡'],
+    ['cpe56_ac', `CPE 56 已 AC (${c56AcCnt})`],
+    ['weak', '紅黃燈 / 尚未盲寫'],
+  ];
+
+  let cardHtml = '<div class="empty">目前此範圍沒有題目，切回「全部 56 題輪巡」或到題庫工作台開始練習吧！</div>';
+  if (item) {
+    drillLastCat = item.catId;
+    let revealArea = '';
+    if (drillReveal === 0) {
+      revealArea = `
+        <div class="flash-3q" style="margin-top:12px;">
+          <strong>不看程式碼，先在腦中或編輯區試著想出骨架：</strong><br>
+          1. 輸入外框怎麼寫？（EOF / <code>t</code> 組 / <code>0 0</code>）<br>
+          2. 核心資料結構與迴圈邊界？<br>
+          3. 輸出空白、換行、型別（<code>long long</code>）地雷？
+        </div>
+      `;
+    } else if (drillReveal === 1) {
+      revealArea = `
+        <div style="margin-top:14px;">
+          <div class="sec-heading" style="margin:0 0 6px;">💡 步驟 2：中文註解骨架（看著步驟寫出 C++）</div>
+          ${(prob && prob.skeleton_html) || '<div class="empty" style="padding:14px;">此題尚未撰寫骨架筆記，點「進入工作台手寫 ↗」看原題與解答影片！</div>'}
+        </div>
+      `;
+    } else {
+      revealArea = `
+        <div class="flash-back" style="margin-top:14px;">
+          ${(prob && (prob.flash_back || prob.html)) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「進入工作台手寫 ↗」看原題 PDF 與解答影片！</div>'}
+        </div>
+      `;
+    }
+
+    cardHtml = `
+      <div class="drill-card">
+        <div class="card-top">
+          <span class="card-id">${escapeHtml(item.code)} · UVa ${escapeHtml(item.uva)} · ${escapeHtml(item.catName)}</span>
+          <div class="card-badges">
+            ${masteryDotHtml(item.uva)}
+            <span class="tag">${mEntry ? `上次 ${escapeHtml(mEntry.last)} · 練 ${mEntry.count || 1} 次` : '尚未盲寫'}</span>
+          </div>
+        </div>
+        <h2 class="flash-title" style="margin:6px 0 10px;">${escapeHtml(item.title)}</h2>
+        <div class="flash-q">
+          <div class="flash-q-label">題目一句話</div>
+          ${(prob && prob.summary) || `主題 ${escapeHtml(item.catId)} ${escapeHtml(item.catName)} 經典題，建議直接進入工作台看題並實作！`}
+        </div>
+        <div class="drill-steps">
+          <button class="chip ${drillReveal === 0 ? 'active' : ''}" onclick="drillReveal=0;renderDrill()">1. 只看題意</button>
+          ${prob ? `<button class="chip ${drillReveal === 1 ? 'active' : ''}" onclick="drillReveal=1;renderDrill()">2. 💡 偷看中文註解骨架</button>` : ''}
+          ${prob ? `<button class="chip ${drillReveal === 2 ? 'active' : ''}" onclick="drillReveal=2;renderDrill()">3. 📖 揭曉參考解答</button>` : ''}
+          <button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">進入工作台手寫 ↗</button>
+        </div>
+        ${revealArea}
+        <div class="mastery-bar">
+          <div class="mastery-btns">
+            <button class="m-btn ${mEntry && mEntry.level==='green' ? 'active-green' : ''}" onclick="setMastery('${item.uva}','green','drill')">🟢 秒寫出來</button>
+            <button class="m-btn ${mEntry && mEntry.level==='yellow' ? 'active-yellow' : ''}" onclick="setMastery('${item.uva}','yellow','drill')">🟡 卡一下</button>
+            <button class="m-btn ${mEntry && mEntry.level==='red' ? 'active-red' : ''}" onclick="setMastery('${item.uva}','red','drill')">🔴 忘了重練</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('app').innerHTML = `
+    ${subBar}
+    <div class="drill-toolbar">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        ${scopes.map(([k, lbl]) => `<button class="chip ${drillScope === k ? 'active' : ''}" onclick="drillScope='${k}';nextDrillCard()">${lbl}</button>`).join('')}
+      </div>
+      <div class="timer-bar">
+        <span>⏱ <span id="drillTimerVal">${formatTimer(timerSec)}</span></span>
+        <button class="btn btn-ghost btn-sm" id="drillTimerBtn" onclick="toggleDrillTimer()">${timerRunning ? '暫停' : '開始計時'}</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetDrillTimer()">歸零</button>
+      </div>
+    </div>
+    ${cardHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;">
+      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：🔴 忘了 → 🟡 卡一下 → 尚未盲寫 → 最久沒練（跨主題打散）</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">⬇ 匯出備份 JSON</button>
+        <button class="btn btn-ghost btn-sm" onclick="triggerImportMastery()">⬆ 匯入還原</button>
+      </div>
+    </div>
+  `;
+}
+
+// ===== 10 秒快刷閃卡（純 CPE 56） =====
+function getFlashDeck() {
+  const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  if (flashMode === 'cpe56_ac') {
+    const list = c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).map(x => getProblemBySlug(x.problem_slug)).filter(Boolean);
+    if (list.length) return list;
+  }
+  if (flashMode === 'weak') {
+    const mastery = loadMastery();
+    const list = (DATA.problems || []).filter(p => {
+      const e = mastery[String(p.uva)];
+      return e && (e.level === 'red' || e.level === 'yellow');
+    });
+    if (list.length) return list;
+  }
+  return DATA.problems || [];
+}
+
+function renderFlashContent(subBar) {
+  const deck = getFlashDeck();
+  if (!deck.length) {
+    document.getElementById('app').innerHTML = `${subBar}<div class="empty">目前沒有閃卡內容，先到題庫工作台練習！</div>`;
+    return;
+  }
+  if (flashIdx >= deck.length) flashIdx = 0;
+  const p = deck[flashIdx];
+  const c56Item = findCpe56ByUva(p.uva);
+  const c56State = c56Item ? getCpe56State(c56Item) : 'todo';
+  const c56Text = c56Item ? getCpe56StateText(c56Item) : '參考筆記';
+  const modes = [
+    ['cpe56_notes', `CPE 56 參考閃卡 (${DATA.problems.length})`],
+    ['cpe56_ac', '已 AC 複習'],
+    ['weak', '紅黃燈急救'],
+  ];
+
+  const cardInner = !flashFlipped ? `
+    <div class="card-top">
+      <span class="card-id">${p.cpe56 ? escapeHtml(p.cpe56) + ' · ' : ''}UVa ${escapeHtml(p.uva)}</span>
+      <div class="card-badges">
+        ${masteryDotHtml(p.uva)}
+        ${statusBadgeHtml(c56State, c56Text)}
+      </div>
+    </div>
+    <div class="flash-front-center">
+      <h2 class="flash-title">${escapeHtml(p.title)}</h2>
+      <div class="flash-q">
+        <div class="flash-q-label">題目一句話</div>
+        ${p.summary || '點擊翻面看重點與程式碼'}
+      </div>
+      <div class="flash-3q">
+        <strong>翻面前先在腦中確認 3 件事：</strong><br>
+        1. 輸入外框是哪種？（EOF / <code>t</code> 組 / <code>0 0</code>）<br>
+        2. 屬於哪一類解法？（公式 / 迴圈拆位 / 查表計數 / 排序）<br>
+        3. 有沒有 <code>long long</code> 或空白格式地雷？
+      </div>
+      <div class="flash-hint">點擊卡片翻面核對</div>
+    </div>
+  ` : `
+    <div class="card-top" style="margin-bottom:10px;">
+      <span class="card-id">${p.cpe56 ? escapeHtml(p.cpe56) + ' · ' : ''}UVa ${escapeHtml(p.uva)}</span>
+      ${c56Item ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openCpe56Problem('${escapeHtml(c56Item.code)}')">進入工作台手寫 ↗</button>` : ''}
+    </div>
+    <div class="flash-back" onclick="event.stopPropagation()">
+      ${p.flash_back || p.html}
+    </div>
+  `;
+
+  document.getElementById('app').innerHTML = `
+    ${subBar}
+    <div class="flash-wrap">
+      <div class="filter-row" style="margin-bottom:0;">
+        ${modes.map(([k, lbl]) => `<button class="chip ${flashMode === k ? 'active' : ''}" onclick="flashMode='${k}';flashIdx=0;flashFlipped=false;renderDrill()">${lbl}</button>`).join('')}
+        <button class="chip" onclick="shuffleFlash()">隨機抽題</button>
+      </div>
+      <div class="flash-meta">
+        <span>第 ${flashIdx + 1} / ${deck.length} 張</span>
+        <span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面'}</span>
+      </div>
+      <div class="flash-card ${flashFlipped ? 'flipped' : ''}" onclick="if(!flashFlipped){flashFlipped=true;renderDrill();}">
+        ${cardInner}
+      </div>
+      <div class="flash-btns">
+        <button class="btn btn-ghost" onclick="stepFlash(-1)">← 上一張</button>
+        <button class="btn btn-primary" onclick="stepFlash(1)">下一張 →</button>
+      </div>
+    </div>
+  `;
+}
+
+function stepFlash(delta) {
+  const deck = getFlashDeck();
+  flashIdx = (flashIdx + delta + deck.length) % deck.length;
+  flashFlipped = false;
+  renderDrill();
+}
+
+function shuffleFlash() {
+  const deck = getFlashDeck();
+  flashIdx = Math.floor(Math.random() * deck.length);
+  flashFlipped = false;
+  renderDrill();
+}
+
+// ===== 分頁 3：積木 =====
+function renderConcepts() {
+  const subs = [
+    ['syntax', '白話語法字典'],
+    ['drawers', '四大抽屜與概念卡'],
+  ];
+
+  let body = '';
+  if (conceptSub === 'syntax') {
+    const sq = syntaxQuery.trim().toLowerCase();
+    const sections = (DATA.syntax_groups || []).map(g => {
+      const items = g.items.filter(it => !sq || (it.title_raw + ' ' + it.bullets.join(' ')).toLowerCase().includes(sq));
+      if (!items.length) return '';
+      return `
+        <div class="sec-heading">${g.group}</div>
+        <div class="card-list grid-2">
+          ${items.map(it => `
+            <div class="card static">
+              <div class="card-title" style="font-size:15px;color:var(--accent);margin-top:0;">${it.title}</div>
+              <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7;">
+                ${it.bullets.map(b => `<li style="margin:4px 0;">${b}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+
+    body = `
+      <div class="search-wrap">
+        <span class="search-ico">${SEARCH_SVG}</span>
+        <input class="search-box" type="search" placeholder="查白話語法（如 getline、size、find、queue、long long）" value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
+      </div>
+      ${sections || '<div class="empty">找不到符合的語法</div>'}
+    `;
+  } else {
+    const drawers = `
+      <div class="sec-heading">考場四大抽屜（看到題型直接對應工具）</div>
+      <div class="drawer-grid">
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 A｜直接算公式</div>
+          <div class="drawer-desc">相差、位移、換可樂、和差、幾何：先在紙上推 1 行算式，注意 <code>long long</code> 與整數除法。</div>
+        </div>
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 B｜迴圈算 / 拆位數</div>
+          <div class="drawer-desc">奇數和、平方數、3n+1、進位、二進位、GCD：用 <code>for/while</code> 搭配 <code>%</code> 與 <code>/</code> 逐步拆解。</div>
+        </div>
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 C｜查表 / 計數本</div>
+          <div class="drawer-desc">星期幾、鍵盤解碼、字母或國家統計：建陣列查表、<code>cnt[26]</code> 或 <code>map</code> 計數。</div>
+        </div>
+        <div class="drawer-box">
+          <div class="drawer-head">抽屜 D｜裝進 vector 排序</div>
+          <div class="drawer-desc">中位數、特殊排隊規則、相鄰差值：放進 <code>vector</code> 再用 <code>sort</code> 排列。</div>
+        </div>
+      </div>
+      <div class="sec-heading">跨題 C++ 概念卡（${DATA.concepts.length} 張）</div>
+    `;
+    const cards = DATA.concepts.map(c => `
+      <div class="card" onclick="openConcept('${c.slug}')">
+        <div class="card-top">
+          <span class="card-id">概念卡</span>
+          <span class="tag">${c.related_problems.length} 題關聯</span>
+        </div>
+        <div class="card-title">${escapeHtml(c.title)}</div>
+        <div class="tag-row">${c.tags.slice(0, 4).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+    `).join('');
+    body = `${drawers}<div class="card-list grid-2">${cards || '<div class="empty">尚無概念卡</div>'}</div>`;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="filter-row">
+      ${subs.map(([k, lbl]) => `<button class="chip ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join('')}
+    </div>
+    ${body}
+  `;
+}
+
+function onSyntaxSearch(val) {
+  syntaxQuery = val;
+  renderConcepts();
+  const box = document.querySelector('.search-box');
+  if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
+}
+
+function openConcept(slug) {
+  const c = DATA.concepts.find(x => x.slug === slug);
+  if (!c) return;
+  setNavActive('concepts');
+  history.pushState(null, '', '#concept/' + slug);
+  document.getElementById('app').innerHTML = `
+    <button class="back-btn" onclick="switchTab('concepts')">← 回概念積木</button>
+    <article class="article">
+      <div class="article-header">
+        <span class="card-id">概念卡</span>
+        <h1>${escapeHtml(c.title)}</h1>
+        <div class="tag-row">${c.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+      ${c.html}
+    </article>
+  `;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// ===== 分頁 4：速查（考場日程 / 雲端與本機工具 / 起手式 / 踩坑紀錄 / 更新日誌） =====
+function renderCheat() {
+  const subs = [
+    ['exam', '考場＆2027日程'],
+    ['tools', '🧰 工具與雲端Judge'],
+    ['cheat', '極簡起手式'],
+    ['pitfalls', `踩坑紀錄 (${DATA.pitfalls.length})`],
+    ['log', '更新日誌'],
+  ];
+
+  const pitHtml = DATA.pitfalls.length ? DATA.pitfalls.map(pf => `
+    <div class="pitfall-card">
+      <div class="pitfall-title">${escapeHtml(pf.problem)}（${escapeHtml(pf.date)}）</div>
+      <div style="font-size:14px;line-height:1.65;">${pf.mistake}</div>
+      <div class="pitfall-tip">口訣：${pf.tip}</div>
+    </div>
+  `).join('') : '<div class="empty">目前沒有踩坑紀錄</div>';
+
+  const meta = DATA.meta || {};
+  let body = '';
+  if (cheatSub === 'exam') {
+    body = `
+      ${renderExamScheduleCards()}
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">2027 新制考場指南</span>
+          <h1>CPE 考場須知、瘋狂程設介面與實戰技巧</h1>
+        </div>
+        ${DATA.exam_html}
+      </article>
+    `;
+  } else if (cheatSub === 'tools') {
+    body = `
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">電腦本機 g++ × 手機雲端 Online Judge × CodingPass</span>
+          <h1>🧰 CPE 56 練習環境與雙模 Judge 指南</h1>
+        </div>
+        <h2>一、電腦／手機雙模 Online Judge 運作方式</h2>
+        <ul>
+          <li><strong>電腦主力（本機 <code>g++</code>）</strong>：雙擊 <code>CPE_Practice\\啟動CPE56工作台.bat</code>（或執行 <code>python CPE_Practice/local_judge.py</code>），即可在本機開啟 <code>http://127.0.0.1:8765</code>，同時享有<strong>站內 YouTube 播放 ＋ 零延遲本機 g++ 判題 ＋ 存檔 .cpp</strong>。</li>
+          <li><strong>手機／外出備援（雲端 Online Judge）</strong>：用手機或瀏覽器開 GitHub Pages 且未啟動本機伺服器時，網站會自動切換呼叫雲端 <strong>Judge0 CE / Godbolt</strong> 編譯並比對 Sample 測資。</li>
+          <li><strong>官方雙軌搭配</strong>：平時可使用官方 <code>CodingPass-CPE56.7z</code> 小黑碼場或本站工作台刷題，考前可回瘋狂程設（CodingFrenzy）熟悉介面，並務必避開禁字 <code>open</code>。</li>
+        </ul>
+        <div class="hero-actions" style="margin:14px 0 18px;">
+          <a class="btn btn-primary" href="${escapeHtml(meta.codingpass_url || 'https://www.codingpass.com/ebooks/CodingPass-CPE56.7z')}" target="_blank" rel="noopener">📦 下載 CodingPass-CPE56.7z</a>
+          <a class="btn btn-ghost" href="${escapeHtml(meta.source_url || 'https://cpe.mcu.edu.tw/cpelist.php')}" target="_blank" rel="noopener">🌐 銘傳 CPE56 官方題單</a>
+          <a class="btn btn-ghost" href="${escapeHtml(meta.compiler_pack_url || 'https://cpe.mcu.edu.tw/doc/setup/cpe_setup220419.exe')}" target="_blank" rel="noopener">⚙ CPE 編譯器軟體包</a>
+        </div>
+        <h2>二、四步主動學習閉環</h2>
+        <ol>
+          <li><strong>直接試寫＋Judge 判題</strong>：先不看提示動手敲 C++，卡住再依序解鎖階段 1（精簡註解骨架）→ 階段 2（參考解答）。</li>
+          <li><strong>錯了問 Ahbi 教練</strong>：WA / PE / CE 時點 <code>🐾 問 Ahbi 錯在哪</code>，只點出盲點與反例不劇透。</li>
+          <li><strong>SRS 記憶曲線自動複習</strong>：AC 後依 1→3→7→14→30 天自動排程「今日到期複習題」。</li>
+          <li><strong>匯出備份 JSON</strong>：換裝置前到「盲寫」分頁匯出備份，還原全部 AC 與熟練度進度。</li>
+        </ol>
+      </article>
+    `;
+  } else if (cheatSub === 'cheat') {
+    body = `
+      <article class="article">
+        <div class="article-header">
+          <span class="card-id">速查表</span>
+          <h1>CPE C++ 極簡起手式與常用積木</h1>
+        </div>
+        ${DATA.cheat_html}
+      </article>
+    `;
+  } else if (cheatSub === 'pitfalls') {
+    body = `
+      <div class="sec-heading">個人踩坑與避雷清單（考前快速掃一遍）</div>
+      ${pitHtml}
+    `;
+  } else {
+    const tl = (DATA.log_timeline || []).map(item => `
+      <div class="tl-item">
+        <span class="tl-time">${escapeHtml(item.time)}</span>
+        <div class="tl-title">${item.title}</div>
+        <ul class="tl-list">${item.items.map(li => `<li>${li}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+    body = `
+      <div class="sec-heading">2027 CPE 56 更新日誌（共 ${(DATA.log_timeline || []).length} 筆，最新在最上方）</div>
+      <div class="timeline">${tl || '<div class="empty">暫無日誌</div>'}</div>
+    `;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="filter-row">
+      ${subs.map(([k, lbl]) => `<button class="chip ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join('')}
+    </div>
+    ${body}
+  `;
+}
+
+// ===== 分頁 5：進度（2027 考期 + 14 主題熱力地圖 + 歷屆統計） =====
+function renderRoadmap() {
+  const st = getCpe56ProgressStats();
+  const subs = [
+    ['cpe56_map', `14 主題熱力地圖 (${st.acCount}/${st.totalCount})`],
+    ['history', '歷屆出題次數統計'],
+  ];
+
+  const c56 = DATA.cpe56 || { categories: [], problems: [], history_summary: {} };
+  const mastery = loadMastery();
+  let body = '';
+
+  if (roadSub === 'cpe56_map') {
+    const pct = st.pct;
+    const greenCnt = c56.problems.filter(p => (mastery[String(p.uva)] || {}).level === 'green').length;
+    const greenPct = st.totalCount ? Math.round((greenCnt / st.totalCount) * 100) : 0;
+
+    const rowsHtml = (c56.categories || []).map(cat => {
+      const items = c56.problems.filter(p => p.category_id === cat.id);
+      return `
+        <div class="hm-row">
+          <div class="hm-label"><span class="cat-num">${escapeHtml(cat.id)}</span>${escapeHtml(cat.name)}</div>
+          <div class="hm-cells">
+            ${items.map(p => `
+              <div class="hm-cell ${isCpe56Ac(p) ? 'is-ac' : ''}" onclick="openCpe56Problem('${p.code}')" title="${escapeHtml(p.code)} UVa ${escapeHtml(p.uva)} ${escapeHtml(p.title)}">
+                <span style="font-family:var(--font-mono);font-weight:600;">${escapeHtml(p.uva)}</span>
+                <span>${masteryDotHtml(p.uva)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    body = `
+      ${renderExamScheduleCards()}
+      <section class="plan-hero">
+        <div class="plan-hero-title">2027 新制 CPE 56 總進度儀表板</div>
+        <div class="plan-hero-sub">14 大主題 × 4 題 ＝ 56 題全新出發。綠框代表已 AC；圓點代表盲寫熟練度（🟢秒寫 / 🟡卡一下 / 🔴忘了）。</div>
+        <div class="plan-bar-row">
+          <div class="plan-bar-head">
+            <span>AC 完賽進度（${st.acCount} / ${st.totalCount}）</span>
+            <span class="plan-bar-pct">${pct}%</span>
+          </div>
+          <div class="plan-track"><div class="plan-fill all" style="width:${pct}%"></div></div>
+        </div>
+        <div class="plan-bar-row">
+          <div class="plan-bar-head">
+            <span>盲寫🟢秒寫掌握（${greenCnt} / ${st.totalCount}）</span>
+            <span class="plan-bar-pct green">${greenPct}%</span>
+          </div>
+          <div class="plan-track"><div class="plan-fill core" style="width:${greenPct}%"></div></div>
+        </div>
+      </section>
+      <div class="heatmap-grid">${rowsHtml}</div>
+    `;
+  } else {
+    const hs = c56.history_summary || {};
+    const appeared = [...(c56.problems || [])]
+      .filter(p => p.history_count > 0)
+      .sort((a, b) => b.history_count - a.history_count || a.order - b.order);
+
+    body = `
+      <div class="heat-banner tier-c" style="margin-top:0;margin-bottom:12px;">
+        <strong>📊 歷屆考試出題統計（${escapeHtml((hs.date_range || []).join(' ~ '))}，共 ${hs.total_exams || 64} 場）</strong>
+        <span>CPE 56 中有 <strong>${hs.appeared_count || appeared.length} / 56 題</strong>曾出現在歷屆考場（累計 ${hs.total_appearances || 0} 次）；全部 56 題皆納入均衡練習，不跳過任何主題。</span>
+      </div>
+      <div>
+        ${appeared.map(p => {
+          const ps = getCpe56State(p);
+          return `
+          <div class="road-item state-${ps} clickable" onclick="openCpe56Problem('${p.code}')">
+            <div class="road-left">
+              <div class="road-num">${p.history_count}次</div>
+              <div class="road-info">
+                <div class="road-name">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)} · ${escapeHtml(p.title)}</div>
+                <div class="road-sub">${escapeHtml(p.category)} · 最近考出：${escapeHtml(p.last_date || '-')}</div>
+              </div>
+            </div>
+            <div class="card-badges">
+              ${masteryDotHtml(p.uva)}
+              ${statusBadgeHtml(ps, getCpe56StateText(p))}
+            </div>
+          </div>
+        `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="filter-row">
+      ${subs.map(([k, lbl]) => `<button class="chip ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join('')}
+    </div>
+    ${body}
+  `;
+}

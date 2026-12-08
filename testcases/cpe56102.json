@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "3\n5\n7\n",
+    "output": "15\n45\n87\n"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "55 27\n55 27\n9 24 1995\n9 24\n1 2 3\n1 2 3 4\n1 2 3\n4 5 6\n1 2\n2 3\n",
+    "output": "A equals B\nB is a proper subset of A\nA is a proper subset of B\nA and B are disjoint\nI'm confused!\n"
+  }
+]

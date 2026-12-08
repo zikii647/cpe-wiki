@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "2\nada\nbbacccd\n2\nillness\na\n",
+    "output": "Case 1: 1\nCase 2: 0\n"
+  }
+]

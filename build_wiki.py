@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-CPE 49 題 LLM Wiki 靜態網頁產生器（暖陽手帳 × Ahbi 輕遊戲化複習版）
-讀取 CPE_Practice/ 下的 Markdown 筆記，產出零依賴、手機優先的單頁網頁：
+CPE 56 題 LLM Wiki 靜態網頁產生器（暖陽手帳 2.0 × Ahbi 陪讀版）
+讀取 CPE_Practice/web_src/ 前端模組與 CPE_Wiki/ Markdown 筆記、cpe56_catalog.json、
+cpe56_history_stats.json，產出零依賴、手機／桌機雙適配的單頁網頁：
     CPE_Practice/docs/index.html
 
-每次 Ingest 新題目後，只要執行：
+每次 Ingest 新題目或更新筆記後，執行：
     python CPE_Practice/build_wiki.py
-即可瞬間更新網頁至最新進度。
+即可瞬間重建網頁至最新進度。
 """
 
 from __future__ import annotations
@@ -20,95 +21,12 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 WIKI_DIR = BASE_DIR / "CPE_Wiki"
 DOCS_DIR = BASE_DIR / "docs"
-METRICS_PATH = BASE_DIR / "cpe_2026_1208_pack" / "cpe_analysis_metrics.json"
+WEB_SRC_DIR = BASE_DIR / "web_src"
 
-HEAT_GAP_NOTES: dict[str, str] = {
-    "10415": "全歷史 3 次超高頻 #1 · 前次 12 月 · 剩餘 5 題最高優先",
-    "118": "全歷史 3 次超高頻全 Q3 · 前次 12 月 · 補齊升級為 Tier A+",
-    "11332": "全歷史 3 次全 Q1 · 兩次在 12 月",
-    "10035": "全歷史 3 次超高頻 · 逐位進位模擬",
-    "10242": "2010/12、2016/12、2023/12 三次全在 12 月",
-    "11005": "2 次冷卻 12 年 · 前次 12 月 · 補 2026 進位制缺口",
-    "10931": "前次為 12 月場 · 補 2026 進位制缺口",
-    "10235": "前次為 12 月場 · 補 2026 質數缺口",
-    "11417": "前次為 12 月場 · 補 2026 GCD 缺口",
-    "10062": "Q1–Q3 自訂排序與字串核心重點",
-    "10093": "進位制整除（補 2026 進位缺口）",
-    "10193": "二進位＋GCD（補 2026 雙缺口）",
-    "10929": "大數模 11（進位與大數，前次 12 月）",
-    "10019": "進位制數 1",
-}
-
-HEAT_GAP_PRIORITY_UVAS = {"10235", "11005", "11417", "10062", "10093", "10193", "10929"}
-
-
-def load_heat_map() -> dict[str, dict]:
-    """從 cpe_analysis_metrics.json 讀取 49 題 2026/12/08 輪值命中熱度資訊（64 場全歷史版）。"""
-    if not METRICS_PATH.exists():
-        return {}
-    metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
-    out: dict[str, dict] = {}
-    for entry in metrics.get("dim1_cpe49", {}).get("full_table", []):
-        uva = str(entry["uva_id"])
-        raw_tier = entry["tier"]
-        cnt = entry["count"]
-        last_date = entry["last_date"]
-        gap = entry.get("gap_recorded_exams")
-        yrs = entry.get("years_since_last")
-        positions = entry.get("positions") or []
-        last_pos = f" Q{positions[-1]}" if positions else ""
-        extra = HEAT_GAP_NOTES.get(uva, "")
-        extra_suffix = f" · {extra}" if extra else ""
-        gap_num = gap if isinstance(gap, int) else 0
-
-        if raw_tier == "TierA_HighFreq_Cold3Y+":
-            is_top = cnt >= 3
-            out[uva] = {
-                "heat_tier": "tier_a",
-                "heat_sub": "tier_a_plus" if is_top else "tier_a",
-                "heat_badge": "🔥 Tier A+" if is_top else "🔥 Tier A",
-                "heat_label": "🔥 Tier A+ 超高頻冷卻" if is_top else "🔥 Tier A 高頻冷卻",
-                "heat_detail": f"64 場出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
-                "heat_rank": (50 if is_top else 120) - gap_num,
-            }
-        elif raw_tier == "TierB_Once_LongCold":
-            base_rank = 250 if uva in HEAT_GAP_PRIORITY_UVAS else 350
-            out[uva] = {
-                "heat_tier": "tier_b",
-                "heat_sub": "tier_b",
-                "heat_badge": "⭐ Tier B",
-                "heat_label": "⭐ Tier B 超久未出",
-                "heat_detail": f"64 場出現 {cnt} 次 · 已冷卻 {gap} 場 ({yrs:.1f} 年) · 前次 {last_date}{last_pos}{extra_suffix}",
-                "heat_rank": base_rank - gap_num,
-            }
-        elif raw_tier == "Excluded_2025_2026":
-            out[uva] = {
-                "heat_tier": "excluded",
-                "heat_sub": "excluded_2526",
-                "heat_badge": "❄️ 近兩年已考",
-                "heat_label": "❄️ 近兩年已考排除",
-                "heat_detail": f"{last_date}{last_pos} 剛考過 · 距今 {yrs:.1f} 年 < 新制最短重出 2.74 年，低優先",
-                "heat_rank": 700 - gap_num,
-            }
-        elif raw_tier in ("TierA2_HighFreq_2024", "Cooldown_2024"):
-            out[uva] = {
-                "heat_tier": "excluded",
-                "heat_sub": "cooldown_2024",
-                "heat_badge": "❄️ 2024 已考",
-                "heat_label": "❄️ 2024 已考排除（冷卻中）",
-                "heat_detail": f"{last_date}{last_pos} 已考過 · 距今 {yrs:.1f} 年 < 新制最短重出 2.74 年，低優先",
-                "heat_rank": 600 - gap_num,
-            }
-        else:
-            out[uva] = {
-                "heat_tier": "tier_c",
-                "heat_sub": "tier_c",
-                "heat_badge": "📋 Tier C",
-                "heat_label": "📋 Tier C 全歷史未出",
-                "heat_detail": f"64 場全歷史 (2010–2026) 從未考過{extra_suffix}",
-                "heat_rank": 480,
-            }
-    return out
+CATALOG_PATH = BASE_DIR / "cpe56_catalog.json"
+HISTORY_STATS_PATH = BASE_DIR / "cpe56_history_stats.json"
+CPE56_PROGRESS_PATH = BASE_DIR / "00_CPE56進度追蹤.md"
+CPE49_PROGRESS_PATH = BASE_DIR / "00_進度追蹤.md"
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -196,12 +114,12 @@ def render_inline_math(s: str) -> str:
 
 CPP_KEYWORDS = {
     "int", "long", "double", "float", "char", "bool", "void", "auto", "const", "size_t",
-    "string", "vector", "map", "set", "stack", "queue", "pair", "stringstream",
+    "string", "vector", "map", "set", "stack", "queue", "priority_queue", "pair", "stringstream",
     "unordered_set", "unordered_map", "using", "namespace", "std",
     "if", "else", "for", "while", "do", "break", "continue", "return", "true", "false",
     "cin", "cout", "endl", "sort", "reverse", "abs", "llabs", "min", "max", "swap", "getline",
-    "fixed", "setprecision", "setw", "isalpha", "isdigit", "islower", "isupper", "toupper", "tolower",
-    "sqrt", "pow", "sin", "cos", "acos", "__gcd", "LLONG_MAX",
+    "next_permutation", "fixed", "setprecision", "setw", "isalpha", "isdigit", "islower", "isupper",
+    "toupper", "tolower", "sqrt", "pow", "sin", "cos", "acos", "__gcd", "LLONG_MAX",
 }
 
 CPP_TOKEN_RE = re.compile(
@@ -238,6 +156,116 @@ def highlight_cpp(code: str) -> str:
     if pos < len(code):
         out.append(html.escape(code[pos:]))
     return "".join(out)
+
+
+def split_cpp_comment(line: str) -> tuple[str, str]:
+    """用字元狀態機拆分單行程式碼與行尾 // 註解（不會誤切字串字面值中的 //）。"""
+    in_dq = False
+    in_sq = False
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if in_dq:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_dq = False
+            i += 1
+            continue
+        if in_sq:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == "'":
+                in_sq = False
+            i += 1
+            continue
+        if ch == '"':
+            in_dq = True
+            i += 1
+            continue
+        if ch == "'":
+            in_sq = True
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and line[i + 1] == "/":
+            code_part = line[:i].rstrip()
+            ws = line[len(code_part) : i]
+            return code_part, ws + line[i:]
+        i += 1
+    return line, ""
+
+
+def render_cpp_lines(raw_code: str) -> tuple[str, bool]:
+    """將 C++ 程式碼渲染為逐行 <span class="code-line">，並偵測是否具備 // 註解骨架。"""
+    lines = raw_code.replace("\r\n", "\n").split("\n")
+    rendered_lines: list[str] = []
+    cmt_count = 0
+    for idx, line in enumerate(lines, 1):
+        code_part, cmt_part = split_cpp_comment(line)
+        has_line_cmt = bool(cmt_part.strip())
+        if has_line_cmt:
+            cmt_count += 1
+        ln_html = f'<span class="ln">{idx:02d}</span>'
+        if code_part and cmt_part:
+            body_html = f'<span class="code-part">{highlight_cpp(code_part)}</span><span class="cmt-part">{html.escape(cmt_part)}</span>'
+        elif code_part:
+            body_html = f'<span class="code-part">{highlight_cpp(code_part)}</span>'
+        elif cmt_part:
+            body_html = f'<span class="cmt-part">{html.escape(cmt_part)}</span>'
+        else:
+            body_html = '<span class="code-part"> </span>'
+        line_cls = "code-line has-cmt" if has_line_cmt else "code-line no-cmt"
+        rendered_lines.append(f'<span class="{line_cls}">{ln_html}{body_html}</span>')
+    return "".join(rendered_lines), cmt_count > 0
+
+
+def render_code_block(
+    raw_code: str,
+    lang: str,
+    *,
+    allow_modes: bool = True,
+    default_mode: str = "full",
+    code_id: str | None = None,
+    label: str | None = None,
+) -> tuple[str, bool]:
+    """產生支援 4 段切換（含註解 / 註解骨架 / 純淨版 / 全遮）的程式碼區塊。"""
+    is_cpp = lang in ("cpp", "c++", "c")
+    if is_cpp:
+        rendered, has_comments = render_cpp_lines(raw_code)
+    else:
+        rendered = html.escape(raw_code)
+        has_comments = False
+
+    mode_cls = f" mode-{default_mode}" if is_cpp else ""
+    btns: list[str] = []
+    if allow_modes and is_cpp:
+        def btn(mode: str, text: str) -> str:
+            act = " active" if default_mode == mode else ""
+            return f'<button class="code-btn{act}" data-mode="{mode}" onclick="setCodeMode(this,\'{mode}\')">{text}</button>'
+
+        btns.append(btn("full", "含註解"))
+        if has_comments:
+            btns.append(btn("skeleton", "註解骨架"))
+            btns.append(btn("clean", "純淨版"))
+        btns.append(btn("mask", "全遮"))
+    btns.append('<button class="code-btn copy-btn" onclick="copyCode(this)">複製</button>')
+
+    id_attr = f' id="{code_id}"' if code_id else ""
+    head_label = label or (lang.upper() or "CODE")
+    block_html = (
+        f'<div class="code-wrap{mode_cls}">'
+        f'<div class="code-head">'
+        f'<span class="code-lang">{html.escape(head_label)}</span>'
+        f'<div class="code-actions">{"".join(btns)}</div>'
+        f"</div>"
+        f'<pre class="code-pre"{id_attr}><code>{rendered}</code></pre>'
+        f'<textarea class="code-raw" aria-hidden="true">{html.escape(raw_code)}</textarea>'
+        f"</div>"
+    )
+    return block_html, has_comments
 
 
 def render_inline(text: str) -> str:
@@ -304,25 +332,12 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
                 i += 1
             i += 1
             raw_code = "\n".join(buf)
-            rendered = highlight_cpp(raw_code) if lang in ("cpp", "c++", "c") else html.escape(raw_code)
             code_id = f"cb-{code_block_idx}"
             code_block_idx += 1
-            mask_btn = (
-                f'<button class="code-btn mask-btn" onclick="toggleMask(this)">遮住程式碼</button>'
-                if allow_code_mask and lang in ("cpp", "c++", "c")
-                else ""
+            block_html, _ = render_code_block(
+                raw_code, lang, allow_modes=allow_code_mask, default_mode="full", code_id=code_id
             )
-            out.append(
-                f'<div class="code-wrap">'
-                f'<div class="code-head">'
-                f'<span class="code-lang">{html.escape(lang.upper() or "CODE")}</span>'
-                f'<div class="code-actions">{mask_btn}'
-                f'<button class="code-btn copy-btn" onclick="copyCode(this)">複製</button></div>'
-                f"</div>"
-                f'<pre class="code-pre" id="{code_id}"><code>{rendered}</code></pre>'
-                f'<textarea class="code-raw" aria-hidden="true">{html.escape(raw_code)}</textarea>'
-                f"</div>"
-            )
+            out.append(block_html)
             continue
 
         hm = re.match(r"^(#{1,4})\s+(.*)$", stripped)
@@ -374,8 +389,6 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
                     cls = ' class="sub-li"' if indent >= 2 else ""
                     items.append(f"<li{cls}>{render_inline(re.sub(r'^[-*]\s+', '', s))}</li>")
                     i += 1
-                elif s.startswith("```"):
-                    break
                 else:
                     break
             out.append("<ul>" + "".join(items) + "</ul>")
@@ -411,8 +424,37 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
     return "\n".join(out)
 
 
+def parse_cpe56_progress(path: Path) -> dict[str, dict]:
+    """從 00_CPE56進度追蹤.md 解析 56 題狀態與備註（以 code 為 key）。"""
+    out: dict[str, dict] = {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if len(cells) == 7 and cells[0].isdigit():
+            code = cells[2]
+            status_text = cells[5]
+            if "已AC" in status_text:
+                state, label = "ac", "已 AC"
+            elif "進行中" in status_text:
+                state, label = "wip", "練習中"
+            elif "跳過" in status_text:
+                state, label = "skip", "跳過"
+            else:
+                state, label = "todo", "待練"
+            out[code] = {
+                "state": state,
+                "status_text": label,
+                "note": cells[6],
+            }
+    return out
+
+
 def parse_progress_table(path: Path) -> list[dict]:
-    """從 00_進度追蹤.md 解析 49 題截圖順序總表。"""
+    """從 00_進度追蹤.md 解析舊 CPE 49 題歸檔總表。"""
     rows: list[dict] = []
     if not path.exists():
         return rows
@@ -446,7 +488,7 @@ def parse_progress_table(path: Path) -> list[dict]:
 
 
 def extract_pitfalls(index_path: Path) -> list[dict]:
-    """從 CPE_Wiki/index.md 抽取個人踩坑雷區總整理表格。"""
+    """從 CPE_Wiki/index.md 抽取個人踩坑雷區總整理表格（僅保留通用或乾淨紀錄）。"""
     pitfalls: list[dict] = []
     if not index_path.exists():
         return pitfalls
@@ -461,7 +503,10 @@ def extract_pitfalls(index_path: Path) -> list[dict]:
             break
         if in_sec and s.startswith("|"):
             cells = [c.strip() for c in s.strip("|").split("|")]
-            if len(cells) == 4 and re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]):
+            if len(cells) == 4 and (re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]) or cells[0] == "通用提醒"):
+                joined = " ".join(cells)
+                if any(bad in joined for bad in ("12-08", "12/08", "實戰復盤", "非49")):
+                    continue
                 pitfalls.append(
                     {
                         "date": cells[0],
@@ -471,6 +516,22 @@ def extract_pitfalls(index_path: Path) -> list[dict]:
                     }
                 )
     return pitfalls
+
+
+LEGACY_WORDS = ("12/08", "12-08", "1208", "10878", "命中熱度", "非49", "非 CPE49", "CPE 49", "CPE49", "舊制", "沿用", "Tier A", "Tier B", "Tier C", "實戰復盤")
+
+
+def sanitize_note_md(body: str) -> str:
+    """移除舊制標籤、舊日期狀態與過往場次復盤行，只保留純粹的題解精華。"""
+    cleaned_lines: list[str] = []
+    for line in body.replace("\r\n", "\n").splitlines():
+        s = line.strip()
+        if s.startswith("> **狀態**") or s.startswith("> **12/08") or "命中熱度" in s:
+            continue
+        if any(bad in line for bad in LEGACY_WORDS):
+            continue
+        cleaned_lines.append(line)
+    return "\n".join(cleaned_lines)
 
 
 def parse_syntax_glossary(path: Path) -> list[dict]:
@@ -501,7 +562,7 @@ def parse_syntax_glossary(path: Path) -> list[dict]:
 
 
 def parse_log_timeline(log_path: Path) -> list[dict]:
-    """將 log.md 解析為精確到時分的時間軸卡片陣列。"""
+    """將 log.md 解析為純淨的 2027 CPE 56 時間軸（僅保留新起點之後的紀錄）。"""
     entries: list[dict] = []
     if not log_path.exists():
         return entries
@@ -512,13 +573,29 @@ def parse_log_timeline(log_path: Path) -> list[dict]:
         if m:
             if current:
                 entries.append(current)
-            current = {"time": m.group(1).strip(), "title": render_inline(m.group(2).strip()), "items": []}
+            title_raw = m.group(2).strip()
+            # 遇見舊紀錄起點前即止，確保網頁日誌只呈現 2027 CPE 56 新起點後的進度
+            if entries and any(old_k in title_raw for old_k in ("12-08", "12/08", "暖陽手帳 2.0", "非49", "CPE49", "Tier")):
+                current = None
+                break
+            current = {"time": m.group(1).strip(), "title": title_raw, "items": []}
             continue
         if current and re.match(r"^[-*]\s+", s):
-            current["items"].append(render_inline(re.sub(r"^[-*]\s+", "", s)))
+            current["items"].append(re.sub(r"^[-*]\s+", "", s))
     if current:
         entries.append(current)
-    return entries
+
+    clean_entries: list[dict] = []
+    for ent in entries:
+        raw_blob = ent["title"] + " " + " ".join(ent["items"])
+        if any(bad in raw_blob for bad in LEGACY_WORDS):
+            continue
+        clean_entries.append({
+            "time": ent["time"],
+            "title": render_inline(ent["title"]),
+            "items": [render_inline(x) for x in ent["items"]],
+        })
+    return clean_entries
 
 
 def extract_summary(body: str) -> str:
@@ -529,55 +606,72 @@ def extract_summary(body: str) -> str:
     return ""
 
 
-def extract_flashcard_back(body: str) -> str:
-    """抽取「二、解題精髓」＋「三、極簡 AC 程式碼」給閃卡背面使用。"""
+def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool]:
+    """抽取閃卡背面（解題重點＋極簡 AC 碼）與盲寫專用的「中文註解骨架」。"""
     parts: list[str] = []
     m_ess = re.search(r"##\s*二、[^\n]*\n(.*?)(?=\n---|\n##\s*三、)", body, re.S)
     if m_ess:
         parts.append("<h3>解題重點</h3>" + md_to_html(m_ess.group(1).strip(), hide_first_h1=False))
+
     m_code = re.search(r"```(?:cpp|c\+\+)\n(.*?)```", body, re.S)
+    skeleton_html = ""
+    has_comments = False
     if m_code:
         raw_code = m_code.group(1).strip("\n")
-        rendered = highlight_cpp(raw_code)
-        parts.append(
-            f'<div class="code-wrap">'
-            f'<div class="code-head"><span class="code-lang">極簡 AC 程式碼</span>'
-            f'<div class="code-actions"><button class="code-btn copy-btn" onclick="copyCode(this)">複製</button></div></div>'
-            f'<pre class="code-pre"><code>{rendered}</code></pre>'
-            f'<textarea class="code-raw" aria-hidden="true">{html.escape(raw_code)}</textarea>'
-            f"</div>"
+        full_block, has_comments = render_code_block(
+            raw_code, "cpp", allow_modes=True, default_mode="full", label="極簡 AC 程式碼"
         )
-    return "\n".join(parts)
+        parts.append(full_block)
+        if has_comments:
+            skeleton_html, _ = render_code_block(
+                raw_code, "cpp", allow_modes=True, default_mode="skeleton", label="中文註解骨架（照步驟盲寫）"
+            )
+    return "\n".join(parts), skeleton_html, has_comments
 
 
 def collect_data() -> dict:
+    # 先讀取 CPE 56 清單，僅納管屬於 CPE 56 題庫的參考筆記
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8")) if CATALOG_PATH.exists() else {"meta": {}, "categories": [], "problems": []}
+    cpe56_uvas = {str(x["uva"]) for x in catalog.get("problems", [])}
+
     problems: list[dict] = []
-    prob_by_ykl: dict[str, str] = {}
+    prob_by_uva: dict[str, dict] = {}
     prob_dir = WIKI_DIR / "problems"
     if prob_dir.exists():
         for p in sorted(prob_dir.glob("*.md")):
-            meta, body = parse_frontmatter(p.read_text(encoding="utf-8"))
+            meta, raw_body = parse_frontmatter(p.read_text(encoding="utf-8"))
+            track = str(meta.get("track", ""))
+            uva = str(meta.get("uva", ""))
+            if track == "exam_review" or uva not in cpe56_uvas:
+                continue
+
+            body = sanitize_note_md(raw_body)
             slug = p.stem
             order = int(meta.get("order", 999))
-            ykl = str(meta.get("ykl", ""))
-            prob_by_ykl[ykl] = slug
-            problems.append(
-                {
-                    "slug": slug,
-                    "order": order,
-                    "ykl": ykl,
-                    "uva": str(meta.get("uva", "")),
-                    "title": str(meta.get("title", slug)),
-                    "difficulty": int(meta.get("difficulty", 1)),
-                    "status": str(meta.get("status", "AC")),
-                    "date": str(meta.get("date", "")),
-                    "tags": meta.get("tags", []),
-                    "concepts": meta.get("concepts", []),
-                    "summary": extract_summary(body),
-                    "flash_back": extract_flashcard_back(body),
-                    "html": md_to_html(body, hide_first_h1=True, allow_code_mask=True),
-                }
-            )
+            cpe56_code = str(meta.get("cpe56", ""))
+
+            flash_back, skeleton_html, has_comments = extract_flash_and_skeleton(body)
+            prob_obj = {
+                "slug": slug,
+                "order": order,
+                "cpe56": cpe56_code,
+                "uva": uva,
+                "title": str(meta.get("title", slug)),
+                "difficulty": int(meta.get("difficulty", 1)),
+                "tags": [t for t in meta.get("tags", []) if not any(b in str(t) for b in LEGACY_WORDS)],
+                "concepts": meta.get("concepts", []),
+                "summary": extract_summary(body),
+                "flash_back": flash_back,
+                "skeleton_html": skeleton_html,
+                "has_comments": has_comments,
+                "html": md_to_html(body, hide_first_h1=True, allow_code_mask=True),
+            }
+            problems.append(prob_obj)
+
+            prev = prob_by_uva.get(uva)
+            if prev is None or (cpe56_code and not prev.get("cpe56")):
+                prob_by_uva[uva] = prob_obj
+
     problems.sort(key=lambda x: x["order"])
 
     concepts: list[dict] = []
@@ -585,41 +679,71 @@ def collect_data() -> dict:
     if concept_dir.exists():
         for c in sorted(concept_dir.glob("*.md")):
             meta, body = parse_frontmatter(c.read_text(encoding="utf-8"))
+            clean_body = sanitize_note_md(body)
             concepts.append(
                 {
                     "slug": c.stem,
                     "title": str(meta.get("title", c.stem)),
                     "tags": meta.get("tags", []),
                     "related_problems": meta.get("related_problems", []),
-                    "html": md_to_html(body, hide_first_h1=True, allow_code_mask=False),
+                    "html": md_to_html(clean_body, hide_first_h1=True, allow_code_mask=False),
                 }
             )
 
-    heat_map = load_heat_map()
-    default_heat = {
-        "heat_tier": "tier_c",
-        "heat_sub": "tier_c",
-        "heat_badge": "📋 Tier C",
-        "heat_label": "📋 Tier C 近 3 年未出",
-        "heat_detail": "",
-        "heat_rank": 450,
-    }
+    history_stats = json.loads(HISTORY_STATS_PATH.read_text(encoding="utf-8")) if HISTORY_STATS_PATH.exists() else {}
+    hist_by_code = history_stats.get("by_code", {})
+    progress_56 = parse_cpe56_progress(CPE56_PROGRESS_PATH)
+    testcase_dir = BASE_DIR / "testcases"
 
-    roadmap = parse_progress_table(BASE_DIR / "00_進度追蹤.md")
-    state_by_ykl: dict[str, tuple[str, str, bool]] = {}
-    for row in roadmap:
-        row["slug"] = prob_by_ykl.get(row["ykl"], "")
-        is_skip = ("戰略" in row["note"]) or ("跳過" in row["note"])
-        row["is_skip"] = is_skip
-        row.update(heat_map.get(str(row["uva"]), default_heat))
-        state_by_ykl[row["ykl"]] = (row["state"], row["status_text"], is_skip)
+    samples_by_key: dict[str, list[dict]] = {}
+    if testcase_dir.exists():
+        for jf in testcase_dir.glob("*.json"):
+            try:
+                raw_cases = json.loads(jf.read_text(encoding="utf-8"))
+                if isinstance(raw_cases, list):
+                    samples_by_key[jf.stem] = [
+                        {
+                            "name": str(c.get("name") or f"Sample {idx}"),
+                            "input": str(c.get("input", ""))[:4000],
+                            "output": str(c.get("output", ""))[:4000],
+                        }
+                        for idx, c in enumerate(raw_cases[:2], 1)
+                        if isinstance(c, dict)
+                    ]
+            except Exception:
+                pass
 
-    for p in problems:
-        st, _, is_skip = state_by_ykl.get(p["ykl"], ("todo", "⬜ 待練", False))
-        p["state"] = st
-        p["is_core"] = (p["difficulty"] == 1) and (not is_skip)
-        p["status_text"] = "已 AC" if st == "ac" else ("練習中" if st == "wip" else "待練")
-        p.update(heat_map.get(str(p["uva"]), default_heat))
+    cpe56_problems: list[dict] = []
+    hist_appeared_clean = 0
+    hist_total_app_clean = 0
+    for item in catalog.get("problems", []):
+        code = item["code"]
+        uva = str(item["uva"])
+        prog = progress_56.get(code, {"state": "todo", "status_text": "待練", "note": ""})
+        hist = hist_by_code.get(code, {})
+        clean_apps = [a for a in hist.get("appearances", []) if str(a.get("date", "")) != "2026-12-08"]
+        h_cnt = len(clean_apps)
+        if h_cnt > 0:
+            hist_appeared_clean += 1
+            hist_total_app_clean += h_cnt
+        last_d = max((str(a.get("date", "")) for a in clean_apps), default="")
+        linked = prob_by_uva.get(uva)
+        item_samples = samples_by_key.get(code) or samples_by_key.get(uva) or []
+        has_tc_dir = (testcase_dir / code).is_dir() or (testcase_dir / uva).is_dir()
+        cpe56_problems.append(
+            {
+                **item,
+                "state": prog["state"],
+                "status_text": prog["status_text"],
+                "note": prog["note"],
+                "problem_slug": linked["slug"] if linked else "",
+                "samples": item_samples,
+                "has_local_cases": bool(item_samples or has_tc_dir),
+                "history_count": h_cnt,
+                "last_date": last_d,
+                "appearances": clean_apps,
+            }
+        )
 
     cheat_path = BASE_DIR / "00_極簡起手式與速查表.md"
     cheat_html = md_to_html(cheat_path.read_text(encoding="utf-8"), hide_first_h1=True) if cheat_path.exists() else ""
@@ -627,50 +751,77 @@ def collect_data() -> dict:
     exam_path = WIKI_DIR / "exam-guide.md"
     exam_html = md_to_html(exam_path.read_text(encoding="utf-8"), hide_first_h1=True) if exam_path.exists() else ""
 
-    star1_path = WIKI_DIR / "star1-extra.md"
-    star1_html = md_to_html(star1_path.read_text(encoding="utf-8"), hide_first_h1=True) if star1_path.exists() else ""
-
     syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")
-
-    log_path = WIKI_DIR / "log.md"
-    log_html = md_to_html(log_path.read_text(encoding="utf-8"), hide_first_h1=True) if log_path.exists() else ""
-    log_timeline = parse_log_timeline(log_path)
-
+    log_timeline = parse_log_timeline(WIKI_DIR / "log.md")
     pitfalls = extract_pitfalls(WIKI_DIR / "index.md")
-    ac_count = sum(1 for r in roadmap if r["state"] == "ac")
-    total_count = len(roadmap) or 49
+
+    ac_56 = sum(1 for r in cpe56_problems if r["state"] == "ac")
+    total_56 = len(cpe56_problems) or 56
+    target_exam = catalog.get("meta", {}).get("target_exam", {})
 
     return {
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "exam_date": "2026-12-08",
-        "ac_count": ac_count,
-        "total_count": total_count,
+        "exam_date": target_exam.get("date", "2027-03-23"),
+        "exam_label": target_exam.get("label", "2027-03-23（二）正式場"),
+        "exams": catalog.get("meta", {}).get("exams", []),
+        "meta": catalog.get("meta", {}),
+        "ac_count": ac_56,
+        "total_count": total_56,
+        "cpe56": {
+            "categories": catalog.get("categories", []),
+            "problems": cpe56_problems,
+            "history_summary": {
+                "total_exams": max(0, int(history_stats.get("total_exams_in_dataset", 65)) - 1),
+                "date_range": ["2010-06-09", "2026-10-06"],
+                "appeared_count": hist_appeared_clean,
+                "total_appearances": hist_total_app_clean,
+            },
+        },
         "problems": problems,
         "concepts": concepts,
-        "roadmap": roadmap,
         "cheat_html": cheat_html,
         "exam_html": exam_html,
-        "star1_html": star1_html,
         "syntax_groups": syntax_groups,
-        "log_html": log_html,
         "log_timeline": log_timeline,
         "pitfalls": pitfalls,
     }
 
 
-TEMPLATE_PATH = BASE_DIR / "wiki_template.html"
-
-
 def build() -> Path:
+    required_files = [
+        WEB_SRC_DIR / "template.html",
+        WEB_SRC_DIR / "styles.css",
+        WEB_SRC_DIR / "app.js",
+        WEB_SRC_DIR / "ahbi.js",
+    ]
+    for f in required_files:
+        if not f.exists():
+            raise FileNotFoundError(f"缺少前端模組檔案：{f}")
+
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     data = collect_data()
     safe_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    template_html = TEMPLATE_PATH.read_text(encoding="utf-8")
-    output_html = template_html.replace("__WIKI_JSON__", safe_json)
+
+    tpl = (WEB_SRC_DIR / "template.html").read_text(encoding="utf-8")
+    css = (WEB_SRC_DIR / "styles.css").read_text(encoding="utf-8")
+    js = (
+        (WEB_SRC_DIR / "app.js").read_text(encoding="utf-8")
+        + "\n\n"
+        + (WEB_SRC_DIR / "ahbi.js").read_text(encoding="utf-8")
+    )
+
+    output_html = (
+        tpl.replace("/*__WIKI_CSS__*/", css)
+        .replace("__WIKI_JSON__", safe_json)
+        .replace("/*__WIKI_JS__*/", js)
+    )
     out_file = DOCS_DIR / "index.html"
     out_file.write_text(output_html, encoding="utf-8")
+
+    c56_cnt = len(data["cpe56"]["problems"])
     print(f"Built {out_file} ({len(output_html):,} bytes)")
-    print(f"  Problems: {len(data['problems'])}, Concepts: {len(data['concepts'])}, Roadmap: {len(data['roadmap'])}, AC: {data['ac_count']}/{data['total_count']}")
+    print(f"  CPE56: {data['ac_count']}/{data['total_count']} AC (catalog={c56_cnt})")
+    print(f"  Notes: {len(data['problems'])}, Concepts: {len(data['concepts'])}, Pitfalls: {len(data['pitfalls'])}, Logs: {len(data['log_timeline'])}")
     return out_file
 
 

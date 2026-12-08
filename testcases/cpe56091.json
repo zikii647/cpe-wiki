@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "r 8.5 17.0 25.5 -8.5\nc 20.2 7.3 5.8\nt -1.0 -1.0 10.1 2.2 .4 1.4\nr 0.0 10.3 5.5 0.0\nc -5.0 -5.0 3.7\nt 20.3 9.8 10.0 -3.2 17.5 -7.7\nr 2.5 12.5 12.5 2.5\nc 5.0 15.0 7.2\nt -10.0 -10.0 10.0 25.0 30.0 -10.0\n*\n2.0 2.0\n4.7 5.3\n6.9 11.2\n20.0 20.0\n17.6 3.2\n-5.2 -7.8\n9999.9 9999.9\n",
+    "output": "Point 1 is contained in figure 4\nPoint 1 is contained in figure 9\nPoint 2 is contained in figure 4\nPoint 2 is contained in figure 7\nPoint 2 is contained in figure 9\nPoint 3 is contained in figure 7\nPoint 3 is contained in figure 8\nPoint 3 is contained in figure 9\nPoint 4 is not contained in any figure\nPoint 5 is contained in figure 1\nPoint 5 is contained in figure 2\nPoint 5 is contained in figure 6\nPoint 5 is contained in figure 9\nPoint 6 is contained in figure 5\nPoint 6 is contained in figure 9\n"
+  }
+]

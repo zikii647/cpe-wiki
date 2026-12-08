@@ -1,0 +1,735 @@
+{
+  "generated_at": "2026-12-09 00:51",
+  "total_exams_in_dataset": 65,
+  "has_2026_1208_full": false,
+  "date_range": [
+    "2010-06-09",
+    "2026-12-08"
+  ],
+  "cpe56_appeared_count": 31,
+  "cpe56_total_appearances": 38,
+  "by_code": {
+    "cpe56011": {
+      "code": "cpe56011",
+      "uva": "272",
+      "title": "TEX Quotes",
+      "history_count": 1,
+      "last_date": "2011-05-25",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2011-05-25",
+          "pos": 2
+        }
+      ]
+    },
+    "cpe56012": {
+      "code": "cpe56012",
+      "uva": "11356",
+      "title": "Dates",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56013": {
+      "code": "cpe56013",
+      "uva": "1586",
+      "title": "Molar mass",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56014": {
+      "code": "cpe56014",
+      "uva": "392",
+      "title": "Polynomial Showdown",
+      "history_count": 1,
+      "last_date": "2023-12-12",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2023-12-12",
+          "pos": 1,
+          "ac_rate": 46.31
+        }
+      ]
+    },
+    "cpe56021": {
+      "code": "cpe56021",
+      "uva": "12289",
+      "title": "OneTwo Three",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56022": {
+      "code": "cpe56022",
+      "uva": "11541",
+      "title": "Decoding",
+      "history_count": 1,
+      "last_date": "2019-09-24",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2019-09-24",
+          "pos": 2,
+          "ac_rate": 32.17
+        }
+      ]
+    },
+    "cpe56023": {
+      "code": "cpe56023",
+      "uva": "11576",
+      "title": "Scrolling Sign",
+      "history_count": 1,
+      "last_date": "2023-10-17",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2023-10-17",
+          "pos": 1,
+          "ac_rate": 56.87
+        }
+      ]
+    },
+    "cpe56024": {
+      "code": "cpe56024",
+      "uva": "10921",
+      "title": "Find The Telephone",
+      "history_count": 1,
+      "last_date": "2021-03-23",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2021-03-23",
+          "pos": 2,
+          "ac_rate": 91.22
+        }
+      ]
+    },
+    "cpe56031": {
+      "code": "cpe56031",
+      "uva": "11650",
+      "title": "Mirror Clock",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56032": {
+      "code": "cpe56032",
+      "uva": "11947",
+      "title": "Cancer or Scorpio",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56033": {
+      "code": "cpe56033",
+      "uva": "11219",
+      "title": "How old are you?",
+      "history_count": 1,
+      "last_date": "2022-10-18",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2022-10-18",
+          "pos": 2,
+          "ac_rate": 39.29
+        }
+      ]
+    },
+    "cpe56034": {
+      "code": "cpe56034",
+      "uva": "11309",
+      "title": "COUNTING CHAOS",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56041": {
+      "code": "cpe56041",
+      "uva": "12468",
+      "title": "Zapping",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56042": {
+      "code": "cpe56042",
+      "uva": "10035",
+      "title": "Primary Arithmetic",
+      "history_count": 3,
+      "last_date": "2023-03-21",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2023-03-21",
+          "pos": 1,
+          "ac_rate": 84.38
+        },
+        {
+          "date": "2011-05-25",
+          "pos": 1
+        },
+        {
+          "date": "2010-12-23",
+          "pos": 4
+        }
+      ]
+    },
+    "cpe56043": {
+      "code": "cpe56043",
+      "uva": "13178",
+      "title": "Is it multiple of 3?",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56044": {
+      "code": "cpe56044",
+      "uva": "275",
+      "title": "Expanding Fractions",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56051": {
+      "code": "cpe56051",
+      "uva": "10699",
+      "title": "Count the factors",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56052": {
+      "code": "cpe56052",
+      "uva": "412",
+      "title": "Pi",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56053": {
+      "code": "cpe56053",
+      "uva": "993",
+      "title": "Product of digits",
+      "history_count": 1,
+      "last_date": "2017-03-28",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2017-03-28",
+          "pos": 4,
+          "ac_rate": 8.92
+        }
+      ]
+    },
+    "cpe56054": {
+      "code": "cpe56054",
+      "uva": "516",
+      "title": "Prime Land",
+      "history_count": 1,
+      "last_date": "2014-05-27",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2014-05-27",
+          "pos": 4,
+          "ac_rate": 1.85
+        }
+      ]
+    },
+    "cpe56061": {
+      "code": "cpe56061",
+      "uva": "446",
+      "title": "Kibbles n\" Bits \"n\" Bits \"n\" Bits\"",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56062": {
+      "code": "cpe56062",
+      "uva": "11398",
+      "title": "The Base-1 Number System",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56063": {
+      "code": "cpe56063",
+      "uva": "11121",
+      "title": "Base -2",
+      "history_count": 1,
+      "last_date": "2023-12-12",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2023-12-12",
+          "pos": 5,
+          "ac_rate": 2.08
+        }
+      ]
+    },
+    "cpe56064": {
+      "code": "cpe56064",
+      "uva": "948",
+      "title": "Fibonaccimal Base",
+      "history_count": 1,
+      "last_date": "2016-05-24",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2016-05-24",
+          "pos": 3,
+          "ac_rate": 29.53
+        }
+      ]
+    },
+    "cpe56071": {
+      "code": "cpe56071",
+      "uva": "10189",
+      "title": "Minesweeper",
+      "history_count": 2,
+      "last_date": "2026-05-26",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2026-05-26",
+          "pos": 2,
+          "ac_rate": 32.68
+        },
+        {
+          "date": "2020-06-09",
+          "pos": 2,
+          "ac_rate": 37.68
+        }
+      ]
+    },
+    "cpe56072": {
+      "code": "cpe56072",
+      "uva": "10010",
+      "title": "Where''s Waldorf?",
+      "history_count": 2,
+      "last_date": "2026-03-24",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2026-03-24",
+          "pos": 2,
+          "ac_rate": 8.14
+        },
+        {
+          "date": "2019-12-17",
+          "pos": 4,
+          "ac_rate": 2.73
+        }
+      ]
+    },
+    "cpe56073": {
+      "code": "cpe56073",
+      "uva": "706",
+      "title": "LC-Display",
+      "history_count": 2,
+      "last_date": "2025-12-09",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2025-12-09",
+          "pos": 3,
+          "ac_rate": 13.76
+        },
+        {
+          "date": "2015-12-22",
+          "pos": 3,
+          "ac_rate": 12.25
+        }
+      ]
+    },
+    "cpe56074": {
+      "code": "cpe56074",
+      "uva": "10800",
+      "title": "Not That Kind of Graph",
+      "history_count": 1,
+      "last_date": "2021-12-21",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2021-12-21",
+          "pos": 5,
+          "ac_rate": 3.05
+        }
+      ]
+    },
+    "cpe56081": {
+      "code": "cpe56081",
+      "uva": "10018",
+      "title": "Reverse and Add",
+      "history_count": 1,
+      "last_date": "2013-10-01",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2013-10-01",
+          "pos": 3,
+          "ac_rate": 32.31
+        }
+      ]
+    },
+    "cpe56082": {
+      "code": "cpe56082",
+      "uva": "10409",
+      "title": "Die Game",
+      "history_count": 2,
+      "last_date": "2018-10-02",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2018-10-02",
+          "pos": 2,
+          "ac_rate": 23.54
+        },
+        {
+          "date": "2014-09-23",
+          "pos": 2,
+          "ac_rate": 30.41
+        }
+      ]
+    },
+    "cpe56083": {
+      "code": "cpe56083",
+      "uva": "11743",
+      "title": "Credit Check",
+      "history_count": 1,
+      "last_date": "2017-09-26",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2017-09-26",
+          "pos": 1,
+          "ac_rate": 58.14
+        }
+      ]
+    },
+    "cpe56084": {
+      "code": "cpe56084",
+      "uva": "10258",
+      "title": "Contest Scoreboard",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56091": {
+      "code": "cpe56091",
+      "uva": "478",
+      "title": "Points in Figures: Rectangles, Circles, and Triangles",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56092": {
+      "code": "cpe56092",
+      "uva": "10365",
+      "title": "Blocks",
+      "history_count": 1,
+      "last_date": "2026-03-24",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2026-03-24",
+          "pos": 4,
+          "ac_rate": 4.35
+        }
+      ]
+    },
+    "cpe56093": {
+      "code": "cpe56093",
+      "uva": "1225",
+      "title": "Digit Counting",
+      "history_count": 1,
+      "last_date": "2017-05-23",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2017-05-23",
+          "pos": 1,
+          "ac_rate": 82.25
+        }
+      ]
+    },
+    "cpe56094": {
+      "code": "cpe56094",
+      "uva": "11728",
+      "title": "Alternate Task",
+      "history_count": 1,
+      "last_date": "2021-12-21",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2021-12-21",
+          "pos": 2,
+          "ac_rate": 38.27
+        }
+      ]
+    },
+    "cpe56101": {
+      "code": "cpe56101",
+      "uva": "880",
+      "title": "Cantor Fractions",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56102": {
+      "code": "cpe56102",
+      "uva": "913",
+      "title": "Joana and the Odd Numbers",
+      "history_count": 1,
+      "last_date": "2018-05-29",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2018-05-29",
+          "pos": 2,
+          "ac_rate": 75.77
+        }
+      ]
+    },
+    "cpe56103": {
+      "code": "cpe56103",
+      "uva": "10161",
+      "title": "Ant on a Chessboard",
+      "history_count": 1,
+      "last_date": "2023-10-17",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2023-10-17",
+          "pos": 3,
+          "ac_rate": 73.33
+        }
+      ]
+    },
+    "cpe56104": {
+      "code": "cpe56104",
+      "uva": "10920",
+      "title": "Spiral Tap",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56111": {
+      "code": "cpe56111",
+      "uva": "530",
+      "title": "Binomial Showdown",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56112": {
+      "code": "cpe56112",
+      "uva": "10943",
+      "title": "How do you add?",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56113": {
+      "code": "cpe56113",
+      "uva": "729",
+      "title": "The Hamming Distance Problem",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56114": {
+      "code": "cpe56114",
+      "uva": "10098",
+      "title": "Generating Fast",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56121": {
+      "code": "cpe56121",
+      "uva": "10327",
+      "title": "Flip Sort",
+      "history_count": 1,
+      "last_date": "2025-03-25",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2025-03-25",
+          "pos": 2,
+          "ac_rate": 53.43
+        }
+      ]
+    },
+    "cpe56122": {
+      "code": "cpe56122",
+      "uva": "11369",
+      "title": "Shopaholic",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56123": {
+      "code": "cpe56123",
+      "uva": "11942",
+      "title": "Lumberjack Sequencing",
+      "history_count": 1,
+      "last_date": "2016-05-24",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2016-05-24",
+          "pos": 1,
+          "ac_rate": 70.17
+        }
+      ]
+    },
+    "cpe56124": {
+      "code": "cpe56124",
+      "uva": "11039",
+      "title": "Building designing",
+      "history_count": 2,
+      "last_date": "2026-03-24",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2026-03-24",
+          "pos": 5,
+          "ac_rate": 3.14
+        },
+        {
+          "date": "2014-05-27",
+          "pos": 5,
+          "ac_rate": 3.34
+        }
+      ]
+    },
+    "cpe56131": {
+      "code": "cpe56131",
+      "uva": "642",
+      "title": "Word Amalgamation",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56132": {
+      "code": "cpe56132",
+      "uva": "12820",
+      "title": "Cool Word",
+      "history_count": 1,
+      "last_date": "2019-12-17",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2019-12-17",
+          "pos": 3,
+          "ac_rate": 25.9
+        }
+      ]
+    },
+    "cpe56133": {
+      "code": "cpe56133",
+      "uva": "496",
+      "title": "Simply Subsets",
+      "history_count": 1,
+      "last_date": "2017-03-28",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2017-03-28",
+          "pos": 3,
+          "ac_rate": 8.42
+        }
+      ]
+    },
+    "cpe56134": {
+      "code": "cpe56134",
+      "uva": "10730",
+      "title": "Antiarithmetic",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    },
+    "cpe56141": {
+      "code": "cpe56141",
+      "uva": "10935",
+      "title": "Throwing cards away I",
+      "history_count": 1,
+      "last_date": "2026-10-06",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2026-10-06",
+          "pos": 3,
+          "ac_rate": 28.48
+        }
+      ]
+    },
+    "cpe56142": {
+      "code": "cpe56142",
+      "uva": "13190",
+      "title": "Rockabye Tobby",
+      "history_count": 1,
+      "last_date": "2017-09-26",
+      "recent_3y": false,
+      "appearances": [
+        {
+          "date": "2017-09-26",
+          "pos": 3,
+          "ac_rate": 19.58
+        }
+      ]
+    },
+    "cpe56143": {
+      "code": "cpe56143",
+      "uva": "673",
+      "title": "Parentheses Balance",
+      "history_count": 1,
+      "last_date": "2025-09-30",
+      "recent_3y": true,
+      "appearances": [
+        {
+          "date": "2025-09-30",
+          "pos": 3,
+          "ac_rate": 22.42
+        }
+      ]
+    },
+    "cpe56144": {
+      "code": "cpe56144",
+      "uva": "11352",
+      "title": "Crazy King",
+      "history_count": 0,
+      "last_date": "",
+      "recent_3y": false,
+      "appearances": []
+    }
+  }
+}

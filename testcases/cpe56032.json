@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "2\n01232009\n01232008\n",
+    "output": "1 10/30/2009 scorpio\n2 10/29/2008 scorpio\n"
+  }
+]

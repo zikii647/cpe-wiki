@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "3\nA2B4D1A2\nA12\nA1B1C1D1\n",
+    "output": "Case 1: AABBBBDAA\nCase 2: AAAAAAAAAAAA\nCase 3: ABCD\n"
+  }
+]

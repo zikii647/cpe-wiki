@@ -1,0 +1,655 @@
+{
+  "meta": {
+    "version": "2027-CPE56",
+    "source_url": "https://cpe.mcu.edu.tw/cpelist.php",
+    "codingpass_url": "https://www.codingpass.com/ebooks/CodingPass-CPE56.7z",
+    "compiler_pack_url": "https://cpe.mcu.edu.tw/doc/setup/cpe_setup220419.exe",
+    "target_exam": {
+      "label": "2027-03-23（二）正式場",
+      "date": "2027-03-23",
+      "reg_start": "2027-03-09 14:25",
+      "reg_end": "2027-03-19 18:00",
+      "confirmed": true
+    },
+    "exams": [
+      {
+        "id": "2027-03",
+        "label": "2027 年 3 月場（週二）",
+        "date": "2027-03-23",
+        "weekday": "二",
+        "reg_start": "2027-03-09 14:25",
+        "reg_end": "2027-03-19 18:00",
+        "confirmed": true
+      },
+      {
+        "id": "2027-05",
+        "label": "2027 年 5 月場（週二）",
+        "date": "2027-05-25",
+        "weekday": "二",
+        "reg_start": "2027-05-11 14:25",
+        "reg_end": "2027-05-21 18:00",
+        "confirmed": true
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "01",
+      "name": "輸入格式"
+    },
+    {
+      "id": "02",
+      "name": "字串字元"
+    },
+    {
+      "id": "03",
+      "name": "日期時間"
+    },
+    {
+      "id": "04",
+      "name": "算子運算"
+    },
+    {
+      "id": "05",
+      "name": "質因倍數"
+    },
+    {
+      "id": "06",
+      "name": "進制基底"
+    },
+    {
+      "id": "07",
+      "name": "二維寫真"
+    },
+    {
+      "id": "08",
+      "name": "規則模擬"
+    },
+    {
+      "id": "09",
+      "name": "正暴窮舉"
+    },
+    {
+      "id": "10",
+      "name": "二維排數"
+    },
+    {
+      "id": "11",
+      "name": "排列組合"
+    },
+    {
+      "id": "12",
+      "name": "排序處秩"
+    },
+    {
+      "id": "13",
+      "name": "集合映對"
+    },
+    {
+      "id": "14",
+      "name": "堆疊佇列"
+    }
+  ],
+  "problems": [
+    {
+      "order": 1,
+      "code": "cpe56011",
+      "category_id": "01",
+      "category": "輸入格式",
+      "uva": "272",
+      "title": "TEX Quotes",
+      "pdf_url": "https://onlinejudge.org/external/2/272.pdf",
+      "video_url": "https://youtu.be/DfRyU_TLS0o"
+    },
+    {
+      "order": 2,
+      "code": "cpe56012",
+      "category_id": "01",
+      "category": "輸入格式",
+      "uva": "11356",
+      "title": "Dates",
+      "pdf_url": "https://onlinejudge.org/external/113/11356.pdf",
+      "video_url": "https://youtu.be/2_L2vfccZvc"
+    },
+    {
+      "order": 3,
+      "code": "cpe56013",
+      "category_id": "01",
+      "category": "輸入格式",
+      "uva": "1586",
+      "title": "Molar mass",
+      "pdf_url": "https://onlinejudge.org/external/15/1586.pdf",
+      "video_url": "https://youtu.be/9V2oxiAYrC8"
+    },
+    {
+      "order": 4,
+      "code": "cpe56014",
+      "category_id": "01",
+      "category": "輸入格式",
+      "uva": "392",
+      "title": "Polynomial Showdown",
+      "pdf_url": "https://onlinejudge.org/external/3/392.pdf",
+      "video_url": "https://youtu.be/TOkvr8spWQ8"
+    },
+    {
+      "order": 5,
+      "code": "cpe56021",
+      "category_id": "02",
+      "category": "字串字元",
+      "uva": "12289",
+      "title": "OneTwo Three",
+      "pdf_url": "https://onlinejudge.org/external/122/12289.pdf",
+      "video_url": "https://www.youtube.com/watch?v=XlwdAQiP45w"
+    },
+    {
+      "order": 6,
+      "code": "cpe56022",
+      "category_id": "02",
+      "category": "字串字元",
+      "uva": "11541",
+      "title": "Decoding",
+      "pdf_url": "https://onlinejudge.org/external/115/11541.pdf",
+      "video_url": "https://youtu.be/2Zvm4PPFNXc"
+    },
+    {
+      "order": 7,
+      "code": "cpe56023",
+      "category_id": "02",
+      "category": "字串字元",
+      "uva": "11576",
+      "title": "Scrolling Sign",
+      "pdf_url": "https://onlinejudge.org/external/115/11576.pdf",
+      "video_url": "https://youtu.be/7vUaBdeTz08"
+    },
+    {
+      "order": 8,
+      "code": "cpe56024",
+      "category_id": "02",
+      "category": "字串字元",
+      "uva": "10921",
+      "title": "Find The Telephone",
+      "pdf_url": "https://onlinejudge.org/external/109/10921.pdf",
+      "video_url": "https://youtu.be/MhSPIE1AVKY"
+    },
+    {
+      "order": 9,
+      "code": "cpe56031",
+      "category_id": "03",
+      "category": "日期時間",
+      "uva": "11650",
+      "title": "Mirror Clock",
+      "pdf_url": "https://onlinejudge.org/external/116/11650.pdf",
+      "video_url": "https://youtu.be/2_I_kCqzqV8"
+    },
+    {
+      "order": 10,
+      "code": "cpe56032",
+      "category_id": "03",
+      "category": "日期時間",
+      "uva": "11947",
+      "title": "Cancer or Scorpio",
+      "pdf_url": "https://onlinejudge.org/external/119/11947.pdf",
+      "video_url": "https://youtu.be/ruweRPCC3XU"
+    },
+    {
+      "order": 11,
+      "code": "cpe56033",
+      "category_id": "03",
+      "category": "日期時間",
+      "uva": "11219",
+      "title": "How old are you?",
+      "pdf_url": "https://onlinejudge.org/external/112/11219.pdf",
+      "video_url": "https://youtu.be/W0Hbch37uhY"
+    },
+    {
+      "order": 12,
+      "code": "cpe56034",
+      "category_id": "03",
+      "category": "日期時間",
+      "uva": "11309",
+      "title": "COUNTING CHAOS",
+      "pdf_url": "https://onlinejudge.org/external/113/11309.pdf",
+      "video_url": "https://youtu.be/17f9x9S6e98"
+    },
+    {
+      "order": 13,
+      "code": "cpe56041",
+      "category_id": "04",
+      "category": "算子運算",
+      "uva": "12468",
+      "title": "Zapping",
+      "pdf_url": "https://onlinejudge.org/external/124/12468.pdf",
+      "video_url": "https://youtu.be/kmVzeENrwpg"
+    },
+    {
+      "order": 14,
+      "code": "cpe56042",
+      "category_id": "04",
+      "category": "算子運算",
+      "uva": "10035",
+      "title": "Primary Arithmetic",
+      "pdf_url": "https://onlinejudge.org/external/100/10035.pdf",
+      "video_url": "https://youtu.be/8ka1dOmoQQ4"
+    },
+    {
+      "order": 15,
+      "code": "cpe56043",
+      "category_id": "04",
+      "category": "算子運算",
+      "uva": "13178",
+      "title": "Is it multiple of 3?",
+      "pdf_url": "https://onlinejudge.org/external/131/13178.pdf",
+      "video_url": "https://youtu.be/1zo-wnv17YA"
+    },
+    {
+      "order": 16,
+      "code": "cpe56044",
+      "category_id": "04",
+      "category": "算子運算",
+      "uva": "275",
+      "title": "Expanding Fractions",
+      "pdf_url": "https://onlinejudge.org/external/2/275.pdf",
+      "video_url": "https://youtu.be/v6mv69fjqko"
+    },
+    {
+      "order": 17,
+      "code": "cpe56051",
+      "category_id": "05",
+      "category": "質因倍數",
+      "uva": "10699",
+      "title": "Count the factors",
+      "pdf_url": "https://onlinejudge.org/external/106/10699.pdf",
+      "video_url": "https://youtu.be/9LG5PFzkuJA"
+    },
+    {
+      "order": 18,
+      "code": "cpe56052",
+      "category_id": "05",
+      "category": "質因倍數",
+      "uva": "412",
+      "title": "Pi",
+      "pdf_url": "https://onlinejudge.org/external/4/412.pdf",
+      "video_url": "https://youtu.be/PSQ0OkM-ewg"
+    },
+    {
+      "order": 19,
+      "code": "cpe56053",
+      "category_id": "05",
+      "category": "質因倍數",
+      "uva": "993",
+      "title": "Product of digits",
+      "pdf_url": "https://onlinejudge.org/external/9/993.pdf",
+      "video_url": "https://youtu.be/kaCRQjEnf2A"
+    },
+    {
+      "order": 20,
+      "code": "cpe56054",
+      "category_id": "05",
+      "category": "質因倍數",
+      "uva": "516",
+      "title": "Prime Land",
+      "pdf_url": "https://onlinejudge.org/external/5/516.pdf",
+      "video_url": "https://youtu.be/RqF5KjXcti0"
+    },
+    {
+      "order": 21,
+      "code": "cpe56061",
+      "category_id": "06",
+      "category": "進制基底",
+      "uva": "446",
+      "title": "Kibbles n\" Bits \"n\" Bits \"n\" Bits\"",
+      "pdf_url": "https://onlinejudge.org/external/4/446.pdf",
+      "video_url": "https://youtu.be/O17KhAyeHxI"
+    },
+    {
+      "order": 22,
+      "code": "cpe56062",
+      "category_id": "06",
+      "category": "進制基底",
+      "uva": "11398",
+      "title": "The Base-1 Number System",
+      "pdf_url": "https://onlinejudge.org/external/113/11398.pdf",
+      "video_url": "https://youtu.be/2u3gwTyAVv4"
+    },
+    {
+      "order": 23,
+      "code": "cpe56063",
+      "category_id": "06",
+      "category": "進制基底",
+      "uva": "11121",
+      "title": "Base -2",
+      "pdf_url": "https://onlinejudge.org/external/111/11121.pdf",
+      "video_url": "https://youtu.be/3jXp24zFvAs"
+    },
+    {
+      "order": 24,
+      "code": "cpe56064",
+      "category_id": "06",
+      "category": "進制基底",
+      "uva": "948",
+      "title": "Fibonaccimal Base",
+      "pdf_url": "https://onlinejudge.org/external/9/948.pdf",
+      "video_url": "https://youtu.be/COqLKxKe2Q4"
+    },
+    {
+      "order": 25,
+      "code": "cpe56071",
+      "category_id": "07",
+      "category": "二維寫真",
+      "uva": "10189",
+      "title": "Minesweeper",
+      "pdf_url": "https://onlinejudge.org/external/101/10189.pdf",
+      "video_url": "https://youtu.be/7bnJazXu8mo"
+    },
+    {
+      "order": 26,
+      "code": "cpe56072",
+      "category_id": "07",
+      "category": "二維寫真",
+      "uva": "10010",
+      "title": "Where''s Waldorf?",
+      "pdf_url": "https://onlinejudge.org/external/100/10010.pdf",
+      "video_url": "https://youtu.be/BwKng_FvHBI"
+    },
+    {
+      "order": 27,
+      "code": "cpe56073",
+      "category_id": "07",
+      "category": "二維寫真",
+      "uva": "706",
+      "title": "LC-Display",
+      "pdf_url": "https://onlinejudge.org/external/7/706.pdf",
+      "video_url": "https://youtu.be/5WZO78o7mE8"
+    },
+    {
+      "order": 28,
+      "code": "cpe56074",
+      "category_id": "07",
+      "category": "二維寫真",
+      "uva": "10800",
+      "title": "Not That Kind of Graph",
+      "pdf_url": "https://onlinejudge.org/external/108/10800.pdf",
+      "video_url": "https://youtu.be/KNEeDOkU9bM"
+    },
+    {
+      "order": 29,
+      "code": "cpe56081",
+      "category_id": "08",
+      "category": "規則模擬",
+      "uva": "10018",
+      "title": "Reverse and Add",
+      "pdf_url": "https://onlinejudge.org/external/100/10018.pdf",
+      "video_url": "https://youtu.be/hOoHq_hQWfw"
+    },
+    {
+      "order": 30,
+      "code": "cpe56082",
+      "category_id": "08",
+      "category": "規則模擬",
+      "uva": "10409",
+      "title": "Die Game",
+      "pdf_url": "https://onlinejudge.org/external/104/10409.pdf",
+      "video_url": "https://youtu.be/uw0oltHpvro"
+    },
+    {
+      "order": 31,
+      "code": "cpe56083",
+      "category_id": "08",
+      "category": "規則模擬",
+      "uva": "11743",
+      "title": "Credit Check",
+      "pdf_url": "https://onlinejudge.org/external/117/11743.pdf",
+      "video_url": "https://youtu.be/GQBVqsHecrY"
+    },
+    {
+      "order": 32,
+      "code": "cpe56084",
+      "category_id": "08",
+      "category": "規則模擬",
+      "uva": "10258",
+      "title": "Contest Scoreboard",
+      "pdf_url": "https://onlinejudge.org/external/102/10258.pdf",
+      "video_url": "https://youtu.be/uUEaIDc-F1g"
+    },
+    {
+      "order": 33,
+      "code": "cpe56091",
+      "category_id": "09",
+      "category": "正暴窮舉",
+      "uva": "478",
+      "title": "Points in Figures: Rectangles, Circles, and Triangles",
+      "pdf_url": "https://onlinejudge.org/external/4/478.pdf",
+      "video_url": "https://youtu.be/7R7D6ww4Aw8"
+    },
+    {
+      "order": 34,
+      "code": "cpe56092",
+      "category_id": "09",
+      "category": "正暴窮舉",
+      "uva": "10365",
+      "title": "Blocks",
+      "pdf_url": "https://onlinejudge.org/external/103/10365.pdf",
+      "video_url": "https://youtu.be/W1DyxMymwKk"
+    },
+    {
+      "order": 35,
+      "code": "cpe56093",
+      "category_id": "09",
+      "category": "正暴窮舉",
+      "uva": "1225",
+      "title": "Digit Counting",
+      "pdf_url": "https://onlinejudge.org/external/12/1225.pdf",
+      "video_url": "https://youtu.be/oC9sAJfw4F0"
+    },
+    {
+      "order": 36,
+      "code": "cpe56094",
+      "category_id": "09",
+      "category": "正暴窮舉",
+      "uva": "11728",
+      "title": "Alternate Task",
+      "pdf_url": "https://onlinejudge.org/external/117/11728.pdf",
+      "video_url": "https://youtu.be/dfDMb8z4pNk"
+    },
+    {
+      "order": 37,
+      "code": "cpe56101",
+      "category_id": "10",
+      "category": "二維排數",
+      "uva": "880",
+      "title": "Cantor Fractions",
+      "pdf_url": "https://onlinejudge.org/external/8/880.pdf",
+      "video_url": "https://youtu.be/6PrAhXiieTw"
+    },
+    {
+      "order": 38,
+      "code": "cpe56102",
+      "category_id": "10",
+      "category": "二維排數",
+      "uva": "913",
+      "title": "Joana and the Odd Numbers",
+      "pdf_url": "https://onlinejudge.org/external/9/913.pdf",
+      "video_url": "https://youtu.be/Mb09BcEmdmE"
+    },
+    {
+      "order": 39,
+      "code": "cpe56103",
+      "category_id": "10",
+      "category": "二維排數",
+      "uva": "10161",
+      "title": "Ant on a Chessboard",
+      "pdf_url": "https://onlinejudge.org/external/101/10161.pdf",
+      "video_url": "https://youtu.be/QTZrJJ2R-Mo"
+    },
+    {
+      "order": 40,
+      "code": "cpe56104",
+      "category_id": "10",
+      "category": "二維排數",
+      "uva": "10920",
+      "title": "Spiral Tap",
+      "pdf_url": "https://onlinejudge.org/external/109/10920.pdf",
+      "video_url": "https://youtu.be/JNMTg1w_O8U"
+    },
+    {
+      "order": 41,
+      "code": "cpe56111",
+      "category_id": "11",
+      "category": "排列組合",
+      "uva": "530",
+      "title": "Binomial Showdown",
+      "pdf_url": "https://onlinejudge.org/external/5/530.pdf",
+      "video_url": "https://youtu.be/gJ47NaGeGDQ"
+    },
+    {
+      "order": 42,
+      "code": "cpe56112",
+      "category_id": "11",
+      "category": "排列組合",
+      "uva": "10943",
+      "title": "How do you add?",
+      "pdf_url": "https://onlinejudge.org/external/109/10943.pdf",
+      "video_url": "https://youtu.be/vNTwCywaASA"
+    },
+    {
+      "order": 43,
+      "code": "cpe56113",
+      "category_id": "11",
+      "category": "排列組合",
+      "uva": "729",
+      "title": "The Hamming Distance Problem",
+      "pdf_url": "https://onlinejudge.org/external/7/729.pdf",
+      "video_url": "https://youtu.be/C--tQd-w9Nk"
+    },
+    {
+      "order": 44,
+      "code": "cpe56114",
+      "category_id": "11",
+      "category": "排列組合",
+      "uva": "10098",
+      "title": "Generating Fast",
+      "pdf_url": "https://onlinejudge.org/external/100/10098.pdf",
+      "video_url": "https://youtu.be/ABQPUdy33TY"
+    },
+    {
+      "order": 45,
+      "code": "cpe56121",
+      "category_id": "12",
+      "category": "排序處秩",
+      "uva": "10327",
+      "title": "Flip Sort",
+      "pdf_url": "https://onlinejudge.org/external/103/10327.pdf",
+      "video_url": "https://youtu.be/Q1hCPvB5M1E"
+    },
+    {
+      "order": 46,
+      "code": "cpe56122",
+      "category_id": "12",
+      "category": "排序處秩",
+      "uva": "11369",
+      "title": "Shopaholic",
+      "pdf_url": "https://onlinejudge.org/external/113/11369.pdf",
+      "video_url": "https://youtu.be/ML3WUoSBFmg"
+    },
+    {
+      "order": 47,
+      "code": "cpe56123",
+      "category_id": "12",
+      "category": "排序處秩",
+      "uva": "11942",
+      "title": "Lumberjack Sequencing",
+      "pdf_url": "https://onlinejudge.org/external/119/11942.pdf",
+      "video_url": "https://youtu.be/LZ61AX2m0W4"
+    },
+    {
+      "order": 48,
+      "code": "cpe56124",
+      "category_id": "12",
+      "category": "排序處秩",
+      "uva": "11039",
+      "title": "Building designing",
+      "pdf_url": "https://onlinejudge.org/external/110/11039.pdf",
+      "video_url": "https://youtu.be/yg74zDIvOgU"
+    },
+    {
+      "order": 49,
+      "code": "cpe56131",
+      "category_id": "13",
+      "category": "集合映對",
+      "uva": "642",
+      "title": "Word Amalgamation",
+      "pdf_url": "https://onlinejudge.org/external/6/642.pdf",
+      "video_url": "https://youtu.be/jJOLYpJZWwQ"
+    },
+    {
+      "order": 50,
+      "code": "cpe56132",
+      "category_id": "13",
+      "category": "集合映對",
+      "uva": "12820",
+      "title": "Cool Word",
+      "pdf_url": "https://onlinejudge.org/external/128/12820.pdf",
+      "video_url": "https://youtu.be/WXIzcBi3-iE"
+    },
+    {
+      "order": 51,
+      "code": "cpe56133",
+      "category_id": "13",
+      "category": "集合映對",
+      "uva": "496",
+      "title": "Simply Subsets",
+      "pdf_url": "https://onlinejudge.org/external/4/496.pdf",
+      "video_url": "https://youtu.be/IZrvgWJhSZc"
+    },
+    {
+      "order": 52,
+      "code": "cpe56134",
+      "category_id": "13",
+      "category": "集合映對",
+      "uva": "10730",
+      "title": "Antiarithmetic",
+      "pdf_url": "https://onlinejudge.org/external/107/10730.pdf",
+      "video_url": "https://youtu.be/uJwS_gFRzkU"
+    },
+    {
+      "order": 53,
+      "code": "cpe56141",
+      "category_id": "14",
+      "category": "堆疊佇列",
+      "uva": "10935",
+      "title": "Throwing cards away I",
+      "pdf_url": "https://onlinejudge.org/external/109/10935.pdf",
+      "video_url": "https://youtu.be/96taW0oiVMo"
+    },
+    {
+      "order": 54,
+      "code": "cpe56142",
+      "category_id": "14",
+      "category": "堆疊佇列",
+      "uva": "13190",
+      "title": "Rockabye Tobby",
+      "pdf_url": "https://onlinejudge.org/external/131/13190.pdf",
+      "video_url": "https://youtu.be/yafP7ch-Qdk"
+    },
+    {
+      "order": 55,
+      "code": "cpe56143",
+      "category_id": "14",
+      "category": "堆疊佇列",
+      "uva": "673",
+      "title": "Parentheses Balance",
+      "pdf_url": "https://onlinejudge.org/external/6/673.pdf",
+      "video_url": "https://youtu.be/ni5jx3NOpuE"
+    },
+    {
+      "order": 56,
+      "code": "cpe56144",
+      "category_id": "14",
+      "category": "堆疊佇列",
+      "uva": "11352",
+      "title": "Crazy King",
+      "pdf_url": "https://onlinejudge.org/external/113/11352.pdf",
+      "video_url": "https://youtu.be/tkf7i08rm5Y"
+    }
+  ]
+}

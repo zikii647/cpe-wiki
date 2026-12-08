@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "1\nRCRFCRFFCCRRC\n",
+    "output": "Case #1:\n|             _\n|  _/\\_/\\    /\n| /      \\__/\n+---------------\n"
+  }
+]

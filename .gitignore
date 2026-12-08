@@ -6,3 +6,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 cpe_history_dump/
+*.7z
+*.zip
+my_cpe56/
+HANDOFF_*.md
+CPE_Wiki/problems/exam20261208-Q2-UVA10878.md

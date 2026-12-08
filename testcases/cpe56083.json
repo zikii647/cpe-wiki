@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "2\n5181 2710 9900 0012\n5181 2710 9900 0017\n",
+    "output": "Invalid\nValid\n"
+  }
+]

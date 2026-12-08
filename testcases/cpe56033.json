@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Sample 1",
+    "input": "4\n\n01/01/2007\n10/02/2007\n\n09/06/2007\n28/02/1871\n\n12/11/2007\n01/01/1984\n\n28/02/2005\n29/02/2004\n",
+    "output": "Case #1: Invalid birth date\nCase #2: Check birth date\nCase #3: 23\nCase #4: 0\n"
+  }
+]
