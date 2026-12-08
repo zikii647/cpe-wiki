@@ -212,6 +212,19 @@
     transition: border-color .15s ease, background .15s ease;
   }
   .theme-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+  .auth-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    max-width: 150px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .auth-btn[hidden] { display: none; }
+  .auth-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+  .auth-btn.signed-in { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .auth-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .auth-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 480px) { .auth-btn { max-width: 112px; padding: 4px 8px; } }
 
   .prog-line { height: 3px; background: var(--surface-2); width: 100%; overflow: hidden; }
   .prog-line-fill { height: 100%; background: var(--accent); transition: width .4s ease; }
@@ -1148,4 +1161,55 @@
   }
   .case-in-details pre {
     margin-top: 6px; padding: 7px 9px; border-radius: 7px; background: var(--surface-2);
+  }
+
+  /* ===== Google 登入雲端同步 & 朋友排行榜 ===== */
+  .lb-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px; cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .lb-row:hover { border-color: var(--accent); }
+  .lb-row.is-me {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .lb-main { display: flex; align-items: center; gap: 10px; }
+  .lb-rank {
+    min-width: 28px; font-size: 13px; font-weight: 700; color: var(--muted);
+    font-variant-numeric: tabular-nums; text-align: center; flex-shrink: 0;
+  }
+  .lb-row.is-me .lb-rank { color: var(--accent); }
+  .lb-avatar {
+    width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .lb-avatar-fallback {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--accent); font-weight: 700; font-size: 14px;
+  }
+  .lb-info { flex: 1; min-width: 0; }
+  .lb-name-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 6px; flex-wrap: wrap;
+  }
+  .lb-name {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;
+  }
+  @media (max-width: 480px) { .lb-name { max-width: 140px; } }
+  .lb-stats { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lb-stats strong { color: var(--text); }
+  .lb-cells {
+    display: none; grid-template-columns: repeat(14, 1fr); gap: 4px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+  }
+  .lb-row.expanded .lb-cells { display: grid; }
+  @media (max-width: 520px) { .lb-cells { grid-template-columns: repeat(8, 1fr); } }
+  .lb-cell {
+    height: 12px; border-radius: 3px; background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .lb-cell.is-ac {
+    background: var(--green); border-color: var(--green);
   }

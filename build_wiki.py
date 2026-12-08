@@ -809,6 +809,7 @@ def build() -> Path:
         WEB_SRC_DIR / "styles.css",
         WEB_SRC_DIR / "app.js",
         WEB_SRC_DIR / "ahbi.js",
+        WEB_SRC_DIR / "cloud.js",
     ]
     for f in required_files:
         if not f.exists():
@@ -818,12 +819,28 @@ def build() -> Path:
     data = collect_data()
     safe_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
+    cfg_path = WEB_SRC_DIR / "firebase_config.json"
+    if cfg_path.exists():
+        cloud_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    else:
+        cloud_cfg = {"firebase": {}, "ownerEmail": ""}
+
+    cloud_marker = '/*__CLOUD_CONFIG__*/{ "firebase": {}, "ownerEmail": "" }'
+    cloud_js = (WEB_SRC_DIR / "cloud.js").read_text(encoding="utf-8")
+    if cloud_marker not in cloud_js:
+        raise RuntimeError("cloud.js 缺少 /*__CLOUD_CONFIG__*/ 注入標記")
+    cloud_js = cloud_js.replace(
+        cloud_marker, json.dumps(cloud_cfg, ensure_ascii=False).replace("</", "<\\/"), 1
+    )
+
     tpl = (WEB_SRC_DIR / "template.html").read_text(encoding="utf-8")
     css = (WEB_SRC_DIR / "styles.css").read_text(encoding="utf-8")
     js = (
         (WEB_SRC_DIR / "app.js").read_text(encoding="utf-8")
         + "\n\n"
         + (WEB_SRC_DIR / "ahbi.js").read_text(encoding="utf-8")
+        + "\n\n"
+        + cloud_js
     )
 
     output_html = (

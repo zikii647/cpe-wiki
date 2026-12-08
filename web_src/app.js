@@ -35,6 +35,7 @@ const DRAFT_STORE_PREFIX = 'cpe56_draft_';
 const NOTES_STORE = 'cpe56_notes_v1';
 const SRS_INTERVALS = [1, 3, 7, 14, 30];
 const SEARCH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+function cloudNotifyChange() { if (typeof window.cloudSchedulePush === 'function') window.cloudSchedulePush(); }
 
 function addDaysStr(dateStr, days) {
   const d = new Date(dateStr + 'T00:00:00');
@@ -121,6 +122,7 @@ function loadMastery() {
 }
 function saveMastery(m) {
   try { localStorage.setItem(MASTERY_STORE, JSON.stringify(m)); } catch (e) {}
+  cloudNotifyChange();
 }
 function loadLocalAc() {
   try { return JSON.parse(localStorage.getItem(LOCAL_AC_STORE) || '{}') || {}; }
@@ -128,18 +130,23 @@ function loadLocalAc() {
 }
 function saveLocalAc(m) {
   try { localStorage.setItem(LOCAL_AC_STORE, JSON.stringify(m)); } catch (e) {}
+  cloudNotifyChange();
 }
 function isCpe56Ac(item) {
   if (!item) return false;
-  if (item.state === 'ac') return true;
+  if (item.state === 'ac' && !window.cloudForeignUser) return true;
   const lac = loadLocalAc();
   return !!lac[String(item.code)];
 }
 function getCpe56State(item) {
-  return isCpe56Ac(item) ? 'ac' : (item && item.state ? item.state : 'todo');
+  if (isCpe56Ac(item)) return 'ac';
+  if (window.cloudForeignUser) return 'todo';
+  return item && item.state ? item.state : 'todo';
 }
 function getCpe56StateText(item) {
-  return isCpe56Ac(item) ? '已 AC' : (item && item.status_text ? item.status_text : '待練');
+  if (isCpe56Ac(item)) return '已 AC';
+  if (window.cloudForeignUser) return '待練';
+  return item && item.status_text ? item.status_text : '待練';
 }
 function setLocalCpe56Ac(code, flag, meta) {
   const lac = loadLocalAc();
@@ -164,6 +171,7 @@ function loadSrs() {
 }
 function saveSrs(m) {
   try { localStorage.setItem(SRS_STORE, JSON.stringify(m)); } catch (e) {}
+  cloudNotifyChange();
 }
 function recordSrsReview(code, quality) {
   const srs = loadSrs();
@@ -238,6 +246,7 @@ function savePersonalNote(code, text) {
   if (val.trim()) m[key] = val;
   else delete m[key];
   try { localStorage.setItem(NOTES_STORE, JSON.stringify(m)); } catch (e) {}
+  cloudNotifyChange();
   const st = document.getElementById('wsNoteSaved');
   if (st) st.textContent = val.trim() ? '已自動保存' : '尚未填寫';
 }
@@ -260,6 +269,7 @@ function restoreAllDrafts(drafts) {
   Object.keys(drafts).forEach(code => {
     try { localStorage.setItem(DRAFT_STORE_PREFIX + code, String(drafts[code])); } catch (e) {}
   });
+  cloudNotifyChange();
 }
 function exportMasteryJson() {
   const payload = {
@@ -296,6 +306,7 @@ function triggerImportMastery() {
           if (obj.drafts && typeof obj.drafts === 'object') restoreAllDrafts(obj.drafts);
           if (obj.notes && typeof obj.notes === 'object') {
             try { localStorage.setItem(NOTES_STORE, JSON.stringify(obj.notes)); } catch (err) {}
+            cloudNotifyChange();
           }
           updateHeaderProgress();
           showToast('已成功還原完整學習紀錄（含草稿與筆記）！');
@@ -1038,6 +1049,7 @@ function wsLoadDraft(code) {
 }
 function wsSaveDraft(code, val) {
   try { localStorage.setItem(DRAFT_STORE_PREFIX + code, val); } catch (e) {}
+  cloudNotifyChange();
 }
 function wsInsertTemplate() {
   const ed = document.getElementById('wsCodeEditor');
@@ -2339,11 +2351,13 @@ function renderRoadmap() {
   const subs = [
     ['cpe56_map', `14 主題熱力地圖 (${st.acCount}/${st.totalCount})`],
     ['history', '歷屆出題次數統計'],
+    ['friends', '👥 朋友排行榜'],
   ];
 
   const c56 = DATA.cpe56 || { categories: [], problems: [], history_summary: {} };
   const mastery = loadMastery();
   let body = '';
+  let loadFriendsAfterRender = false;
 
   if (roadSub === 'cpe56_map') {
     const pct = st.pct;
@@ -2389,6 +2403,32 @@ function renderRoadmap() {
       </section>
       <div class="heatmap-grid">${rowsHtml}</div>
     `;
+  } else if (roadSub === 'friends') {
+    if (typeof window.cloudIsEnabled !== 'function' || !window.cloudIsEnabled()) {
+      body = `
+        <section class="plan-hero">
+          <div class="plan-hero-title">👥 朋友排行榜與雲端同步</div>
+          <div class="plan-hero-sub" style="margin-bottom:0;">雲端功能尚未設定（站長需完成 Firebase 設定並填入設定檔，才會啟用 Google 登入與朋友排行榜）。</div>
+        </section>
+      `;
+    } else if (!window.cloudIsSignedIn || !window.cloudIsSignedIn()) {
+      body = `
+        <section class="plan-hero">
+          <div class="plan-hero-title">👥 朋友排行榜與雲端同步</div>
+          <div class="plan-hero-sub">登入 Google 帳號後，即可將本機刷題進度自動同步到雲端（換裝置不遺失），並查看朋友們的 AC 進度排行。</div>
+          <button class="btn btn-primary" onclick="cloudSignIn()">用 Google 登入加入排行榜</button>
+        </section>
+      `;
+    } else {
+      body = `
+        <section class="plan-hero">
+          <div class="plan-hero-title">👥 朋友排行榜</div>
+          <div class="plan-hero-sub" style="margin-bottom:0;">點擊任一位朋友可展開 56 題完成格；個人筆記與草稿僅自己可見。</div>
+        </section>
+        <div id="friendsBoard" class="empty">載入中...</div>
+      `;
+      loadFriendsAfterRender = true;
+    }
   } else {
     const hs = c56.history_summary || {};
     const appeared = [...(c56.problems || [])]
@@ -2429,4 +2469,7 @@ function renderRoadmap() {
     </div>
     ${body}
   `;
+  if (loadFriendsAfterRender && typeof window.cloudRenderLeaderboard === 'function') {
+    window.cloudRenderLeaderboard();
+  }
 }
