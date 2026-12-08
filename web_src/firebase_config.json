@@ -1,4 +1,11 @@
 {
-  "firebase": {},
+  "firebase": {
+    "apiKey": "AIzaSyAcVABp5oDq9KBoGKDPdekhczr5EFoPLkA",
+    "authDomain": "device-streaming-8ca006a9.firebaseapp.com",
+    "projectId": "device-streaming-8ca006a9",
+    "storageBucket": "device-streaming-8ca006a9.firebasestorage.app",
+    "messagingSenderId": "1099196205582",
+    "appId": "1:1099196205582:web:8a93c435099a99c79c8a5f"
+  },
   "ownerEmail": ""
 }
