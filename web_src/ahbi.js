@@ -74,8 +74,9 @@ function toggleBot() {
     const st = typeof getCpe56ProgressStats === 'function'
       ? getCpe56ProgressStats()
       : { acCount: DATA.ac_count, totalCount: DATA.total_count };
+    const greetName = ahbiUserName();
     addBotMsg(
-      `汪！我是 Ahbi 🐾 目前 2027 CPE 56 進度 <strong>${st.acCount}/${st.totalCount} AC</strong>。<br>` +
+      `汪！${greetName ? escapeHtml(greetName) + '，' : ''}我是 Ahbi 🐾 目前 2027 CPE 56 進度 <strong>${st.acCount}/${st.totalCount} AC</strong>。<br>` +
       (aiGetKey()
         ? `直接問我 CPE 56 題目（如 <code>cpe56021</code>）、語法，或直接在工作台寫完按「問 Ahbi 錯在哪」就可以！`
         : `可以直接輸入題號或關鍵字（如 <code>cpe56021</code>、<code>12289</code>、<code>sort</code>）查詢；點右上角齒輪填入 Gemini API key 就能開啟線上陪讀。`)
@@ -242,7 +243,8 @@ function botSubmit(e) {
     return;
   }
   if (ql.includes('加油') || ql.includes('累') || ql.includes('緊張') || ql.includes('嗨') || ql.includes('你好') || ql.includes('ahbi') || ql.includes('汪')) {
-    addBotMsg('汪！2027 新制我們從容把 CPE 56 穩穩拿下，累了就休息 5 分鐘 🐾');
+    const nm = ahbiUserName();
+    addBotMsg(`汪！${nm ? escapeHtml(nm) + '，' : ''}2027 新制我們從容把 CPE 56 穩穩拿下，累了就休息 5 分鐘 🐾`);
     return;
   }
 
@@ -284,7 +286,7 @@ const AI_MODEL_STORE = 'ahbi_ai_model_v1';
 const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
 const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const AI_SYSTEM = [
-  '你是「Ahbi」，一隻黑銀色迷你雪納瑞（銀色眉毛、銀白鬍子、粉紅舌頭、銀色鈴鐺項圈），是使用者 zikii647（劉子齊）的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
+  '你是「Ahbi」，一隻黑銀色迷你雪納瑞（銀色眉毛、銀白鬍子、粉紅舌頭、銀色鈴鐺項圈），是使用者的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
   '使用者目前全新從零備戰 2027 年新制「CPE 56 題庫」，正式場次為 2027-03-23（報名 2027-03-09 14:25 ~ 03-19 18:00）與 2027-05-25（報名 2027-05-11 14:25 ~ 05-21 18:00），以 C++ 作答。',
   '回答規則：',
   '1. 一律使用繁體中文，語氣溫暖、簡潔、鼓勵，可偶爾加「汪」或 🐾，但不要廢話。',
@@ -303,6 +305,35 @@ const AI_SYSTEM = [
   '   4. 本次 AC 程式碼存檔（每題附上「逐行中文白話註解」的精簡 C++ ```cpp 區塊）',
   '   5. 其他備註／下次想練的題目'
 ].join('\n');
+
+function ahbiUserProfile() {
+  try {
+    return typeof window.cloudGetUserProfile === 'function' ? window.cloudGetUserProfile() : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function ahbiUserName() {
+  const p = ahbiUserProfile();
+  if (!p) return '';
+  if (p.isOwner) return '子齊';
+  return p.name || (p.email ? p.email.split('@')[0] : '');
+}
+
+function aiBuildSystem() {
+  const p = ahbiUserProfile();
+  let who = '';
+  if (p && p.isOwner) {
+    who = '【使用者身分】目前登入的是網站主人 zikii647（劉子齊），可以稱呼他「子齊」。';
+  } else if (p) {
+    const n = ahbiUserName();
+    who = `【使用者身分】目前登入的是「${n}」（Google 帳號名稱），稱呼對方時用「${n}」；對方不是網站主人，絕對不要叫他「子齊」或其他名字。`;
+  } else {
+    who = '【使用者身分】使用者目前沒有登入，你不知道對方的名字：不要猜或編造名字，也不要叫對方「子齊」，直接用「你」稱呼即可。';
+  }
+  return AI_SYSTEM + '\n' + who;
+}
 
 let aiHistory = (() => { try { return JSON.parse(localStorage.getItem(AI_CHAT_STORE) || '[]'); } catch (e) { return []; } })();
 let aiBusy = false;
@@ -683,7 +714,7 @@ async function aiAsk(q, opts) {
     const res = await fetch(AI_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ model, system_instruction: AI_SYSTEM, input: prompt, stream: true, store: false }),
+      body: JSON.stringify({ model, system_instruction: aiBuildSystem(), input: prompt, stream: true, store: false }),
       signal: aiCtrl.signal
     });
     if (!res.ok) {

@@ -15,6 +15,16 @@
   window.cloudForeignUser = false;
   window.cloudIsEnabled = function () { return cloudEnabled; };
   window.cloudIsSignedIn = function () { return !!currentUser; };
+  window.cloudGetUserProfile = function () {
+    if (!currentUser) return null;
+    const ownerEmail = String(CLOUD_CFG.ownerEmail || '').trim().toLowerCase();
+    const email = String(currentUser.email || '').trim();
+    return {
+      name: String(currentUser.displayName || '').trim(),
+      email: email,
+      isOwner: !!ownerEmail && email.toLowerCase() === ownerEmail
+    };
+  };
 
   function fmtHm(d) {
     if (!d) return '';
