@@ -1,101 +1,113 @@
 ---
-title: 輸入外框與型別選擇（EOF / T組 / long long）
-tags: [C++, IO, EOF, long-long, 溢位]
+title: 輸入外框、格式化輸出與型別選擇（EOF / T組 / long long）
+tags: [C++, IO, EOF, long-long, 格式化輸出]
 related_problems:
-  - 01-YKL49-UVA11321
-  - 02-YKL01-UVA10055
-  - 03-YKL02-UVA10783
-  - 04-YKL03-UVA10812
-  - 13-YKL12-UVA10170
-  - 24-YKL23-UVA10062
-  - 25-YKL24-UVA10189
-  - 28-YKL27-UVA11332
-  - 30-YKL29-UVA11417
-  - 32-YKL31-UVA10268
-  - 35-YKL34-UVA10101
-  - 36-YKL35-UVA11349
-  - 37-YKL36-UVA10642
-  - 45-YKL44-UVA10226
+  - cpe56-011-UVA272
+  - cpe56-012-UVA11356
+  - cpe56-013-UVA1586
+  - cpe56-014-UVA392
+  - cpe56-033-UVA11219
+  - cpe56-041-UVA12468
+  - cpe56-042-UVA10035
+  - cpe56-044-UVA275
+  - cpe56-054-UVA516
+  - cpe56-071-UVA10189
+  - cpe56-084-UVA10258
+  - cpe56-101-UVA880
+  - cpe56-102-UVA913
+  - cpe56-111-UVA530
+  - cpe56-121-UVA10327
+  - cpe56-123-UVA11942
+  - cpe56-132-UVA12820
+  - cpe56-133-UVA496
+  - cpe56-141-UVA10935
 ---
 
-# 輸入外框與型別選擇（EOF / T 組 / `long long`）
+# 輸入外框、格式化輸出與型別選擇（EOF / T 組 / `long long`）
 
-## 一、三大輸入外框
+## 一、CPE 56 四大輸入外框
 
-1. **沒說有幾組（EOF，讀到結束為止）**
+1. **沒說有幾組（EOF，讀到檔尾為止）**
    ```cpp
    while (cin >> a >> b) { ... }
    ```
-2. **先給組數 `T`（常搭配 `Case c:` 輸出）**
+2. **先給組數 `T`（依題意印 `Case c:` 或 `Case #c:`）**
    ```cpp
    int t;
    cin >> t;
-   for (int c = 1; c <= t; c++) { ... }
+   for (int cs = 1; cs <= t; cs++) { ... }
    ```
-   **不用印 `Case` 編號時的偷懶寫法**：
+   不用印編號時直接寫 `while (t--)`：
    ```cpp
    int t;
    cin >> t;
-   while (t--) { ... }   // 做 t 次，每次 t 減 1，減到 0 停止
+   while (t--) { ... }
    ```
-3. **讀到特定結束符號（如 `0` 或 `0 0`）**
+3. **讀到特定結束訊號（`0`、`0 0` 或 `-1 -1`）**
    ```cpp
-   // 單一數字讀到 0 結束（如 YKL27、YKL29）
+   // 單一數字讀到 0 結束（如 cpe56051、cpe56082、cpe56094、cpe56141）
    while (cin >> n && n) { ... }
 
-   // 兩個數字讀到 0 0 結束（如 YKL49、YKL11、YKL24）
+   // 兩個數字讀到 0 0 結束（如 cpe56042、cpe56044、cpe56071、cpe56111）
    while (cin >> n >> m && (n || m)) { ... }
+
+   // 允許 0 為合法資料時改判斷 -1 -1（如 cpe56041）
+   while (cin >> a >> b && (a != -1 || b != -1)) { ... }
    ```
-4. **組與組之間印一個空行（防 PE 必背）**
+4. **以空行分隔多組測資（`cpe56084`）與逐字元保留排版（`cpe56011`）**
    ```cpp
-   // 方法 A：沒組數編號時用 bool first（避開瘋狂程設禁字 open！）
-   bool first = true;
-   while (getline(cin, s)) {
-       if (!first) cout << endl;
-       first = false;
-       ...
+   // 空行分段（cpe56084）：cin >> t 后連做兩次 getline 吃換行與第一組前空行
+   int t;
+   cin >> t;
+   string line;
+   getline(cin, line);
+   getline(cin, line);
+   for (int cs = 0; cs < t; cs++) {
+       while (getline(cin, line) && line != "") { ... }
    }
 
-   // 方法 B：有組數編號 t 時直接判斷 t > 1（或從 0 開始用 k > 0，如 YKL24、YKL44）
-   if (k > 0) cout << endl;
+   // 逐字元保留空白與換行（cpe56011）
+   char c;
+   while (cin.get(c)) { ... }
    ```
-   - **多組測資以空白行分隔（`YKL44 / UVa 10226`）**：`cin >> t;` 後連做兩次 `getline(cin, s)` 吃掉 `t` 後換行與第一組前空行，每組用 `while (getline(cin, s) && s != "")` 讀到空白行就換下一組。
-5. **吃掉輸入開頭的雜訊符號（如 `N = 3`，`YKL35 / UVa 11349`）**
-   ```cpp
-   char ch;
-   int n;
-   cin >> ch >> ch >> n;   // 連續吃掉 'N' 與 '='（自動跳過空白），乾乾淨淨讀到 n！
-   ```
-6. **固定寬度靠右對齊與防行尾空白（`YKL34 / UVa 10101`）**
-   - `cout << setw(4) << cs << ".";`：讓編號佔滿 4 格靠右對齊（例如 `   1.`）。
-   - 多段輸出怕行尾多空白吃 PE 時，把空白改印在**每個單位的前面**（如 `" kuti"`、`" " << n`），結尾就絕對乾淨！
 
 ---
 
-## 二、`int` vs `long long` vs `string` 怎麼選？
+## 二、組間空行、行尾乾淨與固定寬度格式化
 
-| 型別 | 最大可裝數字 | 什麼時候用？ |
+1. **組間空行（防 PE 必背）**
+   ```cpp
+   bool first = true; // 避開瘋狂程設禁字 open！
+   // 有編號 cs 從 0 開始時更簡單：if (cs > 0) cout << endl;
+   if (!first) cout << endl;
+   first = false;
+   ```
+2. **空白印在前面（防行尾多餘空白，如 `cpe56054`、`cpe56093`、`cpe56141`）**
+   - `for (int i = 0; i < 10; i++) { if (i > 0) cout << " "; cout << cnt[i]; }`
+   - 逗號清單且允許 0 項時（如 `cpe56141` `Discarded cards:`）：冒號後面先不加空白，等到要印第一項時再印 `" "` + 數字，後面每項印 `", "` + 數字。
+3. **補零與小數位鎖定（如 `cpe56012`、`cpe56013`、`cpe56031`）**
+   - 時間／日期兩位數補零：`setw(2) << setfill('0') << d`
+   - 固定小數位：`cout << fixed << setprecision(3) << ans << endl;`
+
+---
+
+## 三、`int` vs `long long` 怎麼選？
+
+| 型別 | 最大可裝數字 | 在 CPE 56 何時必開？ |
 | :--- | :--- | :--- |
-| `int` | 約 $2.1 \times 10^9$（21 億，約 9 位數） | 一般小數字（如題目寫 $\le 10^5$） |
-| `long long` | 約 $9.2 \times 10^{18}$（約 18 位數） | 題目寫到 $2^{31}$、$2^{32}$、$10^{15}$，或多個數字相乘怕爆掉時 |
-| `string` | 幾千位都裝得下 | 題目給到 1000 位超大整數（如 `YKL13`、`YKL21`），改用字串逐字算 |
+| `int` | 約 $2.1 \times 10^9$（9 位數） | 一般小數字（如 `N <= 10^5`） |
+| `long long` | 約 $9.2 \times 10^{18}$（18 位數） | **防溢位首選**：10 位數進位（`cpe56042`）、迴文加法（`cpe56081`）、二維排數平方公式（`cpe56101`～`cpe56104`）、組合數乘除（`cpe56111`） |
 
-> **口訣**：不確定會不會爆，**直接用 `long long` 不會吃虧**；超過 18 位就換 `string`！
+> **考場口訣**：不確定中間乘積會不會超過 21 億，直接開 `long long` 不吃虧！
 
 ---
 
 ## 相關題目
-* [第 01 題：YKL49 / UVa 11321（`0 0` 結束外框）](../problems/01-YKL49-UVA11321.md)
-* [第 02 題：YKL01 / UVa 10055（EOF ＋ `long long`）](../problems/02-YKL01-UVA10055.md)
-* [第 03 題：YKL02 / UVa 10783（T 組 `for` ＋ `Case` 輸出）](../problems/03-YKL02-UVA10783.md)
-* [第 04 題：YKL03 / UVa 10812（T 組 `while (t--)`）](../problems/04-YKL03-UVA10812.md)
-* [第 13 題：YKL12 / UVa 10170（$10^{15}$ 超大數全開 `long long`）](../problems/13-YKL12-UVA10170.md)
-* [第 24 題：YKL23 / UVa 10062（`getline` ＋ `bool first` 組間空行）](../problems/24-YKL23-UVA10062.md)
-* [第 25 題：YKL24 / UVa 10189（`while (cin >> n >> m && (n || m))` ＋ `t > 1` 組間空行）](../problems/25-YKL24-UVA10189.md)
-* [第 28 題：YKL27 / UVa 11332（`while (cin >> n && n)` ＋ `long long`）](../problems/28-YKL27-UVA11332.md)
-* [第 30 題：YKL29 / UVa 11417（`while (cin >> n && n)`）](../problems/30-YKL29-UVA11417.md)
-* [第 32 題：YKL31 / UVa 10268（`cin.ignore` ＋ `getline` ＋ `stringstream` ＋ `long long`）](../problems/32-YKL31-UVA10268.md)
-* [第 35 題：YKL34 / UVa 10101（`setw(4)` 靠右對齊 ＋ 15 位數 `long long`）](../problems/35-YKL34-UVA10101.md)
-* [第 36 題：YKL35 / UVa 11349（`cin >> ch >> ch >> n` 吃掉 `N =` ＋ `long long`）](../problems/36-YKL35-UVA11349.md)
-* [第 37 題：YKL36 / UVa 10642（座標相乘最大達 $4 \times 10^{10}$，變數與函式回傳值全開 `long long`）](../problems/37-YKL36-UVA10642.md)
-* [第 45 題：YKL44 / UVa 10226（兩次 `getline` 吃空行 ＋ `s != ""` ＋ `k > 0` 組間空行）](../problems/45-YKL44-UVA10226.md)
+* [cpe56011 / UVa 272 — TEX Quotes（`cin.get(c)` ＋ `bool first`）](../problems/cpe56-011-UVA272.md)
+* [cpe56012 / UVa 11356 — Dates（`setw(2) << setfill('0')`）](../problems/cpe56-012-UVA11356.md)
+* [cpe56014 / UVa 392 — Polynomial Showdown（首項與後續正負號格式化）](../problems/cpe56-014-UVA392.md)
+* [cpe56041 / UVa 12468 — Zapping（`-1 -1` 結束外框）](../problems/cpe56-041-UVA12468.md)
+* [cpe56042 / UVa 10035 — Primary Arithmetic（`0 0` 結束 ＋ 單複數）](../problems/cpe56-042-UVA10035.md)
+* [cpe56054 / UVa 516 — Prime Land（`getline` ＋ `stringstream` 吐詞機）](../problems/cpe56-054-UVA516.md)
+* [cpe56084 / UVa 10258 — Contest Scoreboard（空行分段讀取）](../problems/cpe56-084-UVA10258.md)
+* [cpe56141 / UVa 10935 — Throwing cards away I（逗號分隔防尾端空白）](../problems/cpe56-141-UVA10935.md)

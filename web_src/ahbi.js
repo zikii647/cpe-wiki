@@ -142,7 +142,7 @@ function botAction(act) {
     const m56 = location.hash.match(/^#cpe56\/(.+)$/);
     const p = mProb ? getProblemBySlug(decodeURIComponent(mProb[1])) : null;
     const c56 = m56 ? (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === decodeURIComponent(m56[1])) : null;
-    const tag = p ? `${p.cpe56 || p.ykl || ''} / UVa ${p.uva}` : (c56 ? `${c56.code} / UVa ${c56.uva}` : '題號：');
+    const tag = p ? `${p.cpe56 || ''} / UVa ${p.uva}` : (c56 ? `${c56.code} / UVa ${c56.uva}` : '題號：');
     inp.value = `幫我抓 bug（${tag}），我的程式碼：\n`;
     aiAutoGrow();
     inp.focus();
@@ -250,7 +250,7 @@ function botSubmit(e) {
     `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category}`.toLowerCase().includes(ql)
   ).slice(0, 4);
   const hitProbs = (DATA.problems || []).filter(p =>
-    `${p.order} ${p.ykl} ${p.cpe56 || ''} ${p.uva} ${p.title} ${p.tags.join(' ')}`.toLowerCase().includes(ql)
+    `${p.order} ${p.cpe56 || ''} ${p.uva} ${p.title} ${p.tags.join(' ')}`.toLowerCase().includes(ql)
   ).slice(0, 4);
   const hitConcepts = (DATA.concepts || []).filter(c =>
     `${c.title} ${c.tags.join(' ')}`.toLowerCase().includes(ql)
@@ -265,7 +265,10 @@ function botSubmit(e) {
     });
     hitProbs.forEach(p => {
       if (!seenUva.has(String(p.uva))) {
-        links.push({ label: `${p.ykl || 'UVa'} (${p.uva}) ${p.title}`, fn: () => openProblem(p.slug) });
+        links.push({
+          label: `${p.cpe56 || 'UVa'} (${p.uva}) ${p.title}`,
+          fn: () => p.cpe56 ? openCpe56Problem(p.cpe56) : openProblem(p.slug)
+        });
       }
     });
     hitConcepts.forEach(c => links.push({ label: c.title.split('（')[0], fn: () => openConcept(c.slug) }));
@@ -514,7 +517,7 @@ function aiBuildContext(q) {
   if (hc) addC(DATA.concepts.find(x => x.slug === decodeURIComponent(hc[1])));
 
   DATA.problems.forEach(p => {
-    if (aiHas(ql, p.ykl) || aiHas(ql, p.cpe56) || aiHas(ql, p.uva) || (p.title && ql.includes(p.title.toLowerCase()))) addP(p);
+    if (aiHas(ql, p.cpe56) || aiHas(ql, p.uva) || (p.title && ql.includes(p.title.toLowerCase()))) addP(p);
   });
   DATA.concepts.forEach(c => {
     if ((c.tags || []).some(t => String(t).length >= 2 && ql.includes(String(t).toLowerCase()))) addC(c);
@@ -538,7 +541,7 @@ function aiBuildContext(q) {
       `- ${x.problem}：${aiHtmlToText(x.mistake)} ➔ ${aiHtmlToText(x.tip)}`).join('\n') + '\n\n';
   }
   probs.forEach(p => {
-    ctx += `■ 題目筆記 ${p.cpe56 || p.ykl || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 7000) + '\n\n';
+    ctx += `■ 題目筆記 ${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 7000) + '\n\n';
   });
   concepts.forEach(c => {
     ctx += `■ 概念卡「${c.title}」：\n` + aiHtmlToText(c.html).slice(0, 3500) + '\n\n';

@@ -1,77 +1,86 @@
 ---
-title: 字串讀取與字元處理（getline / 大小寫 / 查表）
-tags: [C++, string, getline, cin.ignore, 字元處理]
+title: 字串字元處理與日期時間模擬（getline / find / 日曆推算）
+tags: [C++, string, 字元處理, 日期時間, 閏年]
 related_problems:
-  - 14-YKL13-UVA10929
-  - 15-YKL14-UVA10222
-  - 16-YKL15-UVA10252
-  - 17-YKL16-UVA272
-  - 22-YKL21-UVA10922
-  - 31-YKL30-UVA10193
-  - 32-YKL31-UVA10268
-  - 33-YKL32-UVA10008
-  - 43-YKL42-UVA490
-  - 44-YKL43-UVA10420
-  - 45-YKL44-UVA10226
-  - 47-YKL46-UVA10415
-  - 49-YKL48-UVA10093
+  - cpe56-011-UVA272
+  - cpe56-012-UVA11356
+  - cpe56-013-UVA1586
+  - cpe56-021-UVA12289
+  - cpe56-022-UVA11541
+  - cpe56-023-UVA11576
+  - cpe56-024-UVA10921
+  - cpe56-031-UVA11650
+  - cpe56-032-UVA11947
+  - cpe56-033-UVA11219
+  - cpe56-034-UVA11309
+  - cpe56-072-UVA10010
+  - cpe56-083-UVA11743
+  - cpe56-143-UVA673
 ---
 
-# 字串讀取與字元處理（`getline` / 大小寫 / 查表）
+# 字串字元處理與日期時間模擬
 
 ## 一句話理解
-把字串 `string s` 想像成一個**「智慧鉛筆盒」**，寫 `s.某某()` 中間的點 `.` 就是叫它幫你做事；只要題目要讀**包含空白的整行句子**，就改用 `getline(cin, s)`！
-
-### 新手必懂 3 個名詞白話翻譯
-* **`s.size()`**：拿尺量長度（請問 `s` 裡面有幾個字？格子編號是 `0` 到 `s.size() - 1`）。
-* **`getline(cin, s)`**：第 1 格 `cin`（從輸入讀）、第 2 格 `s`（整行存進 `s`），連空白鍵一起吃進去！
-* **`key.find(c)`**：對 `key` 按 `Ctrl + F` 找字元 `c` 排在第幾格（找不到存成 `int` 會變 `-1`）。
+CPE 56 前 3 類（輸入格式、字串字元、日期時間）最重細節：**多位數字要自己滾出來**、**日期用表一天一天加**、**空行輸入必配 `getline`**！
 
 ---
 
-## 4 個必背招式
+## 一、字串字元 5 個必備技巧
 
-1. **讀整行字串（`cin >>` 後面接 `getline` 必加小掃把 `cin.ignore(1000, '\n')`）**
-   - 口訣：**「`cin >>` 後面要接 `getline`，中間一定要用小掃把 `cin.ignore(1000, '\n')` 把 `\n` 掃掉；連續 `getline` 千萬別加，會吃掉首字母！」**
+1. **字母後面跟隨多位數字（`cpe56013` 分子式、`cpe56022` 壓縮解碼）**
    ```cpp
-   int n;
-   cin >> n;
-   cin.ignore(1000, '\n'); // 把數字後面殘留空白與換行一口氣掃乾淨！（YKL32）
-   string s;
-   getline(cin, s);
-   ```
-   - **只取第一個單字、整行尾巴丟掉（`YKL43`）**：迴圈以 `cin >> country` 開頭時會自動跳過換行，接 `getline(cin, rest)` 吞掉剩餘人名，**不需要** `cin.ignore`。
-   - **多組測資以空行分隔（`YKL44`）**：`cin >> t;` 後連做兩次 `getline(cin, s);` 吃掉 `t` 後換行與第一組前空行，再用 `while (getline(cin, s) && s != "")` 讀到空行結束。
-   - **讀取未知個數的整行數字（`YKL31 / UVa 10268`）**：`cin.ignore(1000, '\n');` ➔ `getline(cin, line);` ➔ `stringstream ss(line);` ➔ `while (ss >> c)`。口訣：**「先拿濕紙巾擦掉換行，再整行吞進來，最後用 `stringstream` 吐詞機一個個吐出數字。」**
-2. **逐字元讀取保留原本排版＋開關切換（`YKL16 / UVa 272`）**
-   ```cpp
-   char c;
-   bool first = true;     // 注意：瘋狂程設絕不可用 open 當變數名！
-   while (cin.get(c)) {
-       if (c == '"') {
-           if (first) cout << "``";
-           else cout << "''";
-           first = !first;
-       } else {
-           cout << c;
-       }
+   int cnt = 0;
+   while (i < (int)s.size() && isdigit(s[i])) {
+       cnt = cnt * 10 + (s[i] - '0');
+       i++;
    }
    ```
-3. **字元轉數字／大小寫統一**
+2. **一維查表字串取代繁瑣 `if-else`（`cpe56024` 電話按鍵）**
    ```cpp
-   int d = c - '0';       // 字元 '7' 變成數字 7
-   c = tolower(c);        // 大寫統一變小寫（轉大寫用 toupper(c)）
-   if (isalpha(c)) { ... }// 檢查 c 是不是英文字母
+   string mp = "22233344455566677778889999";
+   if (isupper(c)) cout << mp[c - 'A'];
    ```
-4. **查表替換（例如鍵盤解碼 `YKL14 / UVa 10222`）**
-   ```cpp
-   string key = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./";
-   int pos = key.find(tolower(c));
-   if (pos != -1) cout << key[pos - 2];
-   ```
+3. **重疊字首字尾比對（`cpe56023` 跑馬燈）**
+   - 由最大重疊 `ov = k` 往下檢查：`if (prev.substr(k - ov) == cur.substr(0, ov)) break;`。
+4. **忽略大小寫統一先轉小寫（`cpe56072` 單字搜尋）**
+   - `for (char &ch : s) ch = tolower(ch);`
+5. **`cin >> n` 後接 `getline` 必須掃換行（`cpe56143` 括號配對）**
+   - 先做 `cin.ignore(1000, '\n');` 再用 `getline(cin, s);`，才能正確接到允許為空的測資行。
 
 ---
 
-## 地雷口訣
-* 數字超過 18 位（如 1000 位數判 11 或 9 的倍數）➔ `long long` 裝不下，改用 **`string` 讀進來逐字算**！
-* `while (getline(cin, s))` 可以一直讀整行到檔案結束（EOF）。
+## 二、日期與時間模擬萬用積木（主題 `03 日期時間`）
+
+1. **逐日加 `K` 天與世紀閏年公式（`cpe56012`、`cpe56032`）**
+   - 與其自己推公式扣每月天數，不如把 `K` 天一天一天加，超過當月天數就歸 1 進位月與年，零錯誤率！
+   ```cpp
+   int md[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+   int days = md[m];
+   if (m == 2 && (y % 400 == 0 || (y % 4 == 0 && y % 100 != 0))) days = 29;
+   d++;
+   if (d > days) { d = 1; m++; if (m > 12) { m = 1; y++; } }
+   ```
+2. **用虛擬 `char ch` 吃掉日期或時間分隔符號（`cpe56031`、`cpe56033`、`cpe56034`）**
+   - 讀 `DD/MM/YYYY`：`cin >> d >> ch >> m >> ch >> y;`
+   - 讀 `HH:MM`：`cin >> h >> ch >> m;`
+3. **12 小時鐘轉總分鐘求對稱（`cpe56031` Mirror Clock）**
+   ```cpp
+   int tot = (720 - (h % 12) * 60 - m) % 720;
+   int nh = tot / 60, nm = tot % 60;
+   if (nh == 0) nh = 12;
+   ```
+4. **整數 `h * 100 + m` 自動去前導零判迴文（`cpe56034` Counting Chaos）**
+   - 每次加 1 分鐘並對 24 小時取模後，用 `to_string(h * 100 + m)` 反轉比對。
+
+---
+
+## 相關題目
+* [cpe56012 / UVa 11356 — Dates（逐日加 K 天 ＋ 世紀閏年）](../problems/cpe56-012-UVA11356.md)
+* [cpe56013 / UVa 1586 — Molar mass（多位下標解析 ＋ `setprecision(3)`）](../problems/cpe56-013-UVA1586.md)
+* [cpe56022 / UVa 11541 — Decoding（字母後多位數字解析）](../problems/cpe56-022-UVA11541.md)
+* [cpe56023 / UVa 11576 — Scrolling Sign（`substr` 最大重疊）](../problems/cpe56-023-UVA11576.md)
+* [cpe56024 / UVa 10921 — Find The Telephone（`A-Z` 查表字串）](../problems/cpe56-024-UVA10921.md)
+* [cpe56031 / UVa 11650 — Mirror Clock（720 分鐘對稱換算）](../problems/cpe56-031-UVA11650.md)
+* [cpe56032 / UVa 11947 — Cancer or Scorpio（加 280 天 ＋ 星座區間）](../problems/cpe56-032-UVA11947.md)
+* [cpe56033 / UVa 11219 — How old are you?（年齡計算與邊界）](../problems/cpe56-033-UVA11219.md)
+* [cpe56034 / UVa 11309 — COUNTING CHAOS（時間推進與迴文）](../problems/cpe56-034-UVA11309.md)

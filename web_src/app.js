@@ -1334,9 +1334,10 @@ function openCpe56Problem(code) {
   const pStateText = getCpe56StateText(c56);
   const mEntry = getMasteryEntry(c56.uva);
 
+  const totalExams = (DATA.cpe56 && DATA.cpe56.history_summary && DATA.cpe56.history_summary.total_exams) || 64;
   const appsHtml = (c56.appearances && c56.appearances.length)
     ? c56.appearances.map(a => `<span class="tag">${escapeHtml(a.date)} · Q${a.pos || '?'}${a.ac_rate != null ? ` (AC率 ${a.ac_rate}%)` : ''}</span>`).join('')
-    : '<span class="tag">65 場歷屆未曾出現（新題型）</span>';
+    : `<span class="tag">${totalExams} 場歷屆未曾出現（新題型）</span>`;
 
   const renderSamplesHtml = samples => {
     if (!samples || !samples.length) {
@@ -1424,7 +1425,7 @@ function openCpe56Problem(code) {
         <div class="ws-sec-title">分階段提示（預設隱藏，卡住再拆鎖）</div>
         ${hintStageHtml}
 
-        <div class="ws-sec-title">歷屆出題紀錄（65 場統計）</div>
+        <div class="ws-sec-title">歷屆出題紀錄（${totalExams} 場統計）</div>
         <div class="tag-row">${appsHtml}</div>
 
         <div class="mastery-bar" style="margin-top:14px;padding-top:10px;">
@@ -1588,7 +1589,7 @@ function openProblem(slug, defaultMode) {
     <article class="article">
       <div class="article-header">
         <div class="card-top">
-          <span class="card-id">${c56 ? escapeHtml(c56.code) + ' · ' : ''}${p.ykl ? escapeHtml(p.ykl) + ' · ' : ''}UVa ${escapeHtml(p.uva)}</span>
+          <span class="card-id">${c56 ? escapeHtml(c56.code) + ' · ' : (p.cpe56 ? escapeHtml(p.cpe56) + ' · ' : '')}UVa ${escapeHtml(p.uva)}</span>
           <div class="card-badges">
             <span class="card-stars">${'★'.repeat(p.difficulty || 1)}</span>
             ${masteryDotHtml(p.uva)}
@@ -1610,8 +1611,8 @@ function openProblem(slug, defaultMode) {
       ${p.html}
     </article>
     <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;max-width:780px;margin-left:auto;margin-right:auto;">
-      ${prev ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${prev.slug}')">← ${escapeHtml(prev.ykl || prev.cpe56 || prev.uva)}</button>` : '<span></span>'}
-      ${next ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${next.slug}')">${escapeHtml(next.ykl || next.cpe56 || next.uva)} →</button>` : '<span></span>'}
+      ${prev ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${prev.slug}')">← ${escapeHtml(prev.cpe56 || prev.uva)}</button>` : '<span></span>'}
+      ${next ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${next.slug}')">${escapeHtml(next.cpe56 || next.uva)} →</button>` : '<span></span>'}
     </div>
   `;
   if (defaultMode) {

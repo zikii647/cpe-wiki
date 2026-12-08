@@ -1,40 +1,45 @@
 ---
-title: vector 排序、中位數與兩層迴圈計數
-tags: [C++, vector, sort, 中位數, 逆序數對]
+title: 排序處秩、貪心策略與逆序數對（sort / rbegin / 計數檢查）
+tags: [C++, sort, 貪心法, 逆序數對, 單調性]
 related_problems:
-  - 19-YKL18-UVA10038
-  - 26-YKL25-UVA10041
-  - 27-YKL26-UVA10057
-  - 34-YKL33-UVA299
+  - cpe56-053-UVA993
+  - cpe56-113-UVA729
+  - cpe56-114-UVA10098
+  - cpe56-121-UVA10327
+  - cpe56-122-UVA11369
+  - cpe56-123-UVA11942
+  - cpe56-124-UVA11039
 ---
 
-# `vector` 排序、中位數與兩層迴圈計數
+# 排序處秩、貪心策略與逆序數對
 
 ## 一句話理解
-把一堆數字收進 `vector` 置物櫃，排好序之後，**找中位數、比相鄰差值、查缺漏數字**通通變超簡單！
+看到排序與貪心題（主題 `12 排序處秩`），先想這三招：**相鄰交換次數就是數 `a[i] > a[j]`**、**買二送一用 `rbegin/rend` 降冪每隔 3 個拿**、**單調檢查用 `asc` 與 `desc` 雙旗標**！
 
 ---
 
-## 3 個經典套路
+## 4 個高頻排序與貪心套路
 
-1. **找中位數（到所有點距離總和最小的位置，`YKL25`、`YKL26`）**
-   - **奇偶數統一中位數公式（`YKL26 / UVa 10057`）**：`mid1 = a[(n - 1) / 2]`（左中位數）、`mid2 = a[n / 2]`（右中位數）。奇數筆時兩者相同，偶數筆時為中間左右兩個數。
-   - **區分兩個計數問題**：輸入資料中落在 `[mid1, mid2]` 的個數要用迴圈數；所有可能整數的總種數則是區間長度 `mid2 - mid1 + 1`。
-   - **白話口訣**：「左中位數 `(n-1)/2`、右中位數 `n/2`，區間有幾種就頭尾相減加 1。」
-   ```cpp
-   vector<int> a(n);
-   for (int i = 0; i < n; i++) cin >> a[i];
-   sort(a.begin(), a.end());
-   int mid1 = a[(n - 1) / 2], mid2 = a[n / 2]; // 奇偶統一！
-   ```
-2. **兩層迴圈數「前面比後面大」的逆序數對（火車交換 `YKL33 / UVa 299`）**
-   - 原理：每次相鄰交換剛好只能修好 1 對「前面比後面大」的逆序數對，所以不用真的 `swap`，直接數總共有幾對就是最少交換次數（每組測資記得 `cnt = 0` 歸零）。
-   - 口訣：**「換鄰居一次只能解一對死結；不真換，直接數前面比後面大有幾對就好。」**
+1. **最小相鄰交換次數 ＝ 逆序數對總數（`cpe56121` Flip Sort）**
+   - 每次交換相鄰兩人只能減少 1 對 `a[i] > a[j]`，不用真的 `swap`，雙層迴圈直接計數：
    ```cpp
    int cnt = 0;
    for (int i = 0; i < n; i++)
        for (int j = i + 1; j < n; j++)
            if (a[i] > a[j]) cnt++;
    ```
-3. **檢查差值是否剛好為 `1 ~ n-1`（`UVa 10038`）**
-   * 把所有 `abs(a[i] - a[i - 1])` 存進 `diff`，`sort` 之後檢查 `diff[i] == i + 1`！
+2. **由大到小排序再分組貪心（`cpe56122` Shopaholic）**
+   - 用 `sort(a.rbegin(), a.rend());` 由貴到便宜排好，從 `i = 2` 開始每次 `i += 3` 累加免費商品價格。
+3. **同時檢查升冪或降冪（`cpe56123` Lumberjack Sequencing）**
+   - 設 `bool asc = true, desc = true;`，掃過相鄰兩元素把違規旗標設 `false`，最後只要 `asc || desc` 就是 `Ordered`。
+4. **依絕對值排序並計算異號交替最大長度（`cpe56124` Building designing）**
+   - 依 `abs(x)` 由大到小排序後，只要 `(a[i] > 0) != (last > 0)` 就貪心取下並更新 `last`。
+
+---
+
+## 相關題目
+* [cpe56053 / UVa 993 — Product of digits（從 9 往下貪心分解）](../problems/cpe56-053-UVA993.md)
+* [cpe56121 / UVa 10327 — Flip Sort（逆序數對計數）](../problems/cpe56-121-UVA10327.md)
+* [cpe56122 / UVa 11369 — Shopaholic（`rbegin/rend` 降冪貪心）](../problems/cpe56-122-UVA11369.md)
+* [cpe56123 / UVa 11942 — Lumberjack Sequencing（升／降冪旗標）](../problems/cpe56-123-UVA11942.md)
+* [cpe56124 / UVa 11039 — Building designing（`abs` 排序 ＋ 異號交替）](../problems/cpe56-124-UVA11039.md)

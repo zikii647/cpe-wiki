@@ -1,131 +1,89 @@
 ---
-title: 進制轉換、拆位數、質數與 __gcd
-tags: [C++, 進制轉換, 拆位數, 質數, __gcd, 數論]
+title: 質因倍數、進制基底與拆位數（__gcd / 負進制 / 費氏基底）
+tags: [C++, 質因數, __gcd, 進制轉換, 拆位數]
 related_problems:
-  - 07-YKL06-UVA10190
-  - 10-YKL09-UVA10931
-  - 12-YKL11-UVA10035
-  - 18-YKL17-UVA948
-  - 28-YKL27-UVA11332
-  - 29-YKL28-UVA10235
-  - 30-YKL29-UVA11417
-  - 31-YKL30-UVA10193
-  - 35-YKL34-UVA10101
-  - 42-YKL41-UVA10019
-  - 48-YKL47-UVA11005
-  - 49-YKL48-UVA10093
+  - cpe56-042-UVA10035
+  - cpe56-043-UVA13178
+  - cpe56-044-UVA275
+  - cpe56-051-UVA10699
+  - cpe56-052-UVA412
+  - cpe56-053-UVA993
+  - cpe56-054-UVA516
+  - cpe56-061-UVA446
+  - cpe56-062-UVA11398
+  - cpe56-063-UVA11121
+  - cpe56-064-UVA948
+  - cpe56-081-UVA10018
+  - cpe56-083-UVA11743
+  - cpe56-093-UVA1225
+  - cpe56-094-UVA11728
 ---
 
-# 進制轉換、拆位數、質數與 `__gcd`
+# 質因倍數、進制基底與拆位數
 
 ## 一句話理解
-拆十進位就是 `% 10`、`/ 10`；換成任意 `base` 進位，只要把 `10` 換成 `base`（`% base`、`/ base`）就一模一樣！
+拆十進位就是 `% 10`、`/ 10`；分解質因數試除到 `i * i <= t` 別忘最後 `if (t > 1)`；遇到負二進位「餘數是負就加 2、商加 1」！
 
 ---
 
-## 11 塊超值數論積木
+## 9 塊核心數論與進制積木
 
-1. **拆數字各位數（十進位）＋反覆壓縮到個位數（`YKL27`）**
+1. **直式拆位數與進位模擬（`cpe56042`、`cpe56081`、`cpe56093`）**
    ```cpp
-   // 單次拆位
-   while (n > 0) {
-       int d = n % 10;   // 取最右邊一位
-       n /= 10;          // 砍掉最右邊一位
+   // 兩數直式加法算進位（必用 || 確保連鎖進位算完）
+   while (a > 0 || b > 0) {
+       carry = (a % 10 + b % 10 + carry) / 10;
+       if (carry) cnt++;
+       a /= 10; b /= 10;
    }
 
-   // 反覆壓縮各位數總和，直到剩 1 位數
-   while (n >= 10) {
-       int sum = 0;
-       while (n > 0) {
-           sum += n % 10;
-           n /= 10;
-       }
-       n = sum;
-   }
+   // 整數反轉（cpe56081）
+   long long r = 0;
+   while (x > 0) { r = r * 10 + x % 10; x /= 10; }
    ```
-2. **整數反轉（保留原值要用替身 `t = n`，如 `YKL28`）**
+2. **質因數分解模板（`cpe56051` 相異質因數個數、`cpe56054` Prime Land）**
    ```cpp
-   int rev = 0, t = n;
-   while (t > 0) {
-       rev = rev * 10 + t % 10;
-       t /= 10;
-   }
-   ```
-3. **十進位轉二進位／任意 `base` 進位（`YKL09`）**
-   ```cpp
-   string bin;
-   while (n > 0) {
-       bin += char('0' + n % 2);
-       n /= 2;
-   }
-   reverse(bin.begin(), bin.end()); // 因為是由低位到高位算出，最後翻轉
-   ```
-4. **最大公因數（內建 1 行搞定，`YKL29`、`YKL30`）**
-   ```cpp
-   int g = __gcd(a, b);  // 前面有兩條底線！
-   ```
-5. **極簡質數判斷（試除到根號 `n`，`YKL28`）**
-   ```cpp
-   bool isPrime(int n) {
-       if (n < 2) return false;
-       for (int i = 2; i * i <= n; i++)
-           if (n % i == 0) return false;
-       return true;
-   }
-   ```
-6. **二進位／任意進制字串轉十進位（從左到右累乘，`YKL30`）**
-   ```cpp
-   long long toDec(string s) {
-       long long res = 0;
-       for (char c : s) res = res * 2 + (c - '0'); // 換成 base 進位就把 2 改 base！
-       return res;
-   }
-   ```
-7. **建表＋由大到小貪心找零（費氏基底 `YKL17`）**
-   ```cpp
-   // 先把費氏數列 1, 2, 3, 5, 8... 建進陣列 f[]
-   bool started = false;
-   for (int i = 39; i >= 0; i--) {
-       if (n >= f[i]) {
-           n -= f[i];
-           cout << 1;
-           started = true;
-       } else if (started) {
-           cout << 0;   // 還沒印出第一個 1 之前，不印前導零
+   int cnt = 0;
+   for (long long i = 2; i * i <= t; i++) {
+       if (t % i == 0) {
+           cnt++;
+           while (t % i == 0) t /= i; // 把同一個質因數除乾淨
        }
    }
+   if (t > 1) cnt++; // 殘留超過 1 本身也是質因數
    ```
-8. **自訂二進位數 `1` 函式 ＋ 十六進位逐位切開（`YKL41 / UVa 10019`）**
-   - 十六進位每 1 位數獨立對應 4 個二進位位元，完全不會進位干擾，因此不用真的乘 16 次方，直接用 `m % 10` 逐位切開各自丟進 `cnt()` 加總即可！
-   - **白話口訣**：「先算 `b1` 再切位數算 `b2`，進位制數 `1` 做成小函式重複用。」
+3. **最大公因數與互質判斷（`cpe56052` Pi）**
+   - `__gcd(a, b) == 1` 代表兩數互質（前面有兩條底線！）。
+4. **從 `9` 往下貪心除個位因數（`cpe56053` Product of digits）**
+   - 先特判 `0` 與 `1`，接著從 `d = 9` 往下除到 `2`，若最後剩 `n > 1` 則無解印 `-1`，否則反轉數字串輸出。
+5. **分數長除法＋陣列記錄餘數位置找循環（`cpe56044` Expanding Fractions）**
+   - 用 `pos[rem] = idx` 記住每個餘數第一次出現位置，重複出現就得出循環長度 `idx - pos[rem]`。
+6. **預處理建表＋由小到大覆蓋（`cpe56094` Alternate Task）**
+   - 先以 `for` 設 `ans[i] = -1`（絕不寫 `= {-1}`），枚舉 `n = 1..1000` 覆蓋 `ans[sum] = n`。
+7. **十六進位轉固定 13 位元二進位（`cpe56061` Kibbles）**
+   - `int a = stoi(sa, 0, 16);` 配 `bitset<13>(a)` 一行搞定不切換 `cin >> hex`。
+8. **負二進位 Base `-2` 短除法修正（`cpe56063`）**
    ```cpp
-   int cnt(int x) {
-       int c = 0;
-       while (x > 0) { c += x % 2; x /= 2; }
-       return c;
+   if (n == 0) ans = "0";
+   while (n != 0) {
+       int r = n % (-2);
+       n /= (-2);
+       if (r < 0) { r += 2; n += 1; } // 餘數轉正並將商加 1 補平衡
+       ans += char('0' + r);
    }
-   // b1 = cnt(m);  // 先算完 b1，再拆 m 算 b2
-   // while (m > 0) { b2 += cnt(m % 10); m /= 10; }
    ```
-9. **`void` 遞迴切大數＋單位拆解（孟加拉數字 `YKL34 / UVa 10101`）**
-   - 超過千萬（`10000000`）時先丟給自己 `bangla(n / 10000000)` 再印 `" kuti"`，其餘依序由大到小切 `lakh`（$10^5$）、`hajar`（$10^3$）、`shata`（$10^2$）。
-   - 輸入 `0` 須在主程式特判（印 `" 0"`），避免 `1 kuti` 尾巴誤印 `0`；每個單位前才印空白可完全避免行尾多空白吃 PE，15 位數需開 `long long`。
-10. **短除法直接查價錢（不轉字串）＋ `do...while` 防 `0` ＋ `1e18` 找最小（`YKL47 / UVa 11005`）**
-    - 將 `n` 轉成 `b` 進位（`2..36`）時，每次取 `x % b`（餘數剛好是 `0..35`）直接加進 `cost[x % b]` 再 `x /= b`，完全不必轉字串！
-    - 用 `do { ... } while (x > 0);` 確保 `n = 0` 時至少會查一次 `cost[0]`；找最小值先設 `long long mn = 1e18;`（**口訣**：「找最小先設超大 `1e18`，找最大先設超小 `0`」，`1e18` 必開 `long long`）。
-    ```cpp
-    long long mn = 1e18, ans[37] = {};
-    for (int b = 2; b <= 36; b++) {
-        long long x = n, sum = 0;
-        do {
-            sum += cost[x % b];
-            x /= b;
-        } while (x > 0);
-        ans[b] = sum;
-        if (sum < mn) mn = sum;
-    }
-    ```
-11. **$b$ 進位整除 $(b-1)$ 判斷法 ＋ 62 進位字元轉換（`YKL48 / UVa 10093`）**
-    - 小學 9 的倍數判斷法升級版：$b$ 進位數能被 $b - 1$ 整除，只需看各位數字總和 `sum % (b - 1) == 0`，不用轉十進位！
-    - 讀進 `string` 逐字元轉換（`0-9` ➔ `c - '0'`、`A-Z` ➔ `c - 'A' + 10`、`a-z` ➔ `c - 'a' + 36`，預設 `v = -1` 自動略過 `+`/`-`）。
-    - **防 RE 地雷**：進位起點必寫 `for (int b = max(2, maxD + 1); b <= 62; b++)`，避免輸入 `"0"` 時算 `sum % (1 - 1)` 除以 0！無解固定印 `such number is impossible!`。
+9. **費氏數列建表由大到小貪心找零（`cpe56064` Fibonaccimal Base）**
+   - `f[40] = {1, 2}` 起頭建滿 40 項，從 `39` 往下扣並用 `bool started = false;` 略過前導零。
+
+---
+
+## 相關題目
+* [cpe56042 / UVa 10035 — Primary Arithmetic](../problems/cpe56-042-UVA10035.md)
+* [cpe56044 / UVa 275 — Expanding Fractions](../problems/cpe56-044-UVA275.md)
+* [cpe56051 / UVa 10699 — Count the factors](../problems/cpe56-051-UVA10699.md)
+* [cpe56052 / UVa 412 — Pi](../problems/cpe56-052-UVA412.md)
+* [cpe56053 / UVa 993 — Product of digits](../problems/cpe56-053-UVA993.md)
+* [cpe56054 / UVa 516 — Prime Land](../problems/cpe56-054-UVA516.md)
+* [cpe56061 / UVa 446 — Kibbles](../problems/cpe56-061-UVA446.md)
+* [cpe56063 / UVa 11121 — Base -2](../problems/cpe56-063-UVA11121.md)
+* [cpe56064 / UVa 948 — Fibonaccimal Base](../problems/cpe56-064-UVA948.md)

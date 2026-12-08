@@ -1,62 +1,64 @@
 ---
-title: 數學公式題解法（先推公式，再寫程式）
-tags: [數學, 公式, 整數除法, 無解判斷]
+title: 正暴窮舉、幾何公式與排列組合（O(1) 公式 / DP / next_permutation）
+tags: [C++, 數學公式, 窮舉, 組合數, next_permutation]
 related_problems:
-  - 04-YKL03-UVA10812
-  - 05-YKL04-UVA10071
-  - 06-YKL05-UVA11150
-  - 08-YKL07-UVA11461
-  - 23-YKL22-UVA10221
-  - 32-YKL31-UVA10268
-  - 37-YKL36-UVA10642
-  - 38-YKL37-UVA10056
-  - 39-YKL38-UVA10242
+  - cpe56-031-UVA11650
+  - cpe56-041-UVA12468
+  - cpe56-043-UVA13178
+  - cpe56-052-UVA412
+  - cpe56-091-UVA478
+  - cpe56-092-UVA10365
+  - cpe56-101-UVA880
+  - cpe56-102-UVA913
+  - cpe56-111-UVA530
+  - cpe56-112-UVA10943
+  - cpe56-113-UVA729
+  - cpe56-114-UVA10098
 ---
 
-# 數學公式題解法（先推公式，再寫程式）
+# 正暴窮舉、幾何公式與排列組合
 
 ## 一句話理解
-CPE 有不少「看起來是應用題，其實就是一條公式」的送分題。**先在紙上推出公式**，程式往往只剩 1～2 行。
+先推算式省掉多餘迴圈（如 `n % 3 == 1`、斜線求和、奇數列和），搭配組合數邊乘邊除、二維 DP 與 `next_permutation` 就能秒殺數排與組合題！
 
 ---
 
-## 解題 3 步驟
-1. **把題目翻成未知數**：例如「和是 `s`、差是 `d`」➔ `x + y = s`、`x - y = d`。
-2. **在紙上解出公式**：`x = (s + d) / 2`、`y = (s - d) / 2`。
-3. **檢查「不合理」的情況**：答案會不會變負數？會不會除不盡？會不會除以 0？
+## 6 個必背數學與組合積木
 
----
+1. **幾何圖形內點與三角形外積法（`cpe56091` Points in Figures）**
+   - 計算 2D 向量外積 `(bx - ax) * (py - ay) - (by - ay) * (px - ax)`；點與三邊外積 `c1, c2, c3` 全大於 0 或全小於 0，代表在三角形嚴格內部。
+2. **長方體最小表面積因數枚舉（`cpe56092` Blocks）**
+   - 先枚舉 `a`（`n % a == 0`），再枚舉 `b`（`(n / a) % b == 0`），第三邊直接算 `k = n / (a * b)`，對 `2*(a*b + b*k + k*a)` 取 `min`。
+3. **Cantor 對角線求根公式定位（`cpe56101`）**
+   - `d = sqrt(2.0 * n)` 後再用兩個 `while` 修正 `d*(d-1)/2` 與 `d*(d+1)/2`，精確算出偏移而不必 O(sqrt(N)) 慢慢加。
+4. **奇數三角形公式（`cpe56102` Joana）**
+   - 第 `k = (n + 1) / 2` 列最後一個奇數為 `2*k*k - 1`，最後三個數總和直接就是 `3 * last - 6`（須開 `long long`）。
+5. **組合數邊乘邊除與二維加總 DP（`cpe56111`、`cpe56112`）**
+   ```cpp
+   // 組合數 C(n, k)（先取 k = min(k, n - k)）
+   long long res = 1;
+   for (long long i = 1; i <= k; i++) res = res * (n - k + i) / i;
 
-## C++ 整數除法地雷與浮點精度
-* `int` 除以 `int` 會**直接砍掉小數**：`7 / 2 == 3`（不是 3.5）。
-* 所以當答案「必須是整數」時，要**先用 `% 2 != 0` 檢查能不能整除**，否則程式會默默給出錯誤答案。
-* **小數算式一律加上 `.0`**：雖然 `double` 跟整數運算時會自動轉型，但如果算式中出現「兩個整數先相除」（例如 `1 / 2 * r`），`1 / 2` 會先被截斷成整數 `0`，導致整串歸零！養成寫 `1.0 / 2.0` 的習慣可徹底避雷。
-* **精準取得 $\pi$ 用 `acos(-1.0)`**：因為 $\cos(\pi) = -1$，用反餘弦 `acos(-1.0)` 就能拿到電腦最高精度的 $\pi$，不要手打 `3.14159`（容易在小數第 6 位誤差吃 WA）。
-* **固定輸出小數位**：要印到小數點後第 6 位，寫 `cout << fixed << setprecision(6) << ans << endl;`。
-* **完全平方數避開 `sqrt`**：直接用整數枚舉 `for (int i = 1; i * i <= b; i++) if (i * i >= a) cnt++;`，完全不會有浮點數誤差！
-* **斜對角線號碼牌公式（梯形面積，`YKL36 / UVa 10642`）**：
-  - 令斜線編號 `s = x + y`，前面斜線總共有 `1 + 2 + ... + s = s * (s + 1) / 2` 個點，往右下方走再加上 `x`，故號碼牌 `pos(x, y) = s * (s + 1) / 2 + x`，兩點步數即 `pos(x2, y2) - pos(x1, y1)`。
-  - **考場 3 秒反推**：忘記公式時直接拿 `(1, 1)` 現場手數（第 4 步）反推驗算；座標相乘最大達 $4 \times 10^{10}$，變數與函式回傳值須全開 `long long`。
-  - **白話口訣**：「斜線看 `x + y`，梯形公式算起點，往右下方再加 `x`，座標相乘全開 `long long`。」
-* **多項式微分＋霍納法則滾雪球（`YKL31 / UVa 10268`）**：
-  - 核心寫法：`for (int i = 0; i < n; i++) ans = ans * x + a[i] * (n - i);`（迴圈只跑 `i < n` 自動忽略常數項，全程開 `long long`）。
-  - **白話口訣**：「邊微分邊滾雪球，每次前面結果 × `x` 再加新係數，絕不用 `pow()` 防誤差與 $0^0$ 地雷；全程開 `long long` 防溢位。」
-* **無窮等比級數機率公式（`YKL37 / UVa 10056`）**：
-  - 設失敗率 `q = 1.0 - p`，第 `i` 位獲勝機率為 `(p * pow(q, i - 1)) / (1.0 - pow(q, n))`（小數次方可直接使用 `pow(q, 次數)`，搭配 `fixed << setprecision(4)` 補滿小數點後 4 位）。
-  - **必判地雷**：`p == 0` 時分母 `1 - 1^n` 會變 `0`（除以 0 印 `nan`），務必先特判直接輸出 `"0.0000"`！
-* **平行四邊形第四點中點公式（`YKL38 / UVa 10242`）**：
-  - 對角線互相平分推導出 **`D = A + B - C`**（兩邊不重複端點相加，減掉重複的共同頂點）；正式測資端點順序會隨機顛倒，4 種重合（`p1==p3`、`p1==p4`、`p2==p3`、`p2==p4`）務必全寫，輸出搭配 `fixed << setprecision(3)`。
-  - **白話口訣**：「兩邊不重複端點相加，減掉重複的共同頂點；四種重合全寫、固定小數三位。」
+   // K 個非負整數和為 N（cpe56112）
+   dp[n][k] = (dp[n - 1][k] + dp[n][k - 1]) % 1000000;
+   ```
+6. **不重複全排列神器：`sort` ＋ `do ... while (next_permutation)`（`cpe56113`、`cpe56114`）**
+   ```cpp
+   sort(s.begin(), s.end()); // 先排成最小字典序（cpe56113 直接組 string(n-h,'0') + string(h,'1')）
+   do {
+       cout << s << endl;
+   } while (next_permutation(s.begin(), s.end())); // 自動跳過重複排列
+   ```
 
 ---
 
 ## 相關題目
-* [第 04 題：YKL03 / UVa 10812 — Beat the Spread!（聯立方程式＋無解判斷）](../problems/04-YKL03-UVA10812.md)
-* [第 05 題：YKL04 / UVa 10071 — Back to High School Physics（公式 `2 * v * t`，負數不取絕對值）](../problems/05-YKL04-UVA10071.md)
-* [第 06 題：YKL05 / UVa 11150 — Cola（借瓶推導公式 `n + n / 2`）](../problems/06-YKL05-UVA11150.md)
-* [第 08 題：YKL07 / UVa 11461 — Square Numbers（`i * i` 整數枚舉完全平方數）](../problems/08-YKL07-UVA11461.md)
-* [第 23 題：YKL22 / UVa 10221 — Satellites（弧度轉換、`acos(-1.0)` 與浮點精度）](../problems/23-YKL22-UVA10221.md)
-* [第 32 題：YKL31 / UVa 10268 — 498'（多項式微分＋霍納法則滾雪球＋`stringstream`）](../problems/32-YKL31-UVA10268.md)
-* [第 37 題：YKL36 / UVa 10642 — Can You Solve It?（斜線梯形公式 `s * (s + 1) / 2 + x` ＋ `long long`）](../problems/37-YKL36-UVA10642.md)
-* [第 38 題：YKL37 / UVa 10056 — What is the Probability?（無窮等比級數機率公式＋`p == 0` 防除以 0 特判）](../problems/38-YKL37-UVA10056.md)
-* [第 39 題：YKL38 / UVa 10242 — Fourth Point!!（平行四邊形 `D = A + B - C`＋4 種重合判斷）](../problems/39-YKL38-UVA10242.md)
+* [cpe56043 / UVa 13178 — Is it multiple of 3?](../problems/cpe56-043-UVA13178.md)
+* [cpe56091 / UVa 478 — Points in Figures](../problems/cpe56-091-UVA478.md)
+* [cpe56092 / UVa 10365 — Blocks](../problems/cpe56-092-UVA10365.md)
+* [cpe56101 / UVa 880 — Cantor Fractions](../problems/cpe56-101-UVA880.md)
+* [cpe56102 / UVa 913 — Joana and the Odd Numbers](../problems/cpe56-102-UVA913.md)
+* [cpe56111 / UVa 530 — Binomial Showdown](../problems/cpe56-111-UVA530.md)
+* [cpe56112 / UVa 10943 — How do you add?](../problems/cpe56-112-UVA10943.md)
+* [cpe56113 / UVa 729 — The Hamming Distance Problem](../problems/cpe56-113-UVA729.md)
+* [cpe56114 / UVa 10098 — Generating Fast](../problems/cpe56-114-UVA10098.md)

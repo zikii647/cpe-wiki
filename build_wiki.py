@@ -288,6 +288,10 @@ def render_inline(text: str) -> str:
             return f'<a href="#concept/{slug}" class="wiki-link" onclick="openConcept(\'{slug}\');return false;">{label}</a>'
         if "problems/" in target and target.endswith(".md"):
             slug = Path(target).stem
+            mc = re.match(r"^cpe56-(\d{3})-", slug)
+            if mc:
+                code = f"cpe56{mc.group(1)}"
+                return f'<a href="#cpe56/{code}" class="wiki-link" onclick="openCpe56Problem(\'{code}\');return false;">{label}</a>'
             return f'<a href="#problem/{slug}" class="wiki-link" onclick="openProblem(\'{slug}\');return false;">{label}</a>'
         if target.endswith(".md"):
             return f'<span class="wiki-ref">{label}</span>'
@@ -487,13 +491,22 @@ def parse_progress_table(path: Path) -> list[dict]:
     return rows
 
 
-def extract_pitfalls(index_path: Path) -> list[dict]:
-    """從 CPE_Wiki/index.md 抽取個人踩坑雷區總整理表格（僅保留通用或乾淨紀錄）。"""
+def extract_pitfalls(index_path: Path, uva_to_code: dict[str, str] | None = None) -> list[dict]:
+    """從 CPE_Wiki/index.md 抽取個人踩坑雷區總整理表格（僅保留通用或乾淨紀錄，並轉為純 CPE 56 代號）。"""
     pitfalls: list[dict] = []
     if not index_path.exists():
         return pitfalls
     lines = index_path.read_text(encoding="utf-8").splitlines()
     in_sec = False
+    uva_map = uva_to_code or {}
+    def clean_prob_cell(cell: str) -> str:
+        m = re.match(r"^YKL\d+\s*\((\d+)\)$", cell.strip())
+        if m:
+            u = m.group(1)
+            if u in uva_map:
+                return f"{uva_map[u]} (UVa {u})"
+            return f"C++ 通用 (UVa {u})"
+        return re.sub(r"YKL\d+\s*", "", cell).strip()
     for line in lines:
         s = line.strip()
         if s.startswith("## ") and "踩坑" in s:
@@ -510,7 +523,7 @@ def extract_pitfalls(index_path: Path) -> list[dict]:
                 pitfalls.append(
                     {
                         "date": cells[0],
-                        "problem": cells[1],
+                        "problem": clean_prob_cell(cells[1]),
                         "mistake": render_inline(cells[2]),
                         "tip": render_inline(cells[3]),
                     }
@@ -638,11 +651,10 @@ def collect_data() -> dict:
     prob_by_uva: dict[str, dict] = {}
     prob_dir = WIKI_DIR / "problems"
     if prob_dir.exists():
-        for p in sorted(prob_dir.glob("*.md")):
+        for p in sorted(prob_dir.glob("cpe56-*.md")):
             meta, raw_body = parse_frontmatter(p.read_text(encoding="utf-8"))
-            track = str(meta.get("track", ""))
             uva = str(meta.get("uva", ""))
-            if track == "exam_review" or uva not in cpe56_uvas:
+            if uva not in cpe56_uvas:
                 continue
 
             body = sanitize_note_md(raw_body)
@@ -751,9 +763,10 @@ def collect_data() -> dict:
     exam_path = WIKI_DIR / "exam-guide.md"
     exam_html = md_to_html(exam_path.read_text(encoding="utf-8"), hide_first_h1=True) if exam_path.exists() else ""
 
+    uva_to_code = {str(x["uva"]): x["code"] for x in catalog.get("problems", [])}
     syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")
     log_timeline = parse_log_timeline(WIKI_DIR / "log.md")
-    pitfalls = extract_pitfalls(WIKI_DIR / "index.md")
+    pitfalls = extract_pitfalls(WIKI_DIR / "index.md", uva_to_code)
 
     ac_56 = sum(1 for r in cpe56_problems if r["state"] == "ac")
     total_56 = len(cpe56_problems) or 56
