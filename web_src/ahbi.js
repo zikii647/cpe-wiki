@@ -876,6 +876,7 @@ function askAhbiQuiz(code) {
   }
 
   function say(text, ms) {
+    if (!lane.clientWidth) return;
     bubble.textContent = text;
     bubble.classList.add('show');
     bubbleW = bubble.offsetWidth || 120;
@@ -908,6 +909,10 @@ function askAhbiQuiz(code) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const laneW = lane.clientWidth;
+    if (!laneW) {
+      requestAnimationFrame(tick);
+      return;
+    }
     const maxX = Math.max(0, laneW - W);
 
     if (state !== 'sleep' && Date.now() - lastActive > SLEEP_AFTER) {
