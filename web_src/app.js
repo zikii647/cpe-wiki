@@ -469,37 +469,47 @@ function findCpe56ByUva(uva) {
   return (DATA.cpe56 && DATA.cpe56.problems || []).find(x => String(x.uva) === u) || null;
 }
 
-// ===== 四款主題切換（glass 為預設）=====
+// ===== 雙玻璃主題切換（日間奶油玻璃 06:00–17:59／夜間深色玻璃 18:00–05:59）=====
+const THEME_STORE_KEY = 'cpe_theme_v4';
 const THEMES = [
-  { id: 'glass', label: '玻璃', meta: '#09090b' },
-  { id: 'cream', label: '奶油', meta: '#f6f3ec' },
-  { id: 'midnight', label: '深夜', meta: '#0e1116' },
-  { id: 'berry', label: '草莓', meta: '#faf5f6' },
+  { id: 'cream', label: '奶油', fullLabel: '奶油玻璃', meta: '#f6f1e7' },
+  { id: 'glass', label: '玻璃', fullLabel: '深色玻璃', meta: '#09090b' },
 ];
-function applyTheme(id) {
-  const t = THEMES.find(x => x.id === id) || THEMES[0];
+function getAutoThemeByTime() {
+  const h = new Date().getHours();
+  return (h >= 6 && h < 18) ? 'cream' : 'glass';
+}
+function applyTheme(id, persist = true) {
+  const fallbackId = getAutoThemeByTime();
+  const t = THEMES.find(x => x.id === id) || THEMES.find(x => x.id === fallbackId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', t.id);
   const btn = document.getElementById('themeBtn');
-  if (btn) btn.textContent = t.label;
+  if (btn) {
+    btn.textContent = t.label;
+    btn.title = t.id === 'cream' ? '切換為深色玻璃（夜間）' : '切換為奶油玻璃（日間）';
+  }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.meta);
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-  if (appleMeta) appleMeta.setAttribute('content', (t.id === 'midnight' || t.id === 'glass') ? 'black-translucent' : 'default');
-  try { localStorage.setItem('cpe_theme_v3', t.id); } catch (e) {}
-  // 不同主題的頂部跑道寬度不同（glass 主題隱藏跑道），通知 Ahbi 寵物重新評估是否啟動動畫迴圈
+  if (appleMeta) appleMeta.setAttribute('content', t.id === 'glass' ? 'black-translucent' : 'default');
+  if (persist) {
+    try { localStorage.setItem(THEME_STORE_KEY, t.id); } catch (e) {}
+  }
+  // 通知 Ahbi 寵物重新評估跑道狀態
   try { window.dispatchEvent(new Event('resize')); } catch (e) {}
 }
 function cycleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme') || 'glass';
+  const cur = document.documentElement.getAttribute('data-theme') || getAutoThemeByTime();
   const idx = THEMES.findIndex(x => x.id === cur);
   const next = THEMES[(idx + 1) % THEMES.length];
-  applyTheme(next.id);
-  showToast(`已切換為「${next.label}」主題`);
+  applyTheme(next.id, true);
+  showToast(`已切換為「${next.fullLabel}」主題`);
 }
 (function initTheme() {
   let saved = null;
-  try { saved = localStorage.getItem('cpe_theme_v3'); } catch (e) {}
-  applyTheme(saved || 'glass');
+  try { saved = localStorage.getItem(THEME_STORE_KEY); } catch (e) {}
+  if (saved === 'cream' || saved === 'glass') applyTheme(saved, false);
+  else applyTheme(getAutoThemeByTime(), false);
 })();
 
 // ===== 頂部列初始化與同步 =====
@@ -880,7 +890,7 @@ const CPP_STARTER_TEMPLATE = `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
-    
+\t
 }
 `;
 
@@ -888,7 +898,7 @@ const CPE_SNIPPETS = [
   {
     title: '極簡起手式模板',
     tags: 'main 標頭 起手式 template',
-    code: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n}`
+    code: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\t\n}`
   },
   {
     title: '三大輸入外框（EOF / T組 / 0結束）',
@@ -898,12 +908,12 @@ const CPE_SNIPPETS = [
   {
     title: '整行讀取 getline + 吃掉殘留換行',
     tags: 'getline cin.ignore 字串 空白',
-    code: `int t;\ncin >> t;\ncin.ignore(1000, '\\n'); // 吃掉數字後面的換行符\nwhile (t--) {\n    string s;\n    getline(cin, s);\n}`
+    code: `int t;\ncin >> t;\ncin.ignore(1000, '\\n'); // 吃掉數字後面的換行符\nwhile (t--) {\n\tstring s;\n\tgetline(cin, s);\n}`
   },
   {
     title: 'stringstream 用空白切單字／數字',
     tags: 'stringstream sstream split 切字串',
-    code: `string line, word;\nwhile (getline(cin, line)) {\n    stringstream ss(line);\n    while (ss >> word) {\n        // 逐一處理每個 word\n    }\n}`
+    code: `string line, word;\nwhile (getline(cin, line)) {\n\tstringstream ss(line);\n\twhile (ss >> word) {\n\t\t// 逐一處理每個 word\n\t}\n}`
   },
   {
     title: 'vector 排序（升序 / 降序 / 自訂）',
@@ -913,7 +923,7 @@ const CPE_SNIPPETS = [
   {
     title: 'map 次數統計 + 巡覽',
     tags: 'map 計數 count 字典 查表 iterator',
-    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (map<string, int>::iterator it = mp.begin(); it != mp.end(); it++) {\n    cout << it->first << " " << it->second << endl;\n}`
+    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (map<string, int>::iterator it = mp.begin(); it != mp.end(); it++) {\n\tcout << it->first << " " << it->second << endl;\n}`
   },
   {
     title: 'queue / stack 佇列與堆疊',
@@ -1257,6 +1267,60 @@ function wsSyncHighlight() {
   wsSyncScroll();
 }
 
+function wsScanCppContext(text) {
+  let state = 'code';
+  let lineStart = 0;
+  const braceIndents = [];
+  const src = String(text || '');
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    const next = src[i + 1];
+    if (ch === '\n') {
+      if (state === 'lineComment' || state === 'string' || state === 'char') state = 'code';
+      lineStart = i + 1;
+      continue;
+    }
+    if (state === 'lineComment') continue;
+    if (state === 'blockComment') {
+      if (ch === '*' && next === '/') {
+        state = 'code';
+        i++;
+      }
+      continue;
+    }
+    if (state === 'string') {
+      if (ch === '\\') i++;
+      else if (ch === '"') state = 'code';
+      continue;
+    }
+    if (state === 'char') {
+      if (ch === '\\') i++;
+      else if (ch === '\'') state = 'code';
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      state = 'lineComment';
+      i++;
+    } else if (ch === '/' && next === '*') {
+      state = 'blockComment';
+      i++;
+    } else if (ch === '"') {
+      state = 'string';
+    } else if (ch === '\'') {
+      state = 'char';
+    } else if (ch === '{') {
+      const m = src.slice(lineStart, i).match(/^[ \t]*/);
+      braceIndents.push(m ? m[0] : '');
+    } else if (ch === '}') {
+      if (braceIndents.length) braceIndents.pop();
+    }
+  }
+  return {
+    inCode: state === 'code',
+    matchingIndent: braceIndents.length ? braceIndents[braceIndents.length - 1] : null
+  };
+}
+
 function wsReplaceRange(ed, start, end, text, newSelStart, newSelEnd) {
   if (!ed) return;
   ed.focus();
@@ -1336,7 +1400,9 @@ function wsInsertTemplate() {
   ed.value = CPP_STARTER_TEMPLATE;
   wsSaveDraft(wsCurrentCode, ed.value);
   wsSyncHighlight();
+  const pos = CPP_STARTER_TEMPLATE.indexOf('\t') + 1;
   ed.focus();
+  if (pos > 0) ed.setSelectionRange(pos, pos);
 }
 function wsClearEditor() {
   const ed = document.getElementById('wsCodeEditor');
@@ -1949,7 +2015,7 @@ function openCpe56Problem(code) {
             <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
             <button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
           </div>
-          <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Shift+Tab 反縮排</span>
+          <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排</span>
         </div>
 
         <div class="code-editor-shell">
@@ -2001,6 +2067,7 @@ function openCpe56Problem(code) {
     });
     ed.addEventListener('scroll', wsSyncScroll);
     ed.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Tab' && e.shiftKey) {
         e.preventDefault();
         const val = ed.value;
@@ -2021,10 +2088,20 @@ function openCpe56Problem(code) {
         wsReplaceRange(ed, lineStart, lineEnd, joined, Math.max(lineStart, s - removedBeforeStart), Math.max(lineStart, end - totalRemoved));
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
-      } else if (e.key === 'Tab') {
+      } else if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        const val = ed.value;
         const s = ed.selectionStart, end = ed.selectionEnd;
-        wsReplaceRange(ed, s, end, '    ', s + 4, s + 4);
+        if (s !== end && val.slice(s, end).includes('\n')) {
+          const lineStart = val.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
+          let lineEnd = val.indexOf('\n', end);
+          if (lineEnd === -1) lineEnd = val.length;
+          const lines = val.slice(lineStart, lineEnd).split('\n');
+          const joined = lines.map(ln => '\t' + ln).join('\n');
+          wsReplaceRange(ed, lineStart, lineEnd, joined, s + 1, end + lines.length);
+        } else {
+          wsReplaceRange(ed, s, end, '\t', s + 1, s + 1);
+        }
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       } else if (e.key === '/' && (e.ctrlKey || e.metaKey)) {
@@ -2048,15 +2125,70 @@ function openCpe56Problem(code) {
       } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         runWorkspaceJudge('judge');
+      } else if (e.key === '{' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const before = val.slice(0, s), after = val.slice(end);
+        if (s === end && (after.length === 0 || /^[\s)\];,]/.test(after[0])) && wsScanCppContext(before).inCode) {
+          e.preventDefault();
+          wsReplaceRange(ed, s, end, '{}', s + 1, s + 1);
+          wsSaveDraft(code, ed.value);
+          wsSyncHighlight();
+        }
+      } else if (e.key === '}' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const before = val.slice(0, s), after = val.slice(end);
+        const lineStart = before.lastIndexOf('\n') + 1;
+        const lineBefore = before.slice(lineStart);
+        const ctx = wsScanCppContext(before);
+        if (ctx.inCode) {
+          if (/^[ \t]*$/.test(lineBefore)) {
+            e.preventDefault();
+            const targetIndent = ctx.matchingIndent !== null ? ctx.matchingIndent : lineBefore.replace(/(?:\t| {1,4})$/, '');
+            const replEnd = (s === end && after[0] === '}') ? s + 1 : end;
+            const caret = lineStart + targetIndent.length + 1;
+            wsReplaceRange(ed, lineStart, replEnd, targetIndent + '}', caret, caret);
+            wsSaveDraft(code, ed.value);
+            wsSyncHighlight();
+          } else if (s === end && after[0] === '}') {
+            e.preventDefault();
+            ed.setSelectionRange(s + 1, s + 1);
+            wsSyncScroll();
+          }
+        }
+      } else if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        if (s === end && s > 0 && val[s - 1] === '{' && val[s] === '}') {
+          e.preventDefault();
+          wsReplaceRange(ed, s - 1, s + 1, '', s - 1, s - 1);
+          wsSaveDraft(code, ed.value);
+          wsSyncHighlight();
+        }
       } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
         e.preventDefault();
+        const val = ed.value;
         const s = ed.selectionStart, end = ed.selectionEnd;
-        const before = ed.value.slice(0, s);
+        const before = val.slice(0, s), after = val.slice(end);
         const lineStart = before.lastIndexOf('\n') + 1;
-        const indentMatch = before.slice(lineStart).match(/^[ \t]*/);
-        let indent = indentMatch ? indentMatch[0] : '';
-        if (before.trimEnd().endsWith('{')) indent += '    ';
-        wsReplaceRange(ed, s, end, '\n' + indent, s + 1 + indent.length, s + 1 + indent.length);
+        const lineBefore = before.slice(lineStart);
+        const indentMatch = lineBefore.match(/^[ \t]*/);
+        const indent = indentMatch ? indentMatch[0] : '';
+        const opensBlock = lineBefore.trimEnd().endsWith('{');
+        if (opensBlock && after.startsWith('}')) {
+          const insert = '\n' + indent + '\t\n' + indent;
+          const caret = s + 1 + indent.length + 1;
+          wsReplaceRange(ed, s, end, insert, caret, caret);
+        } else if (opensBlock) {
+          const insert = '\n' + indent + '\t';
+          const caret = s + insert.length;
+          wsReplaceRange(ed, s, end, insert, caret, caret);
+        } else {
+          const insert = '\n' + indent;
+          const caret = s + insert.length;
+          wsReplaceRange(ed, s, end, insert, caret, caret);
+        }
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       }

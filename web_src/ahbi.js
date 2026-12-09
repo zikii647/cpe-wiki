@@ -198,10 +198,9 @@ function botSubmit(e) {
   const ql = q.toLowerCase();
 
   if (ql.includes('主題') || ql.includes('風格') || ql.includes('顏色')) {
-    addBotMsg('要切換哪一種紙本配色？', [
-      { label: '奶油', fn: () => applyTheme('cream') },
-      { label: '深夜', fn: () => applyTheme('midnight') },
-      { label: '草莓', fn: () => applyTheme('berry') }
+    addBotMsg('要切換哪一種玻璃配色？（預設白天奶油玻璃、晚上深色玻璃）', [
+      { label: '奶油玻璃', fn: () => applyTheme('cream', true) },
+      { label: '深色玻璃', fn: () => applyTheme('glass', true) }
     ]);
     return;
   }
