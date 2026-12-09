@@ -72,7 +72,7 @@ service cloud.firestore {
         && validLeaderboardPayload()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hidden', 'customName'])
       );
-      allow delete: if isOwner();
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
   }
 }
@@ -91,7 +91,7 @@ service cloud.firestore {
 
 ## 安全性說明
 
-- Firebase Web `apiKey` 並非機密金鑰，依 Google 官方設計本來就會公開在前端網頁中；資料讀寫安全由上方 **Firestore 安全規則** 保護（`users/{uid}` 僅本人可讀寫；`leaderboard/{uid}` 僅登入者可讀、本人可更新成績欄位，僅站長 `isOwner()` 具排行榜改名／隱藏／移除權限）。
+- Firebase Web `apiKey` 並非機密金鑰，依 Google 官方設計本來就會公開在前端網頁中；資料讀寫安全由上方 **Firestore 安全規則** 保護（`users/{uid}` 僅本人可讀寫與刪除；`leaderboard/{uid}` 僅登入者可讀、本人可更新成績欄位與刪除自己上榜紀錄，僅站長 `isOwner()` 具排行榜改名／隱藏／移除他人之管理權限）。
 - 如需額外鎖定金鑰來源，可到 [Google Cloud Console 憑證頁面](https://console.cloud.google.com/apis/credentials) 編輯該 Browser key，設定 **HTTP 參照網址（Referrer）** 限制為 `https://zikii647.github.io/*` 與 `http://127.0.0.1:8765/*`。
 
 ---

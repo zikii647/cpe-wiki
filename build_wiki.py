@@ -814,6 +814,7 @@ def build() -> Path:
         WEB_SRC_DIR / "cloud.js",
         WEB_SRC_DIR / "manifest.webmanifest",
         WEB_SRC_DIR / "sw.js",
+        WEB_SRC_DIR / "privacy.html",
     ]
     for f in required_files:
         if not f.exists():
@@ -859,7 +860,10 @@ def build() -> Path:
     out_file = DOCS_DIR / "index.html"
     out_file.write_text(output_html, encoding="utf-8")
 
-    pwa_hash = hashlib.sha256(output_html.encode("utf-8")).hexdigest()[:10]
+    privacy_src = (WEB_SRC_DIR / "privacy.html").read_text(encoding="utf-8")
+    shutil.copyfile(WEB_SRC_DIR / "privacy.html", DOCS_DIR / "privacy.html")
+
+    pwa_hash = hashlib.sha256((output_html + privacy_src).encode("utf-8")).hexdigest()[:10]
     shutil.copyfile(WEB_SRC_DIR / "manifest.webmanifest", DOCS_DIR / "manifest.webmanifest")
     sw_src = (WEB_SRC_DIR / "sw.js").read_text(encoding="utf-8")
     if "__PWA_CACHE_VERSION__" not in sw_src:

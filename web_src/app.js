@@ -3074,6 +3074,7 @@ function renderRoadmap() {
           <div class="plan-hero-title">朋友排行榜與雲端同步</div>
           <div class="plan-hero-sub">登入 Google 帳號後，即可將本機刷題進度自動同步到雲端（換裝置不遺失），並查看朋友們的 AC 進度排行。</div>
           <button class="btn btn-primary" onclick="cloudSignIn()">用 Google 登入加入排行榜</button>
+          <div class="lb-privacy-hint">登入僅用於雲端進度同步與排行榜，可隨時一鍵刪除資料，詳見 <a href="privacy.html" target="_blank" rel="noopener">隱私權與資料刪除說明</a>。</div>
         </section>
       `;
     } else {

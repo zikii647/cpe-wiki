@@ -33,7 +33,7 @@ service cloud.firestore {
         && validLeaderboardPayload()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hidden', 'customName'])
       );
-      allow delete: if isOwner();
+      allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
   }
 }

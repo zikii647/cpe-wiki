@@ -2,6 +2,7 @@ const CACHE_NAME = 'cpe56-pwa-__PWA_CACHE_VERSION__';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.webmanifest',
   './ahbi.jpg',
   './ahbi_run.png',
@@ -52,10 +53,32 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isPrivacyNav = url.pathname.endsWith('/privacy.html');
   const isNav =
-    req.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html');
+    !isPrivacyNav && (
+      req.mode === 'navigate' ||
+      url.pathname.endsWith('/') ||
+      url.pathname.endsWith('/index.html')
+    );
+
+  if (isPrivacyNav) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put('./privacy.html', copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches
+            .match('./privacy.html')
+            .then(r => r || caches.match(req))
+        )
+    );
+    return;
+  }
 
   if (isNav) {
     event.respondWith(

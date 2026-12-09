@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="cream">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" type="image/jpeg" href="ahbi.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>隱私權政策與資料刪除說明｜CPE 56 隨身手帳</title>
+<script>
+(function () {
+  try {
+    var s = localStorage.getItem('cpe_theme_v4');
+    var h = new Date().getHours();
+    var t = (s === 'cream' || s === 'glass') ? s : (h >= 6 && h < 18 ? 'cream' : 'glass');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    --bg: #f6f1e7;
+    --surface: #fffdf9;
+    --surface-2: #f1e9db;
+    --text: #1f1b16;
+    --muted: #6e6459;
+    --border: rgba(82, 63, 41, 0.14);
+    --accent: #4f5bd5;
+    --accent-soft: rgba(79, 91, 213, 0.1);
+    --danger-bg: rgba(220, 38, 38, 0.08);
+    --danger-border: rgba(220, 38, 38, 0.25);
+    --danger-text: #b91c1c;
+    --shadow: 0 10px 30px -14px rgba(56, 42, 24, 0.16);
+  }
+  [data-theme="glass"] {
+    --bg: #09090b;
+    --surface: #141419;
+    --surface-2: #1c1c24;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --border: rgba(255, 255, 255, 0.12);
+    --accent: #818cf8;
+    --accent-soft: rgba(129, 140, 248, 0.14);
+    --danger-bg: rgba(248, 113, 113, 0.1);
+    --danger-border: rgba(248, 113, 113, 0.28);
+    --danger-text: #fca5a5;
+    --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .back-link:hover {
+    text-decoration: none;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 24px;
+    box-shadow: var(--shadow);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    line-height: 1.35;
+  }
+  .updated {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  section + section { margin-top: 24px; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: var(--text);
+  }
+  p { margin: 0 0 10px; font-size: 14.5px; }
+  ul, ol {
+    margin: 8px 0 12px 20px;
+    padding: 0;
+    font-size: 14.5px;
+  }
+  li { margin-bottom: 7px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+  }
+  .callout {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+  .callout-title {
+    font-weight: 700;
+    color: var(--danger-text);
+    margin-bottom: 6px;
+    font-size: 14.5px;
+  }
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  @media (max-width: 560px) {
+    .card { padding: 20px 16px; }
+    h1 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back-link" href="./index.html">← 返回 CPE 56 隨身手帳</a>
+
+    <article class="card">
+      <h1>隱私權政策與資料刪除說明</h1>
+      <p class="updated">最後更新日期：2026-12-09 ｜ 適用服務：CPE 56 隨身手帳（Web / PWA）</p>
+
+      <section id="service">
+        <h2>一、服務說明</h2>
+        <p>「CPE 56 隨身手帳」為開源且非官方之大學程式能力檢定（CPE）練習筆記、盲寫抽考與進度追蹤輔助工具，與 CPE 主辦單位並無任何官方隸屬關係。</p>
+      </section>
+
+      <section id="collection">
+        <h2>二、資料收集與儲存方式</h2>
+        <ul>
+          <li><strong>未登入使用（純本機模式）</strong>：刷題狀態、熟練度、複習排程、個人筆記與程式碼草稿皆僅保存於您裝置瀏覽器的 <code>localStorage</code>，不會上傳至任何遠端伺服器。</li>
+          <li><strong>登入 Google 帳號（Firebase Authentication &amp; Cloud Firestore）</strong>：當您主動點擊「Google 登入」啟用雲端同步時，系統會取得 Google 帳號基本識別資訊（UID、顯示名稱、頭像網址與 Email），並儲存您所記錄的 CPE 56 刷題進度、熟練度、複習排程、個人筆記與程式碼草稿。其中個人筆記與草稿僅您本人可讀寫；排行榜僅對其他已登入使用者顯示您的顯示名稱、頭像、AC 題數／題號、綠燈數與最後活躍時間。</li>
+          <li><strong>選填 Gemini API Key（Ahbi 陪讀）</strong>：若您於設定面板填入自己的 Gemini API Key，該金鑰只會保存在您裝置瀏覽器的 <code>localStorage</code>，並在對話時直接由瀏覽器傳送至 Google Gemini API，不經由本站伺服器中繼或保存。</li>
+          <li><strong>雲端程式碼判題</strong>：當您使用線上編譯測試功能時，會將當下的程式碼與測資傳送至第三方線上編譯服務以回傳執行結果，本站不另外保存送測紀錄。</li>
+        </ul>
+      </section>
+
+      <section id="usage">
+        <h2>三、資料使用與第三方服務</h2>
+        <p>您的資料僅用於提供跨裝置學習進度同步、熟練度統計與朋友排行榜呈現，本站不會販售、出租您的個人資料，亦不用於任何廣告追蹤或行銷推播。</p>
+        <p>本站運行所仰賴之第三方基礎設施包括：Google Firebase（身分驗證與雲端資料庫）、GitHub Pages（靜態網頁託管）、Google Fonts（字型載入）以及線上 C++ 編譯判題 API。</p>
+      </section>
+
+      <section id="delete-data">
+        <h2>四、帳號與資料刪除方式</h2>
+        <div class="callout">
+          <div class="callout-title">一鍵永久刪除所有雲端資料與帳號</div>
+          <ol>
+            <li>回到 <a href="./index.html">CPE 56 隨身手帳首頁</a>，並登入您欲刪除資料的原 Google 帳號。</li>
+            <li>點擊頁面右上角個人頭像按鈕，開啟「<strong>帳號與雲端同步</strong>」視窗。</li>
+            <li>點擊底部的「<strong>刪除雲端資料與帳號</strong>」，依提示輸入「<code>刪除</code>」確認後，系統會即時永久刪除 Firestore 中的個人進度、筆記／草稿、排行榜紀錄、Firebase 登入帳號以及本機已同步快取。</li>
+          </ol>
+          <p class="note">若您從未登入 Google 帳號，僅需清除瀏覽器中本網站的瀏覽資料／儲存空間，即可完整刪除所有本機學習紀錄。</p>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>五、聯絡與問題回報</h2>
+        <p>如對本隱私權政策、資料安全或帳號刪除有任何疑問，歡迎透過 GitHub 專案 Issue 頁面聯繫與回報：<br>
+          <a href="https://github.com/zikii647/cpe-wiki/issues" target="_blank" rel="noopener">https://github.com/zikii647/cpe-wiki/issues</a>
+        </p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
