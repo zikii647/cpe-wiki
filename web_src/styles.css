@@ -729,6 +729,9 @@
     display: grid; grid-template-columns: repeat(5, 1fr);
     padding: 5px 6px calc(6px + env(safe-area-inset-bottom));
   }
+  @media (min-width: 768px) {
+    .bottom-nav { padding-inline: max(12px, calc(50vw - 360px)); }
+  }
   .nav-btn {
     border: none; background: transparent; color: var(--muted);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -750,7 +753,7 @@
 
   /* ===== Toast ===== */
   .toast {
-    position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    position: fixed; top: 132px; left: 50%; transform: translateX(-50%) translateY(-8px);
     background: var(--text); color: var(--surface);
     padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 600;
     box-shadow: var(--shadow-md); z-index: 120;
@@ -923,7 +926,7 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
       padding: 4px; margin-bottom: 12px; border-radius: 11px;
       background: var(--surface-2); border: 1px solid var(--border);
-      position: sticky; top: 110px; z-index: 20;
+      position: sticky; top: 126px; z-index: 20;
     }
     .ws-pane-btn {
       border: none; background: transparent; color: var(--muted);
@@ -937,7 +940,7 @@
   .ws-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
   @media (min-width: 980px) {
     .ws-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
-    .ws-right { position: sticky; top: 112px; }
+    .ws-right { position: sticky; top: 132px; max-height: calc(100dvh - 208px); overflow-y: auto; }
   }
   .ws-card {
     background: var(--surface); border: 1px solid var(--border);
@@ -1240,6 +1243,9 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     margin-bottom: 6px; flex-wrap: wrap;
   }
+  .lb-name-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+  .lb-chevron { font-size: 11px; color: var(--muted); transition: transform .18s ease; flex-shrink: 0; }
+  .lb-row.expanded .lb-chevron { transform: rotate(180deg); }
   .lb-name {
     font-size: 14px; font-weight: 700; color: var(--text);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px;
@@ -1271,7 +1277,12 @@
   .heat-banner strong { color: var(--text); }
 
   /* ===== 手機版介面精簡與體驗優化 ===== */
+  .bot-backdrop { display: none; }
   @media (max-width: 767px) {
+    .bot-backdrop.open {
+      display: block; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.42); z-index: 85;
+    }
     #botSideBtn { display: none; }
     .ide-kbd-hint { display: none; }
     .is-offline-hidden { display: none !important; }
@@ -1313,7 +1324,7 @@
     .theme-btn { padding: 4px 8px; font-size: 11.5px; }
     .auth-btn { max-width: 96px; padding: 4px 8px; font-size: 11.5px; gap: 4px; }
     .toast {
-      top: 52px; font-size: 12.5px; max-width: calc(100vw - 24px);
+      top: 56px; font-size: 12.5px; max-width: calc(100vw - 24px);
       white-space: normal; text-align: center;
     }
     .container { padding: 12px 12px 24px; }
@@ -1331,6 +1342,7 @@
     .cat-prob-name { font-size: 13px; }
     .badge { font-size: 11px; padding: 2px 6px; }
     .card { padding: 12px 13px; }
+    .card-top { flex-wrap: wrap; row-gap: 4px; }
     .card-title { font-size: 15px; }
     .ws-pane-switch { top: 48px; }
     .ws-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1350,6 +1362,7 @@
     .drill-card { padding: 15px 13px; }
     .mastery-btns { width: 100%; }
     .mastery-btns .m-btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 12.5px; }
+    .drill-card .mastery-bar > .btn { width: 100%; }
     .flash-card { padding: 16px 14px; min-height: 240px; }
     .flash-title { font-size: 18px; }
     .mascot-fab { width: 46px; height: 46px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); }

@@ -63,6 +63,9 @@ function botToggleSide() {
 function toggleBot() {
   const panel = document.getElementById('botPanel');
   const isOpen = panel.classList.toggle('open');
+  const bd = document.getElementById('botBackdrop');
+  if (bd) bd.classList.toggle('open', isOpen);
+  if (isOpen && typeof closeCheatDrawer === 'function') closeCheatDrawer();
   if (isOpen) botApplyDock(false);
   if (isOpen && !botInitialized) {
     botInitialized = true;
@@ -419,10 +422,12 @@ function aiNewChat() {
   const m56 = location.hash.match(/^#cpe56\/(.+)$/);
   const code = m56 ? decodeURIComponent(m56[1]) : '';
   const c56 = code ? ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code) : null;
+  const nm = ahbiUserName();
+  const greet = nm ? escapeHtml(nm) + '，' : '';
   addBotMsg(
     c56
-      ? `汪！已開啟新對話 🐾 目前你正在看 <strong>${escapeHtml(c56.code)} / UVa ${escapeHtml(c56.uva)}（${escapeHtml(c56.title)}）</strong>，可以直接針對這題提問或抓 bug！`
-      : `汪！已開啟新對話 🐾 直接問我 CPE 56 題目、語法，或打開工作台再問我！`
+      ? `汪！${greet}已開啟新對話 🐾 目前你正在看 <strong>${escapeHtml(c56.code)} / UVa ${escapeHtml(c56.uva)}（${escapeHtml(c56.title)}）</strong>，可以直接針對這題提問或抓 bug！`
+      : `汪！${greet}已開啟新對話 🐾 直接問我 CPE 56 題目、語法，或打開工作台再問我！`
   );
   if (typeof showToast === 'function') showToast('已開啟新對話');
 }
@@ -512,7 +517,8 @@ function aiMd(src) {
 }
 function aiCopy(btn) {
   const code = btn.nextElementSibling.textContent;
-  navigator.clipboard.writeText(code).then(() => {
+  const cpFn = typeof copyTextSafe === 'function' ? copyTextSafe : (t => navigator.clipboard.writeText(t));
+  cpFn(code).then(() => {
     btn.textContent = '已複製';
     setTimeout(() => { btn.textContent = '複製'; }, 1400);
   });
@@ -693,7 +699,8 @@ async function aiAsk(q, opts) {
           cp.className = 'bot-link-btn';
           cp.textContent = '複製回報（貼給 agy）';
           cp.onclick = () => {
-            navigator.clipboard.writeText(full).then(() => {
+            const cpFn = typeof copyTextSafe === 'function' ? copyTextSafe : (t => navigator.clipboard.writeText(t));
+            cpFn(full).then(() => {
               cp.textContent = '已複製';
               showToast('已複製進度回報清單');
               setTimeout(() => { cp.textContent = '複製回報（貼給 agy）'; }, 1800);
@@ -811,7 +818,10 @@ function askAhbiDebug(payload) {
     [
       {
         label: '📋 複製提問內容（貼給 AI）',
-        fn: () => navigator.clipboard.writeText(promptText).then(() => showToast('已複製完整程式碼與錯誤訊息')),
+        fn: () => {
+          const cpFn = typeof copyTextSafe === 'function' ? copyTextSafe : (t => navigator.clipboard.writeText(t));
+          cpFn(promptText).then(() => showToast('已複製完整程式碼與錯誤訊息'));
+        },
         keep: true
       },
       { label: '填入 API key', fn: () => aiToggleSettings(true), keep: true }
@@ -1019,6 +1029,7 @@ function askAhbiQuiz(code) {
 
 function handleHash() {
   const h = location.hash.replace(/^#/, '');
+  if (!h.startsWith('cpe56/') && typeof leaveWorkspace === 'function') leaveWorkspace();
   if (h.startsWith('problem/')) openProblem(decodeURIComponent(h.slice(8)));
   else if (h.startsWith('cpe56/')) openCpe56Problem(decodeURIComponent(h.slice(6)));
   else if (h.startsWith('concept/')) openConcept(decodeURIComponent(h.slice(8)));
@@ -1031,6 +1042,16 @@ function handleHash() {
 }
 window.addEventListener('hashchange', handleHash);
 window.addEventListener('resize', () => botApplyDock(false));
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const dr = document.getElementById('cheatDrawer');
+  if (dr && dr.classList.contains('open') && typeof closeCheatDrawer === 'function') {
+    closeCheatDrawer();
+    return;
+  }
+  const bp = document.getElementById('botPanel');
+  if (bp && bp.classList.contains('open')) toggleBot();
+});
 window.addEventListener('scroll', () => {
   const btn = document.getElementById('topFab');
   if (btn) btn.classList.toggle('show', window.scrollY > 360);

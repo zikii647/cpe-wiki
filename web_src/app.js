@@ -117,6 +117,31 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
+function copyTextSafe(text) {
+  const str = String(text == null ? '' : text);
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return navigator.clipboard.writeText(str).catch(() => copyTextFallback(str));
+  }
+  return copyTextFallback(str);
+}
+function copyTextFallback(str) {
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) resolve();
+      else reject(new Error('copy failed'));
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
 
 // ===== 熟練度、本地 AC 與 SRS 記憶曲線儲存 =====
 function loadMastery() {
@@ -211,19 +236,74 @@ function getMasteryEntry(uva) {
 function setMastery(uva, level, reRender) {
   const m = loadMastery();
   const key = String(uva);
-  const prev = m[key] || { count: 0 };
-  m[key] = { level, last: todayStr(), count: (prev.count || 0) + 1 };
-  saveMastery(m);
+  const prev = m[key];
   const c56 = findCpe56ByUva(key);
-  if (c56) {
-    recordSrsReview(c56.code, level === 'green' ? 'good' : (level === 'yellow' ? 'hard' : 'again'));
+  if (prev && prev.level === level) {
+    delete m[key];
+    saveMastery(m);
+    if (c56 && !isCpe56Ac(c56)) {
+      const srs = loadSrs();
+      if (srs[String(c56.code)]) {
+        delete srs[String(c56.code)];
+        saveSrs(srs);
+      }
+    }
+    showToast(`已取消 UVa ${key} 熟練度燈號`);
+  } else {
+    m[key] = { level, last: todayStr(), count: ((prev && prev.count) || 0) + 1 };
+    saveMastery(m);
+    if (c56) {
+      recordSrsReview(c56.code, level === 'green' ? 'good' : (level === 'yellow' ? 'hard' : 'again'));
+    }
+    const lbl = level === 'green' ? '🟢 秒寫出來' : level === 'yellow' ? '🟡 卡一下' : '🔴 忘了重練';
+    showToast(`已記錄 UVa ${key}：${lbl}（再按一次可取消）`);
   }
-  const lbl = level === 'green' ? '🟢 秒寫出來' : level === 'yellow' ? '🟡 卡一下' : '🔴 忘了重練';
-  showToast(`已記錄 UVa ${key}：${lbl}`);
   if (reRender === 'drill') renderDrill();
-  else if (reRender === 'problem') {
-    const slug = findProblemSlugByUva(key);
-    if (slug) openProblem(slug);
+  else if (reRender === 'workspace') updateWorkspaceMasteryUi(key, wsCurrentCode);
+  else if (reRender === 'problem') updateProblemMasteryUi(key);
+}
+function renderMasteryButtonsHtml(uva, mode, labels, extraHtml) {
+  const mEntry = getMasteryEntry(uva);
+  const lvls = [
+    ['green', 'active-green', labels[0] || '🟢 秒寫'],
+    ['yellow', 'active-yellow', labels[1] || '🟡 卡一下'],
+    ['red', 'active-red', labels[2] || '🔴 忘了'],
+  ];
+  const uEsc = escapeHtml(uva);
+  const mEsc = escapeHtml(mode);
+  return lvls.map(([lv, cls, lbl]) => {
+    const active = !!(mEntry && mEntry.level === lv);
+    const tip = active ? '目前狀態，再按一次可取消' : '點此標記';
+    return `<button type="button" class="m-btn ${active ? cls : ''}" aria-pressed="${active}" title="${tip}" onclick="setMastery('${uEsc}','${lv}','${mEsc}')">${lbl}</button>`;
+  }).join('') + (extraHtml || '');
+}
+function updateWorkspaceMasteryUi(uva, code) {
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code) || findCpe56ByUva(uva);
+  const targetUva = c56 ? c56.uva : uva;
+  const dotSlot = document.getElementById('wsMasteryDotSlot');
+  if (dotSlot) dotSlot.innerHTML = masteryDotHtml(targetUva);
+  const bar = document.getElementById('wsMasteryBarSlot');
+  if (bar) {
+    const mEntry = getMasteryEntry(targetUva);
+    const extraBtn = c56 && isCpe56Ac(c56)
+      ? '<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">↺ 重設未練</button>'
+      : '';
+    bar.innerHTML = `
+      <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
+      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], extraBtn)}</div>
+    `;
+  }
+}
+function updateProblemMasteryUi(uva) {
+  const dotSlot = document.getElementById('probMasteryDotSlot');
+  if (dotSlot) dotSlot.innerHTML = masteryDotHtml(uva);
+  const bar = document.getElementById('probMasteryBarSlot');
+  if (bar) {
+    const mEntry = getMasteryEntry(uva);
+    bar.innerHTML = `
+      <span style="font-size:12.5px;color:var(--muted);">熟練度打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
+      <div class="mastery-btns">${renderMasteryButtonsHtml(uva, 'problem', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], '')}</div>
+    `;
   }
 }
 function masteryDotHtml(uva) {
@@ -396,9 +476,23 @@ function setWorkspaceWide(isWide) {
   if (app) app.classList.toggle('wide', !!isWide);
 }
 
-function switchTab(tab) {
-  currentTab = tab;
+function stopDrillTimerOnly() {
+  if (timerRunning) {
+    clearInterval(timerHandle);
+    timerRunning = false;
+  }
+}
+
+function leaveWorkspace() {
+  wsCurrentCode = '';
+  wsResetTimer();
   setWorkspaceWide(false);
+}
+
+function switchTab(tab) {
+  leaveWorkspace();
+  if (tab !== 'drill') stopDrillTimerOnly();
+  currentTab = tab;
   setNavActive(tab);
   history.replaceState(null, '', '#' + tab);
   renderMain();
@@ -507,8 +601,13 @@ function ensureCatMobileInit(c56Cats, c56Probs) {
 function toggleCatCard(catId) {
   if (catOpenIds.has(catId)) catOpenIds.delete(catId);
   else catOpenIds.add(catId);
+  const isOpen = catOpenIds.has(catId);
   const card = document.querySelector(`.cat-card[data-cat-id="${catId}"]`);
-  if (card) card.classList.toggle('is-collapsed', !catOpenIds.has(catId));
+  if (card) {
+    card.classList.toggle('is-collapsed', !isOpen);
+    const head = card.querySelector('.cat-head');
+    if (head) head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
   const btn = document.getElementById('catExpandAllBtn');
   const totalCats = (DATA.cpe56 && DATA.cpe56.categories || []).length;
   if (btn) btn.textContent = catOpenIds.size < totalCats ? '全部展開' : '全部收合';
@@ -517,11 +616,10 @@ function toggleAllCats() {
   const c56Cats = (DATA.cpe56 && DATA.cpe56.categories) || [];
   if (catOpenIds.size < c56Cats.length) c56Cats.forEach(c => catOpenIds.add(c.id));
   else catOpenIds.clear();
-  renderProblems();
+  updateProblemsList();
 }
 
-function renderProblems() {
-  setWorkspaceWide(false);
+function buildProblemsResultsHtml() {
   const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
   const c56Cats = (DATA.cpe56 && DATA.cpe56.categories) || [];
   const q = searchQuery.trim().toLowerCase();
@@ -557,21 +655,21 @@ function renderProblems() {
 
   const filterBar = `
     <div class="filter-row">
-      ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';renderProblems()">${lbl}</button>`).join('')}
+      ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
     </div>
   `;
 
-  let body = '';
   if (cpe56View === 'map' && !q && probFilter === 'all') {
     ensureCatMobileInit(c56Cats, c56Probs);
     const catCards = c56Cats.map(cat => {
       const items = c56Probs.filter(p => p.category_id === cat.id);
       const catAc = items.filter(p => isCpe56Ac(p)).length;
       const isOpen = catOpenIds.has(cat.id);
+      const cidEsc = escapeHtml(cat.id);
       return `
-        <div class="cat-card ${isOpen ? '' : 'is-collapsed'}" data-cat-id="${escapeHtml(cat.id)}">
-          <div class="cat-head" onclick="toggleCatCard('${escapeHtml(cat.id)}')">
-            <div class="cat-title"><span class="cat-num">${escapeHtml(cat.id)}</span>${escapeHtml(cat.name)}</div>
+        <div class="cat-card ${isOpen ? '' : 'is-collapsed'}" data-cat-id="${cidEsc}">
+          <div class="cat-head" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleCatCard('${cidEsc}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCatCard('${cidEsc}');}">
+            <div class="cat-title"><span class="cat-num">${cidEsc}</span>${escapeHtml(cat.name)}</div>
             <span class="cat-head-right">
               <span class="cat-prog">${catAc} / ${items.length} AC</span>
               <span class="cat-chevron" aria-hidden="true">▾</span>
@@ -604,34 +702,63 @@ function renderProblems() {
         <button type="button" class="bot-qbtn" id="catExpandAllBtn" onclick="toggleAllCats()">${catOpenIds.size < c56Cats.length ? '全部展開' : '全部收合'}</button>
       </div>
     `;
-    body = `${filterBar}${expandBar}<div class="cat-grid">${catCards}</div>`;
-  } else {
-    const cards = filtered.length ? filtered.map(p => {
-      const pState = getCpe56State(p);
-      return `
-        <div class="card" onclick="openCpe56Problem('${p.code}')">
-          <div class="card-top">
-            <span class="card-id">#${String(p.order).padStart(2,'0')} · ${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
-            <div class="card-badges">
-              ${masteryDotHtml(p.uva)}
-              ${historyBadgeHtml(p)}
-              ${statusBadgeHtml(pState, getCpe56StateText(p))}
-            </div>
-          </div>
-          <div class="card-title">${escapeHtml(p.title)}</div>
-          <div class="card-summary">${escapeHtml(p.category)}${p.note ? ' · ' + escapeHtml(p.note) : ''}${p.last_date ? ' · 最近考出 ' + escapeHtml(p.last_date) : ''}</div>
-          <div class="tag-row">
-            <span class="tag">${escapeHtml(p.category_id)} ${escapeHtml(p.category)}</span>
-            ${p.has_local_cases ? '<span class="tag hide-mobile">🧪 可直接 Judge</span>' : ''}
-            <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 原題 PDF</a>
-            <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ 解答影片</a>
-          </div>
-        </div>
-      `;
-    }).join('') : `<div class="empty">找不到符合條件的 CPE 56 題目</div>`;
-    body = `${filterBar}<div class="card-list grid-2">${cards}</div>`;
+    return `${filterBar}${expandBar}<div class="cat-grid">${catCards}</div>`;
   }
 
+  const cards = filtered.length ? filtered.map(p => {
+    const pState = getCpe56State(p);
+    return `
+      <div class="card" onclick="openCpe56Problem('${p.code}')">
+        <div class="card-top">
+          <span class="card-id">#${String(p.order).padStart(2,'0')} · ${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
+          <div class="card-badges">
+            ${masteryDotHtml(p.uva)}
+            ${historyBadgeHtml(p)}
+            ${statusBadgeHtml(pState, getCpe56StateText(p))}
+          </div>
+        </div>
+        <div class="card-title">${escapeHtml(p.title)}</div>
+        <div class="card-summary">${escapeHtml(p.category)}${p.note ? ' · ' + escapeHtml(p.note) : ''}${p.last_date ? ' · 最近考出 ' + escapeHtml(p.last_date) : ''}</div>
+        <div class="tag-row">
+          <span class="tag">${escapeHtml(p.category_id)} ${escapeHtml(p.category)}</span>
+          ${p.has_local_cases ? '<span class="tag hide-mobile">🧪 可直接 Judge</span>' : ''}
+          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 原題 PDF</a>
+          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ 解答影片</a>
+        </div>
+      </div>
+    `;
+  }).join('') : `<div class="empty">找不到符合條件的 CPE 56 題目</div>`;
+  return `${filterBar}<div class="card-list grid-2">${cards}</div>`;
+}
+
+function updateProblemsList() {
+  const slot = document.getElementById('problemsListSlot');
+  if (!slot) {
+    renderProblems();
+    return;
+  }
+  slot.innerHTML = buildProblemsResultsHtml();
+  const showingMap = cpe56View === 'map' && !searchQuery.trim() && probFilter === 'all';
+  document.querySelectorAll('.view-seg-btn').forEach(b => {
+    const isMapBtn = b.dataset.view === 'map';
+    b.classList.toggle('active', isMapBtn ? showingMap : !showingMap);
+  });
+}
+
+function switchCpe56View(v) {
+  cpe56View = v === 'list' ? 'list' : 'map';
+  if (cpe56View === 'map') {
+    probFilter = 'all';
+    searchQuery = '';
+    const box = document.querySelector('#app .search-box');
+    if (box) box.value = '';
+  }
+  updateProblemsList();
+}
+
+function renderProblems() {
+  setWorkspaceWide(false);
+  const showingMap = cpe56View === 'map' && !searchQuery.trim() && probFilter === 'all';
   document.getElementById('app').innerHTML = `
     ${renderHero()}
     <div class="search-row">
@@ -640,19 +767,17 @@ function renderProblems() {
         <input class="search-box" type="search" placeholder="搜尋代碼（cpe56021）、UVa 題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
-        <button type="button" class="view-seg-btn ${cpe56View === 'map' ? 'active' : ''}" onclick="cpe56View='map';renderProblems()">🗺️ 地圖</button>
-        <button type="button" class="view-seg-btn ${cpe56View === 'list' ? 'active' : ''}" onclick="cpe56View='list';renderProblems()">📄 列表</button>
+        <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">🗺️ 地圖</button>
+        <button type="button" class="view-seg-btn ${!showingMap ? 'active' : ''}" data-view="list" onclick="switchCpe56View('list')">📄 列表</button>
       </div>
     </div>
-    ${body}
+    <div id="problemsListSlot">${buildProblemsResultsHtml()}</div>
   `;
 }
 
 function onSearch(val) {
   searchQuery = val;
-  renderProblems();
-  const box = document.querySelector('.search-box');
-  if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
+  updateProblemsList();
 }
 
 // ===== 站內 YouTube、本機 Judge 工作台與語法小抄抽屜 =====
@@ -662,6 +787,7 @@ let wsShowYt = false;
 let wsJudgeOnline = null; // null | true | false
 let wsJudgeBase = '';
 let wsLastJudge = null;
+let wsJudgeRunning = false;
 let wsCustomInOpen = false;
 let wsTimerSec = 0;
 let wsTimerRunning = false;
@@ -1317,9 +1443,16 @@ function renderJudgeResult(res, c56) {
     </div>
     ${casesHtml}
   `;
+  if (typeof box.scrollIntoView === 'function') {
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 async function runWorkspaceJudge(mode) {
+  if (wsJudgeRunning) {
+    showToast('判題執行中，請稍候...');
+    return;
+  }
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === wsCurrentCode);
   const ed = document.getElementById('wsCodeEditor');
   const box = document.getElementById('wsJudgeResult');
@@ -1328,51 +1461,56 @@ async function runWorkspaceJudge(mode) {
   const source = ed.value;
   wsSaveDraft(c56.code, source);
 
-  if (wsJudgeOnline) {
-    box.innerHTML = `<div class="verdict-banner v-info"><span>⏳ 本機 g++ 編譯判題中...</span></div>`;
-    const base = wsJudgeBase || getJudgeCandidates()[0] || '';
-    try {
-      const res = await fetch(base + '/api/judge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: c56.code,
-          uva: c56.uva,
-          source,
-          mode,
-          custom_input: customIn,
-          custom_cases: c56.samples || []
-        })
-      });
-      const data = await res.json();
-      data.engine = '本機 g++';
-      renderJudgeResult(data, c56);
-      return;
-    } catch (err) {
-      wsJudgeOnline = false;
-    }
-  }
-
-  box.innerHTML = `<div class="verdict-banner v-info"><span>☁ 雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
+  wsJudgeRunning = true;
   try {
-    const data = await runCloudJudge(c56, source, mode, customIn);
-    const pill = document.getElementById('judgeStatusPill');
-    if (pill) {
-      pill.className = 'judge-status-pill cloud';
-      pill.textContent = `${data.engine || '☁ 雲端 Online Judge'} 就緒`;
+    if (wsJudgeOnline) {
+      box.innerHTML = `<div class="verdict-banner v-info"><span>⏳ 本機 g++ 編譯判題中...</span></div>`;
+      const base = wsJudgeBase || getJudgeCandidates()[0] || '';
+      try {
+        const res = await fetch(base + '/api/judge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: c56.code,
+            uva: c56.uva,
+            source,
+            mode,
+            custom_input: customIn,
+            custom_cases: c56.samples || []
+          })
+        });
+        const data = await res.json();
+        data.engine = '本機 g++';
+        renderJudgeResult(data, c56);
+        return;
+      } catch (err) {
+        wsJudgeOnline = false;
+      }
     }
-    renderJudgeResult(data, c56);
-  } catch (err2) {
-    box.innerHTML = `
-      <div class="verdict-banner v-wa">
-        <div>
-          <div>⚠ 本機與雲端 Online Judge 暫時皆無法連線</div>
-          <div style="font-size:12.5px;font-weight:500;margin-top:4px;">
-            請確認網路連線，或在電腦執行 <code>CPE_Practice\\啟動CPE56工作台.bat</code> 使用零延遲本機 <code>g++</code> 判題。
+
+    box.innerHTML = `<div class="verdict-banner v-info"><span>☁ 雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
+    try {
+      const data = await runCloudJudge(c56, source, mode, customIn);
+      const pill = document.getElementById('judgeStatusPill');
+      if (pill) {
+        pill.className = 'judge-status-pill cloud';
+        pill.textContent = `${data.engine || '☁ 雲端 Online Judge'} 就緒`;
+      }
+      renderJudgeResult(data, c56);
+    } catch (err2) {
+      box.innerHTML = `
+        <div class="verdict-banner v-wa">
+          <div>
+            <div>⚠ 本機與雲端 Online Judge 暫時皆無法連線</div>
+            <div style="font-size:12.5px;font-weight:500;margin-top:4px;">
+              請確認網路連線，或在電腦執行 <code>CPE_Practice\\啟動CPE56工作台.bat</code> 使用零延遲本機 <code>g++</code> 判題。
+            </div>
           </div>
         </div>
-      </div>
-    `;
+      `;
+    }
+  } finally {
+    wsJudgeRunning = false;
   }
 }
 
@@ -1406,12 +1544,16 @@ function triggerDebugFromWorkspace() {
 
 function resetLocalAcForCurrent() {
   if (!wsCurrentCode) return;
+  if (!confirm('確定要清除本題的 AC 紀錄並重設為「待練」嗎？')) return;
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === wsCurrentCode);
   setLocalCpe56Ac(wsCurrentCode, false);
   const srs = loadSrs();
   delete srs[wsCurrentCode];
   saveSrs(srs);
+  const badgeEl = document.getElementById('wsAcBadgeSlot');
+  if (badgeEl && c56) badgeEl.innerHTML = statusBadgeHtml(getCpe56State(c56), getCpe56StateText(c56));
+  if (c56) updateWorkspaceMasteryUi(c56.uva, c56.code);
   showToast('已重置本題為「待練」狀態');
-  openCpe56Problem(wsCurrentCode);
 }
 
 // ===== 語法小抄滑出抽屜 =====
@@ -1439,7 +1581,7 @@ function copySnippet(idx) {
   const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
   const item = list[idx];
   if (!item) return;
-  navigator.clipboard.writeText(item.code).then(() => showToast(`已複製：${item.title}`));
+  copyTextSafe(item.code).then(() => showToast(`已複製：${item.title}`));
 }
 function insertSnippet(idx) {
   const q = cheatDrawerQuery.trim().toLowerCase();
@@ -1453,10 +1595,15 @@ function insertSnippet(idx) {
   wsSaveDraft(wsCurrentCode, ed.value);
   wsSyncHighlight();
   closeCheatDrawer();
+  if (window.innerWidth < 980) setWsMobilePane('code');
   ed.focus();
   showToast(`已插入：${item.title}`);
 }
 function openCheatDrawer() {
+  const bp = document.getElementById('botPanel');
+  if (bp && bp.classList.contains('open') && window.innerWidth < 768 && typeof toggleBot === 'function') {
+    toggleBot();
+  }
   const bd = document.getElementById('cheatDrawerBackdrop');
   const dr = document.getElementById('cheatDrawer');
   if (!bd || !dr) return;
@@ -1497,6 +1644,7 @@ function setWsMobilePane(pane) {
 function openCpe56Problem(code) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!c56) return;
+  stopDrillTimerOnly();
   setNavActive('problems');
   setWorkspaceWide(true);
   history.pushState(null, '', '#cpe56/' + code);
@@ -1579,6 +1727,10 @@ function openCpe56Problem(code) {
 
   const draftCode = wsLoadDraft(code);
   const personalNote = getPersonalNote(code);
+  const initPillCls = wsJudgeOnline === true ? 'judge-status-pill online' : (wsJudgeOnline === false ? 'judge-status-pill cloud' : 'judge-status-pill');
+  const initPillText = wsJudgeOnline === true ? '● 本機 g++ 已連線' : (wsJudgeOnline === false ? '☁ 雲端 Judge 就緒' : '檢查本機 Judge 中...');
+  const initSaveCls = wsJudgeOnline === true ? 'btn btn-ghost' : 'btn btn-ghost is-offline-hidden';
+  const initSaveAttr = wsJudgeOnline === true ? '' : 'disabled';
 
   document.getElementById('app').innerHTML = `
     <div class="ws-topbar">
@@ -1599,7 +1751,7 @@ function openCpe56Problem(code) {
         <div class="card-top">
           <span class="card-id">#${String(c56.order).padStart(2,'0')} · ${escapeHtml(c56.code)} · UVa ${escapeHtml(c56.uva)}</span>
           <div class="card-badges">
-            ${masteryDotHtml(c56.uva)}
+            <span id="wsMasteryDotSlot">${masteryDotHtml(c56.uva)}</span>
             <span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>
           </div>
         </div>
@@ -1643,20 +1795,17 @@ function openCpe56Problem(code) {
           <div style="padding:10px 12px;border-top:1px solid var(--border);"><div class="tag-row">${appsHtml}</div></div>
         </details>
 
-        <div class="mastery-bar" style="margin-top:14px;padding-top:10px;">
+        <div class="mastery-bar" id="wsMasteryBarSlot" style="margin-top:14px;padding-top:10px;">
           <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
           <div class="mastery-btns">
-            <button class="m-btn ${mEntry && mEntry.level==='green' ? 'active-green' : ''}" onclick="setMastery('${escapeHtml(c56.uva)}','green','none');openCpe56Problem('${escapeHtml(c56.code)}')">🟢 秒寫</button>
-            <button class="m-btn ${mEntry && mEntry.level==='yellow' ? 'active-yellow' : ''}" onclick="setMastery('${escapeHtml(c56.uva)}','yellow','none');openCpe56Problem('${escapeHtml(c56.code)}')">🟡 卡一下</button>
-            <button class="m-btn ${mEntry && mEntry.level==='red' ? 'active-red' : ''}" onclick="setMastery('${escapeHtml(c56.uva)}','red','none');openCpe56Problem('${escapeHtml(c56.code)}')">🔴 忘了</button>
-            ${isCpe56Ac(c56) ? '<button class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">↺ 重設未練</button>' : ''}
+            ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], isCpe56Ac(c56) ? '<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">↺ 重設未練</button>' : '')}
           </div>
         </div>
       </section>
 
       <section class="ws-card ws-right">
         <div class="ide-head">
-          <span class="judge-status-pill" id="judgeStatusPill">檢查本機 Judge 中...</span>
+          <span class="${initPillCls}" id="judgeStatusPill">${initPillText}</span>
           <div class="timer-bar">
             <span>⏱ <span id="wsTimerVal">00:00</span></span>
             <button class="btn btn-ghost btn-sm" id="wsTimerBtn" onclick="wsToggleTimer()">計時</button>
@@ -1695,7 +1844,7 @@ function openCpe56Problem(code) {
         <div class="ide-run-row">
           <button class="btn btn-primary" onclick="runWorkspaceJudge('judge')">▶ 編譯並 Judge</button>
           <button class="btn btn-ghost" onclick="runWorkspaceJudge('run')">🧪 自訂輸入測試</button>
-          <button class="btn btn-ghost" id="wsSaveBtn" onclick="saveWorkspaceCode()">💾 存檔 .cpp</button>
+          <button class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">💾 存檔 .cpp</button>
         </div>
 
         <details id="wsCustomDetails" style="margin-top:10px;">
@@ -1826,8 +1975,9 @@ function askAhbiAboutCpe56(code) {
 function openProblem(slug, defaultMode) {
   const p = getProblemBySlug(slug);
   if (!p) return;
+  leaveWorkspace();
+  stopDrillTimerOnly();
   setNavActive('problems');
-  setWorkspaceWide(false);
   history.pushState(null, '', '#problem/' + slug);
 
   const idx = DATA.problems.findIndex(x => x.slug === slug);
@@ -1853,19 +2003,17 @@ function openProblem(slug, defaultMode) {
           <span class="card-id">${c56 ? escapeHtml(c56.code) + ' · ' : (p.cpe56 ? escapeHtml(p.cpe56) + ' · ' : '')}UVa ${escapeHtml(p.uva)}</span>
           <div class="card-badges">
             <span class="card-stars">${'★'.repeat(p.difficulty || 1)}</span>
-            ${masteryDotHtml(p.uva)}
+            <span id="probMasteryDotSlot">${masteryDotHtml(p.uva)}</span>
             ${statusBadgeHtml(p.state, p.status_text)}
           </div>
         </div>
         <h1>${escapeHtml(p.title)}</h1>
         <div class="tag-row">${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
         ${extLinks}
-        <div class="mastery-bar" style="margin-top:12px;padding-top:10px;">
+        <div class="mastery-bar" id="probMasteryBarSlot" style="margin-top:12px;padding-top:10px;">
           <span style="font-size:12.5px;color:var(--muted);">熟練度打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
           <div class="mastery-btns">
-            <button class="m-btn ${mEntry && mEntry.level==='green' ? 'active-green' : ''}" onclick="setMastery('${escapeHtml(p.uva)}','green','problem')">🟢 秒寫</button>
-            <button class="m-btn ${mEntry && mEntry.level==='yellow' ? 'active-yellow' : ''}" onclick="setMastery('${escapeHtml(p.uva)}','yellow','problem')">🟡 卡一下</button>
-            <button class="m-btn ${mEntry && mEntry.level==='red' ? 'active-red' : ''}" onclick="setMastery('${escapeHtml(p.uva)}','red','problem')">🔴 忘了</button>
+            ${renderMasteryButtonsHtml(p.uva, 'problem', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], '')}
           </div>
         </div>
       </div>
@@ -1905,7 +2053,7 @@ function toggleMask(btn) {
 
 function copyCode(btn) {
   const raw = btn.closest('.code-wrap').querySelector('.code-raw').value;
-  navigator.clipboard.writeText(raw).then(() => {
+  copyTextSafe(raw).then(() => {
     const orig = btn.textContent;
     btn.textContent = '已複製';
     setTimeout(() => btn.textContent = orig, 1400);
@@ -2080,9 +2228,7 @@ function renderDrill() {
         ${revealArea}
         <div class="mastery-bar">
           <div class="mastery-btns">
-            <button class="m-btn ${mEntry && mEntry.level==='green' ? 'active-green' : ''}" onclick="setMastery('${item.uva}','green','drill')">🟢 秒寫出來</button>
-            <button class="m-btn ${mEntry && mEntry.level==='yellow' ? 'active-yellow' : ''}" onclick="setMastery('${item.uva}','yellow','drill')">🟡 卡一下</button>
-            <button class="m-btn ${mEntry && mEntry.level==='red' ? 'active-red' : ''}" onclick="setMastery('${item.uva}','red','drill')">🔴 忘了重練</button>
+            ${renderMasteryButtonsHtml(item.uva, 'drill', ['🟢 秒寫出來', '🟡 卡一下', '🔴 忘了重練'], '')}
           </div>
           <button class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>
         </div>
@@ -2217,6 +2363,28 @@ function shuffleFlash() {
 }
 
 // ===== 分頁 3：積木 =====
+function buildSyntaxResultsHtml() {
+  const sq = syntaxQuery.trim().toLowerCase();
+  const sections = (DATA.syntax_groups || []).map(g => {
+    const items = g.items.filter(it => !sq || (it.title_raw + ' ' + it.bullets.join(' ')).toLowerCase().includes(sq));
+    if (!items.length) return '';
+    return `
+      <div class="sec-heading">${g.group}</div>
+      <div class="card-list grid-2">
+        ${items.map(it => `
+          <div class="card static">
+            <div class="card-title" style="font-size:15px;color:var(--accent);margin-top:0;">${it.title}</div>
+            <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7;">
+              ${it.bullets.map(b => `<li style="margin:4px 0;">${b}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+  return sections || '<div class="empty">找不到符合的語法</div>';
+}
+
 function renderConcepts() {
   const subs = [
     ['syntax', '白話語法字典'],
@@ -2225,31 +2393,12 @@ function renderConcepts() {
 
   let body = '';
   if (conceptSub === 'syntax') {
-    const sq = syntaxQuery.trim().toLowerCase();
-    const sections = (DATA.syntax_groups || []).map(g => {
-      const items = g.items.filter(it => !sq || (it.title_raw + ' ' + it.bullets.join(' ')).toLowerCase().includes(sq));
-      if (!items.length) return '';
-      return `
-        <div class="sec-heading">${g.group}</div>
-        <div class="card-list grid-2">
-          ${items.map(it => `
-            <div class="card static">
-              <div class="card-title" style="font-size:15px;color:var(--accent);margin-top:0;">${it.title}</div>
-              <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7;">
-                ${it.bullets.map(b => `<li style="margin:4px 0;">${b}</li>`).join('')}
-              </ul>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }).join('');
-
     body = `
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
         <input class="search-box" type="search" placeholder="查白話語法（如 getline、size、find、queue、long long）" value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
       </div>
-      ${sections || '<div class="empty">找不到符合的語法</div>'}
+      <div id="syntaxListSlot">${buildSyntaxResultsHtml()}</div>
     `;
   } else {
     const drawers = `
@@ -2297,14 +2446,15 @@ function renderConcepts() {
 
 function onSyntaxSearch(val) {
   syntaxQuery = val;
-  renderConcepts();
-  const box = document.querySelector('.search-box');
-  if (box) { box.focus(); box.setSelectionRange(val.length, val.length); }
+  const slot = document.getElementById('syntaxListSlot');
+  if (slot) slot.innerHTML = buildSyntaxResultsHtml();
 }
 
 function openConcept(slug) {
   const c = DATA.concepts.find(x => x.slug === slug);
   if (!c) return;
+  leaveWorkspace();
+  stopDrillTimerOnly();
   setNavActive('concepts');
   history.pushState(null, '', '#concept/' + slug);
   document.getElementById('app').innerHTML = `
@@ -2544,3 +2694,46 @@ function renderRoadmap() {
     window.cloudRenderLeaderboard();
   }
 }
+
+window.refreshViewAfterCloudSync = function (isSignOut) {
+  const h = location.hash.replace(/^#/, '');
+  if (h.startsWith('cpe56/')) {
+    const code = wsCurrentCode || decodeURIComponent(h.slice(6));
+    const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code);
+    const ed = document.getElementById('wsCodeEditor');
+    if (c56 && ed) {
+      const badgeEl = document.getElementById('wsAcBadgeSlot');
+      if (badgeEl) badgeEl.innerHTML = statusBadgeHtml(getCpe56State(c56), getCpe56StateText(c56));
+      updateWorkspaceMasteryUi(c56.uva, c56.code);
+      const noteEl = document.getElementById('wsPersonalNote');
+      const noteSaved = document.getElementById('wsNoteSaved');
+      if (isSignOut) {
+        ed.value = CPP_STARTER_TEMPLATE;
+        wsSyncHighlight();
+        if (noteEl) noteEl.value = '';
+        if (noteSaved) noteSaved.textContent = '尚未填寫';
+      } else {
+        const syncedDraft = wsLoadDraft(c56.code);
+        if (ed.value === CPP_STARTER_TEMPLATE && syncedDraft !== CPP_STARTER_TEMPLATE) {
+          ed.value = syncedDraft;
+          wsSyncHighlight();
+        }
+        const syncedNote = getPersonalNote(c56.code);
+        if (noteEl && !noteEl.value.trim() && syncedNote.trim()) {
+          noteEl.value = syncedNote;
+          if (noteSaved) noteSaved.textContent = '已自動保存';
+        }
+      }
+      return;
+    }
+  } else if (h.startsWith('problem/')) {
+    const p = getProblemBySlug(decodeURIComponent(h.slice(8)));
+    if (p && document.getElementById('probMasteryBarSlot')) {
+      updateProblemMasteryUi(p.uva);
+      return;
+    }
+  } else if (h.startsWith('concept/')) {
+    return;
+  }
+  renderMain();
+};

@@ -281,6 +281,14 @@
     }, 4000);
   };
 
+  function refreshUiAfterCloud(isSignOut) {
+    if (typeof window.refreshViewAfterCloudSync === 'function') {
+      window.refreshViewAfterCloudSync(!!isSignOut);
+    } else {
+      renderMain();
+    }
+  }
+
   async function onUser(user) {
     currentUser = user || null;
     const ownerEmail = String(CLOUD_CFG.ownerEmail || '').trim();
@@ -294,7 +302,7 @@
       lastSyncAt = null;
       updateAuthBtn();
       updateHeaderProgress();
-      renderMain();
+      refreshUiAfterCloud(false);
       return;
     }
 
@@ -333,13 +341,13 @@
       await pushNow();
       updateAuthBtn();
       updateHeaderProgress();
-      renderMain();
+      refreshUiAfterCloud(false);
       showToast('☁️ 已同步雲端進度');
     } catch (err) {
       isApplyingRemote = false;
       console.warn('Cloud sync pull failed:', err);
       updateHeaderProgress();
-      renderMain();
+      refreshUiAfterCloud(false);
       const code = err && err.code ? err.code : '';
       if (code === 'permission-denied') {
         showToast('雲端同步權限不足，請確認 Firestore 規則已發布');
@@ -396,7 +404,7 @@
     lastSyncAt = null;
     updateAuthBtn();
     updateHeaderProgress();
-    renderMain();
+    refreshUiAfterCloud(true);
     showToast('已登出，本機進度已清除（雲端仍保留）');
   };
 
@@ -470,7 +478,11 @@
               ${avatar}
               <div class="lb-info">
                 <div class="lb-name-row">
-                  <span class="lb-name">${escapeHtml(r.displayName)}${isMe ? ' <span class="badge badge-ac">你</span>' : ''}</span>
+                  <span class="lb-name-wrap">
+                    <span class="lb-name">${escapeHtml(r.displayName)}</span>
+                    ${isMe ? '<span class="badge badge-ac">你</span>' : ''}
+                    <span class="lb-chevron" aria-hidden="true">▾</span>
+                  </span>
                   <span class="lb-stats"><strong>${r.acCount}/${total}</strong> AC · 🟢 ${r.greenCount} · ${escapeHtml(r.lastActiveStr)}</span>
                 </div>
                 <div class="plan-track"><div class="plan-fill all" style="width:${pct}%"></div></div>
