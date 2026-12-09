@@ -469,8 +469,9 @@ function findCpe56ByUva(uva) {
   return (DATA.cpe56 && DATA.cpe56.problems || []).find(x => String(x.uva) === u) || null;
 }
 
-// ===== 三款主題切換 =====
+// ===== 四款主題切換（glass 為預設）=====
 const THEMES = [
+  { id: 'glass', label: '玻璃', meta: '#09090b' },
   { id: 'cream', label: '奶油', meta: '#f6f3ec' },
   { id: 'midnight', label: '深夜', meta: '#0e1116' },
   { id: 'berry', label: '草莓', meta: '#faf5f6' },
@@ -483,11 +484,13 @@ function applyTheme(id) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.meta);
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-  if (appleMeta) appleMeta.setAttribute('content', t.id === 'midnight' ? 'black-translucent' : 'default');
-  try { localStorage.setItem('cpe_theme_v2', t.id); } catch (e) {}
+  if (appleMeta) appleMeta.setAttribute('content', (t.id === 'midnight' || t.id === 'glass') ? 'black-translucent' : 'default');
+  try { localStorage.setItem('cpe_theme_v3', t.id); } catch (e) {}
+  // 不同主題的頂部跑道寬度不同（glass 主題隱藏跑道），通知 Ahbi 寵物重新評估是否啟動動畫迴圈
+  try { window.dispatchEvent(new Event('resize')); } catch (e) {}
 }
 function cycleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme') || 'cream';
+  const cur = document.documentElement.getAttribute('data-theme') || 'glass';
   const idx = THEMES.findIndex(x => x.id === cur);
   const next = THEMES[(idx + 1) % THEMES.length];
   applyTheme(next.id);
@@ -495,8 +498,8 @@ function cycleTheme() {
 }
 (function initTheme() {
   let saved = null;
-  try { saved = localStorage.getItem('cpe_theme_v2'); } catch (e) {}
-  applyTheme(saved || 'cream');
+  try { saved = localStorage.getItem('cpe_theme_v3'); } catch (e) {}
+  applyTheme(saved || 'glass');
 })();
 
 // ===== 頂部列初始化與同步 =====
@@ -505,6 +508,8 @@ function updateHeaderProgress() {
   const fill = document.getElementById('progFill');
   const pctEl = document.getElementById('progPct');
   const acEl = document.getElementById('acPill');
+  const miniFill = document.getElementById('progMiniFill');
+  if (miniFill) miniFill.style.width = st.pct + '%';
   if (fill) fill.style.width = st.pct + '%';
   if (pctEl) pctEl.textContent = st.pct + '%';
   if (acEl) acEl.textContent = `${st.acCount}/${st.totalCount}`;
@@ -547,6 +552,12 @@ function switchTab(tab) {
   setNavActive(tab);
   history.replaceState(null, '', '#' + tab);
   renderMain();
+  const appEl = document.getElementById('app');
+  if (appEl) {
+    appEl.classList.remove('page-enter');
+    void appEl.offsetWidth;
+    appEl.classList.add('page-enter');
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -1798,12 +1809,14 @@ function openCpe56Problem(code) {
           <button class="bot-qbtn" onclick="wsUseSampleInput('${encodeURIComponent(s.input || '')}')">帶入自訂輸入 ↗</button>
         </div>
         <div class="sample-cols">
-          <div class="sample-col">
+          <div class="sample-col col-in">
             <div class="sample-col-lbl">Sample Input</div>
+            <button type="button" class="copy-fab" onclick="copySampleText(this)" aria-label="複製 Sample Input">複製</button>
             <pre class="sample-pre">${escapeHtml(s.input || '')}</pre>
           </div>
-          <div class="sample-col">
+          <div class="sample-col col-out">
             <div class="sample-col-lbl">Sample Output</div>
+            <button type="button" class="copy-fab" onclick="copySampleText(this)" aria-label="複製 Sample Output">複製</button>
             <pre class="sample-pre">${escapeHtml(s.output || '')}</pre>
           </div>
         </div>
@@ -2166,6 +2179,18 @@ function toggleMask(btn) {
   applyCodeWrapMode(wrap, isMask ? 'full' : 'mask');
 }
 
+function copySampleText(btn) {
+  const col = btn.closest('.sample-col');
+  const pre = col ? col.querySelector('.sample-pre') : null;
+  if (!pre) return;
+  copyTextSafe(pre.textContent || '').then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '已複製';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('done'); }, 1400);
+  });
+}
+
 function copyCode(btn) {
   const raw = btn.closest('.code-wrap').querySelector('.code-raw').value;
   copyTextSafe(raw).then(() => {
@@ -2298,11 +2323,11 @@ function renderDrill() {
     let revealArea = '';
     if (drillReveal === 0) {
       revealArea = `
-        <div class="flash-3q" style="margin-top:12px;">
-          <strong>不看程式碼，先在腦中或編輯區試著想出骨架：</strong><br>
-          1. 輸入外框怎麼寫？（EOF / <code>t</code> 組 / <code>0 0</code>）<br>
-          2. 核心資料結構與迴圈邊界？<br>
-          3. 輸出空白、換行、型別（<code>long long</code>）地雷？
+        <div class="think-steps">
+          <div class="think-steps-title">不看程式碼，先在腦中或編輯區試著想出骨架：</div>
+          <div class="think-step"><span class="think-n">1</span><span>輸入外框怎麼寫？（EOF / <code>t</code> 組 / <code>0 0</code>）</span></div>
+          <div class="think-step"><span class="think-n">2</span><span>核心資料結構與迴圈邊界？</span></div>
+          <div class="think-step"><span class="think-n">3</span><span>輸出空白、換行、型別（<code>long long</code>）地雷？</span></div>
         </div>
       `;
     } else if (drillReveal === 1) {
@@ -2516,10 +2541,14 @@ function buildSyntaxResultsHtml() {
       <div class="sec-heading">${g.group}</div>
       <div class="card-list grid-2">
         ${items.map(it => `
-          <div class="card static">
-            <div class="card-title" style="font-size:15px;color:var(--accent);margin-top:0;">${it.title}</div>
-            <ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7;">
-              ${it.bullets.map(b => `<li style="margin:4px 0;">${b}</li>`).join('')}
+          <div class="card static syn-card">
+            <div class="card-title syn-title">${it.title}</div>
+            <ul class="syn-list">
+              ${it.bullets.map(b => {
+                const head = b.slice(0, 40);
+                const kind = head.indexOf('生活譬喻') >= 0 ? 'syn-analogy' : (head.indexOf('什麼時候用') >= 0 ? 'syn-when' : '');
+                return `<li class="syn-b ${kind}">${b}</li>`;
+              }).join('')}
             </ul>
           </div>
         `).join('')}

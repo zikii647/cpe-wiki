@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="cream">
+<html lang="zh-Hant" data-theme="glass">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ec">
+<meta name="theme-color" content="#09090b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CPE 56">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/jpeg" href="ahbi.jpg">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
 <title>CPE 56 隨身手帳｜Ahbi 陪讀筆記</title>
 <style>
 /*__WIKI_CSS__*/
@@ -38,8 +38,13 @@
   </div>
   <div class="top-inner">
     <div class="brand" onclick="switchTab('problems')" title="回到題庫">
-      <div class="brand-title">CPE 56 隨身手帳</div>
-      <div class="brand-sub" id="updatedText">載入中...</div>
+      <button type="button" class="brand-badge" onclick="event.stopPropagation();toggleBot()" aria-label="開啟 Ahbi 陪讀" title="問 Ahbi">
+        <img src="ahbi.jpg" alt="Ahbi">
+      </button>
+      <div class="brand-text">
+        <div class="brand-title">CPE 56 隨身手帳</div>
+        <div class="brand-sub" id="updatedText">載入中...</div>
+      </div>
     </div>
     <nav class="top-nav" aria-label="主導覽">
       <button class="nav-btn active" data-tab="problems" onclick="switchTab('problems')">題庫</button>
@@ -50,11 +55,11 @@
     </nav>
     <div class="top-right">
       <span class="top-stat">
-        <strong id="acPill">0/56</strong><span class="top-sep"> · </span><span class="top-pct" id="progPct">0%</span>
+        <strong id="acPill">0/56</strong><span class="stat-bar" aria-hidden="true"><span class="stat-bar-fill" id="progMiniFill" style="width:0%"></span></span><span class="top-sep"> · </span><span class="top-pct" id="progPct">0%</span>
         <span class="top-stat-exam"><span class="top-sep"> · </span><span id="examPill">倒數 -- 天</span></span>
       </span>
       <button class="auth-btn" id="authBtn" hidden onclick="cloudAuthClick()" aria-label="Google 登入">Google 登入</button>
-      <button class="theme-btn" id="themeBtn" onclick="cycleTheme()" aria-label="切換配色主題">奶油</button>
+      <button class="theme-btn" id="themeBtn" onclick="cycleTheme()" aria-label="切換配色主題">玻璃</button>
     </div>
   </div>
   <div class="prog-line"><div class="prog-line-fill" id="progFill" style="width:0%"></div></div>
