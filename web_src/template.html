@@ -212,6 +212,21 @@
   <div class="pwa-modal-body" id="accountModalBody"></div>
 </section>
 
+<!-- 原題 PDF 站內預覽對話框 -->
+<div class="pwa-modal-backdrop" id="pdfModalBackdrop" onclick="closePdfModal()"></div>
+<section class="pwa-modal pdf-modal" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" hidden>
+  <div class="pwa-modal-head pdf-modal-head">
+    <h3 class="pwa-modal-title" id="pdfModalTitle">原題 PDF</h3>
+    <div class="pdf-modal-head-right">
+      <div class="pdf-modal-actions" id="pdfModalActions"></div>
+      <button type="button" class="bot-icon-btn" onclick="closePdfModal()" aria-label="關閉">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pdf-modal-body" id="pdfModalBody"></div>
+</section>
+
 <script id="wiki-data" type="application/json">__WIKI_JSON__</script>
 <script>
 /*__WIKI_JS__*/

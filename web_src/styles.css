@@ -1118,6 +1118,46 @@
     font-size: 13px; line-height: 1.65;
   }
 
+  /* 站內原題 PDF 檢視器與預覽彈窗 */
+  .pdf-wrap {
+    margin: 10px 0 14px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+  .pdf-frame-box {
+    position: relative; width: 100%; height: 560px; background: #fff;
+  }
+  .pdf-wrap.tall .pdf-frame-box { height: 780px; }
+  .pdf-frame-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .pdf-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 11px; background: var(--surface-2); border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .pdf-bar-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pdf-modal {
+    width: min(1040px, calc(100vw - 24px)); height: min(88vh, 920px); max-height: calc(100dvh - 24px);
+    display: flex; flex-direction: column; padding: 14px 16px;
+  }
+  .pdf-modal[hidden] { display: none; }
+  .pdf-modal-head { flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+  .pdf-modal-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pdf-modal-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pdf-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .pdf-modal-frame {
+    flex: 1; width: 100%; min-height: 0;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff;
+  }
+  .pdf-modal-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted); flex-shrink: 0;
+  }
+  body.pdf-modal-open .pdf-frame-box iframe,
+  body.pdf-modal-open .yt-frame-box iframe { display: none; }
+  @media (max-width: 720px) {
+    .pdf-frame-box, .pdf-wrap.tall .pdf-frame-box { height: 68vh; }
+    .pdf-modal { width: calc(100vw - 14px); height: 90dvh; max-height: calc(100dvh - 14px); padding: 12px; }
+  }
+
   /* Sample 測資盒 */
   .sample-box {
     border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; margin-bottom: 10px;

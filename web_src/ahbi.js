@@ -1063,6 +1063,11 @@ window.addEventListener('hashchange', handleHash);
 window.addEventListener('resize', () => botApplyDock(false));
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  const pdfM = document.getElementById('pdfModal');
+  if (pdfM && pdfM.classList.contains('open') && typeof closePdfModal === 'function') {
+    closePdfModal();
+    return;
+  }
   const acct = document.getElementById('accountModal');
   if (acct && acct.classList.contains('open') && typeof closeAccountModal === 'function') {
     closeAccountModal();

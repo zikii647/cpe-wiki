@@ -553,6 +553,7 @@ function leaveWorkspace() {
   wsCurrentCode = '';
   wsResetTimer();
   setWorkspaceWide(false);
+  closePdfModal();
 }
 
 function switchTab(tab) {
@@ -814,7 +815,7 @@ function buildProblemsResultsHtml() {
         <div class="card-summary">${escapeHtml(p.category)}${p.note ? ' · ' + escapeHtml(p.note) : ''}${p.last_date ? ' · 最近考出 ' + escapeHtml(p.last_date) : ''}</div>
         <div class="tag-row">
           <span class="tag">${escapeHtml(p.category_id)} ${escapeHtml(p.category)}</span>
-          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">原題 PDF ↗</a>
+          <button type="button" class="ext-link-pill hide-mobile" onclick="event.stopPropagation();openPdfModal('${escapeHtml(p.code)}')">原題 PDF</button>
           <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">解答影片 ↗</a>
         </div>
       </div>
@@ -875,6 +876,10 @@ function onSearch(val) {
 // ===== 站內 YouTube、本機 Judge 工作台與語法小抄抽屜 =====
 let wsCurrentCode = '';
 let wsUsedHint = false;
+let wsShowPdf = false;
+let wsPdfTall = false;
+let pdfViewerMode = '';
+let pdfModalCode = '';
 let wsShowYt = false;
 let wsJudgeOnline = null; // null | true | false
 let wsJudgeBase = '';
@@ -992,6 +997,134 @@ function toggleYtPlayer(code) {
   if (!slot || !c56) return;
   slot.innerHTML = wsShowYt ? renderYtEmbedHtml(c56.video_url, code) : '';
   if (btn) btn.innerHTML = wsShowYt ? '收起解答影片' : `${UI_ICONS.video} 站內解答影片`;
+}
+
+function isMobilePdfBrowser() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+}
+
+function getPdfViewerMode() {
+  if (pdfViewerMode === 'direct' || pdfViewerMode === 'gview') return pdfViewerMode;
+  return isMobilePdfBrowser() ? 'gview' : 'direct';
+}
+
+function getPdfEmbedSrc(url, mode) {
+  if (!url) return '';
+  if (mode === 'gview') {
+    return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
+  }
+  return `${url}#view=FitH`;
+}
+
+function renderPdfEmbedHtml(c56) {
+  const mode = getPdfViewerMode();
+  const embedSrc = getPdfEmbedSrc(c56.pdf_url, mode);
+  const cEsc = escapeHtml(c56.code);
+  const switchLabel = mode === 'gview' ? '切換為原生 PDF' : '切換為 Google 檢視器';
+  const modeLabel = mode === 'gview' ? 'Google 檢視器' : '瀏覽器原生檢視';
+  return `
+    <div class="pdf-wrap${wsPdfTall ? ' tall' : ''}" id="wsPdfWrap">
+      <div class="pdf-frame-box">
+        <iframe src="${escapeHtml(embedSrc)}" title="${cEsc} 原題 PDF" loading="lazy"></iframe>
+      </div>
+      <div class="pdf-bar">
+        <span>站內原題 PDF（${modeLabel} · 若無法顯示可切換檢視模式）</span>
+        <div class="pdf-bar-btns">
+          <button type="button" class="ext-link-pill" onclick="togglePdfEngine('inline', '${cEsc}')">${switchLabel}</button>
+          <button type="button" class="ext-link-pill" id="wsPdfHeightBtn" onclick="togglePdfHeight()">${wsPdfTall ? '標準高度' : '加高檢視'}</button>
+          <button type="button" class="ext-link-pill" onclick="openPdfModal('${cEsc}')">放大檢視</button>
+          <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">新分頁 ↗</a>
+          <button type="button" class="ext-link-pill" onclick="togglePdfViewer('${cEsc}')">收起 PDF</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function togglePdfViewer(code) {
+  wsShowPdf = !wsShowPdf;
+  const slot = document.getElementById('pdfSlot');
+  const btn = document.getElementById('pdfToggleBtn');
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  if (!slot || !c56) return;
+  slot.innerHTML = wsShowPdf ? renderPdfEmbedHtml(c56) : '';
+  if (btn) btn.innerHTML = wsShowPdf ? `${UI_ICONS.file} 收起原題 PDF` : `${UI_ICONS.file} 原題 PDF`;
+}
+
+function togglePdfHeight() {
+  wsPdfTall = !wsPdfTall;
+  const wrap = document.getElementById('wsPdfWrap');
+  const btn = document.getElementById('wsPdfHeightBtn');
+  if (wrap) wrap.classList.toggle('tall', wsPdfTall);
+  if (btn) btn.textContent = wsPdfTall ? '標準高度' : '加高檢視';
+}
+
+function togglePdfEngine(target, code) {
+  pdfViewerMode = getPdfViewerMode() === 'gview' ? 'direct' : 'gview';
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  if (!c56) return;
+  if (target === 'inline' && wsShowPdf) {
+    const slot = document.getElementById('pdfSlot');
+    if (slot) slot.innerHTML = renderPdfEmbedHtml(c56);
+  } else if (target === 'modal' && pdfModalCode) {
+    renderPdfModalContent(c56);
+  }
+}
+
+function renderPdfModalContent(c56) {
+  const titleEl = document.getElementById('pdfModalTitle');
+  const actionsEl = document.getElementById('pdfModalActions');
+  const bodyEl = document.getElementById('pdfModalBody');
+  if (!titleEl || !actionsEl || !bodyEl) return;
+  const mode = getPdfViewerMode();
+  const embedSrc = getPdfEmbedSrc(c56.pdf_url, mode);
+  const cEsc = escapeHtml(c56.code);
+  const switchLabel = mode === 'gview' ? '切換為原生 PDF' : '切換為 Google 檢視器';
+  const modeLabel = mode === 'gview' ? 'Google 檢視器' : '瀏覽器原生檢視';
+  titleEl.textContent = `${c56.code} · UVa ${c56.uva} — ${c56.title}`;
+  actionsEl.innerHTML = `
+    <button type="button" class="bot-qbtn" onclick="togglePdfEngine('modal', '${cEsc}')">${switchLabel}</button>
+    ${wsCurrentCode !== c56.code ? `<button type="button" class="bot-qbtn" onclick="closePdfModal();openCpe56Problem('${cEsc}')">進入工作台</button>` : ''}
+    <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">新分頁 ↗</a>
+  `;
+  bodyEl.innerHTML = `
+    <iframe class="pdf-modal-frame" src="${escapeHtml(embedSrc)}" title="${cEsc} 原題 PDF 預覽"></iframe>
+    <div class="pdf-modal-foot">
+      <span>目前模式：${modeLabel}（若空白或手機無法載入，可點右上角切換檢視器或改用新分頁）</span>
+      <span>按 Esc 或點背景可關閉</span>
+    </div>
+  `;
+}
+
+function openPdfModal(code) {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  const backdrop = document.getElementById('pdfModalBackdrop');
+  const modal = document.getElementById('pdfModal');
+  if (!c56 || !backdrop || !modal) return;
+  pdfModalCode = code;
+  renderPdfModalContent(c56);
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+  document.body.classList.add('pdf-modal-open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePdfModal() {
+  const backdrop = document.getElementById('pdfModalBackdrop');
+  const modal = document.getElementById('pdfModal');
+  const bodyEl = document.getElementById('pdfModalBody');
+  const actionsEl = document.getElementById('pdfModalActions');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+  if (bodyEl) bodyEl.innerHTML = '';
+  if (actionsEl) actionsEl.innerHTML = '';
+  pdfModalCode = '';
+  document.body.classList.remove('pdf-modal-open');
+  document.body.style.overflow = '';
 }
 
 function getJudgeCandidates() {
@@ -1841,8 +1974,11 @@ function openCpe56Problem(code) {
     history.pushState(null, '', '#cpe56/' + code);
   }
 
+  closePdfModal();
   wsCurrentCode = code;
   wsUsedHint = false;
+  wsShowPdf = false;
+  wsPdfTall = false;
   wsShowYt = false;
   wsLastJudge = null;
   wsMobilePane = 'problem';
@@ -1956,13 +2092,14 @@ function openCpe56Problem(code) {
         </div>
 
         <div class="ws-actions">
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">${UI_ICONS.file} 原題 PDF</a>
+          <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
           <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
           <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">YT 原頁 ↗</a>
           <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
           <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
         </div>
 
+        <div id="pdfSlot"></div>
         <div id="ytSlot"></div>
 
         ${statementHtml}
@@ -2249,7 +2386,7 @@ function openProblem(slug, defaultMode) {
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(c56.code)}')">進入工作台手寫 ↗</button>
       <span class="badge badge-hist">CPE 56｜${escapeHtml(c56.category_id)} ${escapeHtml(c56.category)} (${escapeHtml(c56.code)})</span>
-      <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">原題 PDF ↗</a>
+      <button type="button" class="ext-link-pill" onclick="openPdfModal('${escapeHtml(c56.code)}')">原題 PDF</button>
       <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
       ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
     </div>
