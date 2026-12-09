@@ -4,8 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CPE 56">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/jpeg" href="ahbi.jpg">
-<link rel="apple-touch-icon" href="ahbi.jpg">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
@@ -60,6 +65,9 @@
 <footer class="site-footer">
   <div><a href="https://github.com/zikii647/cpe-wiki" target="_blank" rel="noopener">zikii647</a> · 2027 CPE 56 練習工作台 &amp; Ahbi</div>
   <div id="footerGoal">檢定場次：2027-03-23（二）· 2027-05-25（二）</div>
+  <div class="footer-pwa-row" id="footerPwaRow" hidden>
+    <button type="button" class="footer-install-btn" id="pwaInstallBtn" onclick="triggerPwaInstall()">安裝成 App（加到主畫面）</button>
+  </div>
 </footer>
 
 <!-- 左下角回頂部按鈕 -->
@@ -171,6 +179,18 @@
 <!-- 語法小抄抽屜（右側滑出） -->
 <div class="drawer-backdrop" id="cheatDrawerBackdrop" onclick="closeCheatDrawer()"></div>
 <aside class="cheat-drawer" id="cheatDrawer" aria-label="CPE 語法小抄抽屜"></aside>
+
+<!-- PWA 安裝指引對話框 -->
+<div class="pwa-modal-backdrop" id="pwaModalBackdrop" onclick="closePwaGuideModal()"></div>
+<section class="pwa-modal" id="pwaModal" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle" hidden>
+  <div class="pwa-modal-head">
+    <h3 class="pwa-modal-title" id="pwaModalTitle">安裝 CPE 56 隨身手帳</h3>
+    <button type="button" class="bot-icon-btn" onclick="closePwaGuideModal()" aria-label="關閉">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="pwa-modal-body" id="pwaModalBody"></div>
+</section>
 
 <script id="wiki-data" type="application/json">__WIKI_JSON__</script>
 <script>

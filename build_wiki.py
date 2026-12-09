@@ -12,9 +12,11 @@ cpe56_history_stats.json，產出零依賴、手機／桌機雙適配的單頁�
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -819,6 +821,8 @@ def build() -> Path:
         WEB_SRC_DIR / "app.js",
         WEB_SRC_DIR / "ahbi.js",
         WEB_SRC_DIR / "cloud.js",
+        WEB_SRC_DIR / "manifest.webmanifest",
+        WEB_SRC_DIR / "sw.js",
     ]
     for f in required_files:
         if not f.exists():
@@ -860,8 +864,17 @@ def build() -> Path:
     out_file = DOCS_DIR / "index.html"
     out_file.write_text(output_html, encoding="utf-8")
 
+    pwa_hash = hashlib.sha256(output_html.encode("utf-8")).hexdigest()[:10]
+    shutil.copyfile(WEB_SRC_DIR / "manifest.webmanifest", DOCS_DIR / "manifest.webmanifest")
+    sw_src = (WEB_SRC_DIR / "sw.js").read_text(encoding="utf-8")
+    if "__PWA_CACHE_VERSION__" not in sw_src:
+        raise RuntimeError("sw.js 缺少 __PWA_CACHE_VERSION__ 標記")
+    sw_out = sw_src.replace("__PWA_CACHE_VERSION__", pwa_hash)
+    (DOCS_DIR / "sw.js").write_text(sw_out, encoding="utf-8")
+
     c56_cnt = len(data["cpe56"]["problems"])
     print(f"Built {out_file} ({len(output_html):,} bytes)")
+    print(f"  PWA: manifest.webmanifest + sw.js (v{pwa_hash})")
     print(f"  CPE56: {data['ac_count']}/{data['total_count']} AC (catalog={c56_cnt})")
     print(f"  Notes: {len(data['problems'])}, Concepts: {len(data['concepts'])}, Pitfalls: {len(data['pitfalls'])}, Logs: {len(data['log_timeline'])}")
     return out_file

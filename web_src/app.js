@@ -467,6 +467,8 @@ function applyTheme(id) {
   if (btn) btn.textContent = t.label;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.meta);
+  const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (appleMeta) appleMeta.setAttribute('content', t.id === 'midnight' ? 'black-translucent' : 'default');
   try { localStorage.setItem('cpe_theme_v2', t.id); } catch (e) {}
 }
 function cycleTheme() {
@@ -628,6 +630,7 @@ function renderHero() {
       </div>
       <div class="hero-prog" aria-hidden="true"><div class="hero-prog-fill" style="width:${st.pct}%"></div></div>
     </section>
+    <div id="pwaStripSlot">${renderPwaStripHtml()}</div>
     ${renderSrsBanner()}
   `;
 }
@@ -2793,3 +2796,152 @@ window.refreshViewAfterCloudSync = function (isSignOut) {
   }
   renderMain();
 };
+
+// ===== PWA 安裝與離線快取 =====
+const PWA_DISMISS_KEY = 'cpe56_pwa_dismissed_v1';
+let pwaDeferredPrompt = null;
+
+function isPwaStandalone() {
+  return !!(
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosSafari() {
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return isIos && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+}
+
+function isAndroidBrowser() {
+  return /Android/i.test(navigator.userAgent || '');
+}
+
+function isPwaDismissed() {
+  try { return localStorage.getItem(PWA_DISMISS_KEY) === '1'; } catch (e) { return false; }
+}
+
+function shouldShowPwaStrip() {
+  if (isPwaStandalone() || isPwaDismissed()) return false;
+  return !!(pwaDeferredPrompt || isIosSafari() || isAndroidBrowser());
+}
+
+function renderPwaStripHtml() {
+  if (!shouldShowPwaStrip()) return '';
+  return `
+    <div class="pwa-strip" id="pwaStrip">
+      <div class="pwa-strip-text">
+        ${UI_ICONS.download}
+        <span><strong>安裝成 App</strong>：從桌面直接開啟，不另開瀏覽器分頁</span>
+      </div>
+      <div class="pwa-strip-actions">
+        <button type="button" class="pwa-strip-install" onclick="triggerPwaInstall()">安裝</button>
+        <button type="button" class="pwa-strip-close" onclick="dismissPwaStrip()" aria-label="關閉安裝提示">先不要</button>
+      </div>
+    </div>
+  `;
+}
+
+function dismissPwaStrip() {
+  try { localStorage.setItem(PWA_DISMISS_KEY, '1'); } catch (e) {}
+  const el = document.getElementById('pwaStrip');
+  if (el) el.hidden = true;
+}
+
+function updatePwaInstallUi() {
+  const footerRow = document.getElementById('footerPwaRow');
+  if (footerRow) footerRow.hidden = isPwaStandalone();
+  const slot = document.getElementById('pwaStripSlot');
+  if (slot) slot.innerHTML = renderPwaStripHtml();
+}
+
+function openPwaGuideModal(kind) {
+  const backdrop = document.getElementById('pwaModalBackdrop');
+  const modal = document.getElementById('pwaModal');
+  const body = document.getElementById('pwaModalBody');
+  if (!backdrop || !modal || !body) return;
+  if (kind === 'ios') {
+    body.innerHTML = `
+      <ol>
+        <li>點 Safari 底部工具列的「<strong>分享</strong>」按鈕（方框加向上箭頭）。</li>
+        <li>往下滑點選「<strong>加入主畫面</strong>」，再點右上角「新增」即可。</li>
+      </ol>
+      <p class="pwa-modal-note">之後從主畫面打開會是獨立 App 視窗，不會每次都開新分頁。</p>
+    `;
+  } else if (kind === 'android') {
+    body.innerHTML = `
+      <ol>
+        <li>點瀏覽器右上角選單（⋮）。</li>
+        <li>選擇「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」→「安裝」。</li>
+      </ol>
+      <p class="pwa-modal-note">若曾在 LINE／IG 內建瀏覽器開啟，請先改用 Chrome 開啟再安裝。</p>
+    `;
+  } else {
+    body.innerHTML = `
+      <ol>
+        <li>在 Chrome 或 Edge 網址列右側點「<strong>安裝 CPE 56</strong>」圖示（或選單 → 儲存並分享 → 安裝網頁應用程式）。</li>
+        <li>確認安裝後，可釘選到桌面或工作列獨立啟動。</li>
+      </ol>
+      <p class="pwa-modal-note">安裝後會保持獨立視窗與同一組 Google 登入狀態。</p>
+    `;
+  }
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+}
+
+function closePwaGuideModal() {
+  const backdrop = document.getElementById('pwaModalBackdrop');
+  const modal = document.getElementById('pwaModal');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
+async function triggerPwaInstall() {
+  if (isPwaStandalone()) {
+    showToast('目前已處於 App 獨立視窗模式');
+    return;
+  }
+  if (pwaDeferredPrompt) {
+    const promptEv = pwaDeferredPrompt;
+    pwaDeferredPrompt = null;
+    try {
+      await promptEv.prompt();
+      const choice = await promptEv.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        updatePwaInstallUi();
+      }
+    } catch (e) {
+      openPwaGuideModal(isAndroidBrowser() ? 'android' : 'desktop');
+    }
+    return;
+  }
+  if (isIosSafari()) openPwaGuideModal('ios');
+  else if (isAndroidBrowser()) openPwaGuideModal('android');
+  else openPwaGuideModal('desktop');
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  pwaDeferredPrompt = e;
+  updatePwaInstallUi();
+});
+
+window.addEventListener('appinstalled', () => {
+  pwaDeferredPrompt = null;
+  updatePwaInstallUi();
+  closePwaGuideModal();
+  showToast('已安裝成 App！下次可直接從主畫面開啟');
+});
+
+window.addEventListener('load', () => {
+  updatePwaInstallUi();
+  const okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && okProto) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+});
