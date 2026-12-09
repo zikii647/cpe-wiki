@@ -38,6 +38,38 @@ const DRAFT_STORE_PREFIX = 'cpe56_draft_';
 const NOTES_STORE = 'cpe56_notes_v1';
 const SRS_INTERVALS = [1, 3, 7, 14, 30];
 const SEARCH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+function uiSvg(pathHtml, size = 14) {
+  return `<span class="ui-ico" aria-hidden="true"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${pathHtml}</svg></span>`;
+}
+const UI_ICONS = {
+  play: uiSvg('<polygon points="6 3 20 12 6 21 6 3"/>', 13),
+  target: uiSvg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>', 14),
+  book: uiSvg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>', 14),
+  code: uiSvg('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>', 14),
+  calendar: uiSvg('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 14),
+  map: uiSvg('<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>', 13),
+  list: uiSvg('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', 13),
+  file: uiSvg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>', 13),
+  video: uiSvg('<rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="22 8 16 12 22 16 22 8"/>', 13),
+  lightbulb: uiSvg('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>', 14),
+  note: uiSvg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 13),
+  chart: uiSvg('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>', 13),
+  clock: uiSvg('<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>', 14),
+  download: uiSvg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>', 13),
+  upload: uiSvg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>', 13),
+  check: uiSvg('<polyline points="20 6 9 17 4 12"/>', 14),
+  alert: uiSvg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>', 14),
+  x: uiSvg('<circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>', 14),
+  lock: uiSvg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 13),
+  refresh: uiSvg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>', 13),
+  terminal: uiSvg('<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>', 13),
+  layers: uiSvg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>', 14),
+  users: uiSvg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', 14),
+  sparkles: uiSvg('<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m18.4 5.6-2.1 2.1"/><path d="m7.7 16.3-2.1 2.1"/>', 14),
+};
+function mDot(level) {
+  return `<span class="m-dot ${level}" aria-hidden="true"></span>`;
+}
 function cloudNotifyChange() { if (typeof window.cloudSchedulePush === 'function') window.cloudSchedulePush(); }
 
 function addDaysStr(dateStr, days) {
@@ -78,7 +110,7 @@ function getExamRegStatus(ex) {
     const d = Math.ceil((s - now) / 86400000);
     return `距開放報名約 ${d} 天`;
   }
-  if (now <= e) return '🟢 報名進行中！';
+  if (now <= e) return '報名進行中';
   return '報名已截止';
 }
 
@@ -93,7 +125,7 @@ function renderExamScheduleCards() {
         return `
           <div class="exam-card">
             <div class="exam-card-head">
-              <span class="exam-card-title">📅 ${escapeHtml(ex.label || ex.date)}</span>
+              <span class="exam-card-title">${UI_ICONS.calendar} ${escapeHtml(ex.label || ex.date)}</span>
               <span class="tag">${dLeft > 0 ? `距檢定 ${dLeft} 天` : '檢定日'}</span>
             </div>
             <div class="exam-reg-line">
@@ -255,7 +287,7 @@ function setMastery(uva, level, reRender) {
     if (c56) {
       recordSrsReview(c56.code, level === 'green' ? 'good' : (level === 'yellow' ? 'hard' : 'again'));
     }
-    const lbl = level === 'green' ? '🟢 秒寫出來' : level === 'yellow' ? '🟡 卡一下' : '🔴 忘了重練';
+    const lbl = level === 'green' ? '秒寫出來' : level === 'yellow' ? '卡一下' : '忘了重練';
     showToast(`已記錄 UVa ${key}：${lbl}（再按一次可取消）`);
   }
   if (reRender === 'drill') renderDrill();
@@ -265,16 +297,16 @@ function setMastery(uva, level, reRender) {
 function renderMasteryButtonsHtml(uva, mode, labels, extraHtml) {
   const mEntry = getMasteryEntry(uva);
   const lvls = [
-    ['green', 'active-green', labels[0] || '🟢 秒寫'],
-    ['yellow', 'active-yellow', labels[1] || '🟡 卡一下'],
-    ['red', 'active-red', labels[2] || '🔴 忘了'],
+    ['green', 'active-green', labels[0] || '秒寫'],
+    ['yellow', 'active-yellow', labels[1] || '卡一下'],
+    ['red', 'active-red', labels[2] || '忘了'],
   ];
   const uEsc = escapeHtml(uva);
   const mEsc = escapeHtml(mode);
   return lvls.map(([lv, cls, lbl]) => {
     const active = !!(mEntry && mEntry.level === lv);
     const tip = active ? '目前狀態，再按一次可取消' : '點此標記';
-    return `<button type="button" class="m-btn ${active ? cls : ''}" aria-pressed="${active}" title="${tip}" onclick="setMastery('${uEsc}','${lv}','${mEsc}')">${lbl}</button>`;
+    return `<button type="button" class="m-btn ${active ? cls : ''}" aria-pressed="${active}" title="${tip}" onclick="setMastery('${uEsc}','${lv}','${mEsc}')">${mDot(lv)}${lbl}</button>`;
   }).join('') + (extraHtml || '');
 }
 function updateWorkspaceMasteryUi(uva, code) {
@@ -286,11 +318,11 @@ function updateWorkspaceMasteryUi(uva, code) {
   if (bar) {
     const mEntry = getMasteryEntry(targetUva);
     const extraBtn = c56 && isCpe56Ac(c56)
-      ? '<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">↺ 重設未練</button>'
+      ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>`
       : '';
     bar.innerHTML = `
       <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
-      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], extraBtn)}</div>
+      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['秒寫', '卡一下', '忘了'], extraBtn)}</div>
     `;
   }
 }
@@ -302,7 +334,7 @@ function updateProblemMasteryUi(uva) {
     const mEntry = getMasteryEntry(uva);
     bar.innerHTML = `
       <span style="font-size:12.5px;color:var(--muted);">熟練度打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
-      <div class="mastery-btns">${renderMasteryButtonsHtml(uva, 'problem', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], '')}</div>
+      <div class="mastery-btns">${renderMasteryButtonsHtml(uva, 'problem', ['秒寫', '卡一下', '忘了'], '')}</div>
     `;
   }
 }
@@ -310,7 +342,7 @@ function masteryDotHtml(uva) {
   const e = getMasteryEntry(uva);
   const lvl = e ? e.level : 'none';
   const tip = e
-    ? `${e.level === 'green' ? '🟢 秒寫' : e.level === 'yellow' ? '🟡 卡一下' : '🔴 忘了'} · 上次 ${e.last}（練過 ${e.count || 1} 次）`
+    ? `${e.level === 'green' ? '秒寫' : e.level === 'yellow' ? '卡一下' : '忘了'} · 上次 ${e.last}（練過 ${e.count || 1} 次）`
     : '尚未盲寫紀錄';
   return `<span class="mastery-dot ${lvl}" title="${escapeHtml(tip)}"></span>`;
 }
@@ -424,9 +456,9 @@ function findCpe56ByUva(uva) {
 
 // ===== 三款主題切換 =====
 const THEMES = [
-  { id: 'cream', label: '奶油', meta: '#faf7f2' },
-  { id: 'midnight', label: '深夜', meta: '#11141a' },
-  { id: 'berry', label: '草莓', meta: '#fbf6f7' },
+  { id: 'cream', label: '奶油', meta: '#f6f3ec' },
+  { id: 'midnight', label: '深夜', meta: '#0e1116' },
+  { id: 'berry', label: '草莓', meta: '#faf5f6' },
 ];
 function applyTheme(id) {
   const t = THEMES.find(x => x.id === id) || THEMES[0];
@@ -521,10 +553,10 @@ function historyBadgeHtml(item) {
 
 function timeGreeting() {
   const h = new Date().getHours();
-  if (h < 5)  return '夜深了，盲寫完這題就早點休息。';
-  if (h < 12) return '早安，趁精神好抽一題做註解骨架盲寫吧！';
-  if (h < 18) return '午安，每刷一題都附上逐行註解，吸收更快。';
-  return '晚上好，今天也穩穩推進 CPE 56！';
+  if (h < 5)  return '夜深了，寫完這題就早點休息。';
+  if (h < 12) return '早安，選一題用註解骨架暖身吧。';
+  if (h < 18) return '午安，今天也穩穩推進進度。';
+  return '晚上好，靜下心把下一題拆乾淨。';
 }
 
 function renderSrsBanner() {
@@ -535,8 +567,11 @@ function renderSrsBanner() {
     <section class="srs-card">
       <div class="srs-head">
         <div>
-          <div class="srs-title">📅 今日記憶曲線複習（${due.length} 題到期 · 建議不看提示重寫）</div>
-          <div class="srs-sub">依 1 → 3 → 7 → 14 → 30 天間隔排程，獨立寫出 AC 自動拉長複習週期。</div>
+          <div class="srs-title">
+            <span>今日記憶曲線複習</span>
+            <span class="badge badge-wip">${due.length} 題到期</span>
+          </div>
+          <div class="srs-sub">依 1 → 3 → 7 → 14 → 30 天間隔排程，建議不看提示重寫一遍。</div>
         </div>
       </div>
       <div class="srs-pills">
@@ -565,22 +600,33 @@ function renderHero() {
 
   return `
     <section class="hero-card">
-      <div class="hero-row">
-        <div>
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="hero-eyebrow">2027 CPE 56 · PRACTICE WORKBENCH</div>
           <p class="hero-greet">${timeGreeting()}</p>
-          <div class="hero-meta">
-            <span>進度 <strong>${st.acCount}/${st.totalCount} AC</strong>（${st.pct}%）</span>
-            <span>距 3 月場約 <strong>${diffDays} 天</strong><span class="hide-mobile">（2027-03-23 · 05-25）</span></span>
-            <span class="hide-mobile">盲寫待覆盤 <strong>${weakCnt + neverDrilledAc} 題</strong></span>
+          <div class="hero-actions">
+            ${nextTodo ? `<button class="btn btn-primary hero-cta-main" onclick="openCpe56Problem('${escapeHtml(nextTodo.code)}')">${UI_ICONS.play} 開始寫題：${escapeHtml(nextTodo.code)} (${escapeHtml(nextTodo.uva)})</button>` : ''}
+            <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">${UI_ICONS.target} 盲寫抽考</button>
+            <button class="btn btn-ghost" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
+            <button class="btn btn-ghost hide-mobile" onclick="roadSub='cpe56_map';switchTab('roadmap')">${UI_ICONS.calendar} 報名與考期</button>
+          </div>
+        </div>
+        <div class="hero-stats" aria-label="目前學習統計">
+          <div class="hero-stat-item">
+            <div class="hero-stat-val">${st.acCount}<span class="unit">/${st.totalCount}</span></div>
+            <div class="hero-stat-lbl">已 AC（${st.pct}%）</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-val">${diffDays}<span class="unit">天</span></div>
+            <div class="hero-stat-lbl">距 3 月場</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-val">${weakCnt + neverDrilledAc}<span class="unit">題</span></div>
+            <div class="hero-stat-lbl">待覆盤盲寫</div>
           </div>
         </div>
       </div>
-      <div class="hero-actions">
-        ${nextTodo ? `<button class="btn btn-primary hero-cta-main" onclick="openCpe56Problem('${escapeHtml(nextTodo.code)}')">▶ 開始寫題：${escapeHtml(nextTodo.code)} (${escapeHtml(nextTodo.uva)})</button>` : ''}
-        <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">🎯 盲寫抽考</button>
-        <button class="btn btn-ghost" onclick="openCheatDrawer()">🧰 語法小抄</button>
-        <button class="btn btn-ghost hide-mobile" onclick="roadSub='cpe56_map';switchTab('roadmap')">📅 報名與考期</button>
-      </div>
+      <div class="hero-prog" aria-hidden="true"><div class="hero-prog-fill" style="width:${st.pct}%"></div></div>
     </section>
     ${renderSrsBanner()}
   `;
@@ -650,7 +696,7 @@ function buildProblemsResultsHtml() {
     ['ac', `已 AC (${acCnt})`],
     ['todo', `待練 (${todoCnt})`],
     ['history', `歷屆考過 (${histCnt})`],
-    ['weak', `紅黃燈急救 (${weakCnt})`],
+    ['weak', `紅黃燈補強 (${weakCnt})`],
   ];
 
   const filterBar = `
@@ -664,6 +710,7 @@ function buildProblemsResultsHtml() {
     const catCards = c56Cats.map(cat => {
       const items = c56Probs.filter(p => p.category_id === cat.id);
       const catAc = items.filter(p => isCpe56Ac(p)).length;
+      const catPct = items.length ? Math.round((catAc / items.length) * 100) : 0;
       const isOpen = catOpenIds.has(cat.id);
       const cidEsc = escapeHtml(cat.id);
       return `
@@ -671,7 +718,8 @@ function buildProblemsResultsHtml() {
           <div class="cat-head" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleCatCard('${cidEsc}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCatCard('${cidEsc}');}">
             <div class="cat-title"><span class="cat-num">${cidEsc}</span>${escapeHtml(cat.name)}</div>
             <span class="cat-head-right">
-              <span class="cat-prog">${catAc} / ${items.length} AC</span>
+              <span class="cat-mini-bar" aria-hidden="true"><span class="cat-mini-fill" style="width:${catPct}%"></span></span>
+              <span class="cat-prog">${catAc}/${items.length}</span>
               <span class="cat-chevron" aria-hidden="true">▾</span>
             </span>
           </div>
@@ -681,7 +729,7 @@ function buildProblemsResultsHtml() {
               return `
                 <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''}" onclick="openCpe56Problem('${p.code}')">
                   <div class="cat-prob-main">
-                    <div class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}${p.has_local_cases ? '<span class="hide-mobile"> · 🧪可Judge</span>' : ''}</div>
+                    <div class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</div>
                     <div class="cat-prob-name">${escapeHtml(p.title)}</div>
                   </div>
                   <div class="cat-prob-right">
@@ -721,9 +769,8 @@ function buildProblemsResultsHtml() {
         <div class="card-summary">${escapeHtml(p.category)}${p.note ? ' · ' + escapeHtml(p.note) : ''}${p.last_date ? ' · 最近考出 ' + escapeHtml(p.last_date) : ''}</div>
         <div class="tag-row">
           <span class="tag">${escapeHtml(p.category_id)} ${escapeHtml(p.category)}</span>
-          ${p.has_local_cases ? '<span class="tag hide-mobile">🧪 可直接 Judge</span>' : ''}
-          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 原題 PDF</a>
-          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ 解答影片</a>
+          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.pdf_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">原題 PDF ↗</a>
+          <a class="ext-link-pill hide-mobile" href="${escapeHtml(p.video_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">解答影片 ↗</a>
         </div>
       </div>
     `;
@@ -767,8 +814,8 @@ function renderProblems() {
         <input class="search-box" type="search" placeholder="搜尋代碼（cpe56021）、UVa 題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
-        <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">🗺️ 地圖</button>
-        <button type="button" class="view-seg-btn ${!showingMap ? 'active' : ''}" data-view="list" onclick="switchCpe56View('list')">📄 列表</button>
+        <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">${UI_ICONS.map} 地圖</button>
+        <button type="button" class="view-seg-btn ${!showingMap ? 'active' : ''}" data-view="list" onclick="switchCpe56View('list')">${UI_ICONS.list} 列表</button>
       </div>
     </div>
     <div id="problemsListSlot">${buildProblemsResultsHtml()}</div>
@@ -899,7 +946,7 @@ function toggleYtPlayer(code) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!slot || !c56) return;
   slot.innerHTML = wsShowYt ? renderYtEmbedHtml(c56.video_url, code) : '';
-  if (btn) btn.textContent = wsShowYt ? '⏹ 收起解答影片' : '▶ 站內看解答影片';
+  if (btn) btn.innerHTML = wsShowYt ? '收起解答影片' : `${UI_ICONS.video} 站內解答影片`;
 }
 
 function getJudgeCandidates() {
@@ -924,9 +971,9 @@ async function probeJudgeServer() {
         wsJudgeOnline = !!info.ok;
         if (pill) {
           pill.className = 'judge-status-pill ' + (wsJudgeOnline ? 'online' : 'cloud');
-          pill.textContent = wsJudgeOnline
-            ? `● 本機 g++ 已連線 (${info.std_flag || 'g++'})`
-            : '☁ 雲端 Judge 就緒';
+          pill.innerHTML = wsJudgeOnline
+            ? `<span class="status-dot" aria-hidden="true"></span><span>本機 g++ 已連線 (${escapeHtml(info.std_flag || 'g++')})</span>`
+            : `<span class="status-dot" aria-hidden="true"></span><span>雲端 Judge 就緒</span>`;
         }
         if (saveBtn) {
           saveBtn.disabled = false;
@@ -939,7 +986,7 @@ async function probeJudgeServer() {
   wsJudgeOnline = false;
   if (pill) {
     pill.className = 'judge-status-pill cloud';
-    pill.textContent = '☁ 雲端 Judge 就緒';
+    pill.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span>雲端 Judge 就緒</span>';
   }
   if (saveBtn) {
     saveBtn.disabled = true;
@@ -1000,10 +1047,10 @@ async function execViaJudge0(source, stdin) {
     const j = await res.json();
     const sid = j.status && j.status.id;
     const ms = j.time ? Math.round(parseFloat(j.time) * 1000) : 0;
-    if (sid === 6) return { ok: true, engine: '☁ 雲端 Judge0', ce: j.compile_output || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: ms };
-    if (sid === 5) return { ok: true, engine: '☁ 雲端 Judge0', ce: '', status: 'TLE', stdout: j.stdout || '', stderr: '執行逾時', time_ms: ms };
-    if (sid && sid >= 7) return { ok: true, engine: '☁ 雲端 Judge0', ce: '', status: 'RE', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || 'Runtime Error', time_ms: ms };
-    return { ok: true, engine: '☁ 雲端 Judge0', ce: '', status: 'OK', stdout: j.stdout || '', stderr: j.stderr || '', time_ms: ms };
+    if (sid === 6) return { ok: true, engine: '雲端 Judge0', ce: j.compile_output || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: ms };
+    if (sid === 5) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'TLE', stdout: j.stdout || '', stderr: '執行逾時', time_ms: ms };
+    if (sid && sid >= 7) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'RE', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || 'Runtime Error', time_ms: ms };
+    return { ok: true, engine: '雲端 Judge0', ce: '', status: 'OK', stdout: j.stdout || '', stderr: j.stderr || '', time_ms: ms };
   } catch (e) {
     clearTimeout(tid);
     throw e;
@@ -1035,15 +1082,15 @@ async function execViaGodbolt(source, stdin) {
     const joinLines = arr => Array.isArray(arr) ? arr.map(x => x.text || '').join('\n') : '';
     const buildErr = g.buildResult ? joinLines(g.buildResult.stderr) : '';
     if (g.buildResult && g.buildResult.code !== 0) {
-      return { ok: true, engine: '☁ 雲端 Godbolt', ce: buildErr || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: g.execTime || 0 };
+      return { ok: true, engine: '雲端 Godbolt', ce: buildErr || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: g.execTime || 0 };
     }
     if (g.timedOut) {
-      return { ok: true, engine: '☁ 雲端 Godbolt', ce: '', status: 'TLE', stdout: joinLines(g.stdout), stderr: '執行逾時', time_ms: g.execTime || 0 };
+      return { ok: true, engine: '雲端 Godbolt', ce: '', status: 'TLE', stdout: joinLines(g.stdout), stderr: '執行逾時', time_ms: g.execTime || 0 };
     }
     const outStr = Array.isArray(g.stdout) ? g.stdout.map(x => x.text || '').join('\n') : '';
     const errStr = joinLines(g.stderr);
     const status = g.code === 0 ? 'OK' : 'RE';
-    return { ok: true, engine: '☁ 雲端 Godbolt', ce: '', status, stdout: outStr, stderr: errStr, time_ms: g.execTime || 0 };
+    return { ok: true, engine: '雲端 Godbolt', ce: '', status, stdout: outStr, stderr: errStr, time_ms: g.execTime || 0 };
   } catch (e) {
     clearTimeout(tid);
     throw e;
@@ -1061,7 +1108,7 @@ async function execCloudCpp(source, stdin) {
 async function runCloudJudge(c56, source, mode, customIn) {
   const warnings = scanCodeWarningsClient(source);
   if (!source.trim()) {
-    return { engine: '☁ 雲端 Judge', verdict: 'CE', compile_error: '程式碼是空的，請先輸入 C++ 程式碼。', warnings, results: [] };
+    return { engine: '雲端 Judge', verdict: 'CE', compile_error: '程式碼是空的，請先輸入 C++ 程式碼。', warnings, results: [] };
   }
   if (mode === 'run') {
     const r = await execCloudCpp(source, customIn);
@@ -1079,7 +1126,7 @@ async function runCloudJudge(c56, source, mode, customIn) {
   const cases = c56.samples || [];
   if (!cases.length) {
     return {
-      engine: '☁ 雲端 Judge',
+      engine: '雲端 Judge',
       verdict: 'NO_CASES',
       message: '這題尚未匯入範例測資，請先用「自訂輸入測試」貼上原題範例測試，或於電腦匯入 CodingPass 測資包。',
       warnings,
@@ -1087,7 +1134,7 @@ async function runCloudJudge(c56, source, mode, customIn) {
     };
   }
   const results = [];
-  let passed = 0, maxMs = 0, overall = 'AC', engineUsed = '☁ 雲端 Judge';
+  let passed = 0, maxMs = 0, overall = 'AC', engineUsed = '雲端 Judge';
   const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4 };
   for (let i = 0; i < cases.length; i++) {
     const c = cases[i];
@@ -1335,7 +1382,7 @@ function renderJudgeResult(res, c56) {
     const ceTips = translateCppCompileError(res.compile_error || '');
     const ceTipsHtml = ceTips.length ? `
       <div class="ce-tips-box">
-        <div class="ce-tips-title">💡 白話診斷提示</div>
+        <div class="ce-tips-title">${UI_ICONS.lightbulb} 白話診斷提示</div>
         ${ceTips.map(t => `
           <div class="ce-tip-item">
             <span>• ${escapeHtml(t.msg)}</span>
@@ -1347,8 +1394,8 @@ function renderJudgeResult(res, c56) {
     box.innerHTML = `
       ${warnsHtml}
       <div class="verdict-banner v-ce">
-        <span>❌ Compilation Error（編譯錯誤）</span>
-        <button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi 錯在哪</button>
+        <span class="verdict-title">${UI_ICONS.x} Compilation Error（編譯錯誤）</span>
+        <button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi 錯在哪</button>
       </div>
       ${ceTipsHtml}
       <pre class="ce-pre">${escapeHtml(res.compile_error || '未知編譯錯誤')}</pre>
@@ -1358,12 +1405,12 @@ function renderJudgeResult(res, c56) {
 
   if (v === 'RUN_OK' || (res.stdout !== undefined && (!res.results || !res.results.length))) {
     const cls = v === 'RUN_OK' ? 'v-ac' : 'v-tle';
-    const title = v === 'RUN_OK' ? `▶ 自訂執行完成（${res.time_ms || 0} ms）` : `⚠ ${escapeHtml(v)}（${res.time_ms || 0} ms）`;
+    const title = v === 'RUN_OK' ? `${UI_ICONS.play} 自訂執行完成（${res.time_ms || 0} ms）` : `${UI_ICONS.alert} ${escapeHtml(v)}（${res.time_ms || 0} ms）`;
     box.innerHTML = `
       ${warnsHtml}
       <div class="verdict-banner ${cls}">
-        <span>${title}</span>
-        ${v !== 'RUN_OK' ? '<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi</button>' : ''}
+        <span class="verdict-title">${title}</span>
+        ${v !== 'RUN_OK' ? `<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi</button>` : ''}
       </div>
       <div class="case-res">
         <div class="case-res-head"><span>程式標準輸出 (stdout)</span></div>
@@ -1389,7 +1436,7 @@ function renderJudgeResult(res, c56) {
         已標記本題 AC（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
           ${nextItem ? `<button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button>` : ''}
-          <button class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">🐾 請 Ahbi 出 1 題觀念小測驗</button>
+          <button class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 出 1 題觀念小測驗</button>
         </div>
       </div>
     `;
@@ -1398,21 +1445,23 @@ function renderJudgeResult(res, c56) {
   const engineTag = res.engine ? ` · ${escapeHtml(res.engine)}` : '';
   const bannerCls = v === 'AC' ? 'v-ac' : (v === 'PE' ? 'v-pe' : 'v-wa');
   const titleMap = {
-    AC: `✅ Accepted（通過 ${res.passed}/${res.total} · ${res.max_time_ms || 0} ms${engineTag}）`,
-    PE: `⚠ Presentation Error（空白或換行格式差異 · ${res.passed}/${res.total}${engineTag}）`,
-    WA: `❌ Wrong Answer（答案不符 · 通過 ${res.passed}/${res.total}${engineTag}）`,
-    TLE: `⏱ Time Limit Exceeded（超時${engineTag}）`,
-    RE: `💥 Runtime Error（執行期崩潰${engineTag}）`
+    AC: `${UI_ICONS.check} Accepted（通過 ${res.passed}/${res.total} · ${res.max_time_ms || 0} ms${engineTag}）`,
+    PE: `${UI_ICONS.alert} Presentation Error（空白或換行格式差異 · ${res.passed}/${res.total}${engineTag}）`,
+    WA: `${UI_ICONS.x} Wrong Answer（答案不符 · 通過 ${res.passed}/${res.total}${engineTag}）`,
+    TLE: `${UI_ICONS.clock} Time Limit Exceeded（超時${engineTag}）`,
+    RE: `${UI_ICONS.alert} Runtime Error（執行期崩潰${engineTag}）`
   };
 
   const casesHtml = (res.results || []).map(r => {
-    const badge = r.verdict === 'AC' ? '✅ AC' : (r.verdict === 'PE' ? '⚠ PE' : `❌ ${escapeHtml(r.verdict)}`);
+    const badge = r.verdict === 'AC'
+      ? '<span class="badge badge-ac">AC</span>'
+      : (r.verdict === 'PE' ? '<span class="badge badge-wip">PE</span>' : `<span class="badge" style="background:var(--red-soft);color:var(--red);">${escapeHtml(r.verdict)}</span>`);
     const showDiff = r.verdict !== 'AC';
-    const caseTitle = r.hidden ? `🔒 ${escapeHtml(r.name)}` : escapeHtml(r.name);
+    const caseTitle = r.hidden ? `${UI_ICONS.lock} ${escapeHtml(r.name)}` : escapeHtml(r.name);
     return `
       <div class="case-res">
         <div class="case-res-head">
-          <span>${caseTitle} · ${badge}${r.diff_line ? `（第 ${r.diff_line} 行差異）` : ''}</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">${caseTitle} ${badge}${r.diff_line ? `（第 ${r.diff_line} 行差異）` : ''}</span>
           <span style="color:var(--muted);">${r.time_ms || 0} ms</span>
         </div>
         ${showDiff ? `
@@ -1436,10 +1485,10 @@ function renderJudgeResult(res, c56) {
     ${warnsHtml}
     <div class="verdict-banner ${bannerCls}">
       <div style="flex:1;min-width:200px;">
-        <div>${titleMap[v] || escapeHtml(v)}</div>
+        <div class="verdict-title">${titleMap[v] || escapeHtml(v)}</div>
         ${acExtra}
       </div>
-      ${!allAc ? '<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">🐾 問 Ahbi 錯在哪（不劇透）</button>' : ''}
+      ${!allAc ? `<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi 錯在哪（不劇透）</button>` : ''}
     </div>
     ${casesHtml}
   `;
@@ -1464,7 +1513,7 @@ async function runWorkspaceJudge(mode) {
   wsJudgeRunning = true;
   try {
     if (wsJudgeOnline) {
-      box.innerHTML = `<div class="verdict-banner v-info"><span>⏳ 本機 g++ 編譯判題中...</span></div>`;
+      box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">本機 g++ 編譯判題中...</span></div>`;
       const base = wsJudgeBase || getJudgeCandidates()[0] || '';
       try {
         const res = await fetch(base + '/api/judge', {
@@ -1488,20 +1537,20 @@ async function runWorkspaceJudge(mode) {
       }
     }
 
-    box.innerHTML = `<div class="verdict-banner v-info"><span>☁ 雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
+    box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
     try {
       const data = await runCloudJudge(c56, source, mode, customIn);
       const pill = document.getElementById('judgeStatusPill');
       if (pill) {
         pill.className = 'judge-status-pill cloud';
-        pill.textContent = `${data.engine || '☁ 雲端 Online Judge'} 就緒`;
+        pill.innerHTML = `<span class="status-dot" aria-hidden="true"></span><span>${escapeHtml(data.engine || '雲端 Online Judge')} 就緒</span>`;
       }
       renderJudgeResult(data, c56);
     } catch (err2) {
       box.innerHTML = `
         <div class="verdict-banner v-wa">
           <div>
-            <div>⚠ 本機與雲端 Online Judge 暫時皆無法連線</div>
+            <div class="verdict-title">${UI_ICONS.alert} 本機與雲端 Online Judge 暫時皆無法連線</div>
             <div style="font-size:12.5px;font-weight:500;margin-top:4px;">
               請確認網路連線，或在電腦執行 <code>CPE_Practice\\啟動CPE56工作台.bat</code> 使用零延遲本機 <code>g++</code> 判題。
             </div>
@@ -1609,7 +1658,7 @@ function openCheatDrawer() {
   if (!bd || !dr) return;
   dr.innerHTML = `
     <div class="drawer-head">
-      <strong style="font-size:15px;">🧰 考場語法小抄抽屜</strong>
+      <strong style="font-size:15px;display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.code} 考場語法小抄</strong>
       <button class="bot-qbtn" onclick="closeCheatDrawer()">✕ 關閉</button>
     </div>
     <div style="padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
@@ -1693,7 +1742,7 @@ function openCpe56Problem(code) {
           </div>
         </div>
       </div>
-    `).join('') + (hiddenCnt > 0 ? `<div class="hidden-tc-pill">🔒 另內建 ${hiddenCnt} 組隱藏邊界測資（按下「編譯並 Judge」自動驗證，防止 Sample 假 AC）</div>` : '');
+    `).join('') + (hiddenCnt > 0 ? `<div class="hidden-tc-pill">${UI_ICONS.lock} 另含 ${hiddenCnt} 組隱藏邊界測資（送出 Judge 時自動驗證）</div>` : '');
   };
 
   const statementHtml = prob && prob.summary ? `
@@ -1705,30 +1754,30 @@ function openCpe56Problem(code) {
 
   const hintStageHtml = prob ? `
     <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
-      <summary><span>💡 階段 1 提示：精簡邏輯骨架（點此展開）</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
+      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
       <div class="hint-body">
         ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
       </div>
     </details>
     <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
-      <summary><span>📖 階段 2 參考：解題精髓 ＋ 參考程式碼（點此展開）</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
+      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
       <div class="hint-body">
         ${prob.flash_back || prob.html}
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">🐾 看完了？請 Ahbi 出 1 題觀念小測驗（驗證真的懂了）</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 看完了？請 Ahbi 出 1 題觀念小測驗</button>
         </div>
       </div>
     </details>
   ` : `
     <div style="padding:11px 13px;border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.65;">
-      這題尚未寫入參考筆記：可以先看原題 PDF 或站內解答影片，自己寫寫看；若卡住可點上方 <strong>🐾 請 Ahbi 拆這題（給方向不直接劇透）</strong>！
+      這題尚未寫入參考筆記：可以先看原題 PDF 或站內解答影片，自己寫寫看；若卡住可點上方 <strong>請 Ahbi 拆這題</strong>（給方向不直接劇透）。
     </div>
   `;
 
   const draftCode = wsLoadDraft(code);
   const personalNote = getPersonalNote(code);
   const initPillCls = wsJudgeOnline === true ? 'judge-status-pill online' : (wsJudgeOnline === false ? 'judge-status-pill cloud' : 'judge-status-pill');
-  const initPillText = wsJudgeOnline === true ? '● 本機 g++ 已連線' : (wsJudgeOnline === false ? '☁ 雲端 Judge 就緒' : '檢查本機 Judge 中...');
+  const initPillText = wsJudgeOnline === true ? '本機 g++ 已連線' : (wsJudgeOnline === false ? '雲端 Judge 就緒' : '檢查本機 Judge 中...');
   const initSaveCls = wsJudgeOnline === true ? 'btn btn-ghost' : 'btn btn-ghost is-offline-hidden';
   const initSaveAttr = wsJudgeOnline === true ? '' : 'disabled';
 
@@ -1742,8 +1791,8 @@ function openCpe56Problem(code) {
     </div>
 
     <div class="ws-pane-switch" id="wsPaneSwitch">
-      <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">📖 題目與提示</button>
-      <button type="button" class="ws-pane-btn" data-pane="code" onclick="setWsMobilePane('code')">💻 寫程式 / Judge</button>
+      <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">${UI_ICONS.book} 題目與提示</button>
+      <button type="button" class="ws-pane-btn" data-pane="code" onclick="setWsMobilePane('code')">${UI_ICONS.code} 寫程式 / Judge</button>
     </div>
 
     <div class="ws-grid" id="wsGrid" data-mobile-pane="problem">
@@ -1762,11 +1811,11 @@ function openCpe56Problem(code) {
         </div>
 
         <div class="ws-actions">
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">📄 原題 PDF</a>
-          <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">▶ 站內看解答影片</button>
-          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">↗ YT 原頁</a>
-          <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">🧰 語法小抄</button>
-          <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">🐾 請 Ahbi 拆這題</button>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">${UI_ICONS.file} 原題 PDF</a>
+          <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
+          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">YT 原頁 ↗</a>
+          <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
+          <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
         </div>
 
         <div id="ytSlot"></div>
@@ -1781,7 +1830,7 @@ function openCpe56Problem(code) {
 
         <details class="note-details" ${personalNote.trim() ? 'open' : ''}>
           <summary>
-            <span>📝 我的易錯便利貼（SRS 到期重寫前必看）</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
             <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
           </summary>
           <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
@@ -1789,7 +1838,7 @@ function openCpe56Problem(code) {
 
         <details class="note-details">
           <summary>
-            <span>📊 歷屆出題紀錄（${totalExams} 場統計）</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.chart} 歷屆出題紀錄（${totalExams} 場統計）</span>
             <span style="font-size:11.5px;color:var(--muted);font-weight:500;">${c56.history_count ? '考過 ' + c56.history_count + ' 次' : '新題型'}</span>
           </summary>
           <div style="padding:10px 12px;border-top:1px solid var(--border);"><div class="tag-row">${appsHtml}</div></div>
@@ -1798,16 +1847,17 @@ function openCpe56Problem(code) {
         <div class="mastery-bar" id="wsMasteryBarSlot" style="margin-top:14px;padding-top:10px;">
           <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
           <div class="mastery-btns">
-            ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], isCpe56Ac(c56) ? '<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">↺ 重設未練</button>' : '')}
+            ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['秒寫', '卡一下', '忘了'], isCpe56Ac(c56) ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>` : '')}
           </div>
         </div>
       </section>
 
       <section class="ws-card ws-right">
         <div class="ide-head">
-          <span class="${initPillCls}" id="judgeStatusPill">${initPillText}</span>
+          <span class="${initPillCls}" id="judgeStatusPill"><span class="status-dot" aria-hidden="true"></span><span>${initPillText}</span></span>
           <div class="timer-bar">
-            <span>⏱ <span id="wsTimerVal">00:00</span></span>
+            ${UI_ICONS.clock}
+            <span id="wsTimerVal">00:00</span>
             <button class="btn btn-ghost btn-sm" id="wsTimerBtn" onclick="wsToggleTimer()">計時</button>
             <button class="btn btn-ghost btn-sm" onclick="wsResetTimer()">歸零</button>
           </div>
@@ -1842,9 +1892,9 @@ function openCpe56Problem(code) {
         </div>
 
         <div class="ide-run-row">
-          <button class="btn btn-primary" onclick="runWorkspaceJudge('judge')">▶ 編譯並 Judge</button>
-          <button class="btn btn-ghost" onclick="runWorkspaceJudge('run')">🧪 自訂輸入測試</button>
-          <button class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">💾 存檔 .cpp</button>
+          <button class="btn btn-primary" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge</button>
+          <button class="btn btn-ghost" onclick="runWorkspaceJudge('run')">${UI_ICONS.terminal} 自訂輸入測試</button>
+          <button class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">${UI_ICONS.download} 存檔 .cpp</button>
         </div>
 
         <details id="wsCustomDetails" style="margin-top:10px;">
@@ -1989,8 +2039,8 @@ function openProblem(slug, defaultMode) {
   const extLinks = c56 ? `
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
       <span class="badge badge-hist">CPE 56｜${escapeHtml(c56.category_id)} ${escapeHtml(c56.category)} (${escapeHtml(c56.code)})</span>
-      <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">📄 原題 PDF</a>
-      <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">▶ 解答影片</a>
+      <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">原題 PDF ↗</a>
+      <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
       ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
     </div>
   ` : '';
@@ -2013,7 +2063,7 @@ function openProblem(slug, defaultMode) {
         <div class="mastery-bar" id="probMasteryBarSlot" style="margin-top:12px;padding-top:10px;">
           <span style="font-size:12.5px;color:var(--muted);">熟練度打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
           <div class="mastery-btns">
-            ${renderMasteryButtonsHtml(p.uva, 'problem', ['🟢 秒寫', '🟡 卡一下', '🔴 忘了'], '')}
+            ${renderMasteryButtonsHtml(p.uva, 'problem', ['秒寫', '卡一下', '忘了'], '')}
           </div>
         </div>
       </div>
@@ -2150,9 +2200,9 @@ function nextDrillCard() {
 
 function renderDrill() {
   const subBar = `
-    <div class="filter-row">
-      <button class="chip ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';renderDrill()">🎯 盲寫抽考 & 均衡輪巡</button>
-      <button class="chip ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';renderDrill()">🃏 10 秒快刷閃卡</button>
+    <div class="sub-tabs" role="tablist" aria-label="盲寫與閃卡模式">
+      <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
+      <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
     </div>
   `;
 
@@ -2193,7 +2243,7 @@ function renderDrill() {
     } else if (drillReveal === 1) {
       revealArea = `
         <div style="margin-top:14px;">
-          <div class="sec-heading" style="margin:0 0 6px;">💡 步驟 2：中文註解骨架（看著步驟寫出 C++）</div>
+          <div class="sec-heading" style="margin:0 0 6px;">步驟 2｜中文註解骨架（看著步驟寫出 C++）</div>
           ${(prob && prob.skeleton_html) || '<div class="empty" style="padding:14px;">此題尚未撰寫骨架筆記，點「進入工作台手寫 ↗」看原題與解答影片！</div>'}
         </div>
       `;
@@ -2221,14 +2271,14 @@ function renderDrill() {
         </div>
         <div class="drill-steps">
           <button class="chip ${drillReveal === 0 ? 'active' : ''}" onclick="drillReveal=0;renderDrill()">1. 只看題意</button>
-          ${prob ? `<button class="chip ${drillReveal === 1 ? 'active' : ''}" onclick="drillReveal=1;renderDrill()">2. 💡 偷看中文註解骨架</button>` : ''}
-          ${prob ? `<button class="chip ${drillReveal === 2 ? 'active' : ''}" onclick="drillReveal=2;renderDrill()">3. 📖 揭曉參考解答</button>` : ''}
+          ${prob ? `<button class="chip ${drillReveal === 1 ? 'active' : ''}" onclick="drillReveal=1;renderDrill()">2. 註解骨架</button>` : ''}
+          ${prob ? `<button class="chip ${drillReveal === 2 ? 'active' : ''}" onclick="drillReveal=2;renderDrill()">3. 參考解答</button>` : ''}
           <button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">進入工作台手寫 ↗</button>
         </div>
         ${revealArea}
         <div class="mastery-bar">
           <div class="mastery-btns">
-            ${renderMasteryButtonsHtml(item.uva, 'drill', ['🟢 秒寫出來', '🟡 卡一下', '🔴 忘了重練'], '')}
+            ${renderMasteryButtonsHtml(item.uva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '')}
           </div>
           <button class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>
         </div>
@@ -2243,17 +2293,18 @@ function renderDrill() {
         ${scopes.map(([k, lbl]) => `<button class="chip ${drillScope === k ? 'active' : ''}" onclick="drillScope='${k}';nextDrillCard()">${lbl}</button>`).join('')}
       </div>
       <div class="timer-bar">
-        <span>⏱ <span id="drillTimerVal">${formatTimer(timerSec)}</span></span>
+        ${UI_ICONS.clock}
+        <span id="drillTimerVal">${formatTimer(timerSec)}</span>
         <button class="btn btn-ghost btn-sm" id="drillTimerBtn" onclick="toggleDrillTimer()">${timerRunning ? '暫停' : '開始計時'}</button>
         <button class="btn btn-ghost btn-sm" onclick="resetDrillTimer()">歸零</button>
       </div>
     </div>
     ${cardHtml}
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;">
-      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：🔴 忘了 → 🟡 卡一下 → 尚未盲寫 → 最久沒練（跨主題打散）</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
+      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練（跨主題打散）</span>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">⬇ 匯出備份 JSON</button>
-        <button class="btn btn-ghost btn-sm" onclick="triggerImportMastery()">⬆ 匯入還原</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">${UI_ICONS.download} 匯出備份 JSON</button>
+        <button class="btn btn-ghost btn-sm" onclick="triggerImportMastery()">${UI_ICONS.upload} 匯入還原</button>
       </div>
     </div>
   `;
@@ -2437,8 +2488,8 @@ function renderConcepts() {
   }
 
   document.getElementById('app').innerHTML = `
-    <div class="filter-row">
-      ${subs.map(([k, lbl]) => `<button class="chip ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join('')}
+    <div class="sub-tabs" role="tablist" aria-label="概念積木分類">
+      ${subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join('')}
     </div>
     ${body}
   `;
@@ -2474,8 +2525,8 @@ function openConcept(slug) {
 // ===== 分頁 4：速查（考場日程 / 雲端與本機工具 / 起手式 / 踩坑紀錄 / 更新日誌） =====
 function renderCheat() {
   const subs = [
-    ['exam', '考場＆2027日程'],
-    ['tools', '🧰 工具與雲端Judge'],
+    ['exam', '考場與 2027 日程'],
+    ['tools', '工具與雲端 Judge'],
     ['cheat', '極簡起手式'],
     ['pitfalls', `踩坑紀錄 (${DATA.pitfalls.length})`],
     ['log', '更新日誌'],
@@ -2507,7 +2558,7 @@ function renderCheat() {
       <article class="article">
         <div class="article-header">
           <span class="card-id">電腦本機 g++ × 手機雲端 Online Judge × CodingPass</span>
-          <h1>🧰 CPE 56 練習環境與雙模 Judge 指南</h1>
+          <h1>CPE 56 練習環境與雙模 Judge 指南</h1>
         </div>
         <h2>一、電腦／手機雙模 Online Judge 運作方式</h2>
         <ul>
@@ -2516,14 +2567,14 @@ function renderCheat() {
           <li><strong>官方雙軌搭配</strong>：平時可使用官方 <code>CodingPass-CPE56.7z</code> 小黑碼場或本站工作台刷題，考前可回瘋狂程設（CodingFrenzy）熟悉介面，並務必避開禁字 <code>open</code>。</li>
         </ul>
         <div class="hero-actions" style="margin:14px 0 18px;">
-          <a class="btn btn-primary" href="${escapeHtml(meta.codingpass_url || 'https://www.codingpass.com/ebooks/CodingPass-CPE56.7z')}" target="_blank" rel="noopener">📦 下載 CodingPass-CPE56.7z</a>
-          <a class="btn btn-ghost" href="${escapeHtml(meta.source_url || 'https://cpe.mcu.edu.tw/cpelist.php')}" target="_blank" rel="noopener">🌐 銘傳 CPE56 官方題單</a>
-          <a class="btn btn-ghost" href="${escapeHtml(meta.compiler_pack_url || 'https://cpe.mcu.edu.tw/doc/setup/cpe_setup220419.exe')}" target="_blank" rel="noopener">⚙ CPE 編譯器軟體包</a>
+          <a class="btn btn-primary" href="${escapeHtml(meta.codingpass_url || 'https://www.codingpass.com/ebooks/CodingPass-CPE56.7z')}" target="_blank" rel="noopener">${UI_ICONS.download} 下載 CodingPass-CPE56.7z</a>
+          <a class="btn btn-ghost" href="${escapeHtml(meta.source_url || 'https://cpe.mcu.edu.tw/cpelist.php')}" target="_blank" rel="noopener">銘傳 CPE56 官方題單 ↗</a>
+          <a class="btn btn-ghost" href="${escapeHtml(meta.compiler_pack_url || 'https://cpe.mcu.edu.tw/doc/setup/cpe_setup220419.exe')}" target="_blank" rel="noopener">CPE 編譯器軟體包 ↗</a>
         </div>
         <h2>二、四步主動學習閉環</h2>
         <ol>
           <li><strong>直接試寫＋Judge 判題</strong>：先不看提示動手敲 C++，卡住再依序解鎖階段 1（精簡註解骨架）→ 階段 2（參考解答）。</li>
-          <li><strong>錯了問 Ahbi 教練</strong>：WA / PE / CE 時點 <code>🐾 問 Ahbi 錯在哪</code>，只點出盲點與反例不劇透。</li>
+          <li><strong>錯了問 Ahbi 教練</strong>：WA / PE / CE 時點 <code>問 Ahbi 錯在哪</code>，只點出盲點與反例不劇透。</li>
           <li><strong>SRS 記憶曲線自動複習</strong>：AC 後依 1→3→7→14→30 天自動排程「今日到期複習題」。</li>
           <li><strong>匯出備份 JSON</strong>：換裝置前到「盲寫」分頁匯出備份，還原全部 AC 與熟練度進度。</li>
         </ol>
@@ -2559,8 +2610,8 @@ function renderCheat() {
   }
 
   document.getElementById('app').innerHTML = `
-    <div class="filter-row">
-      ${subs.map(([k, lbl]) => `<button class="chip ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join('')}
+    <div class="sub-tabs" role="tablist" aria-label="速查分類">
+      ${subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join('')}
     </div>
     ${body}
   `;
@@ -2572,7 +2623,7 @@ function renderRoadmap() {
   const subs = [
     ['cpe56_map', `14 主題熱力地圖 (${st.acCount}/${st.totalCount})`],
     ['history', '歷屆出題次數統計'],
-    ['friends', '👥 朋友排行榜'],
+    ['friends', `${UI_ICONS.users} 朋友排行榜`],
   ];
 
   const c56 = DATA.cpe56 || { categories: [], problems: [], history_summary: {} };
@@ -2606,7 +2657,12 @@ function renderRoadmap() {
       ${renderExamScheduleCards()}
       <section class="plan-hero">
         <div class="plan-hero-title">2027 新制 CPE 56 總進度儀表板</div>
-        <div class="plan-hero-sub">14 大主題 × 4 題 ＝ 56 題全新出發。綠框代表已 AC；圓點代表盲寫熟練度（🟢秒寫 / 🟡卡一下 / 🔴忘了）。</div>
+        <div class="plan-hero-sub">
+          <span>14 大主題 × 4 題 ＝ 56 題。綠底代表已 AC；圓點代表盲寫熟練度：</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;">${mDot('green')} 秒寫</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;">${mDot('yellow')} 卡一下</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;">${mDot('red')} 忘了</span>
+        </div>
         <div class="plan-bar-row">
           <div class="plan-bar-head">
             <span>AC 完賽進度（${st.acCount} / ${st.totalCount}）</span>
@@ -2616,7 +2672,7 @@ function renderRoadmap() {
         </div>
         <div class="plan-bar-row">
           <div class="plan-bar-head">
-            <span>盲寫🟢秒寫掌握（${greenCnt} / ${st.totalCount}）</span>
+            <span>盲寫秒寫掌握（${greenCnt} / ${st.totalCount}）</span>
             <span class="plan-bar-pct green">${greenPct}%</span>
           </div>
           <div class="plan-track"><div class="plan-fill core" style="width:${greenPct}%"></div></div>
@@ -2628,14 +2684,14 @@ function renderRoadmap() {
     if (typeof window.cloudIsEnabled !== 'function' || !window.cloudIsEnabled()) {
       body = `
         <section class="plan-hero">
-          <div class="plan-hero-title">👥 朋友排行榜與雲端同步</div>
+          <div class="plan-hero-title">朋友排行榜與雲端同步</div>
           <div class="plan-hero-sub" style="margin-bottom:0;">雲端功能尚未設定（站長需完成 Firebase 設定並填入設定檔，才會啟用 Google 登入與朋友排行榜）。</div>
         </section>
       `;
     } else if (!window.cloudIsSignedIn || !window.cloudIsSignedIn()) {
       body = `
         <section class="plan-hero">
-          <div class="plan-hero-title">👥 朋友排行榜與雲端同步</div>
+          <div class="plan-hero-title">朋友排行榜與雲端同步</div>
           <div class="plan-hero-sub">登入 Google 帳號後，即可將本機刷題進度自動同步到雲端（換裝置不遺失），並查看朋友們的 AC 進度排行。</div>
           <button class="btn btn-primary" onclick="cloudSignIn()">用 Google 登入加入排行榜</button>
         </section>
@@ -2643,7 +2699,7 @@ function renderRoadmap() {
     } else {
       body = `
         <section class="plan-hero">
-          <div class="plan-hero-title">👥 朋友排行榜</div>
+          <div class="plan-hero-title">朋友排行榜</div>
           <div class="plan-hero-sub" style="margin-bottom:0;">點擊任一位朋友可展開 56 題完成格；個人筆記與草稿僅自己可見。</div>
         </section>
         <div id="friendsBoard" class="empty">載入中...</div>
@@ -2657,8 +2713,8 @@ function renderRoadmap() {
       .sort((a, b) => b.history_count - a.history_count || a.order - b.order);
 
     body = `
-      <div class="heat-banner tier-c" style="margin-top:0;margin-bottom:12px;">
-        <strong>📊 歷屆考試出題統計（${escapeHtml((hs.date_range || []).join(' ~ '))}，共 ${hs.total_exams || 64} 場）</strong>
+      <div class="heat-banner" style="margin-top:0;margin-bottom:12px;">
+        <strong>歷屆考試出題統計（${escapeHtml((hs.date_range || []).join(' ~ '))}，共 ${hs.total_exams || 64} 場）</strong>
         <span>CPE 56 中有 <strong>${hs.appeared_count || appeared.length} / 56 題</strong>曾出現在歷屆考場（累計 ${hs.total_appearances || 0} 次）；全部 56 題皆納入均衡練習，不跳過任何主題。</span>
       </div>
       <div>
@@ -2685,8 +2741,8 @@ function renderRoadmap() {
   }
 
   document.getElementById('app').innerHTML = `
-    <div class="filter-row">
-      ${subs.map(([k, lbl]) => `<button class="chip ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join('')}
+    <div class="sub-tabs" role="tablist" aria-label="進度與統計">
+      ${subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join('')}
     </div>
     ${body}
   `;

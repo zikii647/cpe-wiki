@@ -342,7 +342,7 @@
       updateAuthBtn();
       updateHeaderProgress();
       refreshUiAfterCloud(false);
-      showToast('☁️ 已同步雲端進度');
+      showToast('已同步雲端進度');
     } catch (err) {
       isApplyingRemote = false;
       console.warn('Cloud sync pull failed:', err);
@@ -471,10 +471,11 @@
           return `<span class="lb-cell ${done ? 'is-ac' : ''}" title="${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)} ${escapeHtml(p.title)}"></span>`;
         }).join('');
 
+        const rankCls = idx < 3 ? 'lb-rank lb-rank-top' : 'lb-rank';
         return `
           <div class="lb-row ${isMe ? 'is-me' : ''}" onclick="this.classList.toggle('expanded')">
             <div class="lb-main">
-              <div class="lb-rank">#${idx + 1}</div>
+              <div class="${rankCls}">#${idx + 1}</div>
               ${avatar}
               <div class="lb-info">
                 <div class="lb-name-row">
@@ -483,7 +484,7 @@
                     ${isMe ? '<span class="badge badge-ac">你</span>' : ''}
                     <span class="lb-chevron" aria-hidden="true">▾</span>
                   </span>
-                  <span class="lb-stats"><strong>${r.acCount}/${total}</strong> AC · 🟢 ${r.greenCount} · ${escapeHtml(r.lastActiveStr)}</span>
+                  <span class="lb-stats"><strong>${r.acCount}/${total}</strong> AC · <span class="m-dot green" aria-hidden="true"></span> ${r.greenCount} · ${escapeHtml(r.lastActiveStr)}</span>
                 </div>
                 <div class="plan-track"><div class="plan-fill all" style="width:${pct}%"></div></div>
               </div>
