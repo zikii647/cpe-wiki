@@ -308,6 +308,7 @@ def render_inline(text: str) -> str:
 
 def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = False) -> str:
     """將結構化筆記 Markdown 轉為乾淨的語意化 HTML。"""
+    _, md = parse_frontmatter(md)
     lines = md.replace("\r\n", "\n").split("\n")
     out: list[str] = []
     i = 0
@@ -761,10 +762,18 @@ def collect_data() -> dict:
         )
 
     cheat_path = BASE_DIR / "00_極簡起手式與速查表.md"
-    cheat_html = md_to_html(cheat_path.read_text(encoding="utf-8"), hide_first_h1=True) if cheat_path.exists() else ""
+    if cheat_path.exists():
+        _, cheat_body = parse_frontmatter(cheat_path.read_text(encoding="utf-8"))
+        cheat_html = md_to_html(cheat_body, hide_first_h1=True)
+    else:
+        cheat_html = ""
 
     exam_path = WIKI_DIR / "exam-guide.md"
-    exam_html = md_to_html(exam_path.read_text(encoding="utf-8"), hide_first_h1=True) if exam_path.exists() else ""
+    if exam_path.exists():
+        _, exam_body = parse_frontmatter(exam_path.read_text(encoding="utf-8"))
+        exam_html = md_to_html(exam_body, hide_first_h1=True)
+    else:
+        exam_html = ""
 
     uva_to_code = {str(x["uva"]): x["code"] for x in catalog.get("problems", [])}
     syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")

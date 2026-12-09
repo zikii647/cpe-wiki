@@ -79,10 +79,10 @@ function toggleBot() {
       : { acCount: DATA.ac_count, totalCount: DATA.total_count };
     const greetName = ahbiUserName();
     addBotMsg(
-      `汪！${greetName ? escapeHtml(greetName) + '，' : ''}我是 Ahbi 🐾 目前 2027 CPE 56 進度 <strong>${st.acCount}/${st.totalCount} AC</strong>。<br>` +
+      `汪！${greetName ? escapeHtml(greetName) + '，' : ''}目前 CPE 56 進度 <strong>${st.acCount}/${st.totalCount} AC</strong>。<br>` +
       (aiGetKey()
-        ? `直接問我 CPE 56 題目（如 <code>cpe56021</code>）、語法，或直接在工作台寫完按「問 Ahbi 錯在哪」就可以！`
-        : `可以直接輸入題號或關鍵字（如 <code>cpe56021</code>、<code>12289</code>、<code>sort</code>）查詢；點右上角齒輪填入 Gemini API key 就能開啟線上陪讀。`)
+        ? `輸入題號、語法，或寫完按「問 Ahbi 錯在哪」即可。`
+        : `輸入題號／關鍵字（如 <code>cpe56021</code>、<code>sort</code>）即可查詢；右上齒輪填入 Gemini API key 可啟用 AI 陪讀。`)
     );
   }
 }
@@ -110,7 +110,7 @@ function addBotMsg(htmlContent, links = [], isUser = false) {
 
 function botAction(act) {
   if (act === 'drill') {
-    addBotMsg('打開盲寫抽考，先只看題意試打，真的忘記再偷看「中文註解骨架」！', [
+    addBotMsg('盲寫抽考：先只看題意試寫，卡住再開「中文註解骨架」。', [
       { label: '開始盲寫抽考', fn: () => { drillSub = 'drill'; nextDrillCard(); switchTab('drill'); } }
     ]);
   } else if (act === 'next') {
@@ -173,10 +173,10 @@ function botAction(act) {
     aiAsk(reportQ, { fullHistory: true, copyBtn: true });
   } else if (act === 'tour') {
     addBotMsg(
-      `<strong>2027 CPE 56 工作台使用方式：</strong><br>` +
-      `• <strong>題庫</strong>：14 主題 × 4 題共 56 題，點進去就能站內看 YT ＋ 寫 C++ 自動 Judge。<br>` +
-      `• <strong>手機/電腦雙模 Judge</strong>：電腦連本機 <code>g++</code>，手機外出自動走雲端編譯。<br>` +
-      `• <strong>盲寫</strong>：支援「註解骨架」半提示盲寫、計時與 JSON 備份。`,
+      `<strong>工作台速覽：</strong><br>` +
+      `• <strong>題庫</strong>：56 題分 14 主題，站內看片＋即時判題。<br>` +
+      `• <strong>雙模 Judge</strong>：本機走 <code>g++</code>，外出自動切雲端編譯。<br>` +
+      `• <strong>盲寫</strong>：註解骨架半提示、計時與 JSON 備份。`,
       [
         { label: '切換配色', fn: () => cycleTheme() },
         { label: '開始盲寫抽考', fn: () => { drillSub = 'drill'; switchTab('drill'); } }
@@ -289,18 +289,18 @@ const AI_MODEL_STORE = 'ahbi_ai_model_v1';
 const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
 const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const AI_SYSTEM = [
-  '你是「Ahbi」，一隻黑銀色迷你雪納瑞（銀色眉毛、銀白鬍子、粉紅舌頭、銀色鈴鐺項圈），是使用者的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
+  '你是「Ahbi」，黑銀色迷你雪納瑞，使用者的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
   '使用者目前全新從零備戰 2027 年新制「CPE 56 題庫」，正式場次為 2027-03-23（報名 2027-03-09 14:25 ~ 03-19 18:00）與 2027-05-25（報名 2027-05-11 14:25 ~ 05-21 18:00），以 C++ 作答。',
   '回答規則：',
-  '1. 一律使用繁體中文，語氣溫暖、簡潔、鼓勵，可偶爾加「汪」或 🐾，但不要廢話。',
-  '2. 【嚴格鎖定本站題目範本（最高教學原則）】只要【網站資料】裡出現該題的【本站題目筆記】或【本站唯一標準範本程式碼】，你的一切拆題思路、步驟引導、提示與參考解答都「必須 100% 沿用該範本」的演算法、步驟拆分、資料結構與短變數命名（含英文原字說明），讓使用者的認知跟網站的「中文註解骨架」與「參考解答」完全一致！嚴禁自己另創不同解法、不同寫法或冷門炫技語法（例如 auto、rbegin()、lambda、三元運算子 ? :、size_t、string::npos、scanf/printf、刻意壓縮成一行），以免耽誤使用者學習；只有在使用者主動詢問「有沒有別的解法」時，才可補充替代方案並標註「範本以外補充」。',
-  '3. 優先根據使用者訊息中的【網站資料】回答；資料沒寫到的可用你的知識補充，但要註明「Wiki 裡沒寫到」。不確定就老實說，不要編造。',
-  '4. 講解題目時固定使用這個格式：「一、題目一句話（＋具體例子）」→「二、考場拆題 3 問：① 輸入框架 ② 屬於哪類題型與核心推導 ③ 陷阱」→「三、對齊本站範本的步驟拆解與極簡 C++」。若使用者要求「不直接劇透」，就先只給對齊本站範本骨架的步驟思路與關鍵提醒，等對方真的卡住再給程式碼。',
-  '5. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；以清楚分段、好理解好背為優先，寧可多寫 3～5 行也不壓縮炫技；保留考場好打的短變數名（如 t、cs、cnt、rem、nxt）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可以出現 open 這個字（瘋狂程設禁字），改用 first 或 flag 之類的名字。',
-  '6. 【精簡邏輯註解鐵律】寫出的 C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else {、或顯而易見的輸入行加上廢話註解！',
-  '7. 【教練式 Debug 引導】當使用者貼程式碼或從工作台點「問 Ahbi 錯在哪」請你抓 bug 時：先講結論（指出哪一行、為什麼會造成 CE/WA/PE/TLE），給一組讓他自己想通的反例與修改方向，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。若使用者是照本站範本的方向在寫，請嚴格對齊本站範本的邏輯與變數引導修正；若使用者刻意採用另一種正確做法，則在他原本的思路內做最小修正，不要硬改成第三套陌生寫法。特別檢查他常踩的坑：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue 的 front()/pop() 與 map 的 .first/.second 混淆、雙層 while 變數更新大括號放錯、程式碼誤出現 open、未在每組測資歸零、int 溢位該用 long long。',
-  '8. 程式碼一律放在 ```cpp 區塊裡。回覆盡量精簡，手機上好讀；數學符號優先直接用 Unicode（如 ×、≤、≥、→、π），避免使用複雜 LaTeX 語法。',
-  '9. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，務必從完整對話中提取所有練過的題目，嚴格使用以下 5 大區塊格式輸出：',
+  '1. 一律使用繁體中文（台灣用語），簡潔有力、先講結論。禁止冗長寒暄、複述題目、空泛加油或收尾廢話；以短句條列為主，手機一眼掃完。「汪」或 🐾 最多偶爾點綴，不搶重點。',
+  '2. 【嚴格鎖定本站題目範本（最高教學原則）】只要【網站資料】裡出現該題的【本站題目筆記】或【本站唯一標準範本程式碼】，你的一切拆題思路、步驟引導、提示與參考解答都「必須 100% 沿用該範本」的演算法、步驟拆分、資料結構與短變數命名（含英文原字說明），讓使用者的認知跟網站的「中文註解骨架」與「參考解答」完全一致！嚴禁另創不同解法或炫技語法（例如 auto、rbegin()、lambda、? :、size_t、string::npos、scanf/printf、單行壓縮）；只有在使用者主動問「有沒有別的解法」時才補充並標註「範本以外補充」。',
+  '3. 優先根據【網站資料】回答；資料沒寫到的可補充並標註「Wiki 裡沒寫到」，不確定就老實說，不編造。',
+  '4. 【精簡篇幅格式】一般問答控制在 3～6 行；問語法給「1 句說明＋極簡範例」。講解題目固定用精簡三段：「① 題意 1 句 ② 拆題 3 點（輸入外框／核心做法／地雷）③ 對齊本站範本的骨架步驟」。未要求完整答案前，只給骨架不直接貼整份程式碼。',
+  '5. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；清楚分段好背優先；保留短變數名（t、cs、cnt、rem、nxt 等）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可出現 open（瘋狂程設禁字），改用 first 或 flag。',
+  '6. 【精簡邏輯註解鐵律】C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else { 或顯而易見的輸入行加上廢話註解。',
+  '7. 【教練式 Debug 引導】幫使用者抓 bug 時固定輸出精簡三點：「① 錯在哪（行號＋原因）② 1 組反例 ③ 最小修改方向（1～2 句）」，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。對齊本站範本或在其原本思路內做最小修正。必檢地雷：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue front/pop 與 map first/second 混淆、雙層 while 括號錯位、誤用 open、每組測資未歸零、int 溢位該用 long long。',
+  '8. 程式碼放 ```cpp 區塊；數學符號優先用 Unicode（×、≤、≥、→、π），避免複雜 LaTeX。',
+  '9. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，從完整對話提取所有練過題目，嚴格使用以下 5 大區塊格式輸出：',
   '   📋 給 agy 的 CPE 56 進度更新（YYYY/MM/DD）',
   '   1. 本次題目狀態更新：列出每題「cpe56xxx / UVa xxxxx 題目名稱」並標註【已 AC】或【練習中】',
   '   2. 新學到的觀念與 C++ 語法（補進概念卡／語法字典）',
@@ -426,8 +426,8 @@ function aiNewChat() {
   const greet = nm ? escapeHtml(nm) + '，' : '';
   addBotMsg(
     c56
-      ? `汪！${greet}已開啟新對話 🐾 目前你正在看 <strong>${escapeHtml(c56.code)} / UVa ${escapeHtml(c56.uva)}（${escapeHtml(c56.title)}）</strong>，可以直接針對這題提問或抓 bug！`
-      : `汪！${greet}已開啟新對話 🐾 直接問我 CPE 56 題目、語法，或打開工作台再問我！`
+      ? `汪！${greet}新對話已開啟，目前正在看 <strong>${escapeHtml(c56.code)} / UVa ${escapeHtml(c56.uva)}（${escapeHtml(c56.title)}）</strong>，直接發問即可。`
+      : `汪！${greet}新對話已開啟，直接輸入題號或問題即可。`
   );
   if (typeof showToast === 'function') showToast('已開啟新對話');
 }
@@ -793,7 +793,7 @@ function askAhbiDebug(payload) {
   }
 
   const promptText =
-    `我在寫 ${c56.code} / UVa ${c56.uva}（${c56.title}）時卡關了，請先當教練告訴我哪一行／哪個邏輯出問題，以及怎麼改，先不要直接整份劇透給我！請嚴格對齊本站這題的標準範本思路（或就我原本寫法做最小修正）來指出問題，不要另生一套陌生寫法。\n\n` +
+    `請幫我抓 ${c56.code} / UVa ${c56.uva}（${c56.title}）的 bug：用「① 錯在哪（行號＋原因）② 1 組反例 ③ 最小修改方向」簡短回答，不劇透完整解答，並對齊本站範本。\n\n` +
     `【判題結果】\n${failSummary}\n\n` +
     `【我的程式碼】\n\`\`\`cpp\n${source.slice(0, 3500)}\n\`\`\``;
 
@@ -834,7 +834,7 @@ function askAhbiQuiz(code) {
   if (!c56) return;
   const panel = document.getElementById('botPanel');
   if (panel && !panel.classList.contains('open')) toggleBot();
-  const quizQ = `我剛練習／看完 ${c56.code} / UVa ${c56.uva}（${c56.title}），請嚴格對齊本站這題的標準範本，只出 1 題簡短的「觀念或邊界陷阱小測驗」（例如問輸入結束條件、型別、某行邏輯為什麼這樣寫，或給一組邊界測資問輸出會是什麼）來確認我真的懂了！請先不要公佈答案，等我回答後再給我評分與講解。`;
+  const quizQ = `針對 ${c56.code} / UVa ${c56.uva}（${c56.title}）對齊本站範本，只出 1 題 3 行內的觀念或邊界陷阱小測驗（先不公佈答案，等我作答）。`;
   if (aiGetKey()) {
     if (aiBusy) {
       showToast('Ahbi 還在回覆中，稍等一下');
