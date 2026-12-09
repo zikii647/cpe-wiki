@@ -213,11 +213,12 @@
     return fbLoading;
   }
 
-  async function pushNow() {
-    if (!currentUser || !fb) return;
+  async function pushNow(silent) {
+    if (!currentUser || !fb) return false;
     if (pushInFlight) return pushInFlight;
     const uid = currentUser.uid;
     const btn = document.getElementById('authBtn');
+    let ok = false;
     pushInFlight = (async () => {
       try {
         const mastery = loadMastery();
@@ -251,16 +252,33 @@
         });
 
         lastSyncAt = new Date();
+        ok = true;
         if (btn) btn.title = `已同步 ${fmtHm(lastSyncAt)}`;
+        const acctSyncEl = document.getElementById('acctSyncTime');
+        if (acctSyncEl) acctSyncEl.textContent = fmtHm(lastSyncAt);
       } catch (err) {
         console.warn('Cloud sync push failed:', err);
         if (btn) btn.title = '同步失敗，稍後重試';
+        if (!silent && typeof showToast === 'function') {
+          showToast('同步失敗，請確認網路後再試');
+        }
       } finally {
         pushInFlight = null;
       }
+      return ok;
     })();
     return pushInFlight;
   }
+
+  window.cloudPushNow = async function () {
+    if (!currentUser || !fb) {
+      showToast('請先登入 Google 帳號');
+      return false;
+    }
+    const ok = await pushNow(false);
+    if (ok) showToast('已同步最新進度到雲端');
+    return ok;
+  };
 
   async function flushPush() {
     if (pushTimer) {
@@ -408,17 +426,78 @@
     showToast('已登出，本機進度已清除（雲端仍保留）');
   };
 
+  window.cloudManualSyncClick = async function (btn) {
+    if (!btn) return;
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '同步中...';
+    try {
+      await window.cloudPushNow();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  };
+
+  window.openAccountModal = function () {
+    const backdrop = document.getElementById('accountModalBackdrop');
+    const modal = document.getElementById('accountModal');
+    const body = document.getElementById('accountModalBody');
+    if (!backdrop || !modal || !body || !currentUser) return;
+    const prof = window.cloudGetUserProfile() || { name: '', email: '', isOwner: false };
+    const nameStr = prof.name || prof.email || '已登入戰友';
+    const emailStr = prof.email || '';
+    const avatarHtml = currentUser.photoURL
+      ? `<img class="acct-avatar" src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">`
+      : `<span class="acct-avatar">${escapeHtml(nameStr.slice(0, 1))}</span>`;
+    const st = typeof getCpe56ProgressStats === 'function'
+      ? getCpe56ProgressStats()
+      : { acCount: 0, totalCount: 56, pct: 0 };
+    const timeStr = lastSyncAt ? fmtHm(lastSyncAt) : '尚未同步';
+
+    body.innerHTML = `
+      <div class="acct-profile">
+        ${avatarHtml}
+        <div class="acct-info">
+          <div class="acct-name-row">
+            <span class="acct-name">${escapeHtml(nameStr)}</span>
+            ${prof.isOwner ? '<span class="badge badge-ac">站長</span>' : ''}
+          </div>
+          ${emailStr ? `<div class="acct-email">${escapeHtml(emailStr)}</div>` : ''}
+        </div>
+      </div>
+      <div class="acct-meta">
+        <div>雲端同步：已啟用（個人進度、草稿與筆記會自動合併同步）</div>
+        <div>最後同步時間：<strong id="acctSyncTime">${escapeHtml(timeStr)}</strong> · 目前 AC：<strong>${st.acCount}/${st.totalCount}（${st.pct}%）</strong></div>
+      </div>
+      <div class="acct-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="cloudManualSyncClick(this)">立即同步</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">匯出備份 JSON</button>
+        <button type="button" class="btn btn-danger-ghost btn-sm" onclick="closeAccountModal();cloudSignOut()">登出帳號</button>
+      </div>
+    `;
+    modal.hidden = false;
+    backdrop.classList.add('open');
+    modal.classList.add('open');
+  };
+
+  window.closeAccountModal = function () {
+    const backdrop = document.getElementById('accountModalBackdrop');
+    const modal = document.getElementById('accountModal');
+    if (backdrop) backdrop.classList.remove('open');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.hidden = true;
+    }
+  };
+
   window.cloudAuthClick = function () {
     if (!cloudEnabled) return;
     if (!currentUser) {
       window.cloudSignIn();
       return;
     }
-    const label = currentUser.email || currentUser.displayName || '已登入';
-    const timeStr = lastSyncAt ? fmtHm(lastSyncAt) : '尚未同步';
-    if (confirm(`目前登入：${label}\n最後同步：${timeStr}\n\n要登出嗎？`)) {
-      window.cloudSignOut();
-    }
+    window.openAccountModal();
   };
 
   window.cloudRenderLeaderboard = async function () {
@@ -506,6 +585,12 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       flushPush();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    if (cloudEnabled && currentUser && fb) {
+      pushNow(true);
     }
   });
 

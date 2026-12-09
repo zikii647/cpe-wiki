@@ -192,6 +192,18 @@
   <div class="pwa-modal-body" id="pwaModalBody"></div>
 </section>
 
+<!-- 帳號與雲端同步對話框 -->
+<div class="pwa-modal-backdrop" id="accountModalBackdrop" onclick="closeAccountModal()"></div>
+<section class="pwa-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" hidden>
+  <div class="pwa-modal-head">
+    <h3 class="pwa-modal-title" id="accountModalTitle">帳號與雲端同步</h3>
+    <button type="button" class="bot-icon-btn" onclick="closeAccountModal()" aria-label="關閉">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="pwa-modal-body" id="accountModalBody"></div>
+</section>
+
 <script id="wiki-data" type="application/json">__WIKI_JSON__</script>
 <script>
 /*__WIKI_JS__*/

@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable-512.png',
 ];
 
 const STATIC_EXT_RE = /\.(png|jpe?g|svg|webmanifest)$/i;

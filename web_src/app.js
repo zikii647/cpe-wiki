@@ -94,8 +94,22 @@ function daysBetween(d1, d2) {
   return Math.max(0, Math.round((t2 - t1) / 86400000));
 }
 
+function getNextUpcomingExam() {
+  const exams = DATA.exams || [];
+  const now = new Date();
+  const upcoming = exams.find(ex => ex && ex.date && new Date(ex.date + 'T18:00:00+08:00') >= now);
+  if (upcoming) return upcoming;
+  if (exams.length) return exams[exams.length - 1];
+  return { date: DATA.exam_date || '', label: DATA.exam_label || '' };
+}
+
+function getExamShortMonth(dateStr) {
+  const m = String(dateStr || '').match(/^\d{4}-0?(\d{1,2})-/);
+  return m ? `${m[1]} 月場` : '目標場次';
+}
+
 function getExamDays(dateStr) {
-  const target = dateStr || DATA.exam_date;
+  const target = dateStr || getNextUpcomingExam().date || DATA.exam_date;
   if (!target) return 0;
   const exam = new Date(target + 'T18:00:00+08:00');
   return Math.max(0, Math.ceil((exam - new Date()) / 86400000));
@@ -291,6 +305,7 @@ function setMastery(uva, level, reRender) {
     showToast(`已記錄 UVa ${key}：${lbl}（再按一次可取消）`);
   }
   if (reRender === 'drill') renderDrill();
+  else if (reRender === 'flash') renderDrill();
   else if (reRender === 'workspace') updateWorkspaceMasteryUi(key, wsCurrentCode);
   else if (reRender === 'problem') updateProblemMasteryUi(key);
 }
@@ -497,8 +512,10 @@ function updateHeaderProgress() {
 (function initHeader() {
   updateHeaderProgress();
   document.getElementById('updatedText').textContent = `CPE 56 實戰工作台 · 更新於 ${DATA.updated_at}`;
-  const diffDays = getExamDays();
-  document.getElementById('examPill').textContent = diffDays > 0 ? `距 3 月場約 ${diffDays} 天` : '目標 2027/03';
+  const nextEx = getNextUpcomingExam();
+  const diffDays = getExamDays(nextEx.date);
+  const shortMonth = getExamShortMonth(nextEx.date);
+  document.getElementById('examPill').textContent = diffDays > 0 ? `距 ${shortMonth}約 ${diffDays} 天` : `目標 ${shortMonth}`;
 })();
 
 function setNavActive(tab) {
@@ -554,11 +571,13 @@ function historyBadgeHtml(item) {
 }
 
 function timeGreeting() {
+  const nm = typeof ahbiUserName === 'function' ? ahbiUserName() : '';
+  const who = nm ? `${escapeHtml(nm)}，` : '';
   const h = new Date().getHours();
-  if (h < 5)  return '夜深了，寫完這題就早點休息。';
-  if (h < 12) return '早安，選一題用註解骨架暖身吧。';
-  if (h < 18) return '午安，今天也穩穩推進進度。';
-  return '晚上好，靜下心把下一題拆乾淨。';
+  if (h < 5)  return `夜深了，${who}寫完這題就早點休息。`;
+  if (h < 12) return `早安，${who}選一題用註解骨架暖身吧。`;
+  if (h < 18) return `午安，${who}今天也穩穩推進進度。`;
+  return `晚上好，${who}靜下心把下一題拆乾淨。`;
 }
 
 function renderSrsBanner() {
@@ -590,7 +609,9 @@ function renderSrsBanner() {
 
 function renderHero() {
   const st = getCpe56ProgressStats();
-  const diffDays = getExamDays();
+  const nextEx = getNextUpcomingExam();
+  const diffDays = getExamDays(nextEx.date);
+  const shortMonth = getExamShortMonth(nextEx.date);
   const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
   const mastery = loadMastery();
   const weakCnt = c56.filter(p => {
@@ -620,7 +641,7 @@ function renderHero() {
           </div>
           <div class="hero-stat-item">
             <div class="hero-stat-val">${diffDays}<span class="unit">天</span></div>
-            <div class="hero-stat-lbl">距 3 月場</div>
+            <div class="hero-stat-lbl">距 ${escapeHtml(shortMonth)}</div>
           </div>
           <div class="hero-stat-item">
             <div class="hero-stat-val">${weakCnt + neverDrilledAc}<span class="unit">題</span></div>
@@ -1108,7 +1129,7 @@ async function execCloudCpp(source, stdin) {
   }
 }
 
-async function runCloudJudge(c56, source, mode, customIn) {
+async function runCloudJudge(c56, source, mode, customIn, onProgress) {
   const warnings = scanCodeWarningsClient(source);
   if (!source.trim()) {
     return { engine: '雲端 Judge', verdict: 'CE', compile_error: '程式碼是空的，請先輸入 C++ 程式碼。', warnings, results: [] };
@@ -1140,6 +1161,7 @@ async function runCloudJudge(c56, source, mode, customIn) {
   let passed = 0, maxMs = 0, overall = 'AC', engineUsed = '雲端 Judge';
   const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4 };
   for (let i = 0; i < cases.length; i++) {
+    if (typeof onProgress === 'function') onProgress(i + 1, cases.length);
     const c = cases[i];
     const r = await execCloudCpp(source, c.input || '');
     engineUsed = r.engine || engineUsed;
@@ -1224,17 +1246,39 @@ function wsSyncHighlight() {
   wsSyncScroll();
 }
 
+function wsReplaceRange(ed, start, end, text, newSelStart, newSelEnd) {
+  if (!ed) return;
+  ed.focus();
+  ed.setSelectionRange(start, end);
+  let ok = false;
+  try {
+    if (document.execCommand) ok = document.execCommand('insertText', false, text);
+  } catch (e) { ok = false; }
+  if (!ok) {
+    ed.value = ed.value.slice(0, start) + text + ed.value.slice(end);
+  }
+  ed.setSelectionRange(newSelStart, newSelEnd);
+}
+
 function wsInsertSym(sym) {
   const ed = document.getElementById('wsCodeEditor');
   if (!ed) return;
   const s = ed.selectionStart || 0;
   const end = ed.selectionEnd || 0;
-  ed.value = ed.value.slice(0, s) + sym + ed.value.slice(end);
   const pos = sym === '""' || sym === '{}' || sym === '()' ? s + 1 : s + sym.length;
-  ed.selectionStart = ed.selectionEnd = pos;
+  wsReplaceRange(ed, s, end, sym, pos, pos);
   wsSaveDraft(wsCurrentCode, ed.value);
   wsSyncHighlight();
-  ed.focus();
+}
+
+function wsCopyCode() {
+  const ed = document.getElementById('wsCodeEditor');
+  if (!ed) return;
+  if (!ed.value.trim()) {
+    showToast('目前編輯區是空的');
+    return;
+  }
+  copyTextSafe(ed.value).then(() => showToast('已複製程式碼'));
 }
 
 function wsUpdateTimerUi() {
@@ -1427,16 +1471,24 @@ function renderJudgeResult(res, c56) {
   const allAc = v === 'AC';
   let acExtra = '';
   if (allAc && c56) {
-    setLocalCpe56Ac(c56.code, true, { usedHint: wsUsedHint, timeSec: wsTimerSec });
+    const usedTimeSec = wsTimerSec;
+    if (wsTimerRunning) {
+      clearInterval(wsTimerHandle);
+      wsTimerRunning = false;
+      wsUpdateTimerUi();
+    }
+    setLocalCpe56Ac(c56.code, true, { usedHint: wsUsedHint, timeSec: usedTimeSec });
     const srsRec = recordSrsReview(c56.code, wsUsedHint ? 'hard' : 'good');
     const cList = (DATA.cpe56 && DATA.cpe56.problems) || [];
     const curIdx = cList.findIndex(x => x.code === c56.code);
     const nextItem = curIdx >= 0 && curIdx < cList.length - 1 ? cList[curIdx + 1] : null;
     const badgeEl = document.getElementById('wsAcBadgeSlot');
     if (badgeEl) badgeEl.innerHTML = statusBadgeHtml('ac', '已 AC');
+    updateWorkspaceMasteryUi(c56.uva, c56.code);
+    const timeNote = usedTimeSec > 0 ? ` · 用時 ${formatTimer(usedTimeSec)}` : '';
     acExtra = `
       <div style="font-size:12.5px;margin-top:4px;font-weight:500;">
-        已標記本題 AC（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
+        已標記本題 AC${timeNote}（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
           ${nextItem ? `<button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button>` : ''}
           <button class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 出 1 題觀念小測驗</button>
@@ -1513,6 +1565,10 @@ async function runWorkspaceJudge(mode) {
   const source = ed.value;
   wsSaveDraft(c56.code, source);
 
+  const judgeBtn = document.getElementById('wsJudgeBtn');
+  const runBtn = document.getElementById('wsRunCustomBtn');
+  if (judgeBtn) judgeBtn.disabled = true;
+  if (runBtn) runBtn.disabled = true;
   wsJudgeRunning = true;
   try {
     if (wsJudgeOnline) {
@@ -1542,7 +1598,9 @@ async function runWorkspaceJudge(mode) {
 
     box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
     try {
-      const data = await runCloudJudge(c56, source, mode, customIn);
+      const data = await runCloudJudge(c56, source, mode, customIn, (cur, tot) => {
+        box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">雲端 Online Judge 編譯判題中（測資 ${cur}/${tot}）...</span></div>`;
+      });
       const pill = document.getElementById('judgeStatusPill');
       if (pill) {
         pill.className = 'judge-status-pill cloud';
@@ -1563,6 +1621,8 @@ async function runWorkspaceJudge(mode) {
     }
   } finally {
     wsJudgeRunning = false;
+    if (judgeBtn) judgeBtn.disabled = false;
+    if (runBtn) runBtn.disabled = false;
   }
 }
 
@@ -1643,12 +1703,12 @@ function insertSnippet(idx) {
   if (!item || !ed) return;
   const start = ed.selectionStart || 0;
   const end = ed.selectionEnd || 0;
-  ed.value = ed.value.slice(0, start) + item.code + ed.value.slice(end);
-  wsSaveDraft(wsCurrentCode, ed.value);
-  wsSyncHighlight();
   closeCheatDrawer();
   if (window.innerWidth < 980) setWsMobilePane('code');
-  ed.focus();
+  const pos = start + item.code.length;
+  wsReplaceRange(ed, start, end, item.code, pos, pos);
+  wsSaveDraft(wsCurrentCode, ed.value);
+  wsSyncHighlight();
   showToast(`已插入：${item.title}`);
 }
 function openCheatDrawer() {
@@ -1699,7 +1759,10 @@ function openCpe56Problem(code) {
   stopDrillTimerOnly();
   setNavActive('problems');
   setWorkspaceWide(true);
-  history.pushState(null, '', '#cpe56/' + code);
+  const targetHash = '#cpe56/' + encodeURIComponent(code);
+  if (location.hash !== targetHash && location.hash !== '#cpe56/' + code) {
+    history.pushState(null, '', '#cpe56/' + code);
+  }
 
   wsCurrentCode = code;
   wsUsedHint = false;
@@ -1868,9 +1931,10 @@ function openCpe56Problem(code) {
 
         <div class="ide-toolbar">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
-            <button class="bot-qbtn" onclick="wsClearEditor()">清空</button>
-            <button class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
+            <button type="button" class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
+            <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
+            <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
+            <button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
           </div>
           <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Shift+Tab 反縮排</span>
         </div>
@@ -1895,9 +1959,9 @@ function openCpe56Problem(code) {
         </div>
 
         <div class="ide-run-row">
-          <button class="btn btn-primary" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge</button>
-          <button class="btn btn-ghost" onclick="runWorkspaceJudge('run')">${UI_ICONS.terminal} 自訂輸入測試</button>
-          <button class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">${UI_ICONS.download} 存檔 .cpp</button>
+          <button type="button" class="btn btn-primary" id="wsJudgeBtn" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge</button>
+          <button type="button" class="btn btn-ghost" id="wsRunCustomBtn" onclick="runWorkspaceJudge('run')">${UI_ICONS.terminal} 自訂輸入測試</button>
+          <button type="button" class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">${UI_ICONS.download} 存檔 .cpp</button>
         </div>
 
         <details id="wsCustomDetails" style="margin-top:10px;">
@@ -1940,16 +2004,14 @@ function openCpe56Problem(code) {
           totalRemoved += d;
           return ln.slice(d);
         });
-        ed.value = val.slice(0, lineStart) + lines.join('\n') + val.slice(lineEnd);
-        ed.selectionStart = Math.max(lineStart, s - removedBeforeStart);
-        ed.selectionEnd = Math.max(lineStart, end - totalRemoved);
+        const joined = lines.join('\n');
+        wsReplaceRange(ed, lineStart, lineEnd, joined, Math.max(lineStart, s - removedBeforeStart), Math.max(lineStart, end - totalRemoved));
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       } else if (e.key === 'Tab') {
         e.preventDefault();
         const s = ed.selectionStart, end = ed.selectionEnd;
-        ed.value = ed.value.slice(0, s) + '    ' + ed.value.slice(end);
-        ed.selectionStart = ed.selectionEnd = s + 4;
+        wsReplaceRange(ed, s, end, '    ', s + 4, s + 4);
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       } else if (e.key === '/' && (e.ctrlKey || e.metaKey)) {
@@ -1967,9 +2029,7 @@ function openCpe56Problem(code) {
           return ln.replace(/^(\s*)/, '$1// ');
         });
         const joined = newLines.join('\n');
-        ed.value = val.slice(0, lineStart) + joined + val.slice(lineEnd);
-        ed.selectionStart = lineStart;
-        ed.selectionEnd = lineStart + joined.length;
+        wsReplaceRange(ed, lineStart, lineEnd, joined, lineStart, lineStart + joined.length);
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -1979,13 +2039,11 @@ function openCpe56Problem(code) {
         e.preventDefault();
         const s = ed.selectionStart, end = ed.selectionEnd;
         const before = ed.value.slice(0, s);
-        const after = ed.value.slice(end);
         const lineStart = before.lastIndexOf('\n') + 1;
         const indentMatch = before.slice(lineStart).match(/^[ \t]*/);
         let indent = indentMatch ? indentMatch[0] : '';
         if (before.trimEnd().endsWith('{')) indent += '    ';
-        ed.value = before + '\n' + indent + after;
-        ed.selectionStart = ed.selectionEnd = s + 1 + indent.length;
+        wsReplaceRange(ed, s, end, '\n' + indent, s + 1 + indent.length, s + 1 + indent.length);
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
       }
@@ -2031,7 +2089,10 @@ function openProblem(slug, defaultMode) {
   leaveWorkspace();
   stopDrillTimerOnly();
   setNavActive('problems');
-  history.pushState(null, '', '#problem/' + slug);
+  const targetProbHash = '#problem/' + encodeURIComponent(slug);
+  if (location.hash !== targetProbHash && location.hash !== '#problem/' + slug) {
+    history.pushState(null, '', '#problem/' + slug);
+  }
 
   const idx = DATA.problems.findIndex(x => x.slug === slug);
   const prev = idx > 0 ? DATA.problems[idx - 1] : null;
@@ -2040,7 +2101,8 @@ function openProblem(slug, defaultMode) {
   const mEntry = getMasteryEntry(p.uva);
 
   const extLinks = c56 ? `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(c56.code)}')">進入工作台手寫 ↗</button>
       <span class="badge badge-hist">CPE 56｜${escapeHtml(c56.category_id)} ${escapeHtml(c56.category)} (${escapeHtml(c56.code)})</span>
       <a class="ext-link-pill" href="${escapeHtml(c56.pdf_url)}" target="_blank" rel="noopener">原題 PDF ↗</a>
       <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
@@ -2057,7 +2119,7 @@ function openProblem(slug, defaultMode) {
           <div class="card-badges">
             <span class="card-stars">${'★'.repeat(p.difficulty || 1)}</span>
             <span id="probMasteryDotSlot">${masteryDotHtml(p.uva)}</span>
-            ${statusBadgeHtml(p.state, p.status_text)}
+            ${statusBadgeHtml(c56 ? getCpe56State(c56) : p.state, c56 ? getCpe56StateText(c56) : p.status_text)}
           </div>
         </div>
         <h1>${escapeHtml(p.title)}</h1>
@@ -2317,24 +2379,54 @@ function renderDrill() {
 function getFlashDeck() {
   const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
   if (flashMode === 'cpe56_ac') {
-    const list = c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).map(x => getProblemBySlug(x.problem_slug)).filter(Boolean);
-    if (list.length) return list;
+    return c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).map(x => getProblemBySlug(x.problem_slug)).filter(Boolean);
   }
   if (flashMode === 'weak') {
     const mastery = loadMastery();
-    const list = (DATA.problems || []).filter(p => {
+    return (DATA.problems || []).filter(p => {
       const e = mastery[String(p.uva)];
       return e && (e.level === 'red' || e.level === 'yellow');
     });
-    if (list.length) return list;
   }
   return DATA.problems || [];
 }
 
 function renderFlashContent(subBar) {
   const deck = getFlashDeck();
+  const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const acDeckCnt = c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).length;
+  const mastery = loadMastery();
+  const weakDeckCnt = (DATA.problems || []).filter(p => {
+    const e = mastery[String(p.uva)];
+    return e && (e.level === 'red' || e.level === 'yellow');
+  }).length;
+  const modes = [
+    ['cpe56_notes', `CPE 56 參考閃卡 (${DATA.problems.length})`],
+    ['cpe56_ac', `已 AC 複習 (${acDeckCnt})`],
+    ['weak', `紅黃燈急救 (${weakDeckCnt})`],
+  ];
+  const filterRowHtml = `
+    <div class="filter-row" style="margin-bottom:0;">
+      ${modes.map(([k, lbl]) => `<button type="button" class="chip ${flashMode === k ? 'active' : ''}" onclick="flashMode='${k}';flashIdx=0;flashFlipped=false;renderDrill()">${lbl}</button>`).join('')}
+      ${deck.length ? `<button type="button" class="chip" onclick="shuffleFlash()">隨機抽題</button>` : ''}
+    </div>
+  `;
   if (!deck.length) {
-    document.getElementById('app').innerHTML = `${subBar}<div class="empty">目前沒有閃卡內容，先到題庫工作台練習！</div>`;
+    const emptyMsg = flashMode === 'cpe56_ac'
+      ? '目前還沒有已 AC 的複習題目，先在工作台完成一題再來刷！'
+      : (flashMode === 'weak' ? '目前沒有紅黃燈題目，繼續保持！' : '目前沒有閃卡內容，先到題庫工作台練習！');
+    document.getElementById('app').innerHTML = `
+      ${subBar}
+      <div class="flash-wrap">
+        ${filterRowHtml}
+        <div class="empty">
+          <div>${emptyMsg}</div>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="flashMode='cpe56_notes';flashIdx=0;flashFlipped=false;renderDrill()">切回全部 56 題</button>
+          </div>
+        </div>
+      </div>
+    `;
     return;
   }
   if (flashIdx >= deck.length) flashIdx = 0;
@@ -2342,11 +2434,6 @@ function renderFlashContent(subBar) {
   const c56Item = findCpe56ByUva(p.uva);
   const c56State = c56Item ? getCpe56State(c56Item) : 'todo';
   const c56Text = c56Item ? getCpe56StateText(c56Item) : '參考筆記';
-  const modes = [
-    ['cpe56_notes', `CPE 56 參考閃卡 (${DATA.problems.length})`],
-    ['cpe56_ac', '已 AC 複習'],
-    ['weak', '紅黃燈急救'],
-  ];
 
   const cardInner = !flashFlipped ? `
     <div class="card-top">
@@ -2377,19 +2464,22 @@ function renderFlashContent(subBar) {
     </div>
     <div class="flash-back" onclick="event.stopPropagation()">
       ${p.flash_back || p.html}
+      <div class="mastery-bar" style="margin-top:14px;padding-top:12px;">
+        <span style="font-size:12.5px;color:var(--muted);">快刷自評（同步盲寫熟練度）：</span>
+        <div class="mastery-btns">
+          ${renderMasteryButtonsHtml(p.uva, 'flash', ['秒寫', '卡一下', '忘了'], '')}
+        </div>
+      </div>
     </div>
   `;
 
   document.getElementById('app').innerHTML = `
     ${subBar}
     <div class="flash-wrap">
-      <div class="filter-row" style="margin-bottom:0;">
-        ${modes.map(([k, lbl]) => `<button class="chip ${flashMode === k ? 'active' : ''}" onclick="flashMode='${k}';flashIdx=0;flashFlipped=false;renderDrill()">${lbl}</button>`).join('')}
-        <button class="chip" onclick="shuffleFlash()">隨機抽題</button>
-      </div>
+      ${filterRowHtml}
       <div class="flash-meta">
         <span>第 ${flashIdx + 1} / ${deck.length} 張</span>
-        <span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面'}</span>
+        <span><span class="hide-mobile">空白鍵翻面 · ←/→ 換張 · </span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面'}</span>
       </div>
       <div class="flash-card ${flashFlipped ? 'flipped' : ''}" onclick="if(!flashFlipped){flashFlipped=true;renderDrill();}">
         ${cardInner}
@@ -2510,7 +2600,10 @@ function openConcept(slug) {
   leaveWorkspace();
   stopDrillTimerOnly();
   setNavActive('concepts');
-  history.pushState(null, '', '#concept/' + slug);
+  const targetConceptHash = '#concept/' + encodeURIComponent(slug);
+  if (location.hash !== targetConceptHash && location.hash !== '#concept/' + slug) {
+    history.pushState(null, '', '#concept/' + slug);
+  }
   document.getElementById('app').innerHTML = `
     <button class="back-btn" onclick="switchTab('concepts')">← 回概念積木</button>
     <article class="article">
@@ -2943,5 +3036,38 @@ window.addEventListener('load', () => {
   const okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if ('serviceWorker' in navigator && okProto) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+});
+
+window.addEventListener('offline', () => {
+  showToast('目前已離線，仍可瀏覽題目與筆記');
+});
+
+window.addEventListener('online', () => {
+  showToast('網路已恢復');
+});
+
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (currentTab !== 'drill' || drillSub !== 'flash') return;
+  const h = location.hash || '';
+  if (h.startsWith('#cpe56/') || h.startsWith('#problem/') || h.startsWith('#concept/')) return;
+  const active = document.activeElement;
+  if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) return;
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open');
+  if (modalsOpen) return;
+  if (!getFlashDeck().length) return;
+  if (e.code === 'Space' || e.key === ' ') {
+    e.preventDefault();
+    if (!flashFlipped) {
+      flashFlipped = true;
+      renderDrill();
+    }
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    stepFlash(1);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    stepFlash(-1);
   }
 });

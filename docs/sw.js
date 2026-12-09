@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpe56-pwa-53f4f5ac9f';
+const CACHE_NAME = 'cpe56-pwa-ebf1a9e0e3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable-512.png',
 ];
 
 const STATIC_EXT_RE = /\.(png|jpe?g|svg|webmanifest)$/i;

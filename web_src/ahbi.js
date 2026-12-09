@@ -874,9 +874,23 @@ function askAhbiQuiz(code) {
   let lastActive = Date.now();
   let bubbleTimer = null;
   let bubbleW = 120;
+  let rafId = null;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function startLoop() {
+    if (rafId !== null || document.hidden || reduce || !lane.clientWidth) return;
+    last = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
 
   function setState(s, ms) {
     state = s;
@@ -916,13 +930,12 @@ function askAhbiQuiz(code) {
   }
 
   function tick(now) {
+    rafId = null;
+    if (document.hidden || reduce) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const laneW = lane.clientWidth;
-    if (!laneW) {
-      requestAnimationFrame(tick);
-      return;
-    }
+    if (!laneW) return;
     const maxX = Math.max(0, laneW - W);
 
     if (state !== 'sleep' && Date.now() - lastActive > SLEEP_AFTER) {
@@ -947,7 +960,7 @@ function askAhbiQuiz(code) {
     }
     if (x > maxX) x = maxX;
     render();
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
 
   pet.addEventListener('click', () => {
@@ -961,11 +974,18 @@ function askAhbiQuiz(code) {
   ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(ev =>
     window.addEventListener(ev, () => wake(true), { passive: true })
   );
-  window.addEventListener('resize', render);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+  window.addEventListener('resize', () => {
+    render();
+    if (!document.hidden && lane.clientWidth > 0) startLoop();
+  });
 
   setState(state, 5000);
   render();
-  requestAnimationFrame(tick);
+  startLoop();
   setTimeout(() => say('汪！CPE 56 一起加油 🐾', 2400), 900);
 })();
 
@@ -1044,6 +1064,16 @@ window.addEventListener('hashchange', handleHash);
 window.addEventListener('resize', () => botApplyDock(false));
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  const acct = document.getElementById('accountModal');
+  if (acct && acct.classList.contains('open') && typeof closeAccountModal === 'function') {
+    closeAccountModal();
+    return;
+  }
+  const pwa = document.getElementById('pwaModal');
+  if (pwa && pwa.classList.contains('open') && typeof closePwaGuideModal === 'function') {
+    closePwaGuideModal();
+    return;
+  }
   const dr = document.getElementById('cheatDrawer');
   if (dr && dr.classList.contains('open') && typeof closeCheatDrawer === 'function') {
     closeCheatDrawer();
