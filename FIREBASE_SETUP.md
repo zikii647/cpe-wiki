@@ -40,15 +40,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && hashing.sha256(request.auth.token.email.lower().toUtf8()).toHexString().lower()
+           == 'a6f31041e1e880b3c214d1ac3920a01b60cb80d3d3a3860bb99fe0e881a0e54d';
+    }
+
+    function validLeaderboardPayload() {
+      return request.resource.data.acCount is int
+        && request.resource.data.acCount >= 0
+        && request.resource.data.acCount <= 56;
+    }
+
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
     match /leaderboard/{uid} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.acCount is int
-        && request.resource.data.acCount >= 0
-        && request.resource.data.acCount <= 56;
+      allow create: if isOwner() || (
+        request.auth != null
+        && request.auth.uid == uid
+        && validLeaderboardPayload()
+        && !request.resource.data.keys().hasAny(['hidden', 'customName'])
+      );
+      allow update: if isOwner() || (
+        request.auth != null
+        && request.auth.uid == uid
+        && validLeaderboardPayload()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hidden', 'customName'])
+      );
+      allow delete: if isOwner();
     }
   }
 }
@@ -67,7 +91,7 @@ service cloud.firestore {
 
 ## 安全性說明
 
-- Firebase Web `apiKey` 並非機密金鑰，依 Google 官方設計本來就會公開在前端網頁中；資料讀寫安全由上方 **Firestore 安全規則** 保護（`users/{uid}` 僅本人可讀寫，`leaderboard/{uid}` 僅登入者可讀、本人可寫）。
+- Firebase Web `apiKey` 並非機密金鑰，依 Google 官方設計本來就會公開在前端網頁中；資料讀寫安全由上方 **Firestore 安全規則** 保護（`users/{uid}` 僅本人可讀寫；`leaderboard/{uid}` 僅登入者可讀、本人可更新成績欄位，僅站長 `isOwner()` 具排行榜改名／隱藏／移除權限）。
 - 如需額外鎖定金鑰來源，可到 [Google Cloud Console 憑證頁面](https://console.cloud.google.com/apis/credentials) 編輯該 Browser key，設定 **HTTP 參照網址（Referrer）** 限制為 `https://zikii647.github.io/*` 與 `http://127.0.0.1:8765/*`。
 
 ---

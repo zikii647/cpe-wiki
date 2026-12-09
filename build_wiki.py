@@ -578,7 +578,7 @@ def parse_syntax_glossary(path: Path) -> list[dict]:
 
 
 def parse_log_timeline(log_path: Path) -> list[dict]:
-    """將 log.md 解析為純淨的 2027 CPE 56 時間軸（僅保留新起點之後的紀錄）。"""
+    """將 log.md 解析為完整的 CPE 49 → CPE 56 網站演進時間軸。"""
     entries: list[dict] = []
     if not log_path.exists():
         return entries
@@ -590,10 +590,6 @@ def parse_log_timeline(log_path: Path) -> list[dict]:
             if current:
                 entries.append(current)
             title_raw = m.group(2).strip()
-            # 遇見舊紀錄起點前即止，確保網頁日誌只呈現 2027 CPE 56 新起點後的進度
-            if entries and any(old_k in title_raw for old_k in ("12-08", "12/08", "暖陽手帳 2.0", "非49", "CPE49", "Tier")):
-                current = None
-                break
             current = {"time": m.group(1).strip(), "title": title_raw, "items": []}
             continue
         if current and re.match(r"^[-*]\s+", s):
@@ -601,17 +597,14 @@ def parse_log_timeline(log_path: Path) -> list[dict]:
     if current:
         entries.append(current)
 
-    clean_entries: list[dict] = []
-    for ent in entries:
-        raw_blob = ent["title"] + " " + " ".join(ent["items"])
-        if any(bad in raw_blob for bad in LEGACY_WORDS):
-            continue
-        clean_entries.append({
+    return [
+        {
             "time": ent["time"],
             "title": render_inline(ent["title"]),
             "items": [render_inline(x) for x in ent["items"]],
-        })
-    return clean_entries
+        }
+        for ent in entries
+    ]
 
 
 def extract_summary(body: str) -> str:
@@ -780,7 +773,6 @@ def collect_data() -> dict:
     uva_to_code = {str(x["uva"]): x["code"] for x in catalog.get("problems", [])}
     syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")
     log_timeline = parse_log_timeline(WIKI_DIR / "log.md")
-    pitfalls = extract_pitfalls(WIKI_DIR / "index.md", uva_to_code)
 
     ac_56 = sum(1 for r in cpe56_problems if r["state"] == "ac")
     total_56 = len(cpe56_problems) or 56
@@ -810,7 +802,6 @@ def collect_data() -> dict:
         "exam_html": exam_html,
         "syntax_groups": syntax_groups,
         "log_timeline": log_timeline,
-        "pitfalls": pitfalls,
     }
 
 
@@ -836,9 +827,13 @@ def build() -> Path:
     if cfg_path.exists():
         cloud_cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     else:
-        cloud_cfg = {"firebase": {}, "ownerEmail": ""}
+        cloud_cfg = {"firebase": {}, "ownerEmailHash": ""}
 
-    cloud_marker = '/*__CLOUD_CONFIG__*/{ "firebase": {}, "ownerEmail": "" }'
+    raw_owner_email = str(cloud_cfg.pop("ownerEmail", "") or "").strip().lower()
+    if raw_owner_email and not cloud_cfg.get("ownerEmailHash"):
+        cloud_cfg["ownerEmailHash"] = hashlib.sha256(raw_owner_email.encode("utf-8")).hexdigest()
+
+    cloud_marker = '/*__CLOUD_CONFIG__*/{ "firebase": {}, "ownerEmailHash": "" }'
     cloud_js = (WEB_SRC_DIR / "cloud.js").read_text(encoding="utf-8")
     if cloud_marker not in cloud_js:
         raise RuntimeError("cloud.js 缺少 /*__CLOUD_CONFIG__*/ 注入標記")
@@ -876,7 +871,7 @@ def build() -> Path:
     print(f"Built {out_file} ({len(output_html):,} bytes)")
     print(f"  PWA: manifest.webmanifest + sw.js (v{pwa_hash})")
     print(f"  CPE56: {data['ac_count']}/{data['total_count']} AC (catalog={c56_cnt})")
-    print(f"  Notes: {len(data['problems'])}, Concepts: {len(data['concepts'])}, Pitfalls: {len(data['pitfalls'])}, Logs: {len(data['log_timeline'])}")
+    print(f"  Notes: {len(data['problems'])}, Concepts: {len(data['concepts'])}, Logs: {len(data['log_timeline'])}")
     return out_file
 
 

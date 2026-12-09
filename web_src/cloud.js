@@ -1,5 +1,5 @@
 (function () {
-  const CLOUD_CFG = /*__CLOUD_CONFIG__*/{ "firebase": {}, "ownerEmail": "" };
+  const CLOUD_CFG = /*__CLOUD_CONFIG__*/{ "firebase": {}, "ownerEmailHash": "" };
   const FIREBASE_SDK_VER = '10.12.2';
   const SYNC_UID_STORE = 'cpe56_cloud_uid';
   const cloudEnabled = !!(CLOUD_CFG && CLOUD_CFG.firebase && CLOUD_CFG.firebase.apiKey);
@@ -7,22 +7,34 @@
   let fb = null;
   let fbLoading = null;
   let currentUser = null;
+  let currentUserIsOwner = false;
   let pushTimer = null;
   let pushInFlight = null;
   let lastSyncAt = null;
   let isApplyingRemote = false;
+  let lbShowHidden = true;
+  let lbRowsByUid = Object.create(null);
+
+  async function sha256Hex(str) {
+    try {
+      if (!window.crypto || !window.crypto.subtle || typeof TextEncoder !== 'function') return '';
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      return '';
+    }
+  }
 
   window.cloudForeignUser = false;
   window.cloudIsEnabled = function () { return cloudEnabled; };
   window.cloudIsSignedIn = function () { return !!currentUser; };
+  window.cloudIsOwner = function () { return currentUserIsOwner; };
   window.cloudGetUserProfile = function () {
     if (!currentUser) return null;
-    const ownerEmail = String(CLOUD_CFG.ownerEmail || '').trim().toLowerCase();
-    const email = String(currentUser.email || '').trim();
     return {
       name: String(currentUser.displayName || '').trim(),
-      email: email,
-      isOwner: !!ownerEmail && email.toLowerCase() === ownerEmail
+      email: String(currentUser.email || '').trim(),
+      isOwner: currentUserIsOwner
     };
   };
 
@@ -249,7 +261,7 @@
           acCodes,
           greenCount,
           lastActive: serverTimestamp(),
-        });
+        }, { merge: true });
 
         lastSyncAt = new Date();
         ok = true;
@@ -309,12 +321,15 @@
 
   async function onUser(user) {
     currentUser = user || null;
-    const ownerEmail = String(CLOUD_CFG.ownerEmail || '').trim();
-    window.cloudForeignUser = !!(
-      user &&
-      ownerEmail &&
-      String(user.email || '').trim().toLowerCase() !== ownerEmail.toLowerCase()
-    );
+    const ownerHash = String(CLOUD_CFG.ownerEmailHash || '').trim().toLowerCase();
+    if (user && ownerHash && user.email) {
+      const h = await sha256Hex(String(user.email).trim().toLowerCase());
+      if (currentUser !== (user || null)) return;
+      currentUserIsOwner = !!h && h === ownerHash;
+    } else {
+      currentUserIsOwner = false;
+    }
+    window.cloudForeignUser = !!(user && ownerHash && !currentUserIsOwner);
 
     if (!user) {
       lastSyncAt = null;
@@ -418,6 +433,7 @@
     }
     clearSyncedLocalData();
     currentUser = null;
+    currentUserIsOwner = false;
     window.cloudForeignUser = false;
     lastSyncAt = null;
     updateAuthBtn();
@@ -511,67 +527,114 @@
     try {
       const { collection, getDocs } = fb.fsMod;
       const snap = await getDocs(collection(fb.db, 'leaderboard'));
-      const rows = [];
+      const allRows = [];
+      lbRowsByUid = Object.create(null);
       snap.forEach(docSnap => {
         const d = docSnap.data() || {};
-        rows.push({
+        const rawDisplayName = String(d.displayName || '匿名戰友');
+        const customName = String(d.customName || '').trim();
+        const row = {
           uid: docSnap.id,
-          displayName: String(d.displayName || '匿名戰友'),
+          rawDisplayName,
+          customName,
+          displayName: customName || rawDisplayName,
+          hidden: !!d.hidden,
           photoURL: String(d.photoURL || ''),
           acCount: Number(d.acCount || 0),
           acCodes: Array.isArray(d.acCodes) ? d.acCodes.map(String) : [],
           greenCount: Number(d.greenCount || 0),
           lastActiveMs: tsToMs(d.lastActive),
           lastActiveStr: fmtDateStr(d.lastActive),
-        });
+        };
+        lbRowsByUid[row.uid] = row;
+        allRows.push(row);
       });
-      rows.sort((a, b) =>
+      const sortRows = (a, b) => (
         b.acCount - a.acCount ||
         b.greenCount - a.greenCount ||
         b.lastActiveMs - a.lastActiveMs
       );
-      if (!rows.length) {
+      const visibleRows = allRows.filter(r => !r.hidden).sort(sortRows);
+      const hiddenRows = allRows.filter(r => r.hidden).sort(sortRows);
+      const isOwner = !!currentUserIsOwner;
+
+      if (!isOwner && !visibleRows.length) {
         board.innerHTML = '<div class="empty">目前還沒有朋友上榜，快去解第一題吧！</div>';
         return;
       }
 
       const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
       const total = probs.length || DATA.total_count || 56;
+      const renderRows = isOwner
+        ? (lbShowHidden ? visibleRows.concat(hiddenRows) : visibleRows)
+        : visibleRows;
 
-      board.innerHTML = rows.map((r, idx) => {
-        const isMe = currentUser && r.uid === currentUser.uid;
-        const pct = total ? Math.round((r.acCount / total) * 100) : 0;
-        const acSet = new Set(r.acCodes);
-        const avatar = r.photoURL
-          ? `<img class="lb-avatar" src="${escapeHtml(r.photoURL)}" alt="" referrerpolicy="no-referrer">`
-          : `<span class="lb-avatar lb-avatar-fallback">${escapeHtml(r.displayName.slice(0, 1))}</span>`;
-        const cellsHtml = probs.map(p => {
-          const done = acSet.has(String(p.code));
-          return `<span class="lb-cell ${done ? 'is-ac' : ''}" title="${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)} ${escapeHtml(p.title)}"></span>`;
-        }).join('');
+      const adminBarHtml = isOwner ? `
+        <div class="lb-admin-bar">
+          <span class="lb-admin-bar-left">
+            <span class="badge badge-ac">站長管理</span>
+            <span>公開 ${visibleRows.length} 人${hiddenRows.length > 0 ? ` · 已隱藏 ${hiddenRows.length} 人` : ''}</span>
+          </span>
+          <span class="lb-admin-bar-right">
+            ${hiddenRows.length > 0 ? `<button type="button" class="btn btn-ghost btn-sm" onclick="cloudAdminToggleShowHidden()">${lbShowHidden ? '預覽公開視角' : `顯示已隱藏 (${hiddenRows.length})`}</button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cloudRenderLeaderboard()">重新整理</button>
+          </span>
+        </div>
+      ` : '';
 
-        const rankCls = idx < 3 ? 'lb-rank lb-rank-top' : 'lb-rank';
-        return `
-          <div class="lb-row ${isMe ? 'is-me' : ''}" onclick="this.classList.toggle('expanded')">
-            <div class="lb-main">
-              <div class="${rankCls}">#${idx + 1}</div>
-              ${avatar}
-              <div class="lb-info">
-                <div class="lb-name-row">
-                  <span class="lb-name-wrap">
-                    <span class="lb-name">${escapeHtml(r.displayName)}</span>
-                    ${isMe ? '<span class="badge badge-ac">你</span>' : ''}
-                    <span class="lb-chevron" aria-hidden="true">▾</span>
-                  </span>
-                  <span class="lb-stats"><strong>${r.acCount}/${total}</strong> AC · <span class="m-dot green" aria-hidden="true"></span> ${r.greenCount} · ${escapeHtml(r.lastActiveStr)}</span>
-                </div>
-                <div class="plan-track"><div class="plan-fill all" style="width:${pct}%"></div></div>
-              </div>
+      const rowsHtml = renderRows.length
+        ? renderRows.map((r, idx) => {
+          const isMe = currentUser && r.uid === currentUser.uid;
+          const pct = total ? Math.round((r.acCount / total) * 100) : 0;
+          const acSet = new Set(r.acCodes);
+          const avatar = r.photoURL
+            ? `<img class="lb-avatar" src="${escapeHtml(r.photoURL)}" alt="" referrerpolicy="no-referrer">`
+            : `<span class="lb-avatar lb-avatar-fallback">${escapeHtml(r.displayName.slice(0, 1))}</span>`;
+          const cellsHtml = probs.map(p => {
+            const done = acSet.has(String(p.code));
+            return `<span class="lb-cell ${done ? 'is-ac' : ''}" title="${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)} ${escapeHtml(p.title)}"></span>`;
+          }).join('');
+
+          const isPublic = !r.hidden;
+          const rankLabel = isPublic ? `#${idx + 1}` : '隱藏';
+          const rankCls = (isPublic && idx < 3) ? 'lb-rank lb-rank-top' : 'lb-rank';
+          const origNameTitle = (isOwner && r.customName && r.customName !== r.rawDisplayName)
+            ? ` title="原名稱：${escapeHtml(r.rawDisplayName)}"`
+            : '';
+          const adminActionsHtml = isOwner ? `
+            <div class="lb-admin-actions" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-ghost lb-admin-btn" onclick="event.stopPropagation();cloudAdminEditName(this)">改名</button>
+              <button type="button" class="btn btn-ghost lb-admin-btn" onclick="event.stopPropagation();cloudAdminToggleHide(this, ${r.hidden ? 'false' : 'true'})">${r.hidden ? '恢復顯示' : '隱藏'}</button>
+              <button type="button" class="btn btn-danger-ghost lb-admin-btn" onclick="event.stopPropagation();cloudAdminDeleteEntry(this)">移除</button>
             </div>
-            <div class="lb-cells">${cellsHtml}</div>
-          </div>
-        `;
-      }).join('');
+          ` : '';
+
+          return `
+            <div class="lb-row ${isMe ? 'is-me' : ''} ${r.hidden ? 'is-hidden' : ''}" data-uid="${escapeHtml(r.uid)}" onclick="this.classList.toggle('expanded')">
+              <div class="lb-main">
+                <div class="${rankCls}">${rankLabel}</div>
+                ${avatar}
+                <div class="lb-info">
+                  <div class="lb-name-row">
+                    <span class="lb-name-wrap">
+                      <span class="lb-name"${origNameTitle}>${escapeHtml(r.displayName)}</span>
+                      ${isMe ? '<span class="badge badge-ac">你</span>' : ''}
+                      ${r.hidden ? '<span class="badge lb-hidden-badge">已隱藏</span>' : ''}
+                      <span class="lb-chevron" aria-hidden="true">▾</span>
+                    </span>
+                    <span class="lb-stats"><strong>${r.acCount}/${total}</strong> AC · <span class="m-dot green" aria-hidden="true"></span> ${r.greenCount} · ${escapeHtml(r.lastActiveStr)}</span>
+                  </div>
+                  <div class="plan-track"><div class="plan-fill all" style="width:${pct}%"></div></div>
+                </div>
+              </div>
+              ${adminActionsHtml}
+              <div class="lb-cells">${cellsHtml}</div>
+            </div>
+          `;
+        }).join('')
+        : '<div class="empty">公開排行榜目前沒有顯示任何成員（已隱藏成員僅站長可見）。</div>';
+
+      board.innerHTML = adminBarHtml + rowsHtml;
     } catch (err) {
       console.warn('Leaderboard load failed:', err);
       const code = (err && err.code) || '';
@@ -579,6 +642,86 @@
         ? 'Firestore 規則尚未發布或權限不足，請確認已依教學發布 firestore.rules。'
         : `讀取排行榜失敗（${escapeHtml(code || '請稍後再試')}）`;
       board.innerHTML = `<div class="empty">${hint}</div>`;
+    }
+  };
+
+  function getRowUidFromEl(el) {
+    const rowEl = el && el.closest ? el.closest('.lb-row') : null;
+    return rowEl && rowEl.dataset ? (rowEl.dataset.uid || '') : '';
+  }
+
+  function handleAdminFsError(err, actionLabel) {
+    console.warn('Admin leaderboard action failed:', err);
+    const code = (err && err.code) || '';
+    if (code === 'permission-denied') {
+      showToast('權限不足：請先將最新 firestore.rules 發布至 Firebase Console');
+    } else {
+      showToast(actionLabel + '失敗：' + (code || '請稍後再試'));
+    }
+  }
+
+  window.cloudAdminToggleShowHidden = function () {
+    if (!currentUserIsOwner) return;
+    lbShowHidden = !lbShowHidden;
+    window.cloudRenderLeaderboard();
+  };
+
+  window.cloudAdminEditName = async function (el) {
+    if (!currentUserIsOwner || !currentUser || !fb) return;
+    const uid = getRowUidFromEl(el);
+    const row = uid ? lbRowsByUid[uid] : null;
+    if (!row) return;
+    const input = window.prompt(
+      `修改「${row.displayName}」在排行榜的顯示名稱（留空恢復原名稱「${row.rawDisplayName}」）：`,
+      row.customName || row.rawDisplayName
+    );
+    if (input === null) return;
+    const trimmed = input.trim().slice(0, 40);
+    try {
+      const { doc, setDoc, deleteField } = fb.fsMod;
+      await setDoc(doc(fb.db, 'leaderboard', uid), {
+        customName: trimmed ? trimmed : deleteField(),
+      }, { merge: true });
+      showToast(trimmed ? '已更新排行榜顯示名稱' : '已恢復原顯示名稱');
+      window.cloudRenderLeaderboard();
+    } catch (err) {
+      handleAdminFsError(err, '修改名稱');
+    }
+  };
+
+  window.cloudAdminToggleHide = async function (el, nextHidden) {
+    if (!currentUserIsOwner || !currentUser || !fb) return;
+    const uid = getRowUidFromEl(el);
+    const row = uid ? lbRowsByUid[uid] : null;
+    if (!row) return;
+    try {
+      const { doc, setDoc } = fb.fsMod;
+      await setDoc(doc(fb.db, 'leaderboard', uid), {
+        hidden: !!nextHidden,
+      }, { merge: true });
+      showToast(nextHidden ? `已將「${row.displayName}」從排行榜隱藏` : `已恢復「${row.displayName}」在排行榜顯示`);
+      window.cloudRenderLeaderboard();
+    } catch (err) {
+      handleAdminFsError(err, nextHidden ? '隱藏' : '恢復顯示');
+    }
+  };
+
+  window.cloudAdminDeleteEntry = async function (el) {
+    if (!currentUserIsOwner || !currentUser || !fb) return;
+    const uid = getRowUidFromEl(el);
+    const row = uid ? lbRowsByUid[uid] : null;
+    if (!row) return;
+    const ok = window.confirm(
+      `確定要將「${row.displayName}」從排行榜永久移除嗎？\n\n• 僅刪除排行榜紀錄，不會影響對方私人進度。\n• 若對方之後重新登入同步，會再次上榜；若想長期不顯示，請改按「隱藏」。`
+    );
+    if (!ok) return;
+    try {
+      const { doc, deleteDoc } = fb.fsMod;
+      await deleteDoc(doc(fb.db, 'leaderboard', uid));
+      showToast(`已從排行榜移除「${row.displayName}」`);
+      window.cloudRenderLeaderboard();
+    } catch (err) {
+      handleAdminFsError(err, '移除');
     }
   };
 

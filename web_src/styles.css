@@ -1463,6 +1463,27 @@
   .lb-cell.is-ac {
     background: var(--green); border-color: var(--green);
   }
+  .lb-admin-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 10px 14px; margin-bottom: 12px; border-radius: 12px;
+    background: var(--surface); border: 1px dashed var(--accent); font-size: 13px;
+  }
+  .lb-admin-bar-left, .lb-admin-bar-right {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .lb-admin-actions {
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); flex-wrap: wrap;
+  }
+  .lb-admin-btn {
+    font-size: 12px; padding: 3px 9px; border-radius: 7px;
+  }
+  .lb-row.is-hidden {
+    opacity: 0.62; border-style: dashed;
+  }
+  .lb-hidden-badge {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  }
 
   /* ===== 歷屆出題統計橫幅 ===== */
   .heat-banner {

@@ -1,15 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && hashing.sha256(request.auth.token.email.lower().toUtf8()).toHexString().lower()
+           == 'a6f31041e1e880b3c214d1ac3920a01b60cb80d3d3a3860bb99fe0e881a0e54d';
+    }
+
+    function validLeaderboardPayload() {
+      return request.resource.data.acCount is int
+        && request.resource.data.acCount >= 0
+        && request.resource.data.acCount <= 56;
+    }
+
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
     match /leaderboard/{uid} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.acCount is int
-        && request.resource.data.acCount >= 0
-        && request.resource.data.acCount <= 56;
+      allow create: if isOwner() || (
+        request.auth != null
+        && request.auth.uid == uid
+        && validLeaderboardPayload()
+        && !request.resource.data.keys().hasAny(['hidden', 'customName'])
+      );
+      allow update: if isOwner() || (
+        request.auth != null
+        && request.auth.uid == uid
+        && validLeaderboardPayload()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['hidden', 'customName'])
+      );
+      allow delete: if isOwner();
     }
   }
 }

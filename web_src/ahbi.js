@@ -132,7 +132,7 @@ function botAction(act) {
     const tip = CPE_TIPS[tipIdx % CPE_TIPS.length];
     tipIdx++;
     addBotMsg(`<strong>考場提醒：</strong><br>${tip}`, [
-      { label: '看速查與踩坑紀錄', fn: () => { cheatSub = 'pitfalls'; switchTab('cheat'); } }
+      { label: '看極簡起手式', fn: () => { cheatSub = 'cheat'; switchTab('cheat'); } }
     ]);
   } else if (act === 'bug') {
     if (!aiGetKey()) {
@@ -152,30 +152,11 @@ function botAction(act) {
     inp.focus();
     inp.setSelectionRange(inp.value.length, inp.value.length);
     addBotMsg('把程式碼貼在輸入框，有錯誤訊息或錯的測資也可以一起貼上。');
-  } else if (act === 'report') {
-    if (!aiGetKey()) {
-      addBotMsg('整理進度回報需要先在右上角設定填入 Gemini API key。', [
-        { label: '打開設定', fn: () => aiToggleSettings(true), keep: true }
-      ]);
-      return;
-    }
-    if (aiBusy) {
-      showToast('Ahbi 還在回覆中，稍等一下');
-      return;
-    }
-    if (!aiHistory.length) {
-      addBotMsg('目前還沒有對話紀錄，練完幾題再按「進度回報」，我會幫你整理成給 agy 的同步清單。');
-      return;
-    }
-    const now = new Date();
-    const todayFmt = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
-    const reportQ = `請根據我們這次的完整對話紀錄，幫我整理一份「給 agy 的 CPE 56 進度回報清單」（今天日期：${todayFmt}），請嚴格依照標準 5 大區塊格式輸出（AC 題目清單含 cpe56xxx 與 UVa 題號、新觀念與語法、個人踩坑紀錄、含逐行中文註解的 AC 程式碼存檔、備註），方便我直接複製貼給 agy 同步更新 Wiki！`;
-    aiAsk(reportQ, { fullHistory: true, copyBtn: true });
   } else if (act === 'tour') {
     addBotMsg(
       `<strong>工作台速覽：</strong><br>` +
       `• <strong>題庫</strong>：56 題分 14 主題，站內看片＋即時判題。<br>` +
-      `• <strong>雙模 Judge</strong>：本機走 <code>g++</code>，外出自動切雲端編譯。<br>` +
+      `• <strong>雲端 Judge</strong>：免安裝直接編譯判題，支援公開與隱藏邊界測資。<br>` +
       `• <strong>盲寫</strong>：註解骨架半提示、計時與 JSON 備份。`,
       [
         { label: '切換配色', fn: () => cycleTheme() },
@@ -237,10 +218,10 @@ function botSubmit(e) {
     ]);
     return;
   }
-  if (ql.includes('起手') || ql.includes('雷') || ql.includes('速查') || ql.includes('坑')) {
-    addBotMsg('起手式與個人踩坑紀錄都在「速查」分頁裡：', [
+  if (ql.includes('起手') || ql.includes('速查')) {
+    addBotMsg('極簡起手式與考場須知都在「速查」分頁裡：', [
       { label: '極簡起手式', fn: () => { cheatSub = 'cheat'; switchTab('cheat'); } },
-      { label: '踩坑紀錄', fn: () => { cheatSub = 'pitfalls'; switchTab('cheat'); } }
+      { label: '考場須知', fn: () => { cheatSub = 'exam'; switchTab('cheat'); } }
     ]);
     return;
   }
@@ -298,14 +279,7 @@ const AI_SYSTEM = [
   '5. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；清楚分段好背優先；保留短變數名（t、cs、cnt、rem、nxt 等）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可出現 open（瘋狂程設禁字），改用 first 或 flag。',
   '6. 【精簡邏輯註解鐵律】C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else { 或顯而易見的輸入行加上廢話註解。',
   '7. 【教練式 Debug 引導】幫使用者抓 bug 時固定輸出精簡三點：「① 錯在哪（行號＋原因）② 1 組反例 ③ 最小修改方向（1～2 句）」，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。對齊本站範本或在其原本思路內做最小修正。必檢地雷：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue front/pop 與 map first/second 混淆、雙層 while 括號錯位、誤用 open、每組測資未歸零、int 溢位該用 long long。',
-  '8. 程式碼放 ```cpp 區塊；數學符號優先用 Unicode（×、≤、≥、→、π），避免複雜 LaTeX。',
-  '9. 當使用者要求「整理進度回報」或「整理當前對話紀錄給 agy」時，從完整對話提取所有練過題目，嚴格使用以下 5 大區塊格式輸出：',
-  '   📋 給 agy 的 CPE 56 進度更新（YYYY/MM/DD）',
-  '   1. 本次題目狀態更新：列出每題「cpe56xxx / UVa xxxxx 題目名稱」並標註【已 AC】或【練習中】',
-  '   2. 新學到的觀念與 C++ 語法（補進概念卡／語法字典）',
-  '   3. 個人踩坑與避雷紀錄（補進考前雷區表）',
-  '   4. 本次 AC 程式碼存檔（每題附上「逐行中文白話註解」的精簡 C++ ```cpp 區塊）',
-  '   5. 其他備註／下次想練的題目'
+  '8. 程式碼放 ```cpp 區塊；數學符號優先用 Unicode（×、≤、≥、→、π），避免複雜 LaTeX。'
 ].join('\n');
 
 function ahbiUserProfile() {
@@ -319,20 +293,20 @@ function ahbiUserProfile() {
 function ahbiUserName() {
   const p = ahbiUserProfile();
   if (!p) return '';
-  if (p.isOwner) return '子齊';
-  return p.name || (p.email ? p.email.split('@')[0] : '');
+  return p.name || (p.isOwner ? '站長' : (p.email ? p.email.split('@')[0] : ''));
 }
 
 function aiBuildSystem() {
   const p = ahbiUserProfile();
   let who = '';
   if (p && p.isOwner) {
-    who = '【使用者身分】目前登入的是網站主人 zikii647（劉子齊），可以稱呼他「子齊」。';
+    const n = ahbiUserName() || '站長';
+    who = `【使用者身分】目前登入的是站長 zikii647（${n}），稱呼對方時用「${n}」或「站長」。`;
   } else if (p) {
     const n = ahbiUserName();
-    who = `【使用者身分】目前登入的是「${n}」（Google 帳號名稱），稱呼對方時用「${n}」；對方不是網站主人，絕對不要叫他「子齊」或其他名字。`;
+    who = `【使用者身分】目前登入的是「${n}」（Google 帳號名稱），稱呼對方時用「${n}」，不要猜測或編造其他名字。`;
   } else {
-    who = '【使用者身分】使用者目前沒有登入，你不知道對方的名字：不要猜或編造名字，也不要叫對方「子齊」，直接用「你」稱呼即可。';
+    who = '【使用者身分】使用者目前沒有登入，你不知道對方的名字：不要猜或編造名字，直接用「你」稱呼即可。';
   }
   return AI_SYSTEM + '\n' + who;
 }
@@ -612,10 +586,6 @@ function aiBuildContext(q) {
       const sTxt = typeof getCpe56StateText === 'function' ? getCpe56StateText(p) : p.status_text;
       return `${p.code} / UVa ${p.uva} ${p.title} [${p.category} | ${sTxt} | 歷屆${p.history_count || 0}次]`;
     }).join('\n') + '\n\n';
-  if (DATA.pitfalls && DATA.pitfalls.length) {
-    ctx += '■ 使用者的個人踩坑與弱點紀錄：\n' + DATA.pitfalls.map(x =>
-      `- ${x.problem}：${aiHtmlToText(x.mistake)} ➔ ${aiHtmlToText(x.tip)}`).join('\n') + '\n\n';
-  }
   const c56List = (DATA.cpe56 && DATA.cpe56.problems) || [];
   probs.forEach(p => {
     ctx += `■ 【本站題目筆記】${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 6000) + '\n\n';
@@ -691,23 +661,6 @@ async function aiAsk(q, opts) {
         body.innerHTML = `<span class="ai-err">${escapeHtml(errMsg)}</span>`;
       } else {
         if (errMsg) body.innerHTML = aiMd(full) + `<div class="ai-err">${escapeHtml(errMsg)}</div>`;
-        if (opts.copyBtn && full) {
-          const row = document.createElement('div');
-          row.className = 'bot-links';
-          const cp = document.createElement('button');
-          cp.className = 'bot-link-btn';
-          cp.textContent = '複製回報（貼給 agy）';
-          cp.onclick = () => {
-            const cpFn = typeof copyTextSafe === 'function' ? copyTextSafe : (t => navigator.clipboard.writeText(t));
-            cpFn(full).then(() => {
-              cp.textContent = '已複製';
-              showToast('已複製進度回報清單');
-              setTimeout(() => { cp.textContent = '複製回報（貼給 agy）'; }, 1800);
-            });
-          };
-          row.appendChild(cp);
-          body.appendChild(row);
-        }
         aiHistory.push({ r: 'a', t: full, m: model });
         aiSaveHistory();
       }

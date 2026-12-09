@@ -962,8 +962,8 @@ function renderYtEmbedHtml(url, code) {
     return `
       <div class="yt-wrap">
         <div class="yt-warn">
-          <strong>提示：雙擊本地 <code>file://</code> 開啟時，YouTube 安全政策會擋下內嵌播放器（錯誤 153）。</strong><br>
-          👉 建議雙擊資料夾內的 <code>啟動CPE56工作台.bat</code> 用 <code>http://127.0.0.1:8765</code> 開啟（可同時站內看片＋自動 Judge），或暫時點右側直接開新分頁：
+          <strong>提示：以本機檔案（<code>file://</code>）開啟時，YouTube 安全政策會擋下內嵌播放器（錯誤 153）。</strong><br>
+          建議直接使用線上網頁版觀看站內解答影片，或點下方按鈕於新分頁開啟：
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn btn-primary btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">↗ 前往 YouTube 觀看</a>
             <button class="btn btn-ghost btn-sm" onclick="toggleYtPlayer('${escapeHtml(code)}')">收起</button>
@@ -1131,7 +1131,7 @@ function getJudgeCandidates() {
   if (location.protocol.startsWith('http') && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
     return [''];
   }
-  return ['http://127.0.0.1:8765'];
+  return [];
 }
 
 async function probeJudgeServer() {
@@ -1821,9 +1821,9 @@ async function runWorkspaceJudge(mode) {
       box.innerHTML = `
         <div class="verdict-banner v-wa">
           <div>
-            <div class="verdict-title">${UI_ICONS.alert} 本機與雲端 Online Judge 暫時皆無法連線</div>
+            <div class="verdict-title">${UI_ICONS.alert} 雲端 Online Judge 暫時無法連線</div>
             <div style="font-size:12.5px;font-weight:500;margin-top:4px;">
-              請確認網路連線，或在電腦執行 <code>CPE_Practice\\啟動CPE56工作台.bat</code> 使用零延遲本機 <code>g++</code> 判題。
+              請確認網路連線後重試；若雲端編譯服務忙碌，可稍候數秒再送出，或搭配官方 CodingPass 離線練習。
             </div>
           </div>
         </div>
@@ -1851,7 +1851,7 @@ async function saveWorkspaceCode() {
     if (data.ok) showToast(`已存檔至 my_cpe56/${c56.code}_UVA${c56.uva}.cpp`);
     else showToast(data.error || '存檔失敗');
   } catch (e) {
-    showToast('需啟動本機工作台才能存檔到硬碟');
+    showToast('此功能僅於本機開發模式可用');
   }
 }
 
@@ -2057,8 +2057,8 @@ function openCpe56Problem(code) {
 
   const draftCode = wsLoadDraft(code);
   const personalNote = getPersonalNote(code);
-  const initPillCls = wsJudgeOnline === true ? 'judge-status-pill online' : (wsJudgeOnline === false ? 'judge-status-pill cloud' : 'judge-status-pill');
-  const initPillText = wsJudgeOnline === true ? '本機 g++ 已連線' : (wsJudgeOnline === false ? '雲端 Judge 就緒' : '檢查本機 Judge 中...');
+  const initPillCls = wsJudgeOnline === true ? 'judge-status-pill online' : 'judge-status-pill cloud';
+  const initPillText = wsJudgeOnline === true ? '本機 g++ 已連線' : '雲端 Judge 就緒';
   const initSaveCls = wsJudgeOnline === true ? 'btn btn-ghost' : 'btn btn-ghost is-offline-hidden';
   const initSaveAttr = wsJudgeOnline === true ? '' : 'disabled';
 
@@ -2916,23 +2916,14 @@ function openConcept(slug) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-// ===== 分頁 4：速查（考場日程 / 雲端與本機工具 / 起手式 / 踩坑紀錄 / 更新日誌） =====
+// ===== 分頁 4：速查（考場日程 / 雲端 Judge 與工具 / 起手式 / 更新日誌） =====
 function renderCheat() {
   const subs = [
     ['exam', '考場與 2027 日程'],
     ['tools', '工具與雲端 Judge'],
     ['cheat', '極簡起手式'],
-    ['pitfalls', `踩坑紀錄 (${DATA.pitfalls.length})`],
     ['log', '更新日誌'],
   ];
-
-  const pitHtml = DATA.pitfalls.length ? DATA.pitfalls.map(pf => `
-    <div class="pitfall-card">
-      <div class="pitfall-title">${escapeHtml(pf.problem)}（${escapeHtml(pf.date)}）</div>
-      <div style="font-size:14px;line-height:1.65;">${pf.mistake}</div>
-      <div class="pitfall-tip">口訣：${pf.tip}</div>
-    </div>
-  `).join('') : '<div class="empty">目前沒有踩坑紀錄</div>';
 
   const meta = DATA.meta || {};
   let body = '';
@@ -2951,14 +2942,14 @@ function renderCheat() {
     body = `
       <article class="article">
         <div class="article-header">
-          <span class="card-id">電腦本機 g++ × 手機雲端 Online Judge × CodingPass</span>
-          <h1>CPE 56 練習環境與雙模 Judge 指南</h1>
+          <span class="card-id">免安裝雲端 Online Judge × 官方題單 × CodingPass</span>
+          <h1>CPE 56 練習環境與雲端 Judge 指南</h1>
         </div>
-        <h2>一、電腦／手機雙模 Online Judge 運作方式</h2>
+        <h2>一、免安裝雲端 Online Judge 運作方式</h2>
         <ul>
-          <li><strong>電腦主力（本機 <code>g++</code>）</strong>：雙擊 <code>CPE_Practice\\啟動CPE56工作台.bat</code>（或執行 <code>python CPE_Practice/local_judge.py</code>），即可在本機開啟 <code>http://127.0.0.1:8765</code>，同時享有<strong>站內 YouTube 播放 ＋ 零延遲本機 g++ 判題 ＋ 存檔 .cpp</strong>。</li>
-          <li><strong>手機／外出備援（雲端 Online Judge）</strong>：用手機或瀏覽器開 GitHub Pages 且未啟動本機伺服器時，網站會自動切換呼叫雲端 <strong>Judge0 CE / Godbolt</strong> 編譯並比對 Sample 測資。</li>
-          <li><strong>官方雙軌搭配</strong>：平時可使用官方 <code>CodingPass-CPE56.7z</code> 小黑碼場或本站工作台刷題，考前可回瘋狂程設（CodingFrenzy）熟悉介面，並務必避開禁字 <code>open</code>。</li>
+          <li><strong>雲端 Online Judge（桌機／手機皆可用）</strong>：免安裝任何編譯器，直接於工作台送出 C++ 程式碼即可由雲端 <strong>Judge0 CE</strong>（忙碌時自動降級 <strong>Godbolt</strong>）編譯並逐組比對公開 Sample 與隱藏邊界測資，同時自動提醒考場禁字 <code>open</code>。</li>
+          <li><strong>官方雙軌搭配</strong>：平時可使用官方 <code>CodingPass-CPE56.7z</code> 小黑碼場或本站工作台刷題，考前可回瘋狂程設（CodingFrenzy）熟悉實際考場介面。</li>
+          <li><strong>選配開發模式</strong>：若自行從 GitHub clone 專案並於本機啟動開發伺服器，工作台會自動連線本機 <code>g++</code> 進行零延遲判題。</li>
         </ul>
         <div class="hero-actions" style="margin:14px 0 18px;">
           <a class="btn btn-primary" href="${escapeHtml(meta.codingpass_url || 'https://www.codingpass.com/ebooks/CodingPass-CPE56.7z')}" target="_blank" rel="noopener">${UI_ICONS.download} 下載 CodingPass-CPE56.7z</a>
@@ -2970,7 +2961,7 @@ function renderCheat() {
           <li><strong>直接試寫＋Judge 判題</strong>：先不看提示動手敲 C++，卡住再依序解鎖階段 1（精簡註解骨架）→ 階段 2（參考解答）。</li>
           <li><strong>錯了問 Ahbi 教練</strong>：WA / PE / CE 時點 <code>問 Ahbi 錯在哪</code>，只點出盲點與反例不劇透。</li>
           <li><strong>SRS 記憶曲線自動複習</strong>：AC 後依 1→3→7→14→30 天自動排程「今日到期複習題」。</li>
-          <li><strong>匯出備份 JSON</strong>：換裝置前到「盲寫」分頁匯出備份，還原全部 AC 與熟練度進度。</li>
+          <li><strong>雲端同步／匯出備份</strong>：登入 Google 帳號可跨裝置同步進度，或於「盲寫」分頁匯出 JSON 備份。</li>
         </ol>
       </article>
     `;
@@ -2984,11 +2975,6 @@ function renderCheat() {
         ${DATA.cheat_html}
       </article>
     `;
-  } else if (cheatSub === 'pitfalls') {
-    body = `
-      <div class="sec-heading">個人踩坑與避雷清單（考前快速掃一遍）</div>
-      ${pitHtml}
-    `;
   } else {
     const tl = (DATA.log_timeline || []).map(item => `
       <div class="tl-item">
@@ -2998,7 +2984,7 @@ function renderCheat() {
       </div>
     `).join('');
     body = `
-      <div class="sec-heading">2027 CPE 56 更新日誌（共 ${(DATA.log_timeline || []).length} 筆，最新在最上方）</div>
+      <div class="sec-heading">網站演進與更新日誌（CPE 49 → CPE 56，共 ${(DATA.log_timeline || []).length} 筆，最新在最上方）</div>
       <div class="timeline">${tl || '<div class="empty">暫無日誌</div>'}</div>
     `;
   }
