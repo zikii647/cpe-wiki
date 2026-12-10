@@ -2557,13 +2557,62 @@ function nextDrillCard() {
   renderDrill();
 }
 
-function renderDrill() {
-  const subBar = `
-    <div class="sub-tabs" role="tablist" aria-label="盲寫與閃卡模式">
-      <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
-      <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
+let _subTabsResizeBound = false;
+function renderSubTabsHtml(ariaLabel, buttonsHtml) {
+  return `
+    <div class="sub-tabs-wrap">
+      <div class="sub-tabs" role="tablist" aria-label="${escapeHtml(ariaLabel)}">
+        ${buttonsHtml}
+      </div>
+      <button type="button" class="sub-tabs-hint" aria-label="向右滑動查看更多分頁" title="向右滑動查看更多分頁" onclick="scrollSubTabsRight(this)">
+        <span class="sub-tabs-hint-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
     </div>
   `;
+}
+
+function scrollSubTabsRight(btn) {
+  const wrap = btn && btn.closest('.sub-tabs-wrap');
+  const tabs = wrap && wrap.querySelector('.sub-tabs');
+  if (!tabs) return;
+  tabs.scrollBy({ left: Math.max(140, Math.round(tabs.clientWidth * 0.6)), behavior: 'smooth' });
+}
+
+function updateSubTabsHint(wrap) {
+  if (!wrap) return;
+  const tabs = wrap.querySelector('.sub-tabs');
+  if (!tabs) return;
+  const canRight = tabs.scrollWidth - tabs.clientWidth - tabs.scrollLeft > 4;
+  wrap.classList.toggle('can-scroll-right', canRight);
+}
+
+function initSubTabsHints() {
+  if (!_subTabsResizeBound) {
+    _subTabsResizeBound = true;
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('.sub-tabs-wrap').forEach(updateSubTabsHint);
+    }, { passive: true });
+  }
+  document.querySelectorAll('.sub-tabs-wrap').forEach(wrap => {
+    const tabs = wrap.querySelector('.sub-tabs');
+    if (!tabs) return;
+    if (!tabs.dataset.hintBound) {
+      tabs.dataset.hintBound = '1';
+      tabs.addEventListener('scroll', () => updateSubTabsHint(wrap), { passive: true });
+    }
+    const activeTab = tabs.querySelector('.sub-tab.active');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+    requestAnimationFrame(() => updateSubTabsHint(wrap));
+  });
+}
+
+function renderDrill() {
+  const subBar = renderSubTabsHtml('盲寫與閃卡模式', `
+    <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
+    <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
+  `);
 
   if (drillSub === 'flash') {
     renderFlashContent(subBar);
@@ -2667,6 +2716,7 @@ function renderDrill() {
       </div>
     </div>
   `;
+  initSubTabsHints();
 }
 
 // ===== 10 秒快刷閃卡（純 CPE 56） =====
@@ -2721,6 +2771,7 @@ function renderFlashContent(subBar) {
         </div>
       </div>
     `;
+    initSubTabsHints();
     return;
   }
   if (flashIdx >= deck.length) flashIdx = 0;
@@ -2784,6 +2835,7 @@ function renderFlashContent(subBar) {
       </div>
     </div>
   `;
+  initSubTabsHints();
 }
 
 function stepFlash(delta) {
@@ -2879,11 +2931,10 @@ function renderConcepts() {
   }
 
   document.getElementById('app').innerHTML = `
-    <div class="sub-tabs" role="tablist" aria-label="概念積木分類">
-      ${subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join('')}
-    </div>
+    ${renderSubTabsHtml('概念積木分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join(''))}
     ${body}
   `;
+  initSubTabsHints();
 }
 
 function onSyntaxSearch(val) {
@@ -2990,11 +3041,10 @@ function renderCheat() {
   }
 
   document.getElementById('app').innerHTML = `
-    <div class="sub-tabs" role="tablist" aria-label="速查分類">
-      ${subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join('')}
-    </div>
+    ${renderSubTabsHtml('速查分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join(''))}
     ${body}
   `;
+  initSubTabsHints();
 }
 
 // ===== 分頁 5：進度（2027 考期 + 14 主題熱力地圖 + 歷屆統計） =====
@@ -3122,11 +3172,10 @@ function renderRoadmap() {
   }
 
   document.getElementById('app').innerHTML = `
-    <div class="sub-tabs" role="tablist" aria-label="進度與統計">
-      ${subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join('')}
-    </div>
+    ${renderSubTabsHtml('進度與統計', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join(''))}
     ${body}
   `;
+  initSubTabsHints();
   if (loadFriendsAfterRender && typeof window.cloudRenderLeaderboard === 'function') {
     window.cloudRenderLeaderboard();
   }

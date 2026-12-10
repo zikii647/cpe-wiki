@@ -28,7 +28,6 @@ WEB_SRC_DIR = BASE_DIR / "web_src"
 CATALOG_PATH = BASE_DIR / "cpe56_catalog.json"
 HISTORY_STATS_PATH = BASE_DIR / "cpe56_history_stats.json"
 CPE56_PROGRESS_PATH = BASE_DIR / "00_CPE56進度追蹤.md"
-CPE49_PROGRESS_PATH = BASE_DIR / "00_進度追蹤.md"
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -458,80 +457,6 @@ def parse_cpe56_progress(path: Path) -> dict[str, dict]:
                 "note": cells[6],
             }
     return out
-
-
-def parse_progress_table(path: Path) -> list[dict]:
-    """從 00_進度追蹤.md 解析舊 CPE 49 題歸檔總表。"""
-    rows: list[dict] = []
-    if not path.exists():
-        return rows
-    for line in path.read_text(encoding="utf-8").splitlines():
-        s = line.strip()
-        if not s.startswith("|"):
-            continue
-        cells = [c.strip() for c in s.strip("|").split("|")]
-        if len(cells) == 6 and cells[0].isdigit():
-            status_text = cells[5]
-            if "已AC" in status_text:
-                state = "ac"
-            elif "進行中" in status_text:
-                state = "wip"
-            elif "跳過" in status_text:
-                state = "skip"
-            else:
-                state = "todo"
-            rows.append(
-                {
-                    "order": int(cells[0]),
-                    "ykl": cells[1],
-                    "uva": cells[2],
-                    "title": cells[3],
-                    "note": cells[4],
-                    "status_text": status_text,
-                    "state": state,
-                }
-            )
-    return rows
-
-
-def extract_pitfalls(index_path: Path, uva_to_code: dict[str, str] | None = None) -> list[dict]:
-    """從 CPE_Wiki/index.md 抽取個人踩坑雷區總整理表格（僅保留通用或乾淨紀錄，並轉為純 CPE 56 代號）。"""
-    pitfalls: list[dict] = []
-    if not index_path.exists():
-        return pitfalls
-    lines = index_path.read_text(encoding="utf-8").splitlines()
-    in_sec = False
-    uva_map = uva_to_code or {}
-    def clean_prob_cell(cell: str) -> str:
-        m = re.match(r"^YKL\d+\s*\((\d+)\)$", cell.strip())
-        if m:
-            u = m.group(1)
-            if u in uva_map:
-                return f"{uva_map[u]} (UVa {u})"
-            return f"C++ 通用 (UVa {u})"
-        return re.sub(r"YKL\d+\s*", "", cell).strip()
-    for line in lines:
-        s = line.strip()
-        if s.startswith("## ") and "踩坑" in s:
-            in_sec = True
-            continue
-        if in_sec and s.startswith("## "):
-            break
-        if in_sec and s.startswith("|"):
-            cells = [c.strip() for c in s.strip("|").split("|")]
-            if len(cells) == 4 and (re.match(r"^\d{4}-\d{2}-\d{2}$", cells[0]) or cells[0] == "通用提醒"):
-                joined = " ".join(cells)
-                if any(bad in joined for bad in ("12-08", "12/08", "實戰復盤", "非49")):
-                    continue
-                pitfalls.append(
-                    {
-                        "date": cells[0],
-                        "problem": clean_prob_cell(cells[1]),
-                        "mistake": render_inline(cells[2]),
-                        "tip": render_inline(cells[3]),
-                    }
-                )
-    return pitfalls
 
 
 LEGACY_WORDS = ("12/08", "12-08", "1208", "10878", "命中熱度", "非49", "非 CPE49", "CPE 49", "CPE49", "舊制", "沿用", "Tier A", "Tier B", "Tier C", "實戰復盤")

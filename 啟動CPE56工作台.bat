@@ -2,7 +2,7 @@
 title CPE 56 Local Judge Workbench
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
-cd /d "%~dp0.."
+cd /d "%~dp0"
 where python >nul 2>nul
 if not errorlevel 1 (
     python "%~dp0local_judge.py" %*

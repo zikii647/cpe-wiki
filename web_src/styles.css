@@ -44,6 +44,7 @@
     font-variant-ligatures: none;
     font-feature-settings: "liga" 0, "calt" 0;
   }
+  html { overflow-x: clip; }
   body {
     margin: 0;
     font-family: var(--font-sans);
@@ -229,7 +230,7 @@
   .prog-line { height: 2px; background: var(--surface-2); width: 100%; overflow: hidden; }
   .prog-line-fill { height: 100%; background: var(--accent); transition: width .4s ease; }
 
-  .container { max-width: 1040px; margin: 0 auto; padding: 22px 20px 32px; transition: max-width .2s ease; }
+  .container { max-width: 1040px; min-width: 0; margin: 0 auto; padding: 22px 20px 32px; transition: max-width .2s ease; }
   .container.wide { max-width: 1320px; }
 
   /* ===== Hero 編輯台儀表板 ===== */
@@ -303,12 +304,54 @@
   .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 
   /* ===== 區段子分頁（底線式，與篩選膠囊區分層級） ===== */
+  .sub-tabs-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
   .sub-tabs {
     display: flex; gap: 4px; border-bottom: 1px solid var(--border);
     margin-bottom: 16px; overflow-x: auto; scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
+  .sub-tabs-wrap .sub-tabs {
+    margin-bottom: 0;
+  }
   .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tabs-hint {
+    display: none;
+  }
+  @keyframes subTabNudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(2.5px); }
+  }
+  @media (max-width: 767px) {
+    .sub-tabs-wrap.can-scroll-right .sub-tabs {
+      padding-right: 40px;
+    }
+    .sub-tabs-hint {
+      position: absolute;
+      top: 0; right: 0; bottom: 1px;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: 0 2px 0 24px;
+      border: none; cursor: pointer;
+      color: var(--accent);
+      background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--bg) 88%, transparent) 42%, var(--bg) 78%);
+      opacity: 0; pointer-events: none;
+      transition: opacity .18s ease;
+      z-index: 2;
+    }
+    .sub-tabs-wrap.can-scroll-right .sub-tabs-hint {
+      opacity: 1; pointer-events: auto;
+    }
+    .sub-tabs-hint-ico {
+      width: 24px; height: 24px; border-radius: 99px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-xs);
+      animation: subTabNudge 1.8s ease-in-out infinite;
+    }
+  }
   .sub-tab {
     border: none; background: transparent; color: var(--muted);
     padding: 9px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
@@ -422,11 +465,11 @@
   .ext-link-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); text-decoration: none; }
 
   /* ===== 題目卡片（桌機雙欄 / 手機單欄） ===== */
-  .card-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  @media (min-width: 860px) { .card-list.grid-2 { grid-template-columns: 1fr 1fr; } }
+  .card-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (min-width: 860px) { .card-list.grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 13px; padding: 14px 16px;
+    border-radius: 13px; padding: 14px 16px; min-width: 0; max-width: 100%;
     box-shadow: var(--shadow); cursor: pointer;
     transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
   }
@@ -486,6 +529,7 @@
   .drill-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 16px; padding: 22px 20px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
   }
   .drill-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
   .mastery-bar {
@@ -590,6 +634,7 @@
   .flash-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 16px; padding: 24px 22px; min-height: 280px;
+    min-width: 0; max-width: 100%;
     box-shadow: var(--shadow);
     display: flex; flex-direction: column; justify-content: space-between;
     cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease;
@@ -630,7 +675,7 @@
   .article {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 16px; padding: 26px 26px; box-shadow: var(--shadow);
-    max-width: 780px; margin: 0 auto;
+    max-width: 780px; width: 100%; min-width: 0; margin: 0 auto;
   }
   @media (max-width: 520px) { .article { padding: 18px 16px; } }
   .article-header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
@@ -665,6 +710,7 @@
 
   /* ===== 程式碼區塊 + 四模式切換 ===== */
   .code-wrap {
+    position: relative; max-width: 100%; min-width: 0;
     margin: 14px 0; border-radius: 10px; overflow: hidden;
     background: var(--code-bg); border: 1px solid rgba(148,163,184,0.16);
   }
@@ -683,12 +729,18 @@
   .code-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(148,163,184,0.45); }
   .code-btn.active { background: rgba(122, 162, 247, 0.25); border-color: #93c5fd; color: #fff; font-weight: 700; }
   .code-pre {
-    margin: 0; padding: 12px 14px; overflow-x: auto;
+    margin: 0; padding: 12px 0; overflow-x: auto; overflow-y: hidden;
+    max-width: 100%; -webkit-overflow-scrolling: touch;
     color: var(--code-text); font-size: 13px; line-height: 1.65;
     font-family: var(--font-mono);
     transition: filter .2s ease;
   }
-  .code-pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .code-pre code {
+    display: inline-block; min-width: 100%; box-sizing: border-box;
+    padding: 0 24px 0 14px;
+    background: none; font-size: inherit; color: inherit;
+    white-space: pre;
+  }
   .code-line { display: block; white-space: pre; min-height: 1.5em; }
   .code-line .ln {
     display: inline-block; width: 2.2em; margin-right: 10px; text-align: right;
@@ -706,7 +758,7 @@
   .code-wrap.mode-skeleton .code-part span { color: transparent !important; }
   .code-wrap.mode-skeleton .cmt-part { color: #fde68a; font-style: normal; font-weight: 500; }
   .code-wrap.mode-mask .code-pre, .code-wrap.masked .code-pre { filter: blur(9px); opacity: 0.28; user-select: none; cursor: pointer; }
-  .code-raw { position: absolute; left: -9999px; }
+  .code-raw { display: none; }
   .tok-kw { color: #93c5fd; font-weight: 600; }
   .tok-pre { color: #c4b5fd; }
   .tok-str { color: #86efac; }
@@ -1090,7 +1142,7 @@
     .ws-grid[data-mobile-pane="problem"] .ws-right { display: none; }
     .ws-grid[data-mobile-pane="code"] .ws-left { display: none; }
   }
-  .ws-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  .ws-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
   @media (min-width: 980px) {
     .ws-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
     .ws-right { position: sticky; top: 118px; max-height: calc(100dvh - 134px); overflow-y: auto; }
@@ -1098,6 +1150,7 @@
   .ws-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; padding: 20px 20px; box-shadow: var(--shadow);
+    min-width: 0; max-width: 100%;
   }
   @media (max-width: 520px) { .ws-card { padding: 15px 14px; } }
   .ws-title { font-family: var(--font-serif); font-size: 20.5px; font-weight: 700; margin: 6px 0 8px; line-height: 1.38; }
@@ -1190,7 +1243,7 @@
   /* 折疊分階段提示卡 */
   .hint-details {
     border: 1px solid var(--border-strong); border-radius: 11px; margin-bottom: 10px;
-    background: var(--surface); overflow: hidden;
+    background: var(--surface); overflow: hidden; min-width: 0; max-width: 100%;
   }
   .hint-details summary {
     padding: 10px 13px; font-size: 13.5px; font-weight: 600; cursor: pointer;
@@ -1199,7 +1252,7 @@
   }
   .hint-details summary:hover { background: var(--surface-2); }
   .hint-details summary::-webkit-details-marker { display: none; }
-  .hint-body { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 14px; }
+  .hint-body { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 14px; min-width: 0; max-width: 100%; }
 
   /* 右側 C++ 寫碼與 Judge IDE */
   .ide-head {
@@ -2434,8 +2487,54 @@
   [data-theme="glass"] .site-footer { border-top-color: rgba(255, 255, 255, 0.07); }
   [data-theme="glass"] th { background: rgba(255, 255, 255, 0.05); }
 
+  /* ===== 深色程式碼區塊高對比捲軸（覆蓋主題全域淡色設定） ===== */
+  .code-pre,
+  [data-theme="cream"] .code-pre,
+  [data-theme="glass"] .code-pre,
+  [data-theme="cream"] .bot-msg pre,
+  [data-theme="glass"] .bot-msg pre,
+  [data-theme="cream"] .snippet-pre,
+  [data-theme="glass"] .snippet-pre,
+  [data-theme="cream"] .ce-pre,
+  [data-theme="glass"] .ce-pre,
+  [data-theme="cream"] .code-editor,
+  [data-theme="glass"] .code-editor {
+    scrollbar-width: auto;
+    scrollbar-color: rgba(148, 163, 184, 0.72) rgba(255, 255, 255, 0.08);
+  }
+  .code-pre::-webkit-scrollbar,
+  .bot-msg pre::-webkit-scrollbar,
+  .snippet-pre::-webkit-scrollbar,
+  .ce-pre::-webkit-scrollbar {
+    height: 10px;
+    width: 10px;
+  }
+  .code-pre::-webkit-scrollbar-track,
+  .bot-msg pre::-webkit-scrollbar-track,
+  .snippet-pre::-webkit-scrollbar-track,
+  .ce-pre::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .code-pre::-webkit-scrollbar-thumb,
+  .bot-msg pre::-webkit-scrollbar-thumb,
+  .snippet-pre::-webkit-scrollbar-thumb,
+  .ce-pre::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.68);
+    border-radius: 99px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .code-pre::-webkit-scrollbar-thumb:hover,
+  .bot-msg pre::-webkit-scrollbar-thumb:hover,
+  .snippet-pre::-webkit-scrollbar-thumb:hover,
+  .ce-pre::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.92);
+    background-clip: content-box;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #app.page-enter > * { animation: none; }
+    .sub-tabs-hint-ico { animation: none !important; }
     [data-theme="cream"] .status-dot, [data-theme="cream"] .code-editor-shell::before,
     [data-theme="glass"] .status-dot, [data-theme="glass"] .code-editor-shell::before { animation: none !important; }
     [data-theme="cream"] *, [data-theme="glass"] * { transition-duration: .01ms !important; }
