@@ -2897,13 +2897,13 @@ function renderDrill() {
       revealArea = `
         <div style="margin-top:14px;">
           <div class="sec-heading" style="margin:0 0 6px;">步驟 2｜中文註解骨架（看著步驟寫出 C++）</div>
-          ${(prob && prob.skeleton_html) || '<div class="empty" style="padding:14px;">此題尚未撰寫骨架筆記，點「進入工作台手寫 ↗」看原題與解答影片！</div>'}
+          ${(prob && prob.skeleton_html) || '<div class="empty" style="padding:14px;">此題尚未撰寫骨架筆記，點「查看題目詳情 ↗」看原題與解答影片！</div>'}
         </div>
       `;
     } else {
       revealArea = `
         <div class="flash-back" style="margin-top:14px;">
-          ${(prob && (prob.flash_back || prob.html)) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「進入工作台手寫 ↗」看原題 PDF 與解答影片！</div>'}
+          ${(prob && (prob.flash_back || prob.html)) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「查看題目詳情 ↗」看原題 PDF 與解答影片！</div>'}
         </div>
       `;
     }
@@ -2929,7 +2929,7 @@ function renderDrill() {
           <button class="chip ${drillReveal === 0 ? 'active' : ''}" onclick="drillReveal=0;renderDrill()">1. 只看題意</button>
           ${prob ? `<button class="chip ${drillReveal === 1 ? 'active' : ''}" onclick="drillReveal=1;renderDrill()">2. 註解骨架</button>` : ''}
           ${prob ? `<button class="chip ${drillReveal === 2 ? 'active' : ''}" onclick="drillReveal=2;renderDrill()">3. 參考解答</button>` : ''}
-          <button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">進入工作台手寫 ↗</button>
+          <button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">查看題目詳情 ↗</button>
         </div>
         ${revealArea}
         <div class="mastery-bar">

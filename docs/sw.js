@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpe56-pwa-ab423cd350';
+const CACHE_NAME = 'cpe56-pwa-c2fa8b906c';
 const PRECACHE_URLS = [
   './',
   './index.html',

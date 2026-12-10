@@ -274,7 +274,9 @@ def render_inline(text: str, valid_cpe56_codes: set[str] | None = None) -> str:
     code_spans: list[str] = []
 
     def save_code(m: re.Match) -> str:
-        raw = m.group(1)
+        raw = m.group(2)
+        if len(raw) >= 2 and raw.startswith(" ") and raw.endswith(" ") and raw.strip():
+            raw = raw[1:-1]
         idx = len(code_spans)
         mc = re.fullmatch(r"(cpe56\d{3})(?:\s*(?:\(\d+\)|/\s*UVa\s*\d+))?", raw.strip(), re.I)
         if mc:
@@ -286,10 +288,11 @@ def render_inline(text: str, valid_cpe56_codes: set[str] | None = None) -> str:
                     f'title="開啟 {code} 題目詳情">{html.escape(raw)}</a>'
                 )
                 return f"\x00CODE{idx}\x00"
-        code_spans.append(f"<code>{html.escape(raw)}</code>")
+        cls_attr = ' class="code-sym"' if raw in ("``", "''") else ""
+        code_spans.append(f"<code{cls_attr}>{html.escape(raw)}</code>")
         return f"\x00CODE{idx}\x00"
 
-    text = re.sub(r"`([^`]+)`", save_code, text)
+    text = re.sub(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", save_code, text)
     text = html.escape(text)
     text = render_inline_math(text)
 
