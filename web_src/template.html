@@ -62,6 +62,36 @@
         <span class="top-stat-exam"><span class="top-sep"> · </span><span id="examPill">倒數 -- 天</span></span>
       </span>
       <button class="auth-btn" id="authBtn" hidden onclick="cloudAuthClick()" aria-label="Google 登入">Google 登入</button>
+      <div class="music-wrap" id="musicWrap">
+        <div class="music-pill" id="musicPill">
+          <button type="button" class="music-btn" id="musicBtn" onclick="toggleLofiMusic()" aria-pressed="false" aria-label="輕音樂開關" title="開啟 Lo-Fi 輕音樂">
+            <span class="music-ico" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="music-label" id="musicLabel">輕音樂</span>
+          </button>
+          <button type="button" class="music-vol-btn" id="musicVolBtn" onclick="toggleLofiPopover(event)" aria-expanded="false" aria-controls="musicPop" aria-label="調整輕音樂音量" title="音量與開關設定">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+        </div>
+        <div class="music-pop" id="musicPop" role="dialog" aria-label="Lo-Fi 輕音樂控制" hidden>
+          <div class="music-pop-head">
+            <span class="music-pop-title">Lo-Fi 輕音樂</span>
+            <span class="music-pop-state" id="musicPopState">已關閉</span>
+          </div>
+          <div class="music-pop-row">
+            <label class="music-vol-label" for="musicVol">音量</label>
+            <input type="range" class="music-vol-range" id="musicVol" min="0" max="100" step="1" value="35" oninput="setLofiVolume(this.value)" aria-label="輕音樂音量">
+            <span class="music-vol-val" id="musicVolVal">35%</span>
+          </div>
+          <div class="music-pop-actions">
+            <button type="button" class="music-pop-toggle" id="musicPopToggle" onclick="toggleLofiFromPopover()">開啟播放</button>
+            <button type="button" class="music-pop-off" id="musicPopOff" onclick="turnOffLofiMusic()" hidden>關閉開關</button>
+          </div>
+          <div class="music-pop-note" id="musicPopNote">無版權合成 Lo-Fi，不會自動播放</div>
+        </div>
+      </div>
       <button class="theme-btn" id="themeBtn" onclick="cycleTheme()" aria-label="切換配色主題">奶油</button>
     </div>
   </div>

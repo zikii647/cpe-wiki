@@ -3859,3 +3859,446 @@ window.addEventListener('keydown', e => {
     stepFlash(-1);
   }
 });
+
+// ===== 右上角 Lo-Fi 輕音樂合成引擎與狀態控制（無版權、離線可用、不自動播放） =====
+const LOFI_STORAGE_KEY = 'cpe_lofi_v1';
+let lofiEnabled = false;
+let lofiVolume = 35;
+let lofiPlaying = false;
+
+let lofiCtx = null;
+let lofiMasterGain = null;
+let lofiToneFilter = null;
+let lofiDelay = null;
+let lofiDelayGain = null;
+let lofiNoiseSrc = null;
+let lofiNoiseGain = null;
+let lofiTimerId = null;
+let lofiNextStepTime = 0;
+let lofiStepIndex = 0;
+
+// Fmaj7 -> Em7 -> Dm7 -> Cmaj7 (柔和 Rhodes 電鋼琴和弦進行)
+const LOFI_CHORDS = [
+  { root: 174.61, notes: [261.63, 329.63, 349.23, 440.00], lead: [659.25, 523.25, 587.33] },
+  { root: 164.81, notes: [246.94, 293.66, 329.63, 392.00], lead: [587.33, 493.88, 523.25] },
+  { root: 146.83, notes: [220.00, 261.63, 293.66, 349.23], lead: [523.25, 440.00, 493.88] },
+  { root: 130.81, notes: [246.94, 261.63, 329.63, 392.00], lead: [493.88, 392.00, 440.00] }
+];
+
+function clampLofiVol(v) {
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return 35;
+  return Math.max(0, Math.min(100, n));
+}
+
+function loadLofiState() {
+  try {
+    const raw = localStorage.getItem(LOFI_STORAGE_KEY);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === 'object') {
+      lofiEnabled = Boolean(obj.enabled);
+      if (obj.volume !== undefined) lofiVolume = clampLofiVol(obj.volume);
+    }
+  } catch (e) {}
+}
+
+function saveLofiState() {
+  try {
+    localStorage.setItem(LOFI_STORAGE_KEY, JSON.stringify({
+      enabled: lofiEnabled,
+      volume: lofiVolume
+    }));
+  } catch (e) {}
+}
+
+function lofiTargetGain() {
+  return (lofiVolume / 100) * 0.45;
+}
+
+function updateLofiUi() {
+  const pill = document.getElementById('musicPill');
+  const btn = document.getElementById('musicBtn');
+  const label = document.getElementById('musicLabel');
+  const stateEl = document.getElementById('musicPopState');
+  const volInput = document.getElementById('musicVol');
+  const volVal = document.getElementById('musicVolVal');
+  const toggleBtn = document.getElementById('musicPopToggle');
+  const offBtn = document.getElementById('musicPopOff');
+  const noteEl = document.getElementById('musicPopNote');
+  if (!pill || !btn) return;
+
+  const isStandby = lofiEnabled && !lofiPlaying;
+  pill.classList.toggle('is-on', lofiEnabled);
+  pill.classList.toggle('is-playing', lofiPlaying);
+  pill.classList.toggle('is-standby', isStandby);
+  btn.setAttribute('aria-pressed', lofiEnabled ? 'true' : 'false');
+
+  if (lofiPlaying) {
+    btn.title = '點擊關閉 Lo-Fi 輕音樂';
+    if (label) label.textContent = '播放中';
+  } else if (isStandby) {
+    btn.title = '上次已開啟輕音樂，點擊開始播放（不自動播放）';
+    if (label) label.textContent = '點此播放';
+  } else {
+    btn.title = '開啟 Lo-Fi 輕音樂';
+    if (label) label.textContent = '輕音樂';
+  }
+
+  if (volInput && Number(volInput.value) !== lofiVolume) {
+    volInput.value = String(lofiVolume);
+  }
+  if (volVal) volVal.textContent = lofiVolume + '%';
+
+  if (stateEl) {
+    stateEl.className = 'music-pop-state' + (lofiPlaying ? ' is-playing' : (isStandby ? ' is-standby' : ''));
+    stateEl.textContent = lofiPlaying ? '播放中' : (isStandby ? '待點擊播放' : '已關閉');
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = lofiPlaying ? '關閉輕音樂' : (isStandby ? '繼續播放' : '開啟播放');
+  }
+  if (offBtn) {
+    offBtn.hidden = !isStandby;
+  }
+  if (noteEl) {
+    noteEl.textContent = isStandby
+      ? '已保留上次開啟狀態，依瀏覽器規範需點擊後才會出聲'
+      : '無版權合成 Lo-Fi，不會自動播放';
+  }
+}
+
+function lofiCreateNoiseBuffer(ctx, durationSec) {
+  const sampleRate = ctx.sampleRate;
+  const len = Math.floor(sampleRate * durationSec);
+  const buf = ctx.createBuffer(1, len, sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    last = (last + 0.04 * white) / 1.04;
+    let sample = last * 1.4;
+    if (Math.random() < 0.0007) {
+      sample += (Math.random() * 2 - 1) * 0.28;
+    }
+    data[i] = sample;
+  }
+  return buf;
+}
+
+function lofiPlayPadNote(ctx, freq, time, dur, peakGain, useEcho) {
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc1.type = 'sine';
+  osc2.type = 'triangle';
+  osc1.frequency.setValueAtTime(freq, time);
+  osc2.frequency.setValueAtTime(freq * 1.0025, time);
+
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(peakGain, time + 0.06);
+  gain.gain.exponentialRampToValueAtTime(peakGain * 0.45, time + dur * 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+  osc1.connect(gain);
+  osc2.connect(gain);
+  gain.connect(lofiToneFilter);
+  if (useEcho && lofiDelay) gain.connect(lofiDelay);
+
+  osc1.start(time);
+  osc2.start(time);
+  osc1.stop(time + dur + 0.05);
+  osc2.stop(time + dur + 0.05);
+}
+
+function lofiPlayBass(ctx, freq, time, dur) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq * 0.5, time);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(0.18, time + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  osc.connect(gain);
+  gain.connect(lofiToneFilter);
+  osc.start(time);
+  osc.stop(time + dur + 0.05);
+}
+
+function lofiPlayKick(ctx, time) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(115, time);
+  osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+  gain.gain.setValueAtTime(0.001, time);
+  gain.gain.linearRampToValueAtTime(0.28, time + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+  osc.connect(gain);
+  gain.connect(lofiToneFilter);
+  osc.start(time);
+  osc.stop(time + 0.26);
+}
+
+function lofiPlaySnare(ctx, time) {
+  const dur = 0.14;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(1400, time);
+  filter.Q.setValueAtTime(0.9, time);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.001, time);
+  gain.gain.linearRampToValueAtTime(0.09, time + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(lofiToneFilter);
+  src.start(time);
+  src.stop(time + dur + 0.02);
+}
+
+function lofiPlayHat(ctx, time, accent) {
+  const dur = 0.045;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.setValueAtTime(5200, time);
+
+  const gain = ctx.createGain();
+  const amp = accent ? 0.038 : 0.022;
+  gain.gain.setValueAtTime(0.001, time);
+  gain.gain.linearRampToValueAtTime(amp, time + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(lofiToneFilter);
+  src.start(time);
+  src.stop(time + dur + 0.01);
+}
+
+function lofiScheduleStep(step, time) {
+  if (!lofiCtx) return;
+  const stepDur = 60 / 72 / 4; // 72 BPM 十六分音符
+  const bar = Math.floor(step / 16) % LOFI_CHORDS.length;
+  const beatStep = step % 16;
+  const chord = LOFI_CHORDS[bar];
+
+  // 每小節開頭輕柔掃弦和弦與低音
+  if (beatStep === 0) {
+    chord.notes.forEach((f, idx) => {
+      lofiPlayPadNote(lofiCtx, f, time + idx * 0.032, stepDur * 14.5, 0.055, false);
+    });
+    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 13);
+  } else if (beatStep === 10) {
+    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 5);
+  }
+
+  // 偶爾點綴五聲音階鐘琴旋律
+  if (beatStep === 6 || beatStep === 14) {
+    const idx = (bar + (beatStep === 14 ? 1 : 0)) % chord.lead.length;
+    if ((step + bar) % 3 !== 0) {
+      lofiPlayPadNote(lofiCtx, chord.lead[idx], time, stepDur * 5.5, 0.032, true);
+    }
+  }
+
+  // 柔和 Lo-Fi 鼓組節奏
+  if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time);
+  if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time);
+  if (beatStep % 2 === 0) {
+    const swing = (beatStep % 4 === 2) ? 0.014 : 0;
+    lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0);
+  }
+}
+
+function lofiSchedulerTick() {
+  if (!lofiCtx || !lofiPlaying) return;
+  const stepDur = 60 / 72 / 4;
+  while (lofiNextStepTime < lofiCtx.currentTime + 0.16) {
+    lofiScheduleStep(lofiStepIndex, lofiNextStepTime);
+    lofiNextStepTime += stepDur;
+    lofiStepIndex = (lofiStepIndex + 1) % 64;
+  }
+}
+
+async function startLofiEngine() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) {
+    if (typeof showToast === 'function') showToast('此瀏覽器不支援 Web Audio 輕音樂');
+    return false;
+  }
+  try {
+    if (!lofiCtx || lofiCtx.state === 'closed') {
+      lofiCtx = new AudioCtx();
+      lofiMasterGain = lofiCtx.createGain();
+      lofiMasterGain.gain.setValueAtTime(0.0001, lofiCtx.currentTime);
+
+      lofiToneFilter = lofiCtx.createBiquadFilter();
+      lofiToneFilter.type = 'lowpass';
+      lofiToneFilter.frequency.setValueAtTime(2400, lofiCtx.currentTime);
+
+      lofiDelay = lofiCtx.createDelay(1.0);
+      lofiDelay.delayTime.setValueAtTime(0.31, lofiCtx.currentTime);
+      const echoFilter = lofiCtx.createBiquadFilter();
+      echoFilter.type = 'lowpass';
+      echoFilter.frequency.setValueAtTime(1600, lofiCtx.currentTime);
+      lofiDelayGain = lofiCtx.createGain();
+      lofiDelayGain.gain.setValueAtTime(0.22, lofiCtx.currentTime);
+
+      lofiDelay.connect(echoFilter);
+      echoFilter.connect(lofiDelayGain);
+      lofiDelayGain.connect(lofiDelay);
+      echoFilter.connect(lofiToneFilter);
+
+      lofiToneFilter.connect(lofiMasterGain);
+      lofiMasterGain.connect(lofiCtx.destination);
+    }
+
+    if (lofiCtx.state === 'suspended') {
+      await lofiCtx.resume();
+    }
+
+    if (!lofiNoiseSrc) {
+      lofiNoiseSrc = lofiCtx.createBufferSource();
+      lofiNoiseSrc.buffer = lofiCreateNoiseBuffer(lofiCtx, 4);
+      lofiNoiseSrc.loop = true;
+      const noiseFilter = lofiCtx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.setValueAtTime(950, lofiCtx.currentTime);
+      noiseFilter.Q.setValueAtTime(0.6, lofiCtx.currentTime);
+      lofiNoiseGain = lofiCtx.createGain();
+      lofiNoiseGain.gain.setValueAtTime(0.035, lofiCtx.currentTime);
+      lofiNoiseSrc.connect(noiseFilter);
+      noiseFilter.connect(lofiNoiseGain);
+      lofiNoiseGain.connect(lofiToneFilter);
+      lofiNoiseSrc.start();
+    }
+
+    lofiMasterGain.gain.setTargetAtTime(lofiTargetGain(), lofiCtx.currentTime, 0.08);
+    lofiPlaying = true;
+    lofiStepIndex = 0;
+    lofiNextStepTime = lofiCtx.currentTime + 0.05;
+    if (lofiTimerId) clearInterval(lofiTimerId);
+    lofiTimerId = setInterval(lofiSchedulerTick, 50);
+    return true;
+  } catch (e) {
+    lofiPlaying = false;
+    return false;
+  }
+}
+
+function stopLofiEngine() {
+  lofiPlaying = false;
+  if (lofiTimerId) {
+    clearInterval(lofiTimerId);
+    lofiTimerId = null;
+  }
+  if (lofiNoiseSrc) {
+    try { lofiNoiseSrc.stop(); } catch (e) {}
+    lofiNoiseSrc = null;
+  }
+  if (lofiCtx && lofiMasterGain) {
+    try {
+      lofiMasterGain.gain.setTargetAtTime(0.0001, lofiCtx.currentTime, 0.04);
+    } catch (e) {}
+  }
+  if (lofiCtx && lofiCtx.state === 'running') {
+    const ctxRef = lofiCtx;
+    setTimeout(() => {
+      if (!lofiPlaying && ctxRef && ctxRef.state === 'running') {
+        ctxRef.suspend().catch(() => {});
+      }
+    }, 140);
+  }
+}
+
+function setLofiPopoverOpen(open) {
+  const pop = document.getElementById('musicPop');
+  const volBtn = document.getElementById('musicVolBtn');
+  if (!pop || !volBtn) return;
+  pop.hidden = !open;
+  volBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function toggleLofiPopover(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const pop = document.getElementById('musicPop');
+  if (!pop) return;
+  setLofiPopoverOpen(pop.hidden);
+}
+
+async function toggleLofiMusic() {
+  if (!lofiEnabled) {
+    lofiEnabled = true;
+    saveLofiState();
+    await startLofiEngine();
+    updateLofiUi();
+    setLofiPopoverOpen(true);
+    if (lofiPlaying && typeof showToast === 'function') {
+      showToast('已開啟 Lo-Fi 輕音樂');
+    }
+    return;
+  }
+
+  if (!lofiPlaying) {
+    await startLofiEngine();
+    saveLofiState();
+    updateLofiUi();
+    if (lofiPlaying && typeof showToast === 'function') {
+      showToast('Lo-Fi 輕音樂繼續播放');
+    }
+    return;
+  }
+
+  lofiEnabled = false;
+  stopLofiEngine();
+  saveLofiState();
+  updateLofiUi();
+  setLofiPopoverOpen(false);
+}
+
+function toggleLofiFromPopover() {
+  toggleLofiMusic();
+}
+
+function turnOffLofiMusic() {
+  lofiEnabled = false;
+  stopLofiEngine();
+  saveLofiState();
+  updateLofiUi();
+  setLofiPopoverOpen(false);
+}
+
+function setLofiVolume(val) {
+  lofiVolume = clampLofiVol(val);
+  saveLofiState();
+  if (lofiCtx && lofiMasterGain && lofiPlaying) {
+    lofiMasterGain.gain.setTargetAtTime(lofiTargetGain(), lofiCtx.currentTime, 0.03);
+  }
+  updateLofiUi();
+}
+
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('musicWrap');
+  const pop = document.getElementById('musicPop');
+  if (!wrap || !pop || pop.hidden) return;
+  if (!wrap.contains(e.target)) {
+    setLofiPopoverOpen(false);
+  }
+});
+
+// 僅還原狀態與 UI，不自動播放音樂
+loadLofiState();
+updateLofiUi();
