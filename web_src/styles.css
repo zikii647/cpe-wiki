@@ -548,6 +548,53 @@
   .m-btn.active-yellow { background: var(--warm-soft); border-color: var(--warm); color: var(--warm); }
   .m-btn.active-red { background: var(--red-soft); border-color: var(--red); color: var(--red); }
 
+  /* 今日到期複習佇列 & SRS 間隔標籤 */
+  .drill-due-queue { margin-bottom: 12px; }
+  .drill-due-list { display: flex; flex-direction: column; gap: 7px; max-height: 248px; overflow-y: auto; }
+  .drill-due-item {
+    width: 100%; text-align: left; font-family: inherit;
+    border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+    border-radius: 10px; padding: 9px 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .drill-due-item:hover { border-color: var(--accent); background: var(--surface-hover); }
+  .drill-due-item.is-active {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .drill-due-item-main { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13px; min-width: 0; }
+  .drill-due-item-meta {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .drill-due-empty {
+    font-size: 13px; color: var(--muted); background: var(--bg);
+    border: 1px dashed var(--border-strong); border-radius: 10px; padding: 10px 12px; line-height: 1.6;
+  }
+  .drill-srs-strip {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin: 8px 0 4px;
+  }
+  .srs-meta-pill {
+    display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .srs-meta-pill.is-overdue { background: var(--red-soft); color: var(--red); border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+  .srs-meta-pill.is-due { background: var(--warm-soft); color: var(--warm); border-color: color-mix(in srgb, var(--warm) 30%, transparent); }
+  .srs-meta-pill.is-upcoming { background: var(--green-soft); color: var(--green); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+  .srs-steps-trail { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .srs-step-chip {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted);
+  }
+  .srs-step-chip.is-passed { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); background: var(--green-soft); }
+  .srs-step-chip.is-cur { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .srs-step-arrow { font-size: 11px; color: var(--muted); }
+
   /* ===== 14 主題熟練熱力牆 ===== */
   .heatmap-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
   .hm-row {
@@ -663,6 +710,28 @@
   .flash-back ul, .flash-back ol { padding-left: 20px; margin: 6px 0 12px; font-size: 14.5px; line-height: 1.7; }
   .flash-back li { margin: 4px 0; }
   .flash-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flash-countdown-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-xs);
+  }
+  .flash-cd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .flash-cd-left { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .flash-cd-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .flash-cd-val {
+    font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .flash-cd-val.is-warn { color: var(--warm); }
+  .flash-cd-val.is-urgent { color: var(--red); }
+  .flash-cd-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .flash-cd-track { width: 100%; height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .flash-cd-fill {
+    height: 100%; border-radius: 99px; background: var(--accent);
+    transition: width .1s linear, background-color .15s ease;
+  }
+  .flash-cd-fill.is-warn { background: var(--warm); }
+  .flash-cd-fill.is-urgent { background: var(--red); }
+  .flash-cd-fill.is-done { background: var(--green); }
 
   /* ===== 詳細閱讀頁 ===== */
   .back-btn {
@@ -1957,6 +2026,20 @@
   [data-theme="cream"] .think-n { background: var(--grad); color: #fff; box-shadow: 0 3px 10px -2px rgba(79, 91, 213, 0.45); }
   [data-theme="cream"] .think-step code { background: rgba(82, 63, 41, 0.07); border: 1px solid rgba(82, 63, 41, 0.10); }
   [data-theme="cream"] .drill-steps { gap: 8px; }
+  [data-theme="cream"] .drill-due-item {
+    background: rgba(255, 255, 255, 0.65); border-color: rgba(82, 63, 41, 0.14);
+  }
+  [data-theme="cream"] .drill-due-item:hover {
+    background: rgba(255, 255, 255, 0.92); border-color: rgba(79, 91, 213, 0.45);
+  }
+  [data-theme="cream"] .drill-due-item.is-active {
+    background: rgba(79, 91, 213, 0.10); border-color: rgba(79, 91, 213, 0.55);
+  }
+  [data-theme="cream"] .flash-countdown-bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 252, 246, 0.42)), var(--surface);
+    border-color: rgba(120, 96, 68, 0.14);
+  }
+  [data-theme="cream"] .flash-cd-track { background: rgba(82, 63, 41, 0.10); }
 
   /* ----- 積木語法字典 ----- */
   [data-theme="cream"] .syn-card { padding: 18px 20px; }
@@ -2343,6 +2426,27 @@
   [data-theme="glass"] .think-n { background: var(--grad); color: #fff; box-shadow: 0 0 12px -2px rgba(99, 102, 241, 0.7); }
   [data-theme="glass"] .think-step code { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.08); }
   [data-theme="glass"] .drill-steps { gap: 8px; }
+  [data-theme="glass"] .drill-due-item {
+    background: rgba(255, 255, 255, 0.035); border-color: rgba(255, 255, 255, 0.10);
+  }
+  [data-theme="glass"] .drill-due-item:hover {
+    background: rgba(129, 140, 248, 0.10); border-color: rgba(129, 140, 248, 0.48);
+  }
+  [data-theme="glass"] .drill-due-item.is-active {
+    background: rgba(129, 140, 248, 0.16); border-color: rgba(129, 140, 248, 0.65);
+    box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.12);
+  }
+  [data-theme="glass"] .drill-due-empty {
+    background: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.12);
+  }
+  [data-theme="glass"] .srs-step-chip {
+    background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.10);
+  }
+  [data-theme="glass"] .flash-countdown-bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)), var(--surface);
+    border-color: rgba(129, 140, 248, 0.25);
+  }
+  [data-theme="glass"] .flash-cd-track { background: rgba(255, 255, 255, 0.08); }
 
   /* ----- 積木語法字典 ----- */
   [data-theme="glass"] .syn-card { padding: 18px 20px; }

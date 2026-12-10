@@ -12,7 +12,8 @@ let wsMobilePane = 'problem'; // 'problem' | 'code'
 
 // 盲寫與閃卡狀態
 let drillSub = 'drill'; // 'drill' | 'flash'
-let drillScope = 'cpe56_all'; // 'cpe56_all' | 'cpe56_ac' | 'weak'
+let drillScope = 'cpe56_all'; // 'due' | 'cpe56_all' | 'cpe56_ac' | 'weak'
+let drillScopeUserPicked = false;
 let drillQueue = [];
 let drillIdx = 0;
 let drillReveal = 0; // 0: 題意, 1: 註解骨架, 2: 完整解答
@@ -21,10 +22,18 @@ let timerSec = 0;
 let timerRunning = false;
 let timerHandle = null;
 
-// 閃卡狀態
-let flashMode = 'cpe56_notes';
+// 閃卡狀態與 10 秒倒數
+let flashMode = 'cpe56_notes'; // 'due' | 'cpe56_notes' | 'cpe56_ac' | 'weak'
 let flashIdx = 0;
 let flashFlipped = false;
+const FLASH_COUNTDOWN_SEC = 10;
+let flashCountdownMs = FLASH_COUNTDOWN_SEC * 1000;
+let flashCountdownEndAt = 0;
+let flashCountdownRunning = false;
+let flashCountdownPaused = false;
+let flashCountdownHandle = null;
+let flashTimerCardKey = '';
+let flashAutoFlipped = false;
 
 // 積木 / 速查 / 進度子頁
 let conceptSub = 'syntax';
@@ -247,6 +256,30 @@ function saveSrs(m) {
   try { localStorage.setItem(SRS_STORE, JSON.stringify(m)); } catch (e) {}
   cloudNotifyChange();
 }
+function getSrsEntry(code) {
+  const srs = loadSrs();
+  const raw = srs[String(code)];
+  if (!raw || typeof raw !== 'object') return null;
+  let step = raw.step != null ? Number(raw.step) : SRS_INTERVALS.indexOf(Number(raw.days));
+  if (!Number.isFinite(step) || step < 0) step = 0;
+  step = Math.min(SRS_INTERVALS.length - 1, Math.floor(step));
+  const days = Number(raw.days) > 0 ? Number(raw.days) : (SRS_INTERVALS[step] || 1);
+  const last = raw.last ? String(raw.last) : '';
+  let next = raw.next ? String(raw.next) : '';
+  if (!next && last) next = addDaysStr(last, days);
+  if (!next) return null;
+  return { step, days, last, next };
+}
+function getSrsMeta(code, today = todayStr()) {
+  const rec = getSrsEntry(code);
+  if (!rec) {
+    return { hasSrs: false, isDue: false, overdue: 0, daysUntil: 999, days: 0, step: -1, last: '', next: '' };
+  }
+  const isDue = rec.next <= today;
+  const overdue = isDue ? daysBetween(rec.next, today) : 0;
+  const daysUntil = isDue ? 0 : daysBetween(today, rec.next);
+  return { hasSrs: true, isDue, overdue, daysUntil, days: rec.days, step: rec.step, last: rec.last, next: rec.next };
+}
 function recordSrsReview(code, quality) {
   const srs = loadSrs();
   const key = String(code);
@@ -262,18 +295,49 @@ function recordSrsReview(code, quality) {
   return srs[key];
 }
 function getDueSrsProblems() {
-  const srs = loadSrs();
   const today = todayStr();
   const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
   const due = [];
   probs.forEach(p => {
-    const rec = srs[String(p.code)];
+    const rec = getSrsEntry(p.code);
     if (rec && rec.next && rec.next <= today) {
       due.push({ problem: p, srs: rec, overdue: daysBetween(rec.next, today) });
     }
   });
-  due.sort((a, b) => b.overdue - a.overdue || a.problem.order - b.problem.order);
+  due.sort((a, b) => b.overdue - a.overdue || a.srs.days - b.srs.days || a.problem.order - b.problem.order);
   return due;
+}
+function getUpcomingSrsProblems() {
+  const today = todayStr();
+  const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const upcoming = [];
+  probs.forEach(p => {
+    const rec = getSrsEntry(p.code);
+    if (rec && rec.next && rec.next > today) {
+      upcoming.push({ problem: p, srs: rec, daysUntil: daysBetween(today, rec.next) });
+    }
+  });
+  upcoming.sort((a, b) => a.srs.next.localeCompare(b.srs.next) || a.problem.order - b.problem.order);
+  return upcoming;
+}
+function renderSrsBadgeHtml(code, showTrail = false) {
+  const meta = getSrsMeta(code);
+  let pillHtml = '';
+  if (!meta.hasSrs) {
+    pillHtml = `<span class="srs-meta-pill is-none">尚未排程 · 間隔 ${SRS_INTERVALS.join(' / ')} 天</span>`;
+  } else {
+    const cls = meta.isDue ? (meta.overdue > 0 ? 'is-overdue' : 'is-due') : 'is-upcoming';
+    const stateLabel = meta.isDue
+      ? (meta.overdue > 0 ? `已逾期 ${meta.overdue} 天` : '今日到期')
+      : `${meta.daysUntil} 天後到期`;
+    pillHtml = `<span class="srs-meta-pill ${cls}">${escapeHtml(stateLabel)} · 下次複習 ${escapeHtml(meta.next)} · 間隔 ${meta.days} 天</span>`;
+  }
+  if (!showTrail) return pillHtml;
+  const trailHtml = `<div class="srs-steps-trail" aria-label="複習間隔階段">${SRS_INTERVALS.map((d, idx) => {
+    const curCls = meta.hasSrs && meta.step === idx ? 'is-cur' : (meta.hasSrs && meta.step > idx ? 'is-passed' : '');
+    return `<span class="srs-step-chip ${curCls}">${d}天</span>`;
+  }).join('<span class="srs-step-arrow" aria-hidden="true">→</span>')}</div>`;
+  return `${pillHtml}${trailHtml}`;
 }
 function getMasteryEntry(uva) {
   const m = loadMastery();
@@ -284,7 +348,11 @@ function setMastery(uva, level, reRender) {
   const key = String(uva);
   const prev = m[key];
   const c56 = findCpe56ByUva(key);
-  if (prev && prev.level === level) {
+  const today = todayStr();
+  const srsCur = c56 ? getSrsEntry(c56.code) : null;
+  const isDueNow = !!(srsCur && srsCur.next <= today);
+  const canToggleOff = !!(prev && prev.level === level && prev.last === today && !isDueNow);
+  if (canToggleOff) {
     delete m[key];
     saveMastery(m);
     if (c56 && !isCpe56Ac(c56)) {
@@ -296,21 +364,42 @@ function setMastery(uva, level, reRender) {
     }
     showToast(`已取消 UVa ${key} 熟練度燈號`);
   } else {
-    m[key] = { level, last: todayStr(), count: ((prev && prev.count) || 0) + 1 };
+    m[key] = { level, last: today, count: ((prev && prev.count) || 0) + 1 };
     saveMastery(m);
+    let srsInfo = '';
     if (c56) {
-      recordSrsReview(c56.code, level === 'green' ? 'good' : (level === 'yellow' ? 'hard' : 'again'));
+      const nextRec = recordSrsReview(c56.code, level === 'green' ? 'good' : (level === 'yellow' ? 'hard' : 'again'));
+      srsInfo = ` · 下次複習 ${nextRec.next}（間隔 ${nextRec.days} 天）`;
     }
     const lbl = level === 'green' ? '秒寫出來' : level === 'yellow' ? '卡一下' : '忘了重練';
-    showToast(`已記錄 UVa ${key}：${lbl}（再按一次可取消）`);
+    const cancelHint = isDueNow ? '' : '（再按一次可取消）';
+    showToast(`已記錄 UVa ${key}：${lbl}${srsInfo}${cancelHint}`);
   }
-  if (reRender === 'drill') renderDrill();
-  else if (reRender === 'flash') renderDrill();
-  else if (reRender === 'workspace') updateWorkspaceMasteryUi(key, wsCurrentCode);
+  if (reRender === 'drill') {
+    if (drillScope === 'due') {
+      drillQueue = buildDrillPool();
+      drillIdx = 0;
+      drillReveal = 0;
+      resetDrillTimer();
+    }
+    renderDrill();
+  } else if (reRender === 'flash') {
+    if (flashMode === 'due' && !canToggleOff) {
+      flashFlipped = false;
+      flashAutoFlipped = false;
+      flashTimerCardKey = '';
+      flashIdx = 0;
+    }
+    renderDrill();
+  } else if (reRender === 'workspace') updateWorkspaceMasteryUi(key, wsCurrentCode);
   else if (reRender === 'problem') updateProblemMasteryUi(key);
 }
 function renderMasteryButtonsHtml(uva, mode, labels, extraHtml) {
   const mEntry = getMasteryEntry(uva);
+  const c56 = findCpe56ByUva(uva);
+  const srsCur = c56 ? getSrsEntry(c56.code) : null;
+  const today = todayStr();
+  const isDueNow = !!(srsCur && srsCur.next <= today);
   const lvls = [
     ['green', 'active-green', labels[0] || '秒寫'],
     ['yellow', 'active-yellow', labels[1] || '卡一下'],
@@ -320,7 +409,9 @@ function renderMasteryButtonsHtml(uva, mode, labels, extraHtml) {
   const mEsc = escapeHtml(mode);
   return lvls.map(([lv, cls, lbl]) => {
     const active = !!(mEntry && mEntry.level === lv);
-    const tip = active ? '目前狀態，再按一次可取消' : '點此標記';
+    const tip = isDueNow
+      ? '今日到期，點此記錄本次複習'
+      : (active && mEntry && mEntry.last === today ? '目前狀態，再按一次可取消' : '點此標記');
     return `<button type="button" class="m-btn ${active ? cls : ''}" aria-pressed="${active}" title="${tip}" onclick="setMastery('${uEsc}','${lv}','${mEsc}')">${mDot(lv)}${lbl}</button>`;
   }).join('') + (extraHtml || '');
 }
@@ -547,6 +638,7 @@ function stopDrillTimerOnly() {
     clearInterval(timerHandle);
     timerRunning = false;
   }
+  if (typeof stopFlashCountdown === 'function') stopFlashCountdown();
 }
 
 function leaveWorkspace() {
@@ -602,6 +694,16 @@ function timeGreeting() {
   return `晚上好，${who}靜下心把下一題拆乾淨。`;
 }
 
+function openDrillDueQueue() {
+  drillSub = 'drill';
+  drillScope = 'due';
+  drillScopeUserPicked = true;
+  drillQueue = [];
+  drillIdx = 0;
+  drillReveal = 0;
+  switchTab('drill');
+}
+
 function renderSrsBanner() {
   const due = getDueSrsProblems();
   if (!due.length) return '';
@@ -616,14 +718,19 @@ function renderSrsBanner() {
           </div>
           <div class="srs-sub">依 1 → 3 → 7 → 14 → 30 天間隔排程，建議不看提示重寫一遍。</div>
         </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openDrillDueQueue()">前往盲寫複習佇列 →</button>
       </div>
       <div class="srs-pills">
-        ${show.map(d => `
-          <button class="srs-pill" onclick="openCpe56Problem('${escapeHtml(d.problem.code)}')">
-            <span>${escapeHtml(d.problem.code)} (${escapeHtml(d.problem.uva)})</span>
-            <span style="color:var(--muted);font-weight:500;">${escapeHtml(d.problem.title)}</span>
-          </button>
-        `).join('')}
+        ${show.map(d => {
+          const dueTag = d.overdue > 0 ? `逾期 ${d.overdue} 天` : '今日到期';
+          return `
+            <button class="srs-pill" onclick="openCpe56Problem('${escapeHtml(d.problem.code)}')">
+              <span>${escapeHtml(d.problem.code)} (${escapeHtml(d.problem.uva)})</span>
+              <span style="color:var(--muted);font-weight:500;">${escapeHtml(d.problem.title)}</span>
+              <span class="tag">${dueTag} · 間隔 ${d.srs.days} 天 · 下次 ${escapeHtml(d.srs.next)}</span>
+            </button>
+          `;
+        }).join('')}
       </div>
     </section>
   `;
@@ -2470,40 +2577,55 @@ function copyCode(btn) {
 }
 
 // ===== 分頁 2：盲寫抽考 & 均衡輪巡 ＋ 10 秒閃卡（純 CPE 56） =====
+function toDrillItem(x, today) {
+  const meta = getSrsMeta(x.code, today);
+  return {
+    uva: String(x.uva),
+    code: x.code,
+    order: x.order || 999,
+    title: x.title,
+    catId: x.category_id,
+    catName: x.category,
+    slug: x.problem_slug || '',
+    srs: meta.hasSrs ? { step: meta.step, days: meta.days, last: meta.last, next: meta.next } : null,
+    isDue: meta.isDue,
+    overdue: meta.overdue,
+    daysUntil: meta.daysUntil,
+    nextDate: meta.next,
+    intervalDays: meta.days,
+  };
+}
+
 function buildDrillPool() {
   const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
   const mastery = loadMastery();
   const today = todayStr();
 
-  let pool = [];
-  if (drillScope === 'cpe56_ac') {
-    pool = c56Probs.filter(x => isCpe56Ac(x)).map(x => ({
-      uva: String(x.uva),
-      code: x.code,
-      title: x.title,
-      catId: x.category_id,
-      catName: x.category,
-      slug: x.problem_slug || '',
-    }));
+  let rawList = [];
+  if (drillScope === 'due') {
+    rawList = getDueSrsProblems().map(d => d.problem);
+  } else if (drillScope === 'cpe56_ac') {
+    rawList = c56Probs.filter(x => isCpe56Ac(x));
   } else if (drillScope === 'weak') {
-    pool = c56Probs.filter(x => {
+    rawList = c56Probs.filter(x => {
       const e = mastery[String(x.uva)];
       return !e || e.level === 'red' || e.level === 'yellow';
-    }).map(x => ({
-      uva: String(x.uva), code: x.code, title: x.title, catId: x.category_id, catName: x.category, slug: x.problem_slug || ''
-    }));
+    });
   } else if (drillScope.startsWith('cat_')) {
     const cid = drillScope.slice(4);
-    pool = c56Probs.filter(x => x.category_id === cid).map(x => ({
-      uva: String(x.uva), code: x.code, title: x.title, catId: x.category_id, catName: x.category, slug: x.problem_slug || ''
-    }));
+    rawList = c56Probs.filter(x => x.category_id === cid);
   } else {
-    pool = c56Probs.map(x => ({
-      uva: String(x.uva), code: x.code, title: x.title, catId: x.category_id, catName: x.category, slug: x.problem_slug || ''
-    }));
+    rawList = c56Probs;
   }
 
-  // 均衡輪巡權重：紅燈 > 黃燈 > 沒練過 > 久沒寫，避免連續同主題
+  let pool = rawList.map(x => toDrillItem(x, today));
+  if (drillScope === 'due') {
+    pool = pool.filter(item => item.isDue);
+    pool.sort((a, b) => b.overdue - a.overdue || a.intervalDays - b.intervalDays || a.order - b.order);
+    return pool;
+  }
+
+  // 到期題目優先排最前面；其餘依均衡輪巡權重：紅燈 > 黃燈 > 沒練過 > 久沒寫，避免連續同主題
   pool.forEach(item => {
     const e = mastery[item.uva];
     let score = 0;
@@ -2515,8 +2637,35 @@ function buildDrillPool() {
     if (drillLastCat && item.catId === drillLastCat) score -= 120;
     item._weight = score + Math.random() * 40;
   });
-  pool.sort((a, b) => b._weight - a._weight);
+  pool.sort((a, b) => {
+    if (a.isDue !== b.isDue) return a.isDue ? -1 : 1;
+    if (a.isDue && b.isDue) {
+      return b.overdue - a.overdue || a.intervalDays - b.intervalDays || b._weight - a._weight;
+    }
+    return b._weight - a._weight;
+  });
   return pool;
+}
+
+function setDrillScope(scope) {
+  drillScope = scope;
+  drillScopeUserPicked = true;
+  drillQueue = buildDrillPool();
+  drillIdx = 0;
+  drillReveal = 0;
+  resetDrillTimer();
+  renderDrill();
+}
+
+function selectDrillDueProblem(code) {
+  drillScope = 'due';
+  drillScopeUserPicked = true;
+  drillQueue = buildDrillPool();
+  const idx = drillQueue.findIndex(x => x.code === code);
+  drillIdx = idx >= 0 ? idx : 0;
+  drillReveal = 0;
+  resetDrillTimer();
+  renderDrill();
 }
 
 function formatTimer(sec) {
@@ -2550,8 +2699,23 @@ function resetDrillTimer() {
 }
 
 function nextDrillCard() {
-  drillQueue = buildDrillPool();
-  drillIdx = 0;
+  if (drillScope === 'due') {
+    const freshDue = buildDrillPool();
+    if (!freshDue.length) {
+      drillQueue = [];
+      drillIdx = 0;
+    } else {
+      const curCode = drillQueue[drillIdx] ? drillQueue[drillIdx].code : '';
+      drillQueue = freshDue;
+      const curPos = curCode ? drillQueue.findIndex(x => x.code === curCode) : -1;
+      drillIdx = curPos >= 0 ? (curPos + 1) % drillQueue.length : 0;
+    }
+  } else if (drillQueue.length > 1 && drillIdx + 1 < drillQueue.length) {
+    drillIdx += 1;
+  } else {
+    drillQueue = buildDrillPool();
+    drillIdx = 0;
+  }
   drillReveal = 0;
   resetDrillTimer();
   renderDrill();
@@ -2610,8 +2774,8 @@ function initSubTabsHints() {
 
 function renderDrill() {
   const subBar = renderSubTabsHtml('盲寫與閃卡模式', `
-    <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
-    <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
+    <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';stopFlashCountdown();renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
+    <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';flashTimerCardKey='';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
   `);
 
   if (drillSub === 'flash') {
@@ -2619,10 +2783,30 @@ function renderDrill() {
     return;
   }
 
-  if (!drillQueue.length) {
+  stopFlashCountdown();
+  const dueList = getDueSrsProblems();
+  const upcomingList = getUpcomingSrsProblems();
+  if (!drillScopeUserPicked) {
+    const autoScope = dueList.length > 0 ? 'due' : 'cpe56_all';
+    if (drillScope !== autoScope) {
+      drillScope = autoScope;
+      drillQueue = [];
+    }
+  }
+
+  if (drillScope === 'due') {
+    const dueCodes = dueList.map(d => String(d.problem.code));
+    const dueCodeSet = new Set(dueCodes);
+    const hasMismatch = drillQueue.some(q => !dueCodeSet.has(String(q.code))) || drillQueue.length !== dueCodes.length;
+    if (!drillQueue.length || hasMismatch) {
+      drillQueue = buildDrillPool();
+      if (drillIdx >= drillQueue.length) drillIdx = 0;
+    }
+  } else if (!drillQueue.length) {
     drillQueue = buildDrillPool();
     drillIdx = 0;
   }
+
   if (drillIdx >= drillQueue.length) drillIdx = 0;
   const item = drillQueue[drillIdx] || null;
   const prob = item ? getProblemBySlug(item.slug) : null;
@@ -2630,12 +2814,64 @@ function renderDrill() {
 
   const c56AcCnt = ((DATA.cpe56 && DATA.cpe56.problems) || []).filter(x => isCpe56Ac(x)).length;
   const scopes = [
+    ['due', `今日到期複習 (${dueList.length})`],
     ['cpe56_all', '全部 56 題輪巡'],
     ['cpe56_ac', `CPE 56 已 AC (${c56AcCnt})`],
     ['weak', '紅黃燈 / 尚未盲寫'],
   ];
 
-  let cardHtml = '<div class="empty">目前此範圍沒有題目，切回「全部 56 題輪巡」或到題庫工作台開始練習吧！</div>';
+  const dueQueueBodyHtml = dueList.length ? `
+    <div class="drill-due-list" id="drillDueQueueList">
+      ${dueList.map(d => {
+        const isActive = !!(item && item.code === d.problem.code);
+        const dueLabel = d.overdue > 0 ? `已逾期 ${d.overdue} 天` : '今日到期';
+        const dueBadgeCls = d.overdue > 0 ? 'badge-wip' : 'badge-hist';
+        return `
+          <button type="button" class="drill-due-item ${isActive ? 'is-active' : ''}" data-code="${escapeHtml(d.problem.code)}" onclick="selectDrillDueProblem('${escapeHtml(d.problem.code)}')">
+            <span class="drill-due-item-main">
+              <span class="badge ${dueBadgeCls}">${escapeHtml(dueLabel)}</span>
+              <strong>${escapeHtml(d.problem.code)}</strong>
+              <span style="color:var(--muted);font-family:var(--font-mono);font-size:12px;">UVa ${escapeHtml(d.problem.uva)}</span>
+              <span>${escapeHtml(d.problem.title)}</span>
+            </span>
+            <span class="drill-due-item-meta">下次複習 ${escapeHtml(d.srs.next)} · 間隔 ${d.srs.days} 天</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  ` : `
+    <div class="drill-due-empty" id="drillDueQueueList">
+      今日沒有到期複習題目。${upcomingList.length ? `另有 ${upcomingList.length} 題尚未到期（最近一題：${escapeHtml(upcomingList[0].srs.next)}），未到期題目不會混入今日佇列。` : '完成工作台 AC 或在下方打卡後，系統將依 1 → 3 → 7 → 14 → 30 天自動排程。'}
+    </div>
+  `;
+
+  const dueQueuePanelHtml = `
+    <section class="srs-card drill-due-queue" id="drillDueQueuePanel" aria-label="今日到期複習佇列">
+      <div class="srs-head">
+        <div>
+          <div class="srs-title">
+            <span>今日到期複習佇列</span>
+            <span class="badge ${dueList.length ? 'badge-wip' : 'badge-ac'}">${dueList.length} 題到期</span>
+            ${upcomingList.length ? `<span class="tag">另有 ${upcomingList.length} 題未到期</span>` : ''}
+          </div>
+          <div class="srs-sub">依 1 → 3 → 7 → 14 → 30 天間隔排程，到期題目優先排序；未到期題目不會混入今日佇列。</div>
+        </div>
+        ${dueList.length && drillScope !== 'due' ? `<button type="button" class="btn btn-primary btn-sm" onclick="setDrillScope('due')">只刷今日到期</button>` : ''}
+      </div>
+      ${dueQueueBodyHtml}
+    </section>
+  `;
+
+  let cardHtml = drillScope === 'due'
+    ? `
+      <div class="empty">
+        <div>今日到期複習題目已全數完成！${upcomingList.length ? `（另有 ${upcomingList.length} 題尚未到期，未混入今日佇列）` : ''}</div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="setDrillScope('cpe56_all')">切回全部 56 題輪巡</button>
+        </div>
+      </div>
+    `
+    : '<div class="empty">目前此範圍沒有題目，切回「全部 56 題輪巡」或到題庫工作台開始練習吧！</div>';
   if (item) {
     drillLastCat = item.catId;
     let revealArea = '';
@@ -2672,6 +2908,9 @@ function renderDrill() {
             <span class="tag">${mEntry ? `上次 ${escapeHtml(mEntry.last)} · 練 ${mEntry.count || 1} 次` : '尚未盲寫'}</span>
           </div>
         </div>
+        <div class="drill-srs-strip" id="drillCardSrsStrip">
+          ${renderSrsBadgeHtml(item.code, true)}
+        </div>
         <h2 class="flash-title" style="margin:6px 0 10px;">${escapeHtml(item.title)}</h2>
         <div class="flash-q">
           <div class="flash-q-label">題目一句話</div>
@@ -2696,9 +2935,10 @@ function renderDrill() {
 
   document.getElementById('app').innerHTML = `
     ${subBar}
+    ${dueQueuePanelHtml}
     <div class="drill-toolbar">
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-        ${scopes.map(([k, lbl]) => `<button class="chip ${drillScope === k ? 'active' : ''}" onclick="drillScope='${k}';nextDrillCard()">${lbl}</button>`).join('')}
+        ${scopes.map(([k, lbl]) => `<button class="chip ${drillScope === k ? 'active' : ''}" onclick="setDrillScope('${k}')">${lbl}</button>`).join('')}
       </div>
       <div class="timer-bar">
         ${UI_ICONS.clock}
@@ -2709,7 +2949,7 @@ function renderDrill() {
     </div>
     ${cardHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
-      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練（跨主題打散）</span>
+      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：今日到期複習 → 忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練</span>
       <div style="display:flex;gap:6px;">
         <button class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">${UI_ICONS.download} 匯出備份 JSON</button>
         <button class="btn btn-ghost btn-sm" onclick="triggerImportMastery()">${UI_ICONS.upload} 匯入還原</button>
@@ -2720,24 +2960,163 @@ function renderDrill() {
 }
 
 // ===== 10 秒快刷閃卡（純 CPE 56） =====
+function stopFlashCountdown() {
+  if (flashCountdownHandle) {
+    clearInterval(flashCountdownHandle);
+    flashCountdownHandle = null;
+  }
+  flashCountdownRunning = false;
+}
+
+function updateFlashCountdownDom() {
+  const valEl = document.getElementById('flashCountdownVal');
+  const fillEl = document.getElementById('flashCountdownFill');
+  const btnEl = document.getElementById('flashCountdownToggleBtn');
+  const secLeft = Math.max(0, Math.ceil(flashCountdownMs / 1000));
+  const pct = Math.max(0, Math.min(100, (flashCountdownMs / (FLASH_COUNTDOWN_SEC * 1000)) * 100));
+
+  if (valEl) {
+    if (flashFlipped) {
+      valEl.textContent = flashAutoFlipped ? '時間到！已自動翻卡' : `已翻面（剩餘 ${secLeft}s）`;
+    } else if (flashCountdownPaused) {
+      valEl.textContent = `已暫停（${secLeft}s）`;
+    } else {
+      valEl.textContent = `${secLeft}s`;
+    }
+    valEl.classList.toggle('is-warn', !flashFlipped && secLeft <= 3 && secLeft > 1);
+    valEl.classList.toggle('is-urgent', !flashFlipped && secLeft <= 1);
+  }
+  if (fillEl) {
+    fillEl.style.width = (flashFlipped ? 0 : pct) + '%';
+    fillEl.classList.toggle('is-warn', !flashFlipped && secLeft <= 3 && secLeft > 1);
+    fillEl.classList.toggle('is-urgent', !flashFlipped && secLeft <= 1);
+    fillEl.classList.toggle('is-done', !!flashFlipped);
+  }
+  if (btnEl) {
+    btnEl.textContent = flashCountdownPaused ? '繼續' : '暫停';
+  }
+}
+
+function startFlashCountdown(forceReset = false) {
+  stopFlashCountdown();
+  if (forceReset || flashCountdownMs <= 0) {
+    flashCountdownMs = FLASH_COUNTDOWN_SEC * 1000;
+    flashCountdownPaused = false;
+    flashAutoFlipped = false;
+  }
+  if (flashCountdownPaused || flashFlipped) {
+    updateFlashCountdownDom();
+    return;
+  }
+  flashCountdownEndAt = Date.now() + flashCountdownMs;
+  flashCountdownRunning = true;
+  updateFlashCountdownDom();
+  flashCountdownHandle = setInterval(() => {
+    const h = location.hash || '';
+    if (currentTab !== 'drill' || drillSub !== 'flash' || flashFlipped || h.startsWith('#cpe56/') || h.startsWith('#problem/') || h.startsWith('#concept/')) {
+      stopFlashCountdown();
+      return;
+    }
+    const rem = Math.max(0, flashCountdownEndAt - Date.now());
+    flashCountdownMs = rem;
+    updateFlashCountdownDom();
+    if (rem <= 0) {
+      stopFlashCountdown();
+      flipFlashCard(true);
+    }
+  }, 100);
+}
+
+function toggleFlashCountdown() {
+  if (flashFlipped) return;
+  if (flashCountdownRunning) {
+    flashCountdownMs = Math.max(0, flashCountdownEndAt - Date.now());
+    stopFlashCountdown();
+    flashCountdownPaused = true;
+    updateFlashCountdownDom();
+  } else {
+    flashCountdownPaused = false;
+    startFlashCountdown(false);
+  }
+}
+
+function resetFlashCountdown() {
+  if (flashFlipped) return;
+  startFlashCountdown(true);
+}
+
+function flipFlashCard(isAuto = false) {
+  if (flashFlipped) return;
+  stopFlashCountdown();
+  flashFlipped = true;
+  flashAutoFlipped = !!isAuto;
+  renderDrill();
+}
+
+function retestFlashCard() {
+  flashFlipped = false;
+  flashAutoFlipped = false;
+  flashTimerCardKey = '';
+  flashCountdownMs = FLASH_COUNTDOWN_SEC * 1000;
+  flashCountdownPaused = false;
+  renderDrill();
+}
+
+function setFlashMode(mode) {
+  stopFlashCountdown();
+  flashMode = mode;
+  flashIdx = 0;
+  flashFlipped = false;
+  flashAutoFlipped = false;
+  flashTimerCardKey = '';
+  flashCountdownMs = FLASH_COUNTDOWN_SEC * 1000;
+  flashCountdownPaused = false;
+  renderDrill();
+}
+
 function getFlashDeck() {
   const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const today = todayStr();
+  const sortDueFirst = list => {
+    const dueMap = new Map();
+    list.forEach(p => {
+      const c56 = findCpe56ByUva(p.uva);
+      const m = c56 ? getSrsMeta(c56.code, today) : { isDue: false, overdue: 0, days: 0 };
+      dueMap.set(p.slug, m);
+    });
+    return [...list].sort((a, b) => {
+      const ma = dueMap.get(a.slug);
+      const mb = dueMap.get(b.slug);
+      if (ma.isDue !== mb.isDue) return ma.isDue ? -1 : 1;
+      if (ma.isDue && mb.isDue) {
+        return mb.overdue - ma.overdue || ma.days - mb.days || (a.order || 999) - (b.order || 999);
+      }
+      return (a.order || 999) - (b.order || 999);
+    });
+  };
+
+  if (flashMode === 'due') {
+    return getDueSrsProblems()
+      .map(d => d.problem.problem_slug ? getProblemBySlug(d.problem.problem_slug) : null)
+      .filter(Boolean);
+  }
   if (flashMode === 'cpe56_ac') {
-    return c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).map(x => getProblemBySlug(x.problem_slug)).filter(Boolean);
+    return sortDueFirst(c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).map(x => getProblemBySlug(x.problem_slug)).filter(Boolean));
   }
   if (flashMode === 'weak') {
     const mastery = loadMastery();
-    return (DATA.problems || []).filter(p => {
+    return sortDueFirst((DATA.problems || []).filter(p => {
       const e = mastery[String(p.uva)];
       return e && (e.level === 'red' || e.level === 'yellow');
-    });
+    }));
   }
-  return DATA.problems || [];
+  return sortDueFirst(DATA.problems || []);
 }
 
 function renderFlashContent(subBar) {
   const deck = getFlashDeck();
   const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const dueFlashCnt = getDueSrsProblems().filter(d => d.problem.problem_slug && getProblemBySlug(d.problem.problem_slug)).length;
   const acDeckCnt = c56Probs.filter(x => isCpe56Ac(x) && x.problem_slug).length;
   const mastery = loadMastery();
   const weakDeckCnt = (DATA.problems || []).filter(p => {
@@ -2745,20 +3124,24 @@ function renderFlashContent(subBar) {
     return e && (e.level === 'red' || e.level === 'yellow');
   }).length;
   const modes = [
+    ['due', `今日到期複習 (${dueFlashCnt})`],
     ['cpe56_notes', `CPE 56 參考閃卡 (${DATA.problems.length})`],
     ['cpe56_ac', `已 AC 複習 (${acDeckCnt})`],
     ['weak', `紅黃燈急救 (${weakDeckCnt})`],
   ];
   const filterRowHtml = `
     <div class="filter-row" style="margin-bottom:0;">
-      ${modes.map(([k, lbl]) => `<button type="button" class="chip ${flashMode === k ? 'active' : ''}" onclick="flashMode='${k}';flashIdx=0;flashFlipped=false;renderDrill()">${lbl}</button>`).join('')}
+      ${modes.map(([k, lbl]) => `<button type="button" class="chip ${flashMode === k ? 'active' : ''}" onclick="setFlashMode('${k}')">${lbl}</button>`).join('')}
       ${deck.length ? `<button type="button" class="chip" onclick="shuffleFlash()">隨機抽題</button>` : ''}
     </div>
   `;
   if (!deck.length) {
-    const emptyMsg = flashMode === 'cpe56_ac'
-      ? '目前還沒有已 AC 的複習題目，先在工作台完成一題再來刷！'
-      : (flashMode === 'weak' ? '目前沒有紅黃燈題目，繼續保持！' : '目前沒有閃卡內容，先到題庫工作台練習！');
+    stopFlashCountdown();
+    const emptyMsg = flashMode === 'due'
+      ? '今日到期複習閃卡已全數完成！未到期題目不會混入今日佇列。'
+      : (flashMode === 'cpe56_ac'
+        ? '目前還沒有已 AC 的複習題目，先在工作台完成一題再來刷！'
+        : (flashMode === 'weak' ? '目前沒有紅黃燈題目，繼續保持！' : '目前沒有閃卡內容，先到題庫工作台練習！'));
     document.getElementById('app').innerHTML = `
       ${subBar}
       <div class="flash-wrap">
@@ -2766,7 +3149,7 @@ function renderFlashContent(subBar) {
         <div class="empty">
           <div>${emptyMsg}</div>
           <div style="margin-top:12px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="flashMode='cpe56_notes';flashIdx=0;flashFlipped=false;renderDrill()">切回全部 56 題</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="setFlashMode('cpe56_notes')">切回全部 56 題</button>
           </div>
         </div>
       </div>
@@ -2779,6 +3162,36 @@ function renderFlashContent(subBar) {
   const c56Item = findCpe56ByUva(p.uva);
   const c56State = c56Item ? getCpe56State(c56Item) : 'todo';
   const c56Text = c56Item ? getCpe56StateText(c56Item) : '參考筆記';
+  const srsBadge = c56Item ? renderSrsBadgeHtml(c56Item.code, false) : '';
+
+  const secLeftInit = Math.max(0, Math.ceil(flashCountdownMs / 1000));
+  const pctInit = flashFlipped ? 0 : Math.max(0, Math.min(100, (flashCountdownMs / (FLASH_COUNTDOWN_SEC * 1000)) * 100));
+  const countdownTextInit = flashFlipped
+    ? (flashAutoFlipped ? '時間到！已自動翻卡' : `已翻面（剩餘 ${secLeftInit}s）`)
+    : (flashCountdownPaused ? `已暫停（${secLeftInit}s）` : `${secLeftInit}s`);
+
+  const countdownBarHtml = `
+    <div class="flash-countdown-bar" id="flashCountdownBar" role="timer" aria-live="off">
+      <div class="flash-cd-top">
+        <div class="flash-cd-left">
+          ${UI_ICONS.clock}
+          <span class="flash-cd-label">10 秒快刷倒數</span>
+          <span class="flash-cd-val" id="flashCountdownVal">${countdownTextInit}</span>
+        </div>
+        <div class="flash-cd-actions">
+          ${!flashFlipped ? `
+            <button type="button" class="bot-qbtn" id="flashCountdownToggleBtn" onclick="toggleFlashCountdown()">${flashCountdownPaused ? '繼續' : '暫停'}</button>
+            <button type="button" class="bot-qbtn" onclick="resetFlashCountdown()">重設 10s</button>
+          ` : `
+            <button type="button" class="bot-qbtn" onclick="retestFlashCard()">翻回題面重測</button>
+          `}
+        </div>
+      </div>
+      <div class="flash-cd-track" aria-hidden="true">
+        <div class="flash-cd-fill ${flashFlipped ? 'is-done' : ''}" id="flashCountdownFill" style="width:${pctInit}%"></div>
+      </div>
+    </div>
+  `;
 
   const cardInner = !flashFlipped ? `
     <div class="card-top">
@@ -2788,6 +3201,7 @@ function renderFlashContent(subBar) {
         ${statusBadgeHtml(c56State, c56Text)}
       </div>
     </div>
+    ${srsBadge ? `<div class="drill-srs-strip">${srsBadge}</div>` : ''}
     <div class="flash-front-center">
       <h2 class="flash-title">${escapeHtml(p.title)}</h2>
       <div class="flash-q">
@@ -2800,13 +3214,14 @@ function renderFlashContent(subBar) {
         2. 屬於哪一類解法？（公式 / 迴圈拆位 / 查表計數 / 排序）<br>
         3. 有沒有 <code>long long</code> 或空白格式地雷？
       </div>
-      <div class="flash-hint">點擊卡片翻面核對</div>
+      <div class="flash-hint">點擊卡片翻面核對（或等待 10 秒自動翻卡）</div>
     </div>
   ` : `
     <div class="card-top" style="margin-bottom:10px;">
       <span class="card-id">${p.cpe56 ? escapeHtml(p.cpe56) + ' · ' : ''}UVa ${escapeHtml(p.uva)}</span>
       ${c56Item ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openCpe56Problem('${escapeHtml(c56Item.code)}')">進入工作台手寫 ↗</button>` : ''}
     </div>
+    ${srsBadge ? `<div class="drill-srs-strip" style="margin-bottom:8px;">${srsBadge}</div>` : ''}
     <div class="flash-back" onclick="event.stopPropagation()">
       ${p.flash_back || p.html}
       <div class="mastery-bar" style="margin-top:14px;padding-top:12px;">
@@ -2824,9 +3239,10 @@ function renderFlashContent(subBar) {
       ${filterRowHtml}
       <div class="flash-meta">
         <span>第 ${flashIdx + 1} / ${deck.length} 張</span>
-        <span><span class="hide-mobile">空白鍵翻面 · ←/→ 換張 · </span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面'}</span>
+        <span><span class="hide-mobile">空白鍵翻面 · ←/→ 換張 · </span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面或等 10s 自動翻卡'}</span>
       </div>
-      <div class="flash-card ${flashFlipped ? 'flipped' : ''}" onclick="if(!flashFlipped){flashFlipped=true;renderDrill();}">
+      ${countdownBarHtml}
+      <div class="flash-card ${flashFlipped ? 'flipped' : ''}" onclick="if(!flashFlipped){flipFlashCard(false);}">
         ${cardInner}
       </div>
       <div class="flash-btns">
@@ -2836,19 +3252,46 @@ function renderFlashContent(subBar) {
     </div>
   `;
   initSubTabsHints();
+
+  if (flashFlipped) {
+    stopFlashCountdown();
+    updateFlashCountdownDom();
+  } else {
+    const cardKey = `${flashMode}|${p.slug}|${flashIdx}`;
+    if (flashTimerCardKey !== cardKey) {
+      flashTimerCardKey = cardKey;
+      startFlashCountdown(true);
+    } else if (!flashCountdownPaused && !flashCountdownRunning) {
+      startFlashCountdown(false);
+    } else {
+      updateFlashCountdownDom();
+    }
+  }
 }
 
 function stepFlash(delta) {
   const deck = getFlashDeck();
+  if (!deck.length) return;
+  stopFlashCountdown();
   flashIdx = (flashIdx + delta + deck.length) % deck.length;
   flashFlipped = false;
+  flashAutoFlipped = false;
+  flashTimerCardKey = '';
+  flashCountdownMs = FLASH_COUNTDOWN_SEC * 1000;
+  flashCountdownPaused = false;
   renderDrill();
 }
 
 function shuffleFlash() {
   const deck = getFlashDeck();
+  if (!deck.length) return;
+  stopFlashCountdown();
   flashIdx = Math.floor(Math.random() * deck.length);
   flashFlipped = false;
+  flashAutoFlipped = false;
+  flashTimerCardKey = '';
+  flashCountdownMs = FLASH_COUNTDOWN_SEC * 1000;
+  flashCountdownPaused = false;
   renderDrill();
 }
 
@@ -3394,8 +3837,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space' || e.key === ' ') {
     e.preventDefault();
     if (!flashFlipped) {
-      flashFlipped = true;
-      renderDrill();
+      flipFlashCard(false);
     }
   } else if (e.key === 'ArrowRight') {
     e.preventDefault();

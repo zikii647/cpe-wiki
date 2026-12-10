@@ -1002,6 +1002,7 @@ function askAhbiQuiz(code) {
 function handleHash() {
   const h = location.hash.replace(/^#/, '');
   if (!h.startsWith('cpe56/') && typeof leaveWorkspace === 'function') leaveWorkspace();
+  if (h !== 'drill' && typeof stopDrillTimerOnly === 'function') stopDrillTimerOnly();
   if (h.startsWith('problem/')) openProblem(decodeURIComponent(h.slice(8)));
   else if (h.startsWith('cpe56/')) openCpe56Problem(decodeURIComponent(h.slice(6)));
   else if (h.startsWith('concept/')) openConcept(decodeURIComponent(h.slice(8)));
