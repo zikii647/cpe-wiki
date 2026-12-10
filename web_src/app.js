@@ -3502,6 +3502,104 @@ function renderCheat() {
 }
 
 // ===== 分頁 5：進度（2027 考期 + 14 主題熱力地圖 + 歷屆統計） =====
+function renderSampleFriendsLeaderboard(c56, cloudEnabled) {
+  const probs = (c56 && c56.problems) || [];
+  const total = probs.length || DATA.total_count || 56;
+  const sampleFriends = [
+    { rank: '#1', isTop: true, avatar: 'A', name: '匿名戰友 A', acCount: 42, greenCount: 28, step: 1, offset: 0 },
+    { rank: '#2', isTop: true, avatar: 'B', name: '匿名戰友 B', acCount: 29, greenCount: 16, step: 3, offset: 2 },
+    { rank: '#3', isTop: true, avatar: 'C', name: '匿名戰友 C', acCount: 15, greenCount: 7, step: 5, offset: 4 },
+  ];
+
+  const rowsHtml = sampleFriends.map(friend => {
+    const acCount = Math.min(friend.acCount, total);
+    const greenCount = Math.min(friend.greenCount, acCount);
+    const pct = total ? Math.round((acCount / total) * 100) : 0;
+    const acIndices = new Set();
+    if (total > 0) {
+      let cursor = friend.offset % total;
+      while (acIndices.size < acCount) {
+        if (!acIndices.has(cursor)) {
+          acIndices.add(cursor);
+          cursor = (cursor + friend.step) % total;
+        } else {
+          cursor = (cursor + 1) % total;
+        }
+      }
+    }
+
+    const cellsHtml = probs.length
+      ? probs.map((p, idx) => {
+          const done = acIndices.has(idx);
+          return `<span class="lb-cell ${done ? 'is-ac' : ''}" title="${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)} ${escapeHtml(p.title)}"></span>`;
+        }).join('')
+      : Array.from({ length: total }, (_, idx) => `<span class="lb-cell ${acIndices.has(idx) ? 'is-ac' : ''}"></span>`).join('');
+
+    return `
+      <div class="lb-row is-demo" onclick="this.classList.toggle('expanded')">
+        <div class="lb-main">
+          <div class="lb-rank ${friend.isTop ? 'lb-rank-top' : ''}">${escapeHtml(friend.rank)}</div>
+          <span class="lb-avatar lb-avatar-fallback">${escapeHtml(friend.avatar)}</span>
+          <div class="lb-info">
+            <div class="lb-name-row">
+              <span class="lb-name-wrap">
+                <span class="lb-name">${escapeHtml(friend.name)}</span>
+                <span class="lb-chevron" aria-hidden="true">▾</span>
+              </span>
+              <span class="lb-stats"><strong>${acCount}/${total}</strong> AC · <span class="m-dot green" aria-hidden="true"></span> ${greenCount} · 範例進度</span>
+            </div>
+            <div class="plan-track"><div class="plan-fill all" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+        <div class="lb-cells">${cellsHtml}</div>
+      </div>
+    `;
+  }).join('');
+
+  const loginCtaHtml = cloudEnabled
+    ? `
+      <section class="plan-hero lb-login-cta" aria-label="登入加入真實排行榜">
+        <div class="plan-hero-title">登入加入真實排行榜</div>
+        <div class="plan-hero-sub">登入 Google 帳號後，即可將本機刷題進度自動同步到雲端（換裝置不遺失），並切換顯示真實朋友排行榜。</div>
+        <button type="button" class="btn btn-primary" onclick="cloudSignIn()">用 Google 登入加入排行榜</button>
+        <div class="lb-privacy-hint">登入僅用於雲端進度同步與排行榜，個人筆記與草稿維持僅自己可見，可隨時一鍵刪除資料，詳見 <a href="privacy.html" target="_blank" rel="noopener">隱私權與資料刪除說明</a>。</div>
+      </section>
+    `
+    : `
+      <section class="plan-hero lb-login-cta" aria-label="朋友排行榜與雲端同步">
+        <div class="plan-hero-title">朋友排行榜與雲端同步</div>
+        <div class="plan-hero-sub" style="margin-bottom:0;">雲端功能尚未設定（站長需完成 Firebase 設定並填入設定檔，才會啟用 Google 登入與朋友排行榜）。</div>
+      </section>
+    `;
+
+  return `
+    <section class="lb-demo-section" aria-label="匿名範例排行榜">
+      <div class="lb-meta-bar lb-demo-meta">
+        <span class="lb-demo-meta-text"><span class="badge lb-demo-badge">範例預覽</span> 匿名範例進度（非真實資料）· 點擊任一列可預覽 56 題完成格</span>
+      </div>
+      ${rowsHtml}
+    </section>
+    <section class="lb-howto-card" aria-label="如何加朋友說明">
+      <div class="lb-howto-title">如何加朋友一起刷題？</div>
+      <ol class="lb-howto-list">
+        <li class="lb-howto-item">
+          <span class="lb-howto-num" aria-hidden="true">1</span>
+          <div><strong>分享邀請代碼或頁面連結</strong>把本頁連結或你的戰友代碼分享給同學與朋友，邀請大家一起加入 CPE 56 練功排行榜。</div>
+        </li>
+        <li class="lb-howto-item">
+          <span class="lb-howto-num" aria-hidden="true">2</span>
+          <div><strong>搜尋帳號與對照進度</strong>雙方登入後，就能在排行榜中依顯示名稱搜尋帳號、查看彼此的 AC 題數與 56 題完成格，互相督促。</div>
+        </li>
+        <li class="lb-howto-item">
+          <span class="lb-howto-num" aria-hidden="true">3</span>
+          <div><strong>個人筆記與草稿僅自己可見</strong>排行榜只公開 AC 題數、秒寫熟練數與完成格；個人筆記與程式碼草稿永遠只有自己可見，也不會出現在範例資料中。</div>
+        </li>
+      </ol>
+    </section>
+    ${loginCtaHtml}
+  `;
+}
+
 function renderRoadmap() {
   const st = getCpe56ProgressStats();
   const subs = [
@@ -3565,22 +3663,10 @@ function renderRoadmap() {
       <div class="heatmap-grid">${rowsHtml}</div>
     `;
   } else if (roadSub === 'friends') {
-    if (typeof window.cloudIsEnabled !== 'function' || !window.cloudIsEnabled()) {
-      body = `
-        <section class="plan-hero">
-          <div class="plan-hero-title">朋友排行榜與雲端同步</div>
-          <div class="plan-hero-sub" style="margin-bottom:0;">雲端功能尚未設定（站長需完成 Firebase 設定並填入設定檔，才會啟用 Google 登入與朋友排行榜）。</div>
-        </section>
-      `;
-    } else if (!window.cloudIsSignedIn || !window.cloudIsSignedIn()) {
-      body = `
-        <section class="plan-hero">
-          <div class="plan-hero-title">朋友排行榜與雲端同步</div>
-          <div class="plan-hero-sub">登入 Google 帳號後，即可將本機刷題進度自動同步到雲端（換裝置不遺失），並查看朋友們的 AC 進度排行。</div>
-          <button class="btn btn-primary" onclick="cloudSignIn()">用 Google 登入加入排行榜</button>
-          <div class="lb-privacy-hint">登入僅用於雲端進度同步與排行榜，可隨時一鍵刪除資料，詳見 <a href="privacy.html" target="_blank" rel="noopener">隱私權與資料刪除說明</a>。</div>
-        </section>
-      `;
+    const cloudEnabled = typeof window.cloudIsEnabled === 'function' && window.cloudIsEnabled();
+    const signedIn = cloudEnabled && typeof window.cloudIsSignedIn === 'function' && window.cloudIsSignedIn();
+    if (!signedIn) {
+      body = renderSampleFriendsLeaderboard(c56, cloudEnabled);
     } else {
       body = `
         <section class="plan-hero">

@@ -1749,6 +1749,39 @@
     margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.6;
   }
   .lb-privacy-hint a { color: var(--accent); font-weight: 500; }
+  .lb-demo-section { margin-bottom: 14px; }
+  .lb-demo-meta { align-items: center; }
+  .lb-demo-meta-text {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.5;
+  }
+  .lb-demo-badge {
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+  }
+  .lb-row.is-demo { border-style: dashed; }
+  .lb-howto-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow-xs);
+  }
+  .lb-howto-title {
+    font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px;
+  }
+  .lb-howto-list {
+    list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;
+  }
+  .lb-howto-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+  .lb-howto-item strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .lb-howto-num {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--accent); font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  }
+  .lb-login-cta { margin-bottom: 0; }
 
   /* ===== 歷屆出題統計橫幅 ===== */
   .heat-banner {
