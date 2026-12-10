@@ -624,8 +624,17 @@ function updateHeaderProgress() {
   document.getElementById('examPill').textContent = diffDays > 0 ? `距 ${shortMonth}約 ${diffDays} 天` : `目標 ${shortMonth}`;
 })();
 
+const TAB_TITLES = {
+  problems: '題庫',
+  drill: '盲寫',
+  concepts: '概念積木',
+  cheat: 'CPE 速查',
+  roadmap: '練功地圖',
+};
+
 function setNavActive(tab) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.title = (TAB_TITLES[tab] ? TAB_TITLES[tab] + '｜' : '') + 'CPE 56 隨身手帳';
 }
 
 function setWorkspaceWide(isWide) {
@@ -3374,6 +3383,7 @@ function renderConcepts() {
   }
 
   document.getElementById('app').innerHTML = `
+    <h1 class="tab-page-title">概念積木</h1>
     ${renderSubTabsHtml('概念積木分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${conceptSub === k ? 'active' : ''}" onclick="conceptSub='${k}';renderConcepts()">${lbl}</button>`).join(''))}
     ${body}
   `;
@@ -3484,7 +3494,8 @@ function renderCheat() {
   }
 
   document.getElementById('app').innerHTML = `
-    ${renderSubTabsHtml('速查分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join(''))}
+    <h1 class="tab-page-title">CPE 速查</h1>
+    ${renderSubTabsHtml('CPE 速查分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join(''))}
     ${body}
   `;
   initSubTabsHints();
@@ -3615,7 +3626,8 @@ function renderRoadmap() {
   }
 
   document.getElementById('app').innerHTML = `
-    ${renderSubTabsHtml('進度與統計', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join(''))}
+    <h1 class="tab-page-title">練功地圖</h1>
+    ${renderSubTabsHtml('練功地圖分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join(''))}
     ${body}
   `;
   initSubTabsHints();

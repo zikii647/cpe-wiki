@@ -192,7 +192,7 @@ function botSubmit(e) {
     return;
   }
   if (ql.includes('codingpass') || ql.includes('小黑碼場')) {
-    addBotMsg('CodingPass 下載與使用說明放在「速查 → CPE56 & CodingPass」裡：', [
+    addBotMsg('CodingPass 下載與使用說明放在「CPE 速查 → 工具與雲端 Judge」裡：', [
       { label: '打開資源指南', fn: () => { cheatSub = 'tools'; switchTab('cheat'); } }
     ]);
     return;
@@ -213,13 +213,13 @@ function botSubmit(e) {
     return;
   }
   if (ql.includes('考場') || ql.includes('須知') || ql.includes('瘋狂') || ql.includes('規則')) {
-    addBotMsg('考場須知與瘋狂程設提醒在「速查」分頁第一項：', [
+    addBotMsg('考場須知與瘋狂程設提醒在「CPE 速查」分頁第一項：', [
       { label: '打開考場須知', fn: () => { cheatSub = 'exam'; switchTab('cheat'); } }
     ]);
     return;
   }
   if (ql.includes('起手') || ql.includes('速查')) {
-    addBotMsg('極簡起手式與考場須知都在「速查」分頁裡：', [
+    addBotMsg('極簡起手式與考場須知都在「CPE 速查」分頁裡：', [
       { label: '極簡起手式', fn: () => { cheatSub = 'cheat'; switchTab('cheat'); } },
       { label: '考場須知', fn: () => { cheatSub = 'exam'; switchTab('cheat'); } }
     ]);

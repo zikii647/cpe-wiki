@@ -269,13 +269,24 @@ def render_code_block(
     return block_html, has_comments
 
 
-def render_inline(text: str) -> str:
+def render_inline(text: str, valid_cpe56_codes: set[str] | None = None) -> str:
     """處理行內 Markdown：程式碼、連結、粗體、斜體、數學式。"""
     code_spans: list[str] = []
 
     def save_code(m: re.Match) -> str:
+        raw = m.group(1)
         idx = len(code_spans)
-        code_spans.append(f"<code>{html.escape(m.group(1))}</code>")
+        mc = re.fullmatch(r"(cpe56\d{3})(?:\s*(?:\(\d+\)|/\s*UVa\s*\d+))?", raw.strip(), re.I)
+        if mc:
+            code = mc.group(1).lower()
+            if valid_cpe56_codes is None or code in valid_cpe56_codes:
+                code_spans.append(
+                    f'<a href="#cpe56/{code}" class="wiki-link prob-code-link" '
+                    f'onclick="event.stopPropagation();openCpe56Problem(\'{code}\');return false;" '
+                    f'title="開啟 {code} 題目詳情">{html.escape(raw)}</a>'
+                )
+                return f"\x00CODE{idx}\x00"
+        code_spans.append(f"<code>{html.escape(raw)}</code>")
         return f"\x00CODE{idx}\x00"
 
     text = re.sub(r"`([^`]+)`", save_code, text)
@@ -307,7 +318,13 @@ def render_inline(text: str) -> str:
     return text
 
 
-def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = False) -> str:
+def md_to_html(
+    md: str,
+    *,
+    hide_first_h1: bool = True,
+    allow_code_mask: bool = False,
+    valid_cpe56_codes: set[str] | None = None,
+) -> str:
     """將結構化筆記 Markdown 轉為乾淨的語意化 HTML。"""
     _, md = parse_frontmatter(md)
     lines = md.replace("\r\n", "\n").split("\n")
@@ -353,7 +370,7 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
                 skipped_h1 = True
                 i += 1
                 continue
-            out.append(f"<h{lvl}>{render_inline(hm.group(2))}</h{lvl}>")
+            out.append(f"<h{lvl}>{render_inline(hm.group(2), valid_cpe56_codes)}</h{lvl}>")
             i += 1
             continue
 
@@ -368,7 +385,7 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
                 alert_cls = f' class="alert-{alert_kind}"'
                 q_lines = q_lines[1:]
             if q_lines:
-                out.append(f"<blockquote{alert_cls}>" + "<br>".join(render_inline(x) for x in q_lines) + "</blockquote>")
+                out.append(f"<blockquote{alert_cls}>" + "<br>".join(render_inline(x, valid_cpe56_codes) for x in q_lines) + "</blockquote>")
             continue
 
         if "|" in stripped and i + 1 < len(lines) and re.match(r"^\|?[\s:\-|]+\|?$", lines[i + 1].strip()):
@@ -378,9 +395,9 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             while i < len(lines) and "|" in lines[i] and lines[i].strip():
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
                 i += 1
-            ths = "".join(f"<th>{render_inline(c)}</th>" for c in header_cells)
+            ths = "".join(f"<th>{render_inline(c, valid_cpe56_codes)}</th>" for c in header_cells)
             trs = "".join(
-                "<tr>" + "".join(f"<td>{render_inline(c)}</td>" for c in r) + "</tr>"
+                "<tr>" + "".join(f"<td>{render_inline(c, valid_cpe56_codes)}</td>" for c in r) + "</tr>"
                 for r in rows
             )
             out.append(f'<div class="table-wrap"><table><thead><tr>{ths}</tr></thead><tbody>{trs}</tbody></table></div>')
@@ -393,7 +410,7 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
                 if re.match(r"^[-*]\s+", s):
                     indent = len(lines[i]) - len(lines[i].lstrip())
                     cls = ' class="sub-li"' if indent >= 2 else ""
-                    items.append(f"<li{cls}>{render_inline(re.sub(r'^[-*]\s+', '', s))}</li>")
+                    items.append(f"<li{cls}>{render_inline(re.sub(r'^[-*]\s+', '', s), valid_cpe56_codes)}</li>")
                     i += 1
                 else:
                     break
@@ -405,10 +422,10 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
             while i < len(lines):
                 s = lines[i].strip()
                 if re.match(r"^\d+\.\s+", s):
-                    items.append(f"<li>{render_inline(re.sub(r'^\d+\.\s+', '', s))}</li>")
+                    items.append(f"<li>{render_inline(re.sub(r'^\d+\.\s+', '', s), valid_cpe56_codes)}</li>")
                     i += 1
                 elif re.match(r"^[-*]\s+", s) and (len(lines[i]) - len(lines[i].lstrip())) >= 2:
-                    items.append(f'<li class="sub-li">{render_inline(re.sub(r"^[-*]\s+", "", s))}</li>')
+                    items.append(f'<li class="sub-li">{render_inline(re.sub(r"^[-*]\s+", "", s), valid_cpe56_codes)}</li>')
                     i += 1
                 else:
                     break
@@ -425,7 +442,7 @@ def md_to_html(md: str, *, hide_first_h1: bool = True, allow_code_mask: bool = F
         ):
             p_lines.append(lines[i].strip())
             i += 1
-        out.append("<p>" + "<br>".join(render_inline(x) for x in p_lines) + "</p>")
+        out.append("<p>" + "<br>".join(render_inline(x, valid_cpe56_codes) for x in p_lines) + "</p>")
 
     return "\n".join(out)
 
@@ -475,7 +492,7 @@ def sanitize_note_md(body: str) -> str:
     return "\n".join(cleaned_lines)
 
 
-def parse_syntax_glossary(path: Path) -> list[dict]:
+def parse_syntax_glossary(path: Path, valid_cpe56_codes: set[str] | None = None) -> list[dict]:
     """將 syntax-glossary.md 解析成可搜尋的分類白話語法卡片。"""
     groups: list[dict] = []
     if not path.exists():
@@ -488,15 +505,15 @@ def parse_syntax_glossary(path: Path) -> list[dict]:
             if cur_item and cur_group:
                 cur_group["items"].append(cur_item)
                 cur_item = None
-            cur_group = {"group": render_inline(s[3:].strip()), "items": []}
+            cur_group = {"group": render_inline(s[3:].strip(), valid_cpe56_codes), "items": []}
             groups.append(cur_group)
         elif s.startswith("### ") and cur_group is not None:
             if cur_item:
                 cur_group["items"].append(cur_item)
             raw_title = s[4:].strip()
-            cur_item = {"title_raw": raw_title, "title": render_inline(raw_title), "bullets": []}
-        elif cur_item is not None and re.match(r"^[-*]\s+", s):
-            cur_item["bullets"].append(render_inline(re.sub(r"^[-*]\s+", "", s)))
+            cur_item = {"title_raw": raw_title, "title": render_inline(raw_title, valid_cpe56_codes), "bullets": []}
+        elif cur_item is not None and re.match(r"^(?:[-*]|\d+\.)\s+", s):
+            cur_item["bullets"].append(render_inline(re.sub(r"^(?:[-*]|\d+\.)\s+", "", s), valid_cpe56_codes))
     if cur_item and cur_group:
         cur_group["items"].append(cur_item)
     return groups
@@ -568,6 +585,7 @@ def collect_data() -> dict:
     # 先讀取 CPE 56 清單，僅納管屬於 CPE 56 題庫的參考筆記
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8")) if CATALOG_PATH.exists() else {"meta": {}, "categories": [], "problems": []}
     cpe56_uvas = {str(x["uva"]) for x in catalog.get("problems", [])}
+    valid_cpe56_codes = {str(x["code"]).lower() for x in catalog.get("problems", [])}
 
     problems: list[dict] = []
     prob_by_uva: dict[str, dict] = {}
@@ -621,7 +639,12 @@ def collect_data() -> dict:
                     "title": str(meta.get("title", c.stem)),
                     "tags": meta.get("tags", []),
                     "related_problems": meta.get("related_problems", []),
-                    "html": md_to_html(clean_body, hide_first_h1=True, allow_code_mask=False),
+                    "html": md_to_html(
+                        clean_body,
+                        hide_first_h1=True,
+                        allow_code_mask=False,
+                        valid_cpe56_codes=valid_cpe56_codes,
+                    ),
                 }
             )
 
@@ -696,7 +719,7 @@ def collect_data() -> dict:
         exam_html = ""
 
     uva_to_code = {str(x["uva"]): x["code"] for x in catalog.get("problems", [])}
-    syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md")
+    syntax_groups = parse_syntax_glossary(WIKI_DIR / "syntax-glossary.md", valid_cpe56_codes)
     log_timeline = parse_log_timeline(WIKI_DIR / "log.md")
 
     ac_56 = sum(1 for r in cpe56_problems if r["state"] == "ac")
