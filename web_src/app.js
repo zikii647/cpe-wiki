@@ -617,11 +617,21 @@ function updateHeaderProgress() {
 }
 (function initHeader() {
   updateHeaderProgress();
-  document.getElementById('updatedText').textContent = `CPE 56 實戰工作台 · 更新於 ${DATA.updated_at}`;
+  const updatedEl = document.getElementById('updatedText');
+  if (updatedEl) {
+    const shortDate = String(DATA.updated_at || '').slice(0, 10);
+    updatedEl.textContent = shortDate ? `更新 ${shortDate}` : 'CPE 56 工作台';
+    updatedEl.title = `CPE 56 實戰工作台 · 更新於 ${DATA.updated_at}`;
+  }
   const nextEx = getNextUpcomingExam();
   const diffDays = getExamDays(nextEx.date);
   const shortMonth = getExamShortMonth(nextEx.date);
-  document.getElementById('examPill').textContent = diffDays > 0 ? `距 ${shortMonth}約 ${diffDays} 天` : `目標 ${shortMonth}`;
+  const examEl = document.getElementById('examPill');
+  if (examEl) {
+    const compactMonth = shortMonth.replace(/\s+/g, '');
+    examEl.textContent = diffDays > 0 ? `${compactMonth} ${diffDays}天` : `目標 ${compactMonth}`;
+    examEl.title = diffDays > 0 ? `距離 ${nextEx.date}（${shortMonth}）約 ${diffDays} 天` : `目標場次：${nextEx.date}`;
+  }
 })();
 
 const TAB_TITLES = {

@@ -192,20 +192,24 @@
     if (!currentUser) {
       btn.classList.remove('signed-in');
       btn.innerHTML = 'Google 登入';
+      btn.setAttribute('aria-label', 'Google 登入');
       btn.title = '登入 Google 同步個人進度與查看朋友排行榜';
       return;
     }
     btn.classList.add('signed-in');
     const rawName = String(currentUser.displayName || currentUser.email || '已登入').trim();
     const shortName = rawName.split(/\s+/)[0];
-    const photo = currentUser.photoURL
+    const avatar = currentUser.photoURL
       ? `<img class="auth-avatar" src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">`
-      : '';
-    btn.innerHTML = `${photo}<span class="auth-name">${escapeHtml(shortName)}</span>`;
+      : `<span class="auth-avatar auth-avatar-fallback">${escapeHtml(shortName.slice(0, 1))}</span>`;
+    btn.innerHTML = avatar;
+    btn.setAttribute('aria-label', `${rawName}（帳號與雲端同步）`);
     if (lastSyncAt) {
-      btn.title = `已同步 ${fmtHm(lastSyncAt)}`;
+      btn.title = `${rawName} · 已同步 ${fmtHm(lastSyncAt)}`;
+    } else if (currentUser.email && currentUser.email !== rawName) {
+      btn.title = `${rawName} (${currentUser.email})`;
     } else {
-      btn.title = String(currentUser.email || rawName);
+      btn.title = rawName;
     }
   }
 
