@@ -11,3 +11,6 @@ cpe_history_dump/
 my_cpe56/
 HANDOFF_*.md
 CPE_Wiki/problems/exam20261208-Q2-UVA10878.md
+
+# Firebase web config contains an API key - never commit the real one
+web_src/firebase_config.json
