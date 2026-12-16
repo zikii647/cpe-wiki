@@ -6,6 +6,7 @@ let syntaxQuery = '';
 // 題庫狀態
 let cpe56View = 'map';   // 'map' | 'list'
 let probFilter = 'all';  // 'all' | 'ac' | 'todo' | 'history' | 'weak'
+let diffFilter = 'all';  // 'all' | '入門' | '進階' | '挑戰'
 let catOpenIds = new Set();
 let catMobileInited = false;
 let wsMobilePane = 'problem'; // 'problem' | 'code'
@@ -703,6 +704,17 @@ function historyBadgeHtml(item) {
   return `<span class="badge badge-hist" title="歷屆考過：${escapeHtml(tip)}">歷屆 ${cnt} 次</span>`;
 }
 
+const DIFFICULTY_META = {
+  '入門': { stars: '★', label: '入門', cls: 'badge-diff-1' },
+  '進階': { stars: '★★', label: '進階', cls: 'badge-diff-2' },
+  '挑戰': { stars: '★★★', label: '挑戰', cls: 'badge-diff-3' },
+};
+function difficultyBadgeHtml(diff) {
+  const meta = DIFFICULTY_META[diff];
+  if (!meta) return '';
+  return `<span class="badge badge-diff ${meta.cls}" title="難度：${meta.label}" aria-label="難度：${meta.label}"><span class="diff-stars" aria-hidden="true">${meta.stars}</span><span>${meta.label}</span></span>`;
+}
+
 function timeGreeting() {
   const nm = typeof ahbiUserName === 'function' ? ahbiUserName() : '';
   const who = nm ? `${escapeHtml(nm)}，` : '';
@@ -850,7 +862,7 @@ function buildProblemsResultsHtml() {
     return e && (e.level === 'red' || e.level === 'yellow');
   }).length;
 
-  const filtered = c56Probs.filter(p => {
+  const matchesStatus = p => {
     const pAc = isCpe56Ac(p);
     if (probFilter === 'ac' && !pAc) return false;
     if (probFilter === 'todo' && pAc) return false;
@@ -859,9 +871,21 @@ function buildProblemsResultsHtml() {
       const e = mastery[String(p.uva)];
       if (!e || (e.level !== 'red' && e.level !== 'yellow')) return false;
     }
+    return true;
+  };
+  const matchesSearch = p => {
     if (!q) return true;
-    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.note || ''}`.toLowerCase().includes(q);
+    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.difficulty || ''} ${p.note || ''}`.toLowerCase().includes(q);
+  };
+  const matchesDiff = p => diffFilter === 'all' || p.difficulty === diffFilter;
+
+  const baseForDiff = c56Probs.filter(p => matchesStatus(p) && matchesSearch(p));
+  const diffCnt = { '入門': 0, '進階': 0, '挑戰': 0 };
+  baseForDiff.forEach(p => {
+    if (diffCnt[p.difficulty] !== undefined) diffCnt[p.difficulty]++;
   });
+
+  const filtered = baseForDiff.filter(matchesDiff);
 
   const filters = [
     ['all', `全部 (${c56Probs.length})`],
@@ -871,19 +895,32 @@ function buildProblemsResultsHtml() {
     ['weak', `紅黃燈補強 (${weakCnt})`],
   ];
 
+  const diffFilters = [
+    ['all', `全部 (${baseForDiff.length})`],
+    ['入門', `★ 入門 (${diffCnt['入門']})`],
+    ['進階', `★★ 進階 (${diffCnt['進階']})`],
+    ['挑戰', `★★★ 挑戰 (${diffCnt['挑戰']})`],
+  ];
+
   const filterBar = `
-    <div class="filter-row">
+    <div class="filter-row is-stacked">
       ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
+    </div>
+    <div class="filter-row diff-filter-row" role="group" aria-label="題目難度篩選">
+      <span class="filter-group-lbl">難度</span>
+      ${diffFilters.map(([k, lbl]) => `<button class="chip ${diffFilter === k ? 'active' : ''}" onclick="diffFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
     </div>
   `;
 
-  if (cpe56View === 'map' && !q && probFilter === 'all') {
+  if (cpe56View === 'map') {
     ensureCatMobileInit(c56Cats, c56Probs);
+    const hasActiveFilter = !!(q || probFilter !== 'all' || diffFilter !== 'all');
     const catCards = c56Cats.map(cat => {
-      const items = c56Probs.filter(p => p.category_id === cat.id);
+      const items = filtered.filter(p => p.category_id === cat.id);
+      if (hasActiveFilter && !items.length) return '';
       const catAc = items.filter(p => isCpe56Ac(p)).length;
       const catPct = items.length ? Math.round((catAc / items.length) * 100) : 0;
-      const isOpen = catOpenIds.has(cat.id);
+      const isOpen = hasActiveFilter ? true : catOpenIds.has(cat.id);
       const cidEsc = escapeHtml(cat.id);
       return `
         <div class="cat-card ${isOpen ? '' : 'is-collapsed'}" data-cat-id="${cidEsc}">
@@ -901,7 +938,10 @@ function buildProblemsResultsHtml() {
               return `
                 <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''}" onclick="openCpe56Problem('${p.code}')">
                   <div class="cat-prob-main">
-                    <div class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</div>
+                    <div class="cat-prob-code-row">
+                      <span class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
+                      ${difficultyBadgeHtml(p.difficulty)}
+                    </div>
                     <div class="cat-prob-name">${escapeHtml(p.title)}</div>
                   </div>
                   <div class="cat-prob-right">
@@ -916,13 +956,14 @@ function buildProblemsResultsHtml() {
         </div>
       `;
     }).join('');
-    const expandBar = `
+    const expandBar = hasActiveFilter ? '' : `
       <div class="cat-expand-bar">
         <span>${c56Cats.length} 個主題 · 點擊展開題目</span>
         <button type="button" class="bot-qbtn" id="catExpandAllBtn" onclick="toggleAllCats()">${catOpenIds.size < c56Cats.length ? '全部展開' : '全部收合'}</button>
       </div>
     `;
-    return `${filterBar}${expandBar}<div class="cat-grid">${catCards}</div>`;
+    const mapBody = catCards ? `<div class="cat-grid">${catCards}</div>` : `<div class="empty">找不到符合條件的 CPE 56 題目</div>`;
+    return `${filterBar}${expandBar}${mapBody}`;
   }
 
   const cards = filtered.length ? filtered.map(p => {
@@ -933,6 +974,7 @@ function buildProblemsResultsHtml() {
           <span class="card-id">#${String(p.order).padStart(2,'0')} · ${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
           <div class="card-badges">
             ${masteryDotHtml(p.uva)}
+            ${difficultyBadgeHtml(p.difficulty)}
             ${historyBadgeHtml(p)}
             ${statusBadgeHtml(pState, getCpe56StateText(p))}
           </div>
@@ -957,7 +999,7 @@ function updateProblemsList() {
     return;
   }
   slot.innerHTML = buildProblemsResultsHtml();
-  const showingMap = cpe56View === 'map' && !searchQuery.trim() && probFilter === 'all';
+  const showingMap = cpe56View === 'map';
   document.querySelectorAll('.view-seg-btn').forEach(b => {
     const isMapBtn = b.dataset.view === 'map';
     b.classList.toggle('active', isMapBtn ? showingMap : !showingMap);
@@ -966,18 +1008,12 @@ function updateProblemsList() {
 
 function switchCpe56View(v) {
   cpe56View = v === 'list' ? 'list' : 'map';
-  if (cpe56View === 'map') {
-    probFilter = 'all';
-    searchQuery = '';
-    const box = document.querySelector('#app .search-box');
-    if (box) box.value = '';
-  }
   updateProblemsList();
 }
 
 function renderProblems() {
   setWorkspaceWide(false);
-  const showingMap = cpe56View === 'map' && !searchQuery.trim() && probFilter === 'all';
+  const showingMap = cpe56View === 'map';
   document.getElementById('app').innerHTML = `
     ${renderHero()}
     <div class="search-row">
@@ -1507,6 +1543,89 @@ function wsSyncScroll() {
   if (gut) gut.scrollTop = ed.scrollTop;
 }
 
+const WS_SCROLL_MARGIN_LINES = 6;
+let wsCaretScrollRaf = 0;
+
+function wsGetCaretLineIndex(ed) {
+  if (!ed) return 0;
+  const pos = ed.selectionDirection === 'backward' ? (ed.selectionStart || 0) : (ed.selectionEnd || 0);
+  const val = ed.value || '';
+  let line = 0;
+  for (let i = 0; i < pos && i < val.length; i++) {
+    if (val.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
+
+function wsEnsureCaretVisibleInViewport(ed, caretTop, lineH) {
+  if (!ed || document.activeElement !== ed) return;
+  const vv = window.visualViewport;
+  const keyboardOpen = !!(vv && vv.height < window.innerHeight - 100);
+  if (!keyboardOpen && window.innerWidth > 979) return;
+  const rect = ed.getBoundingClientRect();
+  const caretScreenTop = rect.top + (caretTop - ed.scrollTop);
+  const caretScreenBottom = caretScreenTop + lineH;
+  const vpTop = vv ? vv.offsetTop : 0;
+  const vpHeight = vv ? vv.height : window.innerHeight;
+  const safeTop = vpTop + 96;
+  const safeBottom = vpTop + vpHeight - 24;
+  if (caretScreenBottom > safeBottom) {
+    window.scrollBy({ top: caretScreenBottom - safeBottom, behavior: 'auto' });
+  } else if (caretScreenTop < safeTop) {
+    window.scrollBy({ top: caretScreenTop - safeTop, behavior: 'auto' });
+  }
+}
+
+function wsEnsureCaretMargin(ed, ensureViewport = false) {
+  if (!ed) return;
+  const cs = getComputedStyle(ed);
+  const lineH = parseFloat(cs.lineHeight) || 22;
+  const padTop = parseFloat(cs.paddingTop) || 12;
+  const lineIdx = wsGetCaretLineIndex(ed);
+  const caretTop = padTop + lineIdx * lineH;
+  const caretBottom = caretTop + lineH;
+  const viewH = ed.clientHeight;
+  if (!viewH) return;
+  const maxMargin = Math.max(0, Math.floor((viewH - lineH * 2) / 2));
+  const margin = Math.min(WS_SCROLL_MARGIN_LINES * lineH, maxMargin);
+  const minScrollTop = caretBottom + margin - viewH;
+  const maxScrollTop = caretTop - margin;
+  let nextTop = ed.scrollTop;
+  if (ed.scrollTop < minScrollTop) {
+    nextTop = minScrollTop;
+  } else if (ed.scrollTop > maxScrollTop) {
+    nextTop = maxScrollTop;
+  }
+  const maxPossible = Math.max(0, ed.scrollHeight - viewH);
+  nextTop = Math.max(0, Math.min(maxPossible, nextTop));
+  if (Math.abs(nextTop - ed.scrollTop) >= 1) {
+    ed.scrollTop = nextTop;
+  }
+  wsSyncScroll();
+  if (ensureViewport) {
+    wsEnsureCaretVisibleInViewport(ed, caretTop, lineH);
+  }
+}
+
+function wsScheduleCaretMargin(ed, ensureViewport = false) {
+  if (!ed) return;
+  if (wsCaretScrollRaf) cancelAnimationFrame(wsCaretScrollRaf);
+  wsCaretScrollRaf = requestAnimationFrame(() => {
+    wsCaretScrollRaf = 0;
+    wsEnsureCaretMargin(ed, ensureViewport);
+  });
+}
+
+if (typeof window !== 'undefined' && window.visualViewport && !window.__wsVvBound) {
+  window.__wsVvBound = true;
+  window.visualViewport.addEventListener('resize', () => {
+    const ed = document.getElementById('wsCodeEditor');
+    if (ed && document.activeElement === ed) {
+      wsScheduleCaretMargin(ed, true);
+    }
+  });
+}
+
 function wsSyncHighlight() {
   const ed = document.getElementById('wsCodeEditor');
   const inner = document.getElementById('wsCodeHighlightInner');
@@ -1603,6 +1722,7 @@ function wsInsertSym(sym) {
   wsReplaceRange(ed, s, end, sym, pos, pos);
   wsSaveDraft(wsCurrentCode, ed.value);
   wsSyncHighlight();
+  wsScheduleCaretMargin(ed, true);
 }
 
 function wsCopyCode() {
@@ -2207,6 +2327,7 @@ function openCpe56Problem(code) {
         <div class="card-top">
           <span class="card-id">#${String(c56.order).padStart(2,'0')} · ${escapeHtml(c56.code)} · UVa ${escapeHtml(c56.uva)}</span>
           <div class="card-badges">
+            ${difficultyBadgeHtml(c56.difficulty)}
             <span id="wsMasteryDotSlot">${masteryDotHtml(c56.uva)}</span>
             <span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>
           </div>
@@ -2327,10 +2448,31 @@ function openCpe56Problem(code) {
     ed.addEventListener('input', () => {
       wsSaveDraft(code, ed.value);
       wsSyncHighlight();
+      wsScheduleCaretMargin(ed, true);
+    });
+    ed.addEventListener('paste', () => {
+      wsScheduleCaretMargin(ed, true);
+    });
+    ed.addEventListener('mouseup', () => {
+      if (ed.selectionStart === ed.selectionEnd) {
+        wsScheduleCaretMargin(ed, true);
+      }
+    });
+    ed.addEventListener('focus', () => {
+      wsScheduleCaretMargin(ed, true);
     });
     ed.addEventListener('scroll', wsSyncScroll);
     ed.addEventListener('keydown', e => {
       if (e.isComposing || e.keyCode === 229) return;
+      if (
+        e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
+        e.key === 'ArrowLeft' || e.key === 'ArrowRight' ||
+        e.key === 'PageUp' || e.key === 'PageDown' ||
+        e.key === 'Home' || e.key === 'End'
+      ) {
+        wsScheduleCaretMargin(ed, true);
+        return;
+      }
       if (e.key === 'Tab' && e.shiftKey) {
         e.preventDefault();
         const val = ed.value;
@@ -2351,6 +2493,8 @@ function openCpe56Problem(code) {
         wsReplaceRange(ed, lineStart, lineEnd, joined, Math.max(lineStart, s - removedBeforeStart), Math.max(lineStart, end - totalRemoved));
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
+        wsEnsureCaretMargin(ed, true);
+        wsScheduleCaretMargin(ed, true);
       } else if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         const val = ed.value;
@@ -2367,6 +2511,8 @@ function openCpe56Problem(code) {
         }
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
+        wsEnsureCaretMargin(ed, true);
+        wsScheduleCaretMargin(ed, true);
       } else if (e.key === '/' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         const val = ed.value;
@@ -2385,6 +2531,8 @@ function openCpe56Problem(code) {
         wsReplaceRange(ed, lineStart, lineEnd, joined, lineStart, lineStart + joined.length);
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
+        wsEnsureCaretMargin(ed, true);
+        wsScheduleCaretMargin(ed, true);
       } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         runWorkspaceJudge('judge');
@@ -2397,6 +2545,8 @@ function openCpe56Problem(code) {
           wsReplaceRange(ed, s, end, '{}', s + 1, s + 1);
           wsSaveDraft(code, ed.value);
           wsSyncHighlight();
+          wsEnsureCaretMargin(ed, true);
+          wsScheduleCaretMargin(ed, true);
         }
       } else if (e.key === '}' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const val = ed.value;
@@ -2414,10 +2564,13 @@ function openCpe56Problem(code) {
             wsReplaceRange(ed, lineStart, replEnd, targetIndent + '}', caret, caret);
             wsSaveDraft(code, ed.value);
             wsSyncHighlight();
+            wsEnsureCaretMargin(ed, true);
+            wsScheduleCaretMargin(ed, true);
           } else if (s === end && after[0] === '}') {
             e.preventDefault();
             ed.setSelectionRange(s + 1, s + 1);
             wsSyncScroll();
+            wsScheduleCaretMargin(ed, true);
           }
         }
       } else if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
@@ -2428,6 +2581,8 @@ function openCpe56Problem(code) {
           wsReplaceRange(ed, s - 1, s + 1, '', s - 1, s - 1);
           wsSaveDraft(code, ed.value);
           wsSyncHighlight();
+          wsEnsureCaretMargin(ed, true);
+          wsScheduleCaretMargin(ed, true);
         }
       } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
         e.preventDefault();
@@ -2454,6 +2609,8 @@ function openCpe56Problem(code) {
         }
         wsSaveDraft(code, ed.value);
         wsSyncHighlight();
+        wsEnsureCaretMargin(ed, true);
+        wsScheduleCaretMargin(ed, true);
       }
     });
   }
@@ -2525,7 +2682,7 @@ function openProblem(slug, defaultMode) {
         <div class="card-top">
           <span class="card-id">${c56 ? escapeHtml(c56.code) + ' · ' : (p.cpe56 ? escapeHtml(p.cpe56) + ' · ' : '')}UVa ${escapeHtml(p.uva)}</span>
           <div class="card-badges">
-            <span class="card-stars">${'★'.repeat(p.difficulty || 1)}</span>
+            ${c56 && c56.difficulty ? difficultyBadgeHtml(c56.difficulty) : `<span class="card-stars">${'★'.repeat(p.difficulty || 1)}</span>`}
             <span id="probMasteryDotSlot">${masteryDotHtml(p.uva)}</span>
             ${statusBadgeHtml(c56 ? getCpe56State(c56) : p.state, c56 ? getCpe56StateText(c56) : p.status_text)}
           </div>
