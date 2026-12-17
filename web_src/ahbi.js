@@ -824,8 +824,11 @@ function askAhbiQuiz(code) {
   const LS_BUBBLE_DISMISS = 'cpe_ahbi_bubble_dismiss_date';
 
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let quietMode = false;
-  try { quietMode = localStorage.getItem(LS_QUIET) === '1'; } catch (e) {}
+  let quietPref = null; // null: 跟隨系統 | '1': 手動安靜 | '0': 手動開啟動畫
+  try {
+    const saved = localStorage.getItem(LS_QUIET);
+    if (saved === '1' || saved === '0') quietPref = saved;
+  } catch (e) {}
 
   let currentRoute = 'home'; // 'home' | 'workspace'
   let currentMode = 'home';  // 'home' | 'workspace' | 'mobile'
@@ -841,7 +844,9 @@ function askAhbiQuiz(code) {
   let homeBubbleShown = false;
 
   function isQuiet() {
-    return quietMode || reduceMotionQuery.matches;
+    if (quietPref === '1') return true;
+    if (quietPref === '0') return false;
+    return reduceMotionQuery.matches;
   }
 
   function todayKey() {
@@ -963,11 +968,17 @@ function askAhbiQuiz(code) {
 
   function updateQuietUi() {
     const q = isQuiet();
+    const forced = quietPref === '0';
     pet.classList.toggle('is-quiet', q);
+    pet.classList.toggle('force-motion', forced);
     if (quietBtn) {
-      quietBtn.classList.toggle('is-quiet', quietMode);
-      quietBtn.setAttribute('aria-pressed', quietMode ? 'true' : 'false');
-      quietBtn.title = quietMode ? '安靜模式已開啟（點按恢復 Ahbi 動畫）' : 'Ahbi 動畫開關（安靜模式）';
+      quietBtn.classList.toggle('is-quiet', q);
+      quietBtn.setAttribute('aria-pressed', q ? 'true' : 'false');
+      if (q && quietPref !== '1' && reduceMotionQuery.matches) {
+        quietBtn.title = '目前依系統減少動態設定為安靜模式（點按可強制開啟 Ahbi 動畫）';
+      } else {
+        quietBtn.title = q ? '安靜模式已開啟（點按恢復 Ahbi 動畫）' : 'Ahbi 動畫開關（安靜模式）';
+      }
     }
     if (q) {
       clearIdleTimers();
@@ -1193,11 +1204,12 @@ function askAhbiQuiz(code) {
   }
 
   window.togglePetQuietMode = function () {
-    quietMode = !quietMode;
-    try { localStorage.setItem(LS_QUIET, quietMode ? '1' : '0'); } catch (e) {}
+    const nextQuiet = !isQuiet();
+    quietPref = nextQuiet ? '1' : '0';
+    try { localStorage.setItem(LS_QUIET, quietPref); } catch (e) {}
     updateQuietUi();
     if (typeof showToast === 'function') {
-      showToast(quietMode ? '已開啟 Ahbi 安靜模式' : '已恢復 Ahbi 陪讀動畫');
+      showToast(nextQuiet ? '已開啟 Ahbi 安靜模式' : '已開啟 Ahbi 陪讀動畫');
     }
   };
 

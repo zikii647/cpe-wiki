@@ -245,19 +245,19 @@
   .ahbi-pet.is-quiet .ahbi-pet-zzz { opacity: 0 !important; }
 
   @media (prefers-reduced-motion: reduce) {
-    .ahbi-pet .ahbi-pet-sprite {
+    .ahbi-pet:not(.force-motion) .ahbi-pet-sprite {
       background-image: url('ahbi_sit.png') !important;
       background-position: 50% 100% !important;
       background-size: contain !important;
       animation: none !important;
     }
-    .ahbi-pet .ahbi-pet-track,
-    .ahbi-pet .ahbi-pet-flip,
-    .ahbi-pet .ahbi-pet-body,
-    .ahbi-pet .ahbi-pet-zzz span {
+    .ahbi-pet:not(.force-motion) .ahbi-pet-track,
+    .ahbi-pet:not(.force-motion) .ahbi-pet-flip,
+    .ahbi-pet:not(.force-motion) .ahbi-pet-body,
+    .ahbi-pet:not(.force-motion) .ahbi-pet-zzz span {
       animation: none !important;
     }
-    .ahbi-pet .ahbi-pet-zzz { opacity: 0 !important; }
+    .ahbi-pet:not(.force-motion) .ahbi-pet-zzz { opacity: 0 !important; }
   }
 
   /* 對話氣泡（不接收點擊，僅關閉鈕可點） */
