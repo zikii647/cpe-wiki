@@ -46,6 +46,22 @@ const LOCAL_AC_STORE = 'cpe56_local_ac_v1';
 const SRS_STORE = 'cpe56_srs_v1';
 const DRAFT_STORE_PREFIX = 'cpe56_draft_';
 const NOTES_STORE = 'cpe56_notes_v1';
+const ATTEMPTS_STORE = 'cpe56_attempts_v1';
+const MAX_ATTEMPTS_STORE = 2000;
+const VALID_ATTEMPT_RESULTS = new Set(['AC', 'WA', 'CE', 'RE', 'TLE']);
+const ATTEMPT_ERROR_REASONS = [
+  '題意理解',
+  '想不到方法',
+  '邊界條件',
+  '輸入格式',
+  '輸出格式',
+  '型別溢位',
+  '邏輯錯誤',
+  '語法錯誤',
+  '寫太慢',
+  '其他',
+];
+const ATTEMPT_ERROR_REASON_SET = new Set(ATTEMPT_ERROR_REASONS);
 const SRS_INTERVALS = [1, 3, 7, 14, 30];
 const SEARCH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
 function uiSvg(pathHtml, size = 14) {
@@ -345,6 +361,10 @@ function getMasteryEntry(uva) {
   return m[String(uva)] || null;
 }
 function setMastery(uva, level, reRender) {
+  if (level === 'green' && reRender === 'workspace' && wsMaxHintStage >= 2) {
+    showToast('已看過解答，本次打卡最高只能選「卡一下」');
+    return;
+  }
   const m = loadMastery();
   const key = String(uva);
   const prev = m[key];
@@ -395,12 +415,14 @@ function setMastery(uva, level, reRender) {
   } else if (reRender === 'workspace') updateWorkspaceMasteryUi(key, wsCurrentCode);
   else if (reRender === 'problem') updateProblemMasteryUi(key);
 }
-function renderMasteryButtonsHtml(uva, mode, labels, extraHtml) {
+function renderMasteryButtonsHtml(uva, mode, labels, extraHtml, opts) {
   const mEntry = getMasteryEntry(uva);
   const c56 = findCpe56ByUva(uva);
   const srsCur = c56 ? getSrsEntry(c56.code) : null;
   const today = todayStr();
   const isDueNow = !!(srsCur && srsCur.next <= today);
+  const blockGreen = !!(opts && opts.blockGreen);
+  const blockGreenReason = (opts && opts.blockGreenReason) || '已看過解答，最高只能選「卡一下」';
   const lvls = [
     ['green', 'active-green', labels[0] || '秒寫'],
     ['yellow', 'active-yellow', labels[1] || '卡一下'],
@@ -409,7 +431,11 @@ function renderMasteryButtonsHtml(uva, mode, labels, extraHtml) {
   const uEsc = escapeHtml(uva);
   const mEsc = escapeHtml(mode);
   return lvls.map(([lv, cls, lbl]) => {
-    const active = !!(mEntry && mEntry.level === lv);
+    const isBlocked = lv === 'green' && blockGreen;
+    const active = !isBlocked && !!(mEntry && mEntry.level === lv);
+    if (isBlocked) {
+      return `<button type="button" class="m-btn is-disabled" disabled aria-disabled="true" title="${escapeHtml(blockGreenReason)}">${mDot(lv)}${lbl}</button>`;
+    }
     const tip = isDueNow
       ? '今日到期，點此記錄本次複習'
       : (active && mEntry && mEntry.last === today ? '目前狀態，再按一次可取消' : '點此標記');
@@ -424,12 +450,14 @@ function updateWorkspaceMasteryUi(uva, code) {
   const bar = document.getElementById('wsMasteryBarSlot');
   if (bar) {
     const mEntry = getMasteryEntry(targetUva);
+    const blockGreen = wsMaxHintStage >= 2;
     const extraBtn = c56 && isCpe56Ac(c56)
       ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>`
       : '';
     bar.innerHTML = `
       <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
-      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['秒寫', '卡一下', '忘了'], extraBtn)}</div>
+      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['秒寫', '卡一下', '忘了'], extraBtn, { blockGreen, blockGreenReason: '已看過解答，最高只能選「卡一下」' })}</div>
+      ${blockGreen ? '<div class="mastery-lock-note" id="wsMasteryLockNote">已看過解答，「秒寫」已停用，本次最高只能選「卡一下」</div>' : ''}
     `;
   }
 }
@@ -472,6 +500,159 @@ function savePersonalNote(code, text) {
   const st = document.getElementById('wsNoteSaved');
   if (st) st.textContent = val.trim() ? '已自動保存' : '尚未填寫';
 }
+
+// ===== 作答歷程（attempts）與錯誤原因標記 =====
+function generateAttemptUuid() {
+  try {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const buf = new Uint8Array(16);
+      window.crypto.getRandomValues(buf);
+      buf[6] = (buf[6] & 0x0f) | 0x40;
+      buf[8] = (buf[8] & 0x3f) | 0x80;
+      const hex = Array.from(buf, b => b.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+  } catch (e) {}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => {
+    const r = Math.floor(Math.random() * 16);
+    const v = ch === 'x' ? r : ((r & 0x3) | 0x8);
+    return v.toString(16);
+  });
+}
+
+function normalizeAttemptResult(raw) {
+  const r = String(raw || '').trim().toUpperCase();
+  return VALID_ATTEMPT_RESULTS.has(r) ? r : 'OTHER';
+}
+
+function normalizeAttemptRecord(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const id = String(raw.id || '').trim();
+  const problemId = String(raw.problemId || '').trim();
+  if (!id || !problemId) return null;
+
+  const tsMs = Date.parse(raw.timestamp || '');
+  const timestamp = Number.isFinite(tsMs) ? new Date(tsMs).toISOString() : new Date().toISOString();
+  const updMs = Date.parse(raw.updatedAt || '');
+  const updatedAt = Number.isFinite(updMs) ? new Date(updMs).toISOString() : timestamp;
+
+  const rawDur = Number(raw.durationSec);
+  const durationSec = Number.isFinite(rawDur) && rawDur >= 0 ? Math.round(rawDur) : 0;
+
+  const rawHint = Number(raw.maxHintStage);
+  const maxHintStage = Number.isFinite(rawHint) ? Math.max(0, Math.min(2, Math.floor(rawHint))) : 0;
+
+  const result = normalizeAttemptResult(raw.result);
+  const rawReason = raw.errorReason == null ? '' : String(raw.errorReason).trim();
+  const errorReason = result !== 'AC' && ATTEMPT_ERROR_REASON_SET.has(rawReason) ? rawReason : null;
+
+  return {
+    id,
+    problemId,
+    timestamp,
+    result,
+    durationSec,
+    maxHintStage,
+    usedAhbi: !!raw.usedAhbi,
+    errorReason,
+    updatedAt,
+  };
+}
+
+function mergeAttemptsLists(listA, listB) {
+  const byId = new Map();
+  const ingest = arr => {
+    if (!Array.isArray(arr)) return;
+    for (let i = 0; i < arr.length; i++) {
+      const rec = normalizeAttemptRecord(arr[i]);
+      if (!rec) continue;
+      const prev = byId.get(rec.id);
+      if (!prev) {
+        byId.set(rec.id, rec);
+        continue;
+      }
+      const prevMs = Date.parse(prev.updatedAt || prev.timestamp) || 0;
+      const curMs = Date.parse(rec.updatedAt || rec.timestamp) || 0;
+      if (curMs > prevMs) {
+        byId.set(rec.id, rec);
+      } else if (curMs === prevMs && !prev.errorReason && rec.errorReason) {
+        byId.set(rec.id, rec);
+      }
+    }
+  };
+  ingest(listA);
+  ingest(listB);
+  const merged = Array.from(byId.values());
+  merged.sort((a, b) => (Date.parse(a.timestamp) || 0) - (Date.parse(b.timestamp) || 0));
+  return merged.length > MAX_ATTEMPTS_STORE ? merged.slice(-MAX_ATTEMPTS_STORE) : merged;
+}
+
+function loadAttempts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ATTEMPTS_STORE) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return mergeAttemptsLists(raw, []);
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAttempts(list, skipCloudNotify = false) {
+  const cleaned = mergeAttemptsLists(list, []);
+  try { localStorage.setItem(ATTEMPTS_STORE, JSON.stringify(cleaned)); } catch (e) {}
+  if (!skipCloudNotify) cloudNotifyChange();
+  return cleaned;
+}
+
+function recordAttempt({ problemId, result, durationSec, maxHintStage, usedAhbi }) {
+  const nowIso = new Date().toISOString();
+  const rec = normalizeAttemptRecord({
+    id: generateAttemptUuid(),
+    problemId: String(problemId || ''),
+    timestamp: nowIso,
+    result: normalizeAttemptResult(result),
+    durationSec,
+    maxHintStage,
+    usedAhbi: !!usedAhbi,
+    errorReason: null,
+    updatedAt: nowIso,
+  });
+  if (!rec) return null;
+  const list = loadAttempts();
+  list.push(rec);
+  saveAttempts(list);
+  return rec;
+}
+
+function getAttemptsForProblem(code) {
+  const key = String(code || '');
+  return loadAttempts()
+    .filter(a => a.problemId === key)
+    .sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
+}
+
+function updateAttemptErrorReason(attemptId, reason) {
+  const idStr = String(attemptId || '');
+  const cleanReason = String(reason || '').trim();
+  if (!idStr || !ATTEMPT_ERROR_REASON_SET.has(cleanReason)) return;
+  const list = loadAttempts();
+  const target = list.find(a => a.id === idStr);
+  if (!target || target.result === 'AC') return;
+
+  const nextReason = target.errorReason === cleanReason ? null : cleanReason;
+  target.errorReason = nextReason;
+  target.updatedAt = new Date().toISOString();
+  saveAttempts(list);
+
+  renderWorkspaceReasonSlot(target);
+  if (wsCurrentCode && target.problemId === wsCurrentCode) {
+    updateWorkspaceHistoryUi(wsCurrentCode);
+  }
+  showToast(nextReason ? `已標記錯誤原因：${nextReason}` : '已取消錯誤原因標記');
+}
 function collectAllDrafts() {
   const drafts = {};
   try {
@@ -500,7 +681,8 @@ function exportMasteryJson() {
     localAc: loadLocalAc(),
     srs: loadSrs(),
     drafts: collectAllDrafts(),
-    notes: loadPersonalNotes()
+    notes: loadPersonalNotes(),
+    attempts: loadAttempts()
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -508,7 +690,7 @@ function exportMasteryJson() {
   a.download = `cpe56-backup-${todayStr()}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('已匯出完整備份（含 AC、熟練度、草稿與筆記）');
+  showToast('已匯出完整備份（含 AC、熟練度、草稿、筆記與作答歷程）');
 }
 function triggerImportMastery() {
   const inp = document.createElement('input');
@@ -530,8 +712,11 @@ function triggerImportMastery() {
             try { localStorage.setItem(NOTES_STORE, JSON.stringify(obj.notes)); } catch (err) {}
             cloudNotifyChange();
           }
+          if (Array.isArray(obj.attempts)) {
+            saveAttempts(mergeAttemptsLists(loadAttempts(), obj.attempts));
+          }
           updateHeaderProgress();
-          showToast('已成功還原完整學習紀錄（含草稿與筆記）！');
+          showToast('已成功還原完整學習紀錄（含草稿、筆記與作答歷程）！');
           renderMain();
         } else {
           showToast('JSON 格式不符，找不到 mastery 欄位');
@@ -663,6 +848,11 @@ function stopDrillTimerOnly() {
 
 function leaveWorkspace() {
   wsCurrentCode = '';
+  wsUsedHint = false;
+  wsMaxHintStage = 0;
+  wsUsedAhbi = false;
+  wsEnteredAt = 0;
+  wsCurrentAttemptId = '';
   wsResetTimer();
   setWorkspaceWide(false);
   closePdfModal();
@@ -1038,6 +1228,10 @@ function onSearch(val) {
 // ===== 站內 YouTube、本機 Judge 工作台與語法小抄抽屜 =====
 let wsCurrentCode = '';
 let wsUsedHint = false;
+let wsMaxHintStage = 0;
+let wsUsedAhbi = false;
+let wsEnteredAt = 0;
+let wsCurrentAttemptId = '';
 let wsShowPdf = false;
 let wsPdfTall = false;
 let pdfViewerMode = '';
@@ -1389,8 +1583,9 @@ async function execViaJudge0(source, stdin) {
     const ms = j.time ? Math.round(parseFloat(j.time) * 1000) : 0;
     if (sid === 6) return { ok: true, engine: '雲端 Judge0', ce: j.compile_output || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: ms };
     if (sid === 5) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'TLE', stdout: j.stdout || '', stderr: '執行逾時', time_ms: ms };
-    if (sid && sid >= 7) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'RE', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || 'Runtime Error', time_ms: ms };
-    return { ok: true, engine: '雲端 Judge0', ce: '', status: 'OK', stdout: j.stdout || '', stderr: j.stderr || '', time_ms: ms };
+    if (sid >= 7 && sid <= 12) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'RE', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || 'Runtime Error', time_ms: ms };
+    if (sid === 3 || sid === 4) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'OK', stdout: j.stdout || '', stderr: j.stderr || '', time_ms: ms };
+    return { ok: true, engine: '雲端 Judge0', ce: '', status: 'OTHER', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || '未分類判題狀態', time_ms: ms };
   } catch (e) {
     clearTimeout(tid);
     throw e;
@@ -1429,7 +1624,10 @@ async function execViaGodbolt(source, stdin) {
     }
     const outStr = Array.isArray(g.stdout) ? g.stdout.map(x => x.text || '').join('\n') : '';
     const errStr = joinLines(g.stderr);
-    const status = g.code === 0 ? 'OK' : 'RE';
+    let status = 'OTHER';
+    if (g.didExecute === false) status = 'OTHER';
+    else if (g.code === 0) status = 'OK';
+    else if (typeof g.code === 'number') status = 'RE';
     return { ok: true, engine: '雲端 Godbolt', ce: '', status, stdout: outStr, stderr: errStr, time_ms: g.execTime || 0 };
   } catch (e) {
     clearTimeout(tid);
@@ -1475,7 +1673,7 @@ async function runCloudJudge(c56, source, mode, customIn, onProgress) {
   }
   const results = [];
   let passed = 0, maxMs = 0, overall = 'AC', engineUsed = '雲端 Judge';
-  const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4 };
+  const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4, OTHER: 5 };
   for (let i = 0; i < cases.length; i++) {
     if (typeof onProgress === 'function') onProgress(i + 1, cases.length);
     const c = cases[i];
@@ -1492,7 +1690,7 @@ async function runCloudJudge(c56, source, mode, customIn, onProgress) {
       diffLine = cmp.diff_line;
     }
     if (verdict === 'AC') passed++;
-    if ((prio[verdict] || 9) > (prio[overall] || 0)) overall = verdict;
+    if ((prio[verdict] ?? 5) > (prio[overall] ?? 0)) overall = verdict;
     results.push({
       name: c.name || `Sample ${i + 1}`,
       verdict,
@@ -1865,7 +2063,140 @@ function wsJumpToLine(lineNo) {
   wsSyncScroll();
 }
 
-function renderJudgeResult(res, c56) {
+function formatDurationHuman(sec) {
+  const n = Math.max(0, Math.round(Number(sec) || 0));
+  if (n < 60) return `${n} 秒`;
+  const m = Math.floor(n / 60);
+  const s = n % 60;
+  if (m < 60) return `${m} 分 ${String(s).padStart(2, '0')} 秒`;
+  const h = Math.floor(m / 60);
+  const rm = m % 60;
+  return `${h} 小時 ${rm} 分`;
+}
+
+function formatDurationCompact(sec) {
+  const n = Math.max(0, Math.round(Number(sec) || 0));
+  if (n < 60) return `${n}s`;
+  const m = Math.floor(n / 60);
+  const s = n % 60;
+  if (m < 60) return `${m}m ${String(s).padStart(2, '0')}s`;
+  const h = Math.floor(m / 60);
+  const rm = m % 60;
+  return `${h}h ${rm}m`;
+}
+
+function formatAttemptTimeShort(isoStr) {
+  const ms = Date.parse(isoStr || '');
+  if (!Number.isFinite(ms)) return '-';
+  const d = new Date(ms);
+  return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function computeWorkspaceDurationSec() {
+  if (wsTimerRunning) return Math.max(0, Math.round(wsTimerSec));
+  if (wsEnteredAt > 0) return Math.max(0, Math.round((Date.now() - wsEnteredAt) / 1000));
+  return 0;
+}
+
+function wsOnHintToggle(stage, isOpen) {
+  if (!isOpen) return;
+  wsUsedHint = true;
+  if (stage > wsMaxHintStage) {
+    wsMaxHintStage = stage;
+  }
+  if (wsMaxHintStage >= 2 && wsCurrentCode) {
+    const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === wsCurrentCode);
+    if (c56) updateWorkspaceMasteryUi(c56.uva, c56.code);
+  }
+}
+
+function renderWorkspaceReasonSlot(attempt) {
+  const slot = document.getElementById('wsReasonSlot');
+  if (!slot) return;
+  if (!attempt || attempt.result === 'AC') {
+    slot.innerHTML = '';
+    return;
+  }
+  const curReason = attempt.errorReason || '';
+  const idEsc = escapeHtml(attempt.id);
+  slot.innerHTML = `
+    <div class="attempt-reason-box" aria-label="標記錯誤原因">
+      <div class="attempt-reason-head">
+        <span>標記這次錯在哪（選填，可隨時修改）</span>
+        <span class="attempt-reason-status">${curReason ? `已標記：${escapeHtml(curReason)}` : '未標記'}</span>
+      </div>
+      <div class="attempt-reason-chips">
+        ${ATTEMPT_ERROR_REASONS.map(reason => {
+          const active = curReason === reason;
+          const rEsc = escapeHtml(reason);
+          return `<button type="button" class="reason-chip ${active ? 'active' : ''}" aria-pressed="${active}" onclick="updateAttemptErrorReason('${idEsc}','${rEsc}')">${rEsc}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderWorkspaceHistoryHtml(code, keepOpen) {
+  const list = getAttemptsForProblem(code);
+  const recent = list.slice(0, 10);
+  const badgeClsMap = {
+    AC: 'is-ac',
+    WA: 'is-wa',
+    CE: 'is-ce',
+    RE: 'is-re',
+    TLE: 'is-tle',
+    OTHER: 'is-other',
+  };
+  const bodyHtml = recent.length
+    ? `
+      <div class="ws-history-list">
+        ${recent.map(a => {
+          const bCls = badgeClsMap[a.result] || 'is-other';
+          const hintTag = a.maxHintStage >= 2
+            ? '<span class="ws-history-tag">看解答</span>'
+            : (a.maxHintStage === 1 ? '<span class="ws-history-tag">看骨架</span>' : '');
+          const ahbiTag = a.usedAhbi ? '<span class="ws-history-tag">Ahbi</span>' : '';
+          const reasonTag = a.errorReason
+            ? `<span class="ws-history-reason">${escapeHtml(a.errorReason)}</span>`
+            : '';
+          return `
+            <div class="ws-history-row">
+              <div class="ws-history-main">
+                <span class="ws-history-badge ${bCls}">${escapeHtml(a.result)}</span>
+                <span class="ws-history-time">${escapeHtml(formatAttemptTimeShort(a.timestamp))}</span>
+                <span class="ws-history-dur">${escapeHtml(formatDurationCompact(a.durationSec))}</span>
+                ${reasonTag}
+                ${hintTag}
+                ${ahbiTag}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `
+    : `<div class="ws-history-empty">本題尚未有判題歷程，按下「編譯並 Judge」後會自動記錄（既有 AC 不會補造舊紀錄）。</div>`;
+
+  const countLabel = list.length ? `最近 ${recent.length}${list.length > recent.length ? ` / 共 ${list.length}` : ''} 次` : '尚無紀錄';
+  return `
+    <details class="note-details ws-history-details" ${keepOpen ? 'open' : ''}>
+      <summary>
+        <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.clock} 本題作答歷程</span>
+        <span style="font-size:11.5px;color:var(--muted);font-weight:500;">${escapeHtml(countLabel)}</span>
+      </summary>
+      ${bodyHtml}
+    </details>
+  `;
+}
+
+function updateWorkspaceHistoryUi(code) {
+  const slot = document.getElementById('wsHistorySlot');
+  if (!slot || !code) return;
+  const det = slot.querySelector('details');
+  const wasOpen = !!(det && det.open);
+  slot.innerHTML = renderWorkspaceHistoryHtml(code, wasOpen);
+}
+
+function renderJudgeResult(res, c56, attempt) {
   const box = document.getElementById('wsJudgeResult');
   if (!box) return;
   wsLastJudge = res;
@@ -1878,6 +2209,7 @@ function renderJudgeResult(res, c56) {
 
   if (v === 'NO_CASES' || v === 'NO_COMPILER') {
     box.innerHTML = `${warnsHtml}<div class="verdict-banner v-info"><span>${escapeHtml(res.message || res.compile_error || '無法判題')}</span></div>`;
+    renderWorkspaceReasonSlot(null);
     return;
   }
 
@@ -1903,6 +2235,8 @@ function renderJudgeResult(res, c56) {
       ${ceTipsHtml}
       <pre class="ce-pre">${escapeHtml(res.compile_error || '未知編譯錯誤')}</pre>
     `;
+    renderWorkspaceReasonSlot(attempt);
+    if (c56) updateWorkspaceHistoryUi(c56.code);
     return;
   }
 
@@ -1921,6 +2255,7 @@ function renderJudgeResult(res, c56) {
         ${res.stderr ? `<div class="diff-col" style="border-top:1px solid var(--border);color:var(--red);"><pre class="diff-pre">${escapeHtml(res.stderr)}</pre></div>` : ''}
       </div>
     `;
+    renderWorkspaceReasonSlot(null);
     return;
   }
 
@@ -1954,13 +2289,14 @@ function renderJudgeResult(res, c56) {
   }
 
   const engineTag = res.engine ? ` · ${escapeHtml(res.engine)}` : '';
-  const bannerCls = v === 'AC' ? 'v-ac' : (v === 'PE' ? 'v-pe' : 'v-wa');
+  const bannerCls = v === 'AC' ? 'v-ac' : (v === 'PE' ? 'v-pe' : (v === 'OTHER' ? 'v-other' : 'v-wa'));
   const titleMap = {
     AC: `${UI_ICONS.check} Accepted（通過 ${res.passed}/${res.total} · ${res.max_time_ms || 0} ms${engineTag}）`,
     PE: `${UI_ICONS.alert} Presentation Error（空白或換行格式差異 · ${res.passed}/${res.total}${engineTag}）`,
     WA: `${UI_ICONS.x} Wrong Answer（答案不符 · 通過 ${res.passed}/${res.total}${engineTag}）`,
     TLE: `${UI_ICONS.clock} Time Limit Exceeded（超時${engineTag}）`,
-    RE: `${UI_ICONS.alert} Runtime Error（執行期崩潰${engineTag}）`
+    RE: `${UI_ICONS.alert} Runtime Error（執行期崩潰${engineTag}）`,
+    OTHER: `${UI_ICONS.alert} 其他未分類狀態（${res.passed || 0}/${res.total || 0}${engineTag}）`
   };
 
   const casesHtml = (res.results || []).map(r => {
@@ -2003,6 +2339,8 @@ function renderJudgeResult(res, c56) {
     </div>
     ${casesHtml}
   `;
+  renderWorkspaceReasonSlot(attempt);
+  if (c56) updateWorkspaceHistoryUi(c56.code);
   if (typeof box.scrollIntoView === 'function') {
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -2026,6 +2364,8 @@ async function runWorkspaceJudge(mode) {
   if (judgeBtn) judgeBtn.disabled = true;
   if (runBtn) runBtn.disabled = true;
   wsJudgeRunning = true;
+  wsCurrentAttemptId = '';
+  renderWorkspaceReasonSlot(null);
   try {
     if (wsJudgeOnline) {
       box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">本機 g++ 編譯判題中...</span></div>`;
@@ -2045,7 +2385,19 @@ async function runWorkspaceJudge(mode) {
         });
         const data = await res.json();
         data.engine = '本機 g++';
-        renderJudgeResult(data, c56);
+        let attempt = null;
+        if (mode === 'judge' && data.verdict !== 'NO_CASES' && data.verdict !== 'NO_COMPILER') {
+          const durationSec = computeWorkspaceDurationSec();
+          attempt = recordAttempt({
+            problemId: c56.code,
+            result: normalizeAttemptResult(data.verdict),
+            durationSec,
+            maxHintStage: wsMaxHintStage,
+            usedAhbi: wsUsedAhbi,
+          });
+          if (attempt) wsCurrentAttemptId = attempt.id;
+        }
+        renderJudgeResult(data, c56, attempt);
         return;
       } catch (err) {
         wsJudgeOnline = false;
@@ -2062,7 +2414,19 @@ async function runWorkspaceJudge(mode) {
         pill.className = 'judge-status-pill cloud';
         pill.innerHTML = `<span class="status-dot" aria-hidden="true"></span><span>${escapeHtml(data.engine || '雲端 Online Judge')} 就緒</span>`;
       }
-      renderJudgeResult(data, c56);
+      let attempt = null;
+      if (mode === 'judge' && data.verdict !== 'NO_CASES' && data.verdict !== 'NO_COMPILER') {
+        const durationSec = computeWorkspaceDurationSec();
+        attempt = recordAttempt({
+          problemId: c56.code,
+          result: normalizeAttemptResult(data.verdict),
+          durationSec,
+          maxHintStage: wsMaxHintStage,
+          usedAhbi: wsUsedAhbi,
+        });
+        if (attempt) wsCurrentAttemptId = attempt.id;
+      }
+      renderJudgeResult(data, c56, attempt);
     } catch (err2) {
       box.innerHTML = `
         <div class="verdict-banner v-wa">
@@ -2105,6 +2469,7 @@ function triggerDebugFromWorkspace() {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === wsCurrentCode);
   const ed = document.getElementById('wsCodeEditor');
   if (!c56 || !ed) return;
+  wsUsedAhbi = true;
   if (typeof askAhbiDebug === 'function') {
     askAhbiDebug({ c56, source: ed.value, judge: wsLastJudge });
   }
@@ -2223,6 +2588,10 @@ function openCpe56Problem(code) {
   closePdfModal();
   wsCurrentCode = code;
   wsUsedHint = false;
+  wsMaxHintStage = 0;
+  wsUsedAhbi = false;
+  wsEnteredAt = Date.now();
+  wsCurrentAttemptId = '';
   wsShowPdf = false;
   wsPdfTall = false;
   wsShowYt = false;
@@ -2280,13 +2649,13 @@ function openCpe56Problem(code) {
   ` : '';
 
   const hintStageHtml = prob ? `
-    <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
+    <details class="hint-details" ontoggle="wsOnHintToggle(1, this.open)">
       <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
       <div class="hint-body">
         ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
       </div>
     </details>
-    <details class="hint-details" ontoggle="if(this.open) wsUsedHint=true;">
+    <details class="hint-details" ontoggle="wsOnHintToggle(2, this.open)">
       <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
       <div class="hint-body">
         ${prob.flash_back || prob.html}
@@ -2433,6 +2802,8 @@ function openCpe56Problem(code) {
         </details>
 
         <div class="judge-result" id="wsJudgeResult"></div>
+        <div id="wsReasonSlot"></div>
+        <div id="wsHistorySlot">${renderWorkspaceHistoryHtml(c56.code, false)}</div>
       </section>
     </div>
   `;
@@ -2638,6 +3009,7 @@ function askAhbiAboutCpe56(code) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!c56) return;
   wsUsedHint = true;
+  if (wsCurrentCode === code) wsUsedAhbi = true;
   const panel = document.getElementById('botPanel');
   if (panel && !panel.classList.contains('open')) toggleBot();
   const inp = document.getElementById('botInput');
@@ -3767,6 +4139,182 @@ function renderSampleFriendsLeaderboard(c56, cloudEnabled) {
   `;
 }
 
+function computeAttemptAnalytics(attempts) {
+  const list = Array.isArray(attempts) ? attempts : [];
+  const total = list.length;
+  const acList = list.filter(a => a.result === 'AC');
+  const acCount = acList.length;
+  const acRate = total > 0 ? Math.round((acCount / total) * 100) : null;
+
+  let avgAcDurationSec = null;
+  if (acCount > 0) {
+    const validDur = acList.filter(a => Number.isFinite(a.durationSec) && a.durationSec >= 0);
+    if (validDur.length > 0) {
+      const sum = validDur.reduce((acc, a) => acc + a.durationSec, 0);
+      avgAcDurationSec = Math.round(sum / validDur.length);
+    }
+  }
+
+  const stage2Count = list.filter(a => Number(a.maxHintStage) >= 2).length;
+  const stage2Rate = total > 0 ? Math.round((stage2Count / total) * 100) : null;
+
+  const reasonMap = new Map();
+  let taggedErrorTotal = 0;
+  list.forEach(a => {
+    if (a.result !== 'AC' && a.errorReason && ATTEMPT_ERROR_REASON_SET.has(a.errorReason)) {
+      taggedErrorTotal++;
+      reasonMap.set(a.errorReason, (reasonMap.get(a.errorReason) || 0) + 1);
+    }
+  });
+  const reasonOrder = new Map(ATTEMPT_ERROR_REASONS.map((r, i) => [r, i]));
+  const reasonCounts = Array.from(reasonMap.entries())
+    .map(([reason, count]) => ({
+      reason,
+      count,
+      pct: taggedErrorTotal > 0 ? Math.round((count / taggedErrorTotal) * 100) : 0,
+    }))
+    .sort((a, b) => b.count - a.count || (reasonOrder.get(a.reason) ?? 99) - (reasonOrder.get(b.reason) ?? 99));
+
+  const probCatMap = new Map();
+  ((DATA.cpe56 && DATA.cpe56.problems) || []).forEach(p => {
+    probCatMap.set(String(p.code), {
+      catId: String(p.category_id || ''),
+      catName: String(p.category || '未分類'),
+    });
+  });
+
+  const topicMap = new Map();
+  list.forEach(a => {
+    const meta = probCatMap.get(String(a.problemId)) || { catId: '99', catName: '其他題目' };
+    const key = meta.catId + '|' + meta.catName;
+    if (!topicMap.has(key)) {
+      topicMap.set(key, { catId: meta.catId, catName: meta.catName, total: 0, wa: 0, ac: 0 });
+    }
+    const row = topicMap.get(key);
+    row.total++;
+    if (a.result === 'WA') row.wa++;
+    if (a.result === 'AC') row.ac++;
+  });
+  const topicStats = Array.from(topicMap.values())
+    .sort((a, b) => b.wa - a.wa || b.total - a.total || a.catId.localeCompare(b.catId));
+
+  return {
+    total,
+    acCount,
+    acRate,
+    avgAcDurationSec,
+    stage2Count,
+    stage2Rate,
+    taggedErrorTotal,
+    reasonCounts,
+    topicStats,
+  };
+}
+
+function renderErrorAnalyticsSection() {
+  const attempts = loadAttempts();
+  if (!attempts.length) {
+    return `
+      <section class="analytics-card" id="errorAnalyticsSection" aria-label="錯誤分析">
+        <div class="analytics-head">
+          <div class="analytics-title-wrap">
+            <div class="plan-hero-title" style="margin:0;">錯誤分析與作答統計</div>
+            <span class="analytics-privacy-pill">${UI_ICONS.lock} 僅自己可見</span>
+          </div>
+        </div>
+        <div class="analytics-empty">
+          <div class="analytics-empty-main">歷程從現在開始記錄，判幾題後這裡就會有分析。</div>
+          <div class="analytics-empty-sub">到題庫工作台按下「編譯並 Judge」即可自動累計；既有 AC 紀錄沒有歷程，系統不會補造舊資料。</div>
+        </div>
+      </section>
+    `;
+  }
+
+  const stats = computeAttemptAnalytics(attempts);
+  const maxReason = stats.reasonCounts.length ? stats.reasonCounts[0].count : 1;
+  const maxTopic = stats.topicStats.length ? Math.max(...stats.topicStats.map(t => t.total)) : 1;
+
+  const reasonListHtml = stats.reasonCounts.length
+    ? stats.reasonCounts.map(item => {
+        const w = Math.max(8, Math.round((item.count / maxReason) * 100));
+        return `
+          <div class="analytics-bar-row">
+            <div class="analytics-bar-head">
+              <span class="analytics-bar-label">${escapeHtml(item.reason)}</span>
+              <span class="analytics-bar-val">${item.count} 次 · ${item.pct}%</span>
+            </div>
+            <div class="analytics-bar-track"><div class="analytics-bar-fill reason" style="width:${w}%"></div></div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="analytics-panel-empty">尚無已標記的錯誤原因（判題非 AC 時可在結果區下方一鍵標記）。</div>';
+
+  const topicListHtml = stats.topicStats.length
+    ? stats.topicStats.map(t => {
+        const w = Math.max(8, Math.round((t.total / maxTopic) * 100));
+        return `
+          <div class="analytics-bar-row">
+            <div class="analytics-bar-head">
+              <span class="analytics-bar-label">${t.catId !== '99' ? `${escapeHtml(t.catId)} ` : ''}${escapeHtml(t.catName)}</span>
+              <span class="analytics-bar-val">判題 ${t.total} 次 · WA ${t.wa} 次</span>
+            </div>
+            <div class="analytics-bar-track"><div class="analytics-bar-fill topic" style="width:${w}%"></div></div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="analytics-panel-empty">尚無主題判題紀錄。</div>';
+
+  const sparseHintHtml = stats.total < 3
+    ? `<div class="analytics-sparse-note">目前累計 ${stats.total} 筆判題紀錄，多練幾題後錯誤趨勢與用時分析會更完整。</div>`
+    : '';
+
+  return `
+    <section class="analytics-card" id="errorAnalyticsSection" aria-label="錯誤分析">
+      <div class="analytics-head">
+        <div class="analytics-title-wrap">
+          <div class="plan-hero-title" style="margin:0;">錯誤分析與作答統計</div>
+          <span class="analytics-privacy-pill">${UI_ICONS.lock} 僅自己可見</span>
+        </div>
+        <div class="analytics-sub">自本功能上線後開始記錄；既有 AC 紀錄不會補造舊歷程。</div>
+      </div>
+      ${sparseHintHtml}
+      <div class="analytics-kpi-grid">
+        <div class="analytics-kpi">
+          <div class="analytics-kpi-label">總判題次數</div>
+          <div class="analytics-kpi-val">${stats.total} 次</div>
+          <div class="analytics-kpi-sub">非 AC ${stats.total - stats.acCount} 次</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="analytics-kpi-label">AC 率</div>
+          <div class="analytics-kpi-val">${stats.acRate}%</div>
+          <div class="analytics-kpi-sub">${stats.acCount} / ${stats.total} 次</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="analytics-kpi-label">平均 AC 用時</div>
+          <div class="analytics-kpi-val">${stats.avgAcDurationSec !== null ? escapeHtml(formatDurationHuman(stats.avgAcDurationSec)) : '尚無 AC'}</div>
+          <div class="analytics-kpi-sub">${stats.acCount > 0 ? `依 ${stats.acCount} 次 AC 計算` : '完成第一次 AC 後顯示'}</div>
+        </div>
+        <div class="analytics-kpi">
+          <div class="analytics-kpi-label">提示使用率</div>
+          <div class="analytics-kpi-val">${stats.stage2Rate}%</div>
+          <div class="analytics-kpi-sub">開過階段 2 解答 ${stats.stage2Count}/${stats.total} 次</div>
+        </div>
+      </div>
+      <div class="analytics-split">
+        <div class="analytics-panel">
+          <div class="analytics-panel-title">最常出現的錯誤原因</div>
+          ${reasonListHtml}
+        </div>
+        <div class="analytics-panel">
+          <div class="analytics-panel-title">各主題判題與 WA 次數</div>
+          ${topicListHtml}
+        </div>
+      </div>
+      <div class="analytics-foot-note">作答歷程與錯誤原因僅存於個人空間，不會出現在朋友排行榜或任何公開欄位。</div>
+    </section>
+  `;
+}
+
 function renderRoadmap() {
   const st = getCpe56ProgressStats();
   const subs = [
@@ -3828,6 +4376,7 @@ function renderRoadmap() {
         </div>
       </section>
       <div class="heatmap-grid">${rowsHtml}</div>
+      ${renderErrorAnalyticsSection()}
     `;
   } else if (roadSub === 'friends') {
     const cloudEnabled = typeof window.cloudIsEnabled === 'function' && window.cloudIsEnabled();
@@ -3899,9 +4448,12 @@ window.refreshViewAfterCloudSync = function (isSignOut) {
       const badgeEl = document.getElementById('wsAcBadgeSlot');
       if (badgeEl) badgeEl.innerHTML = statusBadgeHtml(getCpe56State(c56), getCpe56StateText(c56));
       updateWorkspaceMasteryUi(c56.uva, c56.code);
+      updateWorkspaceHistoryUi(c56.code);
       const noteEl = document.getElementById('wsPersonalNote');
       const noteSaved = document.getElementById('wsNoteSaved');
       if (isSignOut) {
+        wsCurrentAttemptId = '';
+        renderWorkspaceReasonSlot(null);
         ed.value = CPP_STARTER_TEMPLATE;
         wsSyncHighlight();
         if (noteEl) noteEl.value = '';

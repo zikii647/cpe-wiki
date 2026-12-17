@@ -152,7 +152,7 @@
 
     <article class="card">
       <h1>隱私權政策與資料刪除說明</h1>
-      <p class="updated">最後更新日期：2026-12-09 ｜ 適用服務：CPE 56 隨身手帳（Web / PWA）</p>
+      <p class="updated">最後更新日期：2026-12-17 ｜ 適用服務：CPE 56 隨身手帳（Web / PWA）</p>
 
       <section id="service">
         <h2>一、服務說明</h2>
@@ -162,8 +162,8 @@
       <section id="collection">
         <h2>二、資料收集與儲存方式</h2>
         <ul>
-          <li><strong>未登入使用（純本機模式）</strong>：刷題狀態、熟練度、複習排程、個人筆記與程式碼草稿皆僅保存於您裝置瀏覽器的 <code>localStorage</code>，不會上傳至任何遠端伺服器。</li>
-          <li><strong>登入 Google 帳號（Firebase Authentication &amp; Cloud Firestore）</strong>：當您主動點擊「Google 登入」啟用雲端同步時，系統會取得 Google 帳號基本識別資訊（UID、顯示名稱、頭像網址與 Email），並儲存您所記錄的 CPE 56 刷題進度、熟練度、複習排程、個人筆記與程式碼草稿。其中個人筆記與草稿僅您本人可讀寫；排行榜僅對其他已登入使用者顯示您的顯示名稱、頭像、AC 題數／題號、綠燈數與最後活躍時間。</li>
+          <li><strong>未登入使用（純本機模式）</strong>：刷題狀態、熟練度、複習排程、作答歷程（含錯誤原因標籤）、個人筆記與程式碼草稿皆僅保存於您裝置瀏覽器的 <code>localStorage</code>，不會上傳至任何遠端伺服器。</li>
+          <li><strong>登入 Google 帳號（Firebase Authentication &amp; Cloud Firestore）</strong>：當您主動點擊「Google 登入」啟用雲端同步時，系統會取得 Google 帳號基本識別資訊（UID、顯示名稱、頭像網址與 Email），並儲存您所記錄的 CPE 56 刷題進度、熟練度、複習排程、作答歷程、個人筆記與程式碼草稿。其中作答歷程、錯誤原因標籤、個人筆記與草稿僅您本人可讀寫；排行榜僅對其他已登入使用者顯示您的顯示名稱、頭像、AC 題數／題號、綠燈數與最後活躍時間。</li>
           <li><strong>選填 Gemini API Key（Ahbi 陪讀）</strong>：若您於設定面板填入自己的 Gemini API Key，該金鑰只會保存在您裝置瀏覽器的 <code>localStorage</code>，並在對話時直接由瀏覽器傳送至 Google Gemini API，不經由本站伺服器中繼或保存。</li>
           <li><strong>雲端程式碼判題</strong>：當您使用線上編譯測試功能時，會將當下的程式碼與測資傳送至第三方線上編譯服務以回傳執行結果，本站不另外保存送測紀錄。</li>
         </ul>
@@ -182,7 +182,7 @@
           <ol>
             <li>回到 <a href="./index.html">CPE 56 隨身手帳首頁</a>，並登入您欲刪除資料的原 Google 帳號。</li>
             <li>點擊頁面右上角個人頭像按鈕，開啟「<strong>帳號與雲端同步</strong>」視窗。</li>
-            <li>點擊底部的「<strong>刪除雲端資料與帳號</strong>」，依提示輸入「<code>刪除</code>」確認後，系統會即時永久刪除 Firestore 中的個人進度、筆記／草稿、排行榜紀錄、Firebase 登入帳號以及本機已同步快取。</li>
+            <li>點擊底部的「<strong>刪除雲端資料與帳號</strong>」，依提示輸入「<code>刪除</code>」確認後，系統會即時永久刪除 Firestore 中的個人進度、作答歷程、筆記／草稿、排行榜紀錄、Firebase 登入帳號以及本機已同步快取。</li>
           </ol>
           <p class="note">若您從未登入 Google 帳號，僅需清除瀏覽器中本網站的瀏覽資料／儲存空間，即可完整刪除所有本機學習紀錄。</p>
         </div>

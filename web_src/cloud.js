@@ -2,6 +2,7 @@
   const CLOUD_CFG = /*__CLOUD_CONFIG__*/{ "firebase": {}, "ownerEmailHash": "" };
   const FIREBASE_SDK_VER = '10.12.2';
   const SYNC_UID_STORE = 'cpe56_cloud_uid';
+  const PENDING_SYNC_STORE = 'cpe56_pending_sync_v1';
   const cloudEnabled = !!(CLOUD_CFG && CLOUD_CFG.firebase && CLOUD_CFG.firebase.apiKey);
 
   const LB_PUBLIC_DISPLAY_LIMIT = 50;
@@ -83,11 +84,24 @@
     }
   }
 
+  function hasPendingSync() {
+    try { return localStorage.getItem(PENDING_SYNC_STORE) === '1'; } catch (e) { return false; }
+  }
+
+  function setPendingSync(flag) {
+    try {
+      if (flag) localStorage.setItem(PENDING_SYNC_STORE, '1');
+      else localStorage.removeItem(PENDING_SYNC_STORE);
+    } catch (e) {}
+  }
+
   function clearSyncedLocalData() {
     try { localStorage.removeItem(MASTERY_STORE); } catch (e) {}
     try { localStorage.removeItem(LOCAL_AC_STORE); } catch (e) {}
     try { localStorage.removeItem(SRS_STORE); } catch (e) {}
     try { localStorage.removeItem(NOTES_STORE); } catch (e) {}
+    try { localStorage.removeItem(ATTEMPTS_STORE); } catch (e) {}
+    try { localStorage.removeItem(PENDING_SYNC_STORE); } catch (e) {}
     try { localStorage.removeItem(SYNC_UID_STORE); } catch (e) {}
     try {
       const toRemove = [];
@@ -104,6 +118,12 @@
     try { localStorage.setItem(LOCAL_AC_STORE, JSON.stringify(data.localAc || {})); } catch (e) {}
     try { localStorage.setItem(SRS_STORE, JSON.stringify(data.srs || {})); } catch (e) {}
     try { localStorage.setItem(NOTES_STORE, JSON.stringify(data.notes || {})); } catch (e) {}
+    try {
+      const attemptsList = typeof mergeAttemptsLists === 'function'
+        ? mergeAttemptsLists(data.attempts, [])
+        : (Array.isArray(data.attempts) ? data.attempts : []);
+      localStorage.setItem(ATTEMPTS_STORE, JSON.stringify(attemptsList));
+    } catch (e) {}
     try {
       const oldKeys = [];
       for (let i = 0; i < localStorage.length; i++) {
@@ -181,6 +201,35 @@
     return out;
   }
 
+  function mergeLocalWithRemote(remote, replaceWithRemoteOnly) {
+    const r = (remote && typeof remote === 'object') ? remote : {};
+    const normAttempts = arr => (typeof mergeAttemptsLists === 'function'
+      ? mergeAttemptsLists(arr, [])
+      : (Array.isArray(arr) ? arr : []));
+    if (replaceWithRemoteOnly) {
+      return {
+        mastery: (r.mastery && typeof r.mastery === 'object') ? r.mastery : {},
+        localAc: (r.localAc && typeof r.localAc === 'object') ? r.localAc : {},
+        srs: (r.srs && typeof r.srs === 'object') ? r.srs : {},
+        notes: (r.notes && typeof r.notes === 'object') ? r.notes : {},
+        drafts: (r.drafts && typeof r.drafts === 'object') ? r.drafts : {},
+        attempts: normAttempts(r.attempts),
+      };
+    }
+    const localAttempts = typeof loadAttempts === 'function' ? loadAttempts() : [];
+    const mergedAttempts = typeof mergeAttemptsLists === 'function'
+      ? mergeAttemptsLists(localAttempts, r.attempts)
+      : normAttempts(localAttempts);
+    return {
+      mastery: mergeMastery(safeParseObj(MASTERY_STORE), r.mastery),
+      localAc: mergeLocalAc(safeParseObj(LOCAL_AC_STORE), r.localAc),
+      srs: mergeSrs(safeParseObj(SRS_STORE), r.srs),
+      notes: mergeLongerTextMap(safeParseObj(NOTES_STORE), r.notes),
+      drafts: mergeLongerTextMap(collectAllDrafts(), r.drafts),
+      attempts: mergedAttempts,
+    };
+  }
+
   function updateAuthBtn() {
     const btn = document.getElementById('authBtn');
     if (!btn) return;
@@ -250,6 +299,7 @@
         const srs = loadSrs();
         const notes = loadPersonalNotes();
         const drafts = collectAllDrafts();
+        const attempts = typeof loadAttempts === 'function' ? loadAttempts() : [];
         const { doc, setDoc, serverTimestamp } = fb.fsMod;
 
         await setDoc(doc(fb.db, 'users', uid), {
@@ -258,6 +308,7 @@
           srs,
           notes,
           drafts,
+          attempts,
           updatedAt: serverTimestamp(),
         });
 
@@ -299,12 +350,14 @@
         }
 
         lastSyncAt = new Date();
+        setPendingSync(false);
         ok = true;
         if (btn) btn.title = `已同步 ${fmtHm(lastSyncAt)}`;
         const acctSyncEl = document.getElementById('acctSyncTime');
         if (acctSyncEl) acctSyncEl.textContent = fmtHm(lastSyncAt);
       } catch (err) {
         console.warn('Cloud sync push failed:', err);
+        setPendingSync(true);
         if (btn) btn.title = '同步失敗，稍後重試';
         if (!silent && typeof showToast === 'function') {
           showToast('同步失敗，請確認網路後再試');
@@ -338,7 +391,16 @@
   }
 
   window.cloudSchedulePush = function () {
-    if (!cloudEnabled || !currentUser || isApplyingRemote || isDeletingAccount) return;
+    if (!cloudEnabled || isApplyingRemote || isDeletingAccount) return;
+    let hasSyncedSession = !!currentUser;
+    if (!hasSyncedSession) {
+      try { hasSyncedSession = !!localStorage.getItem(SYNC_UID_STORE); } catch (e) {}
+    }
+    if (!hasSyncedSession) return;
+    setPendingSync(true);
+    if (!currentUser || !fb || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      return;
+    }
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
       pushTimer = null;
@@ -387,24 +449,7 @@
       })();
 
       isApplyingRemote = true;
-      let merged;
-      if (prevUid && prevUid !== user.uid) {
-        merged = {
-          mastery: (remote.mastery && typeof remote.mastery === 'object') ? remote.mastery : {},
-          localAc: (remote.localAc && typeof remote.localAc === 'object') ? remote.localAc : {},
-          srs: (remote.srs && typeof remote.srs === 'object') ? remote.srs : {},
-          notes: (remote.notes && typeof remote.notes === 'object') ? remote.notes : {},
-          drafts: (remote.drafts && typeof remote.drafts === 'object') ? remote.drafts : {},
-        };
-      } else {
-        merged = {
-          mastery: mergeMastery(safeParseObj(MASTERY_STORE), remote.mastery),
-          localAc: mergeLocalAc(safeParseObj(LOCAL_AC_STORE), remote.localAc),
-          srs: mergeSrs(safeParseObj(SRS_STORE), remote.srs),
-          notes: mergeLongerTextMap(safeParseObj(NOTES_STORE), remote.notes),
-          drafts: mergeLongerTextMap(collectAllDrafts(), remote.drafts),
-        };
-      }
+      const merged = mergeLocalWithRemote(remote, !!(prevUid && prevUid !== user.uid));
       writeMergedToLocal(merged);
       try { localStorage.setItem(SYNC_UID_STORE, user.uid); } catch (e) {}
       isApplyingRemote = false;
@@ -523,7 +568,7 @@
         </div>
       </div>
       <div class="acct-meta">
-        <div>雲端同步：已啟用（個人進度、草稿與筆記會自動合併同步）</div>
+        <div>雲端同步：已啟用（個人進度、作答歷程、草稿與筆記會自動合併同步）</div>
         <div>最後同步時間：<strong id="acctSyncTime">${escapeHtml(timeStr)}</strong> · 目前 AC：<strong>${st.acCount}/${st.totalCount}（${st.pct}%）</strong></div>
       </div>
       <div class="acct-actions">
@@ -563,7 +608,7 @@
   window.cloudDeleteMyData = async function () {
     if (!cloudEnabled || !currentUser || !fb || isDeletingAccount) return;
     const confirmed = window.confirm(
-      '確定要永久刪除你在雲端的所有資料與帳號嗎？\n\n將清除：\n• 雲端個人刷題進度、熟練度、複習排程、筆記與程式草稿\n• 朋友排行榜上的個人成績紀錄\n• 本機已同步資料並立即登出\n\n建議先按「匯出備份 JSON」保存資料後再繼續。'
+      '確定要永久刪除你在雲端的所有資料與帳號嗎？\n\n將清除：\n• 雲端個人刷題進度、作答歷程、熟練度、複習排程、筆記與程式草稿\n• 朋友排行榜上的個人成績紀錄\n• 本機已同步資料並立即登出\n\n建議先按「匯出備份 JSON」保存資料後再繼續。'
     );
     if (!confirmed) return;
 
@@ -942,9 +987,30 @@
     }
   });
 
-  window.addEventListener('online', () => {
-    if (cloudEnabled && currentUser && fb) {
-      pushNow(true);
+  window.addEventListener('online', async () => {
+    if (!cloudEnabled) return;
+    if (!fb) {
+      init();
+      return;
+    }
+    if (!currentUser) return;
+    const hadPending = hasPendingSync();
+    try {
+      const { doc, getDoc } = fb.fsMod;
+      const snap = await getDoc(doc(fb.db, 'users', currentUser.uid));
+      const remote = snap.exists() ? (snap.data() || {}) : {};
+      isApplyingRemote = true;
+      const merged = mergeLocalWithRemote(remote, false);
+      writeMergedToLocal(merged);
+      isApplyingRemote = false;
+    } catch (e) {
+      isApplyingRemote = false;
+    }
+    const ok = await pushNow(true);
+    updateHeaderProgress();
+    refreshUiAfterCloud(false);
+    if (ok && hadPending && typeof showToast === 'function') {
+      showToast('已恢復連線，離線紀錄已自動同步');
     }
   });
 
