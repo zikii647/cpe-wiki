@@ -850,6 +850,16 @@ function askAhbiQuiz(code) {
   let pendingFromRect = null;
   let homeBubbleShown = false;
 
+  const DRAG_THRESHOLD = 6;
+  const DRAG_MARGIN = 4;
+  const RETURN_SPEED = 520;
+  let dragPhase = 'idle'; // 'idle' | 'pending' | 'dragging' | 'returning'
+  let dragCtx = null;
+  let returnRaf = null;
+  let returnRestoreState = null;
+  let suppressNextClick = false;
+  let suppressClickTimer = null;
+
   function isQuiet() {
     if (quietPref === '1') return true;
     if (quietPref === '0') return false;
@@ -988,6 +998,7 @@ function askAhbiQuiz(code) {
   }
 
   function wake(fromActivity) {
+    if (dragPhase !== 'idle') return;
     if (isQuiet()) {
       setState('sit');
       return;
@@ -1019,6 +1030,7 @@ function askAhbiQuiz(code) {
       }
     }
     if (q) {
+      if (dragPhase !== 'idle') cancelDragAndReturn({ restoreParent: true });
       clearIdleTimers();
       clearTimeout(reactTimer);
       setState('sit');
@@ -1105,6 +1117,7 @@ function askAhbiQuiz(code) {
   }
 
   function applyModeAndMove(targetMode) {
+    cancelDragAndReturn({ restoreParent: false });
     const prevRect = pendingFromRect || pet.getBoundingClientRect();
     pendingFromRect = null;
 
@@ -1174,6 +1187,7 @@ function askAhbiQuiz(code) {
   }
 
   function beforeAppRender() {
+    cancelDragAndReturn({ restoreParent: false });
     if (pet.parentElement && pet.parentElement.id === 'wsPetSlot') {
       pendingFromRect = pet.getBoundingClientRect();
       document.body.appendChild(pet);
@@ -1216,6 +1230,13 @@ function askAhbiQuiz(code) {
     const v = String(verdict || '').toUpperCase();
     if (!v || v === 'NO_CASES' || v === 'NO_COMPILER' || v === 'RUN_OK') return;
 
+    if (dragPhase !== 'idle') {
+      if (v === 'AC') showBubble('AC！好厲害！', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      else if (v === 'CE') showBubble('語法小卡住，再看一眼括號或分號', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      else showBubble('差一點，再看一次邊界條件', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      return;
+    }
+
     clearTimeout(reactTimer);
     clearIdleTimers();
 
@@ -1255,12 +1276,263 @@ function askAhbiQuiz(code) {
     }
   }
 
+  function canDragPet(e) {
+    if (e.button !== 0 || e.pointerType === 'touch') return false;
+    if (currentMode !== 'home' && currentMode !== 'workspace') return false;
+    if (isQuiet()) return false;
+    if (e.target && e.target.closest('#ahbiPetBubble')) return false;
+    return true;
+  }
+
+  function clampPetPos(x, y, w, h) {
+    const maxX = Math.max(DRAG_MARGIN, window.innerWidth - w - DRAG_MARGIN);
+    const maxY = Math.max(DRAG_MARGIN, window.innerHeight - h - DRAG_MARGIN);
+    return {
+      x: Math.min(Math.max(DRAG_MARGIN, x), maxX),
+      y: Math.min(Math.max(DRAG_MARGIN, y), maxY)
+    };
+  }
+
+  function getReturnTarget(w, h) {
+    if (currentMode === 'workspace') {
+      const slot = document.getElementById('wsPetSlot');
+      if (slot) {
+        const slotRect = slot.getBoundingClientRect();
+        const rawOffset = parseFloat(pet.style.getPropertyValue('--pet-slot-offset'));
+        const slotOffset = Number.isFinite(rawOffset) ? rawOffset : 0;
+        return {
+          x: slotRect.left + slotOffset,
+          y: slotRect.bottom - h
+        };
+      }
+    }
+    return {
+      x: window.innerWidth - 20 - w,
+      y: window.innerHeight - 20 - h
+    };
+  }
+
+  function applyDragTransform(x, y, facing) {
+    pet.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    pet.style.setProperty('--pet-drag-facing', String(facing));
+  }
+
+  function detachDragWindowListeners() {
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', onDragEnd);
+    window.removeEventListener('pointercancel', onDragEnd);
+    window.removeEventListener('blur', onDragAbort);
+  }
+
+  function finishReturnToRest() {
+    cancelAnimationFrame(returnRaf);
+    returnRaf = null;
+    dragPhase = 'idle';
+    pet.classList.remove('is-dragging', 'is-returning');
+    document.body.classList.remove('ahbi-pet-dragging');
+    pet.style.transform = '';
+    pet.style.transition = '';
+    pet.style.removeProperty('--pet-drag-facing');
+
+    if (currentMode === 'workspace') {
+      const slot = document.getElementById('wsPetSlot');
+      if (slot && pet.parentElement !== slot) {
+        slot.appendChild(pet);
+      }
+      updatePatrolMetrics();
+    }
+
+    const restoreState = isQuiet() ? 'sit' : (returnRestoreState || 'run');
+    returnRestoreState = null;
+    setState(restoreState);
+    if (!isQuiet()) scheduleIdleTimers();
+  }
+
+  function cancelDragAndReturn(opts) {
+    const restoreParent = !!(opts && opts.restoreParent);
+    detachDragWindowListeners();
+    cancelAnimationFrame(returnRaf);
+    returnRaf = null;
+    dragCtx = null;
+    dragPhase = 'idle';
+    returnRestoreState = null;
+    document.body.classList.remove('ahbi-pet-dragging');
+    pet.classList.remove('is-dragging', 'is-returning');
+    pet.style.transform = '';
+    pet.style.transition = '';
+    pet.style.removeProperty('--pet-drag-facing');
+    if (restoreParent && currentMode === 'workspace') {
+      const slot = document.getElementById('wsPetSlot');
+      if (slot && pet.parentElement !== slot) {
+        slot.appendChild(pet);
+      }
+      updatePatrolMetrics();
+    }
+  }
+
+  function startReturn(fromX, fromY, w, h, initialFacing) {
+    cancelAnimationFrame(returnRaf);
+    dragPhase = 'returning';
+    pet.classList.remove('is-dragging');
+    pet.classList.add('is-returning');
+    pet.setAttribute('data-state', 'run');
+
+    const startTarget = getReturnTarget(w, h);
+    const dist = Math.hypot(startTarget.x - fromX, startTarget.y - fromY);
+    if (dist < 2) {
+      finishReturnToRest();
+      return;
+    }
+    const dur = Math.max(260, Math.min(1150, (dist / RETURN_SPEED) * 1000));
+    const startTime = performance.now();
+    let facing = initialFacing || (startTarget.x >= fromX ? 1 : -1);
+    let curX = fromX;
+    let curY = fromY;
+
+    function tick(now) {
+      if (dragPhase !== 'returning') return;
+      const t = Math.min(1, (now - startTime) / dur);
+      const ease = 1 - Math.pow(1 - t, 2.2);
+      const target = getReturnTarget(w, h);
+      const nextX = fromX + (target.x - fromX) * ease;
+      const nextY = fromY + (target.y - fromY) * ease;
+      const dx = target.x - curX;
+      if (Math.abs(dx) >= 1) facing = dx < 0 ? -1 : 1;
+      curX = nextX;
+      curY = nextY;
+      applyDragTransform(curX, curY, facing);
+      if (t >= 1) {
+        finishReturnToRest();
+        return;
+      }
+      returnRaf = requestAnimationFrame(tick);
+    }
+
+    applyDragTransform(fromX, fromY, facing);
+    returnRaf = requestAnimationFrame(tick);
+  }
+
+  function onDragMove(e) {
+    if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+    const distFromStart = Math.hypot(e.clientX - dragCtx.startX, e.clientY - dragCtx.startY);
+    if (dragPhase === 'pending') {
+      if (distFromStart < DRAG_THRESHOLD) return;
+      dragPhase = 'dragging';
+      clearTimeout(flipTimer);
+      clearIdleTimers();
+      clearTimeout(reactTimer);
+
+      const rect = (track || pet).getBoundingClientRect();
+      const w = rect.width || pet.offsetWidth || 64;
+      const h = rect.height || pet.offsetHeight || 50;
+      dragCtx.w = w;
+      dragCtx.h = h;
+      dragCtx.grabOffsetX = Math.min(Math.max(0, e.clientX - rect.left), w);
+      dragCtx.grabOffsetY = Math.min(Math.max(0, e.clientY - rect.top), h);
+
+      if (pet.parentElement !== document.body) {
+        document.body.appendChild(pet);
+      }
+      pet.style.transition = 'none';
+      pet.classList.remove('is-returning');
+      pet.classList.add('is-dragging');
+      document.body.classList.add('ahbi-pet-dragging');
+      pet.setAttribute('data-state', 'run');
+    }
+
+    if (dragPhase !== 'dragging') return;
+    const rawX = e.clientX - dragCtx.grabOffsetX;
+    const rawY = e.clientY - dragCtx.grabOffsetY;
+    const clamped = clampPetPos(rawX, rawY, dragCtx.w, dragCtx.h);
+    const stepDx = e.clientX - dragCtx.lastX;
+    if (Math.abs(stepDx) >= 1.5) {
+      dragCtx.facing = stepDx < 0 ? -1 : 1;
+      dragCtx.lastX = e.clientX;
+    }
+    dragCtx.curX = clamped.x;
+    dragCtx.curY = clamped.y;
+    applyDragTransform(clamped.x, clamped.y, dragCtx.facing);
+  }
+
+  function onDragEnd(e) {
+    if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+    const ctx = dragCtx;
+    dragCtx = null;
+    detachDragWindowListeners();
+    document.body.classList.remove('ahbi-pet-dragging');
+
+    if (dragPhase === 'pending') {
+      if (ctx.wasReturning) {
+        startReturn(ctx.curX, ctx.curY, ctx.w, ctx.h, ctx.facing);
+      } else {
+        dragPhase = 'idle';
+        returnRestoreState = null;
+      }
+      return;
+    }
+
+    if (dragPhase === 'dragging') {
+      suppressNextClick = true;
+      clearTimeout(suppressClickTimer);
+      suppressClickTimer = setTimeout(() => { suppressNextClick = false; }, 150);
+      startReturn(ctx.curX, ctx.curY, ctx.w, ctx.h, ctx.facing);
+    }
+  }
+
+  function onDragAbort() {
+    if (!dragCtx) return;
+    onDragEnd({ pointerId: dragCtx.pointerId });
+  }
+
+  pet.addEventListener('dragstart', e => e.preventDefault());
+
+  pet.addEventListener('pointerdown', e => {
+    if (!canDragPet(e)) return;
+    e.preventDefault();
+    const wasReturning = dragPhase === 'returning';
+    if (wasReturning) {
+      cancelAnimationFrame(returnRaf);
+      returnRaf = null;
+    } else {
+      returnRestoreState = (currentState === 'run' || currentState === 'sit' || currentState === 'sleep')
+        ? currentState
+        : 'run';
+    }
+    const rect = (track || pet).getBoundingClientRect();
+    dragPhase = 'pending';
+    dragCtx = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      wasReturning,
+      curX: rect.left,
+      curY: rect.top,
+      w: rect.width || pet.offsetWidth || 64,
+      h: rect.height || pet.offsetHeight || 50,
+      grabOffsetX: Math.min(Math.max(0, e.clientX - rect.left), rect.width || 64),
+      grabOffsetY: Math.min(Math.max(0, e.clientY - rect.top), rect.height || 50),
+      facing: parseFloat(pet.style.getPropertyValue('--pet-drag-facing')) || 1
+    };
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+    window.addEventListener('blur', onDragAbort);
+  });
+
   function openChatFromPet() {
     if (currentMode === 'workspace') return;
     if (typeof toggleBot === 'function') toggleBot();
   }
 
   pet.addEventListener('click', e => {
+    if (suppressNextClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressNextClick = false;
+      clearTimeout(suppressClickTimer);
+      return;
+    }
     if (e.target && e.target.closest('#ahbiPetBubbleClose')) return;
     wake(true);
     openChatFromPet();
@@ -1366,7 +1638,7 @@ function askAhbiQuiz(code) {
     },
     onJudgeResult,
     setStateForTest: s => setState(s),
-    getState: () => ({ route: currentRoute, mode: currentMode, state: currentState, quiet: isQuiet(), kbdOpen }),
+    getState: () => ({ route: currentRoute, mode: currentMode, state: currentState, quiet: isQuiet(), kbdOpen, dragPhase }),
   };
 
   ['ahbi_sit.png', 'ahbi_sleep.png', 'ahbi_celebrate.png', 'ahbi_confused.png'].forEach(src => {
