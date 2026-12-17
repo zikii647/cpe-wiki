@@ -809,6 +809,8 @@ function askAhbiQuiz(code) {
 // ===== 小 Ahbi 陪讀寵物（單一全身節點 + 跨頁 FLIP 平滑移動 + 純 CSS 動畫） =====
 (function initAhbiPet() {
   const pet = document.getElementById('ahbiPet');
+  const track = document.getElementById('ahbiPetTrack');
+  const runway = document.getElementById('ahbiMobileRunway');
   const bubble = document.getElementById('ahbiPetBubble');
   const bubbleText = document.getElementById('ahbiPetBubbleText');
   const bubbleClose = document.getElementById('ahbiPetBubbleClose');
@@ -835,6 +837,9 @@ function askAhbiQuiz(code) {
   let currentState = 'run';  // 'run' | 'sit' | 'sleep' | 'celebrate' | 'tilt'
   let mobilePane = 'problem';
   let kbdOpen = false;
+  let scrollHidden = false;
+  let lastScrollY = window.scrollY || 0;
+  let scrollDeltaAcc = 0;
   let sitTimer = null;
   let sleepTimer = null;
   let reactTimer = null;
@@ -918,7 +923,7 @@ function askAhbiQuiz(code) {
   }
 
   function maybeShowHomeBubble() {
-    if (currentMode === 'workspace') return;
+    if (currentRoute === 'workspace' || currentMode === 'workspace') return;
     if (homeBubbleShown || isBubbleDismissedToday()) return;
     homeBubbleShown = true;
     showBubble(buildHomeMessage(), { closable: true, autoHideMs: 0 });
@@ -992,8 +997,12 @@ function askAhbiQuiz(code) {
   function updatePatrolMetrics() {
     const bottomNav = document.querySelector('.bottom-nav');
     if (bottomNav) {
-      const navH = bottomNav.offsetHeight || 58;
-      pet.style.setProperty('--ahbi-bottom-nav-h', `${navH}px`);
+      const navH = bottomNav.offsetHeight;
+      if (navH > 0) {
+        const navHVal = `${navH}px`;
+        pet.style.setProperty('--ahbi-bottom-nav-h', navHVal);
+        document.documentElement.style.setProperty('--ahbi-bottom-nav-h', navHVal);
+      }
     }
     if (currentMode === 'home') {
       pet.style.setProperty('--pet-patrol-x', '0px');
@@ -1014,11 +1023,29 @@ function askAhbiQuiz(code) {
     }
     if (currentMode === 'mobile') {
       const vw = window.innerWidth || 390;
-      const petW = pet.offsetWidth || 51;
-      const travel = Math.max(40, Math.min(vw - petW - 28, Math.round(vw * 0.52)));
+      const petW = pet.offsetWidth || Math.round(30 * 1.28);
+      const travel = Math.max(40, vw - petW - 24);
       pet.style.setProperty('--pet-patrol-x', `${travel}px`);
-      pet.style.setProperty('--pet-patrol-dur', `${Math.max(5.5, Math.min(9.5, travel / 26)).toFixed(1)}s`);
+      pet.style.setProperty('--pet-patrol-dur', `${Math.max(6, Math.min(12, travel / 32)).toFixed(1)}s`);
     }
+  }
+
+  function syncRunwayHiddenClass() {
+    document.body.classList.toggle('ahbi-runway-hidden', scrollHidden || kbdOpen);
+  }
+
+  function setScrollHidden(next) {
+    const hidden = currentMode === 'mobile' ? !!next : false;
+    if (scrollHidden === hidden) {
+      syncRunwayHiddenClass();
+      return;
+    }
+    scrollHidden = hidden;
+    pet.classList.toggle('is-scroll-hidden', hidden);
+    if (runway) runway.classList.toggle('is-scroll-hidden', hidden);
+    bubble.classList.toggle('is-scroll-hidden', hidden);
+    document.body.classList.toggle('ahbi-scroll-hidden', hidden);
+    syncRunwayHiddenClass();
   }
 
   function updateKbdVisibility() {
@@ -1029,7 +1056,10 @@ function askAhbiQuiz(code) {
     const vpShrunk = !!(vv && vv.height < window.innerHeight - 100);
     kbdOpen = isNarrow && currentRoute === 'workspace' && mobilePane === 'code' && (vpShrunk || editorFocused);
     pet.classList.toggle('is-kbd-hidden', kbdOpen);
+    if (runway) runway.classList.toggle('is-kbd-hidden', kbdOpen);
+    document.body.classList.toggle('ahbi-kbd-open', kbdOpen);
     if (kbdOpen) hideBubble();
+    syncRunwayHiddenClass();
   }
 
   function applyModeAndMove(targetMode) {
@@ -1048,9 +1078,25 @@ function askAhbiQuiz(code) {
     }
 
     document.body.classList.toggle('ahbi-pet-replaces-fab', targetMode === 'home');
-    updatePatrolMetrics();
 
-    if (targetMode === 'workspace') {
+    if (targetMode === 'mobile') {
+      bubble.classList.add('is-mobile-bubble');
+      if (bubble.parentElement !== document.body) {
+        document.body.appendChild(bubble);
+      }
+    } else {
+      bubble.classList.remove('is-mobile-bubble');
+      if (track && bubble.parentElement !== track) {
+        track.insertBefore(bubble, track.firstChild);
+      }
+    }
+
+    updatePatrolMetrics();
+    lastScrollY = window.scrollY || 0;
+    scrollDeltaAcc = 0;
+    setScrollHidden(false);
+
+    if (currentRoute === 'workspace' || targetMode === 'workspace') {
       hideBubble();
     } else {
       maybeShowHomeBubble();
@@ -1106,11 +1152,17 @@ function askAhbiQuiz(code) {
     const nextMode = resolveMode(currentRoute);
     applyModeAndMove(nextMode);
     updateKbdVisibility();
+    lastScrollY = window.scrollY || 0;
+    scrollDeltaAcc = 0;
+    setScrollHidden(false);
   }
 
   function setMobilePane(pane) {
     mobilePane = pane === 'code' ? 'code' : 'problem';
     updateKbdVisibility();
+    lastScrollY = window.scrollY || 0;
+    scrollDeltaAcc = 0;
+    setScrollHidden(false);
   }
 
   function triggerReactionState(stateName) {
@@ -1199,6 +1251,34 @@ function askAhbiQuiz(code) {
     window.addEventListener(ev, () => wake(true), { passive: true });
   });
 
+  window.addEventListener('scroll', () => {
+    if (currentMode !== 'mobile' || kbdOpen) return;
+    const y = Math.max(0, window.scrollY || 0);
+    const dy = y - lastScrollY;
+    lastScrollY = y;
+    const docEl = document.documentElement;
+    const atTop = y <= 24;
+    const atBottom = docEl ? (y + window.innerHeight >= docEl.scrollHeight - 24) : false;
+    if (atTop || atBottom) {
+      scrollDeltaAcc = 0;
+      setScrollHidden(false);
+      return;
+    }
+    if (dy === 0) return;
+    if ((dy > 0 && scrollDeltaAcc < 0) || (dy < 0 && scrollDeltaAcc > 0)) {
+      scrollDeltaAcc = dy;
+    } else {
+      scrollDeltaAcc += dy;
+    }
+    if (scrollDeltaAcc > 18 && y > 40) {
+      setScrollHidden(true);
+      scrollDeltaAcc = 0;
+    } else if (scrollDeltaAcc < -14) {
+      setScrollHidden(false);
+      scrollDeltaAcc = 0;
+    }
+  }, { passive: true });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       pet.classList.add('is-paused');
@@ -1215,6 +1295,9 @@ function askAhbiQuiz(code) {
       applyModeAndMove(nextMode);
     } else {
       updatePatrolMetrics();
+    lastScrollY = window.scrollY || 0;
+    scrollDeltaAcc = 0;
+    setScrollHidden(false);
     }
     updateKbdVisibility();
   });
@@ -1242,7 +1325,10 @@ function askAhbiQuiz(code) {
     setRoute,
     setMobilePane,
     onTyping: () => wake(true),
-    onEditorFocusChange: () => updateKbdVisibility(),
+    onEditorFocusChange: () => {
+      updateKbdVisibility();
+      requestAnimationFrame(updateKbdVisibility);
+    },
     onJudgeResult,
     setStateForTest: s => setState(s),
     getState: () => ({ route: currentRoute, mode: currentMode, state: currentState, quiet: isQuiet(), kbdOpen }),
