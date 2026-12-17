@@ -567,12 +567,15 @@ function setMastery(uva, level, reRender) {
   }
   if (reRender === 'drill') {
     if (drillScope === 'due') {
+      if (wsCurrentCode) delete drillCodeDrafts[wsCurrentCode];
       drillQueue = buildDrillPool();
       drillIdx = 0;
       drillReveal = 0;
       resetDrillTimer();
+      renderDrill();
+    } else {
+      updateDrillMasteryUi(key, wsCurrentCode);
     }
-    renderDrill();
   } else if (reRender === 'flash') {
     if (flashMode === 'due' && !canToggleOff) {
       flashFlipped = false;
@@ -610,6 +613,23 @@ function renderMasteryButtonsHtml(uva, mode, labels, extraHtml, opts) {
       : (active && mEntry && mEntry.last === today ? '目前狀態，再按一次可取消' : '點此標記');
     return `<button type="button" class="m-btn ${active ? cls : ''}" aria-pressed="${active}" title="${tip}" onclick="setMastery('${uEsc}','${lv}','${mEsc}')">${mDot(lv)}${lbl}</button>`;
   }).join('') + (extraHtml || '');
+}
+function updateDrillMasteryUi(uva, code) {
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code) || findCpe56ByUva(uva);
+  const targetUva = c56 ? c56.uva : uva;
+  const dotSlot = document.getElementById('drillMasteryDotSlot');
+  if (dotSlot) dotSlot.innerHTML = masteryDotHtml(targetUva);
+  const srsStrip = document.getElementById('drillCardSrsStrip');
+  if (srsStrip && c56) srsStrip.innerHTML = renderSrsBadgeHtml(c56.code, true);
+  const tagSlot = document.getElementById('drillMasteryTagSlot');
+  if (tagSlot) {
+    const mEntry = getMasteryEntry(targetUva);
+    tagSlot.textContent = mEntry ? `上次 ${mEntry.last} · 練 ${mEntry.count || 1} 次` : '尚未盲寫';
+  }
+  const bar = document.getElementById('drillMasteryBarSlot');
+  if (bar) {
+    bar.innerHTML = renderMasteryButtonsHtml(targetUva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '');
+  }
 }
 function updateWorkspaceMasteryUi(uva, code) {
   const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code) || findCpe56ByUva(uva);
@@ -1067,6 +1087,11 @@ function stopDrillTimerOnly() {
   if (timerRunning) {
     clearInterval(timerHandle);
     timerRunning = false;
+  }
+  if (wsDraftMode === 'drill' && wsTimerRunning) {
+    clearInterval(wsTimerHandle);
+    wsTimerRunning = false;
+    wsUpdateTimerUi();
   }
   if (typeof stopFlashCountdown === 'function') stopFlashCountdown();
 }
@@ -1709,6 +1734,8 @@ function onSearch(val) {
 }
 
 // ===== 站內 YouTube、本機 Judge 工作台與語法小抄抽屜 =====
+let wsDraftMode = 'workspace'; // 'workspace' | 'drill'
+const drillCodeDrafts = {};
 let wsCurrentCode = '';
 let wsUsedHint = false;
 let wsMaxHintStage = 0;
@@ -2444,12 +2471,21 @@ function wsResetTimer() {
 }
 
 function wsLoadDraft(code) {
+  if (wsDraftMode === 'drill') {
+    return Object.prototype.hasOwnProperty.call(drillCodeDrafts, code)
+      ? drillCodeDrafts[code]
+      : CPP_STARTER_TEMPLATE;
+  }
   try {
     const saved = localStorage.getItem(DRAFT_STORE_PREFIX + code);
     return saved !== null ? saved : CPP_STARTER_TEMPLATE;
   } catch (e) { return CPP_STARTER_TEMPLATE; }
 }
 function wsSaveDraft(code, val) {
+  if (wsDraftMode === 'drill') {
+    drillCodeDrafts[code] = val;
+    return;
+  }
   try { localStorage.setItem(DRAFT_STORE_PREFIX + code, val); } catch (e) {}
   cloudNotifyChange();
 }
@@ -2759,13 +2795,17 @@ function renderJudgeResult(res, c56, attempt) {
     const nextItem = curIdx >= 0 && curIdx < cList.length - 1 ? cList[curIdx + 1] : null;
     const badgeEl = document.getElementById('wsAcBadgeSlot');
     if (badgeEl) badgeEl.innerHTML = statusBadgeHtml('ac', '已 AC');
-    updateWorkspaceMasteryUi(c56.uva, c56.code);
+    if (wsDraftMode === 'drill') updateDrillMasteryUi(c56.uva, c56.code);
+    else updateWorkspaceMasteryUi(c56.uva, c56.code);
     const timeNote = usedTimeSec > 0 ? ` · 用時 ${formatTimer(usedTimeSec)}` : '';
+    const nextBtnHtml = wsDraftMode === 'drill'
+      ? `<button class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>`
+      : (nextItem ? `<button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button>` : '');
     acExtra = `
       <div style="font-size:12.5px;margin-top:4px;font-weight:500;">
         已標記本題 AC${timeNote}（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-          ${nextItem ? `<button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button>` : ''}
+          ${nextBtnHtml}
           <button class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 出 1 題觀念小測驗</button>
         </div>
       </div>
@@ -3060,247 +3100,101 @@ function setWsMobilePane(pane) {
   if (window.AhbiPet) window.AhbiPet.setMobilePane(wsMobilePane);
 }
 
-function openCpe56Problem(code) {
-  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
-  if (!c56) return;
-  if (window.AhbiPet) window.AhbiPet.beforeAppRender();
-  stopDrillTimerOnly();
-  setNavActive('problems');
-  setWorkspaceWide(true);
-  const targetHash = '#cpe56/' + encodeURIComponent(code);
-  if (location.hash !== targetHash && location.hash !== '#cpe56/' + code) {
-    history.pushState(null, '', '#cpe56/' + code);
+function renderSamplesHtml(samples) {
+  if (!samples || !samples.length) {
+    return '<div style="font-size:13px;color:var(--muted);padding:8px 0;">此題尚無內建範例測資（請開左側原題 PDF 看題目範例，並可用右側「自訂輸入測試」驗證）。</div>';
   }
-
-  closePdfModal();
-  wsCurrentCode = code;
-  wsUsedHint = false;
-  wsMaxHintStage = 0;
-  wsUsedAhbi = false;
-  wsEnteredAt = Date.now();
-  wsCurrentAttemptId = '';
-  wsShowPdf = false;
-  wsPdfTall = false;
-  wsShowYt = false;
-  wsLastJudge = null;
-  wsMobilePane = 'problem';
-  wsResetTimer();
-
-  const prob = c56.problem_slug ? getProblemBySlug(c56.problem_slug) : null;
-  const idx = DATA.cpe56.problems.findIndex(x => x.code === code);
-  const prev = idx > 0 ? DATA.cpe56.problems[idx - 1] : null;
-  const next = idx < DATA.cpe56.problems.length - 1 ? DATA.cpe56.problems[idx + 1] : null;
-  const pState = getCpe56State(c56);
-  const pStateText = getCpe56StateText(c56);
-  const mEntry = getMasteryEntry(c56.uva);
-
-  const totalExams = (DATA.cpe56 && DATA.cpe56.history_summary && DATA.cpe56.history_summary.total_exams) || 64;
-  const appsHtml = (c56.appearances && c56.appearances.length)
-    ? c56.appearances.map(a => `<span class="tag">${escapeHtml(a.date)} · Q${a.pos || '?'}${a.ac_rate != null ? ` (AC率 ${a.ac_rate}%)` : ''}</span>`).join('')
-    : `<span class="tag">${totalExams} 場歷屆未曾出現（新題型）</span>`;
-
-  const renderSamplesHtml = samples => {
-    if (!samples || !samples.length) {
-      return '<div style="font-size:13px;color:var(--muted);padding:8px 0;">此題尚無內建範例測資（請開左側原題 PDF 看題目範例，並可用右側「自訂輸入測試」驗證）。</div>';
-    }
-    const visibleSamples = samples.filter(s => !s.hidden);
-    const hiddenCnt = samples.length - visibleSamples.length;
-    const shown = visibleSamples.length ? visibleSamples : samples.slice(0, 1);
-    return shown.map(s => `
-      <div class="sample-box">
-        <div class="sample-head">
-          <span>${escapeHtml(s.name || 'Sample')}</span>
-          <button class="bot-qbtn" onclick="wsUseSampleInput('${encodeURIComponent(s.input || '')}')">帶入自訂輸入 ↗</button>
+  const visibleSamples = samples.filter(s => !s.hidden);
+  const hiddenCnt = samples.length - visibleSamples.length;
+  const shown = visibleSamples.length ? visibleSamples : samples.slice(0, 1);
+  return shown.map(s => `
+    <div class="sample-box">
+      <div class="sample-head">
+        <span>${escapeHtml(s.name || 'Sample')}</span>
+        <button class="bot-qbtn" onclick="wsUseSampleInput('${encodeURIComponent(s.input || '')}')">帶入自訂輸入 ↗</button>
+      </div>
+      <div class="sample-cols">
+        <div class="sample-col col-in">
+          <div class="sample-col-lbl">Sample Input</div>
+          <button type="button" class="copy-fab" onclick="copySampleText(this)" aria-label="複製 Sample Input">複製</button>
+          <pre class="sample-pre">${escapeHtml(s.input || '')}</pre>
         </div>
-        <div class="sample-cols">
-          <div class="sample-col col-in">
-            <div class="sample-col-lbl">Sample Input</div>
-            <button type="button" class="copy-fab" onclick="copySampleText(this)" aria-label="複製 Sample Input">複製</button>
-            <pre class="sample-pre">${escapeHtml(s.input || '')}</pre>
-          </div>
-          <div class="sample-col col-out">
-            <div class="sample-col-lbl">Sample Output</div>
-            <button type="button" class="copy-fab" onclick="copySampleText(this)" aria-label="複製 Sample Output">複製</button>
-            <pre class="sample-pre">${escapeHtml(s.output || '')}</pre>
-          </div>
+        <div class="sample-col col-out">
+          <div class="sample-col-lbl">Sample Output</div>
+          <button type="button" class="copy-fab" onclick="copySampleText(this)" aria-label="複製 Sample Output">複製</button>
+          <pre class="sample-pre">${escapeHtml(s.output || '')}</pre>
         </div>
       </div>
-    `).join('') + (hiddenCnt > 0 ? `<div class="hidden-tc-pill">${UI_ICONS.lock} 另含 ${hiddenCnt} 組隱藏邊界測資（送出 Judge 時自動驗證）</div>` : '');
-  };
-
-  const statementHtml = prob && prob.summary ? `
-    <div class="stmt-card">
-      <div class="stmt-label">中文題意（不劇透解法，看懂再開始寫）</div>
-      <div>${prob.summary}</div>
     </div>
-  ` : '';
+  `).join('') + (hiddenCnt > 0 ? `<div class="hidden-tc-pill">${UI_ICONS.lock} 另含 ${hiddenCnt} 組隱藏邊界測資（送出 Judge 時自動驗證）</div>` : '');
+}
 
-  const hintStageHtml = prob ? `
-    <details class="hint-details" ontoggle="wsOnHintToggle(1, this.open)">
-      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
-      <div class="hint-body">
-        ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
-      </div>
-    </details>
-    <details class="hint-details" ontoggle="wsOnHintToggle(2, this.open)">
-      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
-      <div class="hint-body">
-        ${prob.flash_back || prob.html}
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 看完了？請 Ahbi 出 1 題觀念小測驗</button>
-        </div>
-      </div>
-    </details>
-  ` : `
-    <div style="padding:11px 13px;border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.65;">
-      這題尚未寫入參考筆記：可以先看原題 PDF 或站內解答影片，自己寫寫看；若卡住可點上方 <strong>請 Ahbi 拆這題</strong>（給方向不直接劇透）。
-    </div>
-  `;
-
-  const draftCode = wsLoadDraft(code);
-  const personalNote = getPersonalNote(code);
+function renderCodeEditorPanelHtml(c56, draftCode) {
   const initPillCls = wsJudgeOnline === true ? 'judge-status-pill online' : 'judge-status-pill cloud';
   const initPillText = wsJudgeOnline === true ? '本機 g++ 已連線' : '雲端 Judge 就緒';
   const initSaveCls = wsJudgeOnline === true ? 'btn btn-ghost' : 'btn btn-ghost is-offline-hidden';
   const initSaveAttr = wsJudgeOnline === true ? '' : 'disabled';
-
-  document.getElementById('app').innerHTML = `
-    <div class="ws-topbar">
-      <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
-      <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
-      <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
-        ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
+  return `
+    <section class="ws-card ws-right">
+      <div class="ide-head">
+        <span class="${initPillCls}" id="judgeStatusPill"><span class="status-dot" aria-hidden="true"></span><span>${initPillText}</span></span>
+        <div class="timer-bar">
+          ${UI_ICONS.clock}
+          <span id="wsTimerVal">00:00</span>
+          <button class="btn btn-ghost btn-sm" id="wsTimerBtn" onclick="wsToggleTimer()">計時</button>
+          <button class="btn btn-ghost btn-sm" onclick="wsResetTimer()">歸零</button>
+        </div>
       </div>
-    </div>
 
-    <div class="ws-pane-switch" id="wsPaneSwitch">
-      <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">${UI_ICONS.book} 題目與提示</button>
-      <button type="button" class="ws-pane-btn" data-pane="code" onclick="setWsMobilePane('code')">${UI_ICONS.code} 寫程式 / Judge</button>
-    </div>
-
-    <div class="ws-grid" id="wsGrid" data-mobile-pane="problem">
-      <section class="ws-card ws-left">
-        <div class="card-top">
-          <span class="card-id">#${String(c56.order).padStart(2,'0')} · ${escapeHtml(c56.code)} · UVa ${escapeHtml(c56.uva)}</span>
-          <div class="card-badges">
-            ${difficultyBadgeHtml(c56.difficulty)}
-            <span id="wsMasteryDotSlot">${masteryDotHtml(c56.uva)}</span>
-            <span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>
-          </div>
+      <div class="ide-toolbar">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
+          <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
+          <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
+          <button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
         </div>
-        <h1 class="ws-title">${escapeHtml(c56.title)}</h1>
-        <div class="tag-row">
-          <span class="tag">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)}</span>
-          ${c56.note ? `<span class="tag">${escapeHtml(c56.note)}</span>` : ''}
+        <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排</span>
+      </div>
+
+      <div class="code-editor-shell">
+        <div class="code-gutter" id="wsEditorGutter" aria-hidden="true">1</div>
+        <div class="code-stage">
+          <pre class="code-highlight" id="wsCodeHighlight" aria-hidden="true"><code id="wsCodeHighlightInner"></code></pre>
+          <textarea class="code-editor" id="wsCodeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在這裡寫 C++ 程式碼...">${escapeHtml(draftCode)}</textarea>
         </div>
+      </div>
+      <div class="mobile-sym-bar" aria-label="快速插入 C++ 符號">
+        <button type="button" class="sym-btn" onclick="wsInsertSym('{}')">{}</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym(';')">;</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym(' << ')">&lt;&lt;</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym(' >> ')">&gt;&gt;</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym(' &amp;&amp; ')">&amp;&amp;</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym(' || ')">||</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym(' != ')">!=</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('&quot;&quot;')">""</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('endl;')">endl;</button>
+      </div>
 
-        <div class="ws-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
-          <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
-          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">YT 原頁 ↗</a>
-          <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
-          <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
-        </div>
+      <div class="ide-run-row">
+        <button type="button" class="btn btn-primary" id="wsJudgeBtn" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge</button>
+        <button type="button" class="btn btn-ghost" id="wsRunCustomBtn" onclick="runWorkspaceJudge('run')">${UI_ICONS.terminal} 自訂輸入測試</button>
+        <button type="button" class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">${UI_ICONS.download} 存檔 .cpp</button>
+      </div>
 
-        <div id="pdfSlot"></div>
-        <div id="ytSlot"></div>
+      <details id="wsCustomDetails" style="margin-top:10px;">
+        <summary style="font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;">自訂測資輸入（Custom Input）</summary>
+        <textarea class="custom-in-box" id="wsCustomInput" spellcheck="false" placeholder="貼上你想自己測的輸入資料..."></textarea>
+      </details>
 
-        ${statementHtml}
-
-        <div class="ws-sec-title">Sample 測資預覽</div>
-        <div id="sampleSlot">${renderSamplesHtml(c56.samples || [])}</div>
-
-        <div class="ws-sec-title">分階段提示（預設隱藏，卡住再拆鎖）</div>
-        ${hintStageHtml}
-
-        <details class="note-details" ${personalNote.trim() ? 'open' : ''}>
-          <summary>
-            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
-            <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
-          </summary>
-          <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
-        </details>
-
-        <details class="note-details">
-          <summary>
-            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.chart} 歷屆出題紀錄（${totalExams} 場統計）</span>
-            <span style="font-size:11.5px;color:var(--muted);font-weight:500;">${c56.history_count ? '考過 ' + c56.history_count + ' 次' : '新題型'}</span>
-          </summary>
-          <div style="padding:10px 12px;border-top:1px solid var(--border);"><div class="tag-row">${appsHtml}</div></div>
-        </details>
-
-        <div class="mastery-bar" id="wsMasteryBarSlot" style="margin-top:14px;padding-top:10px;">
-          <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
-          <div class="mastery-btns">
-            ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['秒寫', '卡一下', '忘了'], isCpe56Ac(c56) ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>` : '')}
-          </div>
-        </div>
-      </section>
-
-      <section class="ws-card ws-right">
-        <div class="ide-head">
-          <span class="${initPillCls}" id="judgeStatusPill"><span class="status-dot" aria-hidden="true"></span><span>${initPillText}</span></span>
-          <div class="timer-bar">
-            ${UI_ICONS.clock}
-            <span id="wsTimerVal">00:00</span>
-            <button class="btn btn-ghost btn-sm" id="wsTimerBtn" onclick="wsToggleTimer()">計時</button>
-            <button class="btn btn-ghost btn-sm" onclick="wsResetTimer()">歸零</button>
-          </div>
-        </div>
-
-        <div class="ide-toolbar">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
-            <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
-            <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
-            <button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
-          </div>
-          <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排</span>
-        </div>
-
-        <div class="code-editor-shell">
-          <div class="code-gutter" id="wsEditorGutter" aria-hidden="true">1</div>
-          <div class="code-stage">
-            <pre class="code-highlight" id="wsCodeHighlight" aria-hidden="true"><code id="wsCodeHighlightInner"></code></pre>
-            <textarea class="code-editor" id="wsCodeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在這裡寫 C++ 程式碼...">${escapeHtml(draftCode)}</textarea>
-          </div>
-        </div>
-        <div class="mobile-sym-bar" aria-label="快速插入 C++ 符號">
-          <button type="button" class="sym-btn" onclick="wsInsertSym('{}')">{}</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym(';')">;</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym(' << ')">&lt;&lt;</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym(' >> ')">&gt;&gt;</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym(' &amp;&amp; ')">&amp;&amp;</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym(' || ')">||</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym(' != ')">!=</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym('&quot;&quot;')">""</button>
-          <button type="button" class="sym-btn" onclick="wsInsertSym('endl;')">endl;</button>
-        </div>
-
-        <div class="ide-run-row">
-          <button type="button" class="btn btn-primary" id="wsJudgeBtn" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge</button>
-          <button type="button" class="btn btn-ghost" id="wsRunCustomBtn" onclick="runWorkspaceJudge('run')">${UI_ICONS.terminal} 自訂輸入測試</button>
-          <button type="button" class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">${UI_ICONS.download} 存檔 .cpp</button>
-        </div>
-
-        <details id="wsCustomDetails" style="margin-top:10px;">
-          <summary style="font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;">自訂測資輸入（Custom Input）</summary>
-          <textarea class="custom-in-box" id="wsCustomInput" spellcheck="false" placeholder="貼上你想自己測的輸入資料..."></textarea>
-        </details>
-
-        <div class="judge-result" id="wsJudgeResult"></div>
-        <div id="wsReasonSlot"></div>
-        <div id="wsHistorySlot">${renderWorkspaceHistoryHtml(c56.code, false)}</div>
-      </section>
-    </div>
+      <div class="judge-result" id="wsJudgeResult"></div>
+      <div id="wsReasonSlot"></div>
+      <div id="wsHistorySlot">${renderWorkspaceHistoryHtml(c56.code, false)}</div>
+    </section>
   `;
+}
 
-  const noteEl = document.getElementById('wsPersonalNote');
-  if (noteEl) {
-    noteEl.addEventListener('input', () => savePersonalNote(code, noteEl.value));
-  }
-
+function bindWorkspaceEditorEvents(c56) {
+  const code = c56.code;
   const ed = document.getElementById('wsCodeEditor');
   if (ed) {
     wsSyncHighlight();
@@ -3478,7 +3372,6 @@ function openCpe56Problem(code) {
       }
     });
   }
-  if (typeof botApplyDock === 'function') botApplyDock(false);
 
   probeJudgeServer().then(info => {
     if (!info) return;
@@ -3494,6 +3387,165 @@ function openCpe56Problem(code) {
         }).catch(() => {});
     }
   });
+}
+
+function openCpe56Problem(code) {
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
+  if (!c56) return;
+  if (window.AhbiPet) window.AhbiPet.beforeAppRender();
+  stopDrillTimerOnly();
+  setNavActive('problems');
+  setWorkspaceWide(true);
+  const targetHash = '#cpe56/' + encodeURIComponent(code);
+  if (location.hash !== targetHash && location.hash !== '#cpe56/' + code) {
+    history.pushState(null, '', '#cpe56/' + code);
+  }
+
+  closePdfModal();
+  wsDraftMode = 'workspace';
+  wsCurrentCode = code;
+  wsUsedHint = false;
+  wsMaxHintStage = 0;
+  wsUsedAhbi = false;
+  wsEnteredAt = Date.now();
+  wsCurrentAttemptId = '';
+  wsShowPdf = false;
+  wsPdfTall = false;
+  wsShowYt = false;
+  wsLastJudge = null;
+  wsMobilePane = 'problem';
+  wsResetTimer();
+
+  const prob = c56.problem_slug ? getProblemBySlug(c56.problem_slug) : null;
+  const idx = DATA.cpe56.problems.findIndex(x => x.code === code);
+  const prev = idx > 0 ? DATA.cpe56.problems[idx - 1] : null;
+  const next = idx < DATA.cpe56.problems.length - 1 ? DATA.cpe56.problems[idx + 1] : null;
+  const pState = getCpe56State(c56);
+  const pStateText = getCpe56StateText(c56);
+  const mEntry = getMasteryEntry(c56.uva);
+
+  const totalExams = (DATA.cpe56 && DATA.cpe56.history_summary && DATA.cpe56.history_summary.total_exams) || 64;
+  const appsHtml = (c56.appearances && c56.appearances.length)
+    ? c56.appearances.map(a => `<span class="tag">${escapeHtml(a.date)} · Q${a.pos || '?'}${a.ac_rate != null ? ` (AC率 ${a.ac_rate}%)` : ''}</span>`).join('')
+    : `<span class="tag">${totalExams} 場歷屆未曾出現（新題型）</span>`;
+
+  const statementHtml = prob && prob.summary ? `
+    <div class="stmt-card">
+      <div class="stmt-label">中文題意（不劇透解法，看懂再開始寫）</div>
+      <div>${prob.summary}</div>
+    </div>
+  ` : '';
+
+  const hintStageHtml = prob ? `
+    <details class="hint-details" ontoggle="wsOnHintToggle(1, this.open)">
+      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
+      <div class="hint-body">
+        ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
+      </div>
+    </details>
+    <details class="hint-details" ontoggle="wsOnHintToggle(2, this.open)">
+      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
+      <div class="hint-body">
+        ${prob.flash_back || prob.html}
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 看完了？請 Ahbi 出 1 題觀念小測驗</button>
+        </div>
+      </div>
+    </details>
+  ` : `
+    <div style="padding:11px 13px;border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.65;">
+      這題尚未寫入參考筆記：可以先看原題 PDF 或站內解答影片，自己寫寫看；若卡住可點上方 <strong>請 Ahbi 拆這題</strong>（給方向不直接劇透）。
+    </div>
+  `;
+
+  const draftCode = wsLoadDraft(code);
+  const personalNote = getPersonalNote(code);
+
+  document.getElementById('app').innerHTML = `
+    <div class="ws-topbar">
+      <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
+      <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
+      <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
+        ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
+      </div>
+    </div>
+
+    <div class="ws-pane-switch" id="wsPaneSwitch">
+      <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">${UI_ICONS.book} 題目與提示</button>
+      <button type="button" class="ws-pane-btn" data-pane="code" onclick="setWsMobilePane('code')">${UI_ICONS.code} 寫程式 / Judge</button>
+    </div>
+
+    <div class="ws-grid" id="wsGrid" data-mobile-pane="problem">
+      <section class="ws-card ws-left">
+        <div class="card-top">
+          <span class="card-id">#${String(c56.order).padStart(2,'0')} · ${escapeHtml(c56.code)} · UVa ${escapeHtml(c56.uva)}</span>
+          <div class="card-badges">
+            ${difficultyBadgeHtml(c56.difficulty)}
+            <span id="wsMasteryDotSlot">${masteryDotHtml(c56.uva)}</span>
+            <span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>
+          </div>
+        </div>
+        <h1 class="ws-title">${escapeHtml(c56.title)}</h1>
+        <div class="tag-row">
+          <span class="tag">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)}</span>
+          ${c56.note ? `<span class="tag">${escapeHtml(c56.note)}</span>` : ''}
+        </div>
+
+        <div class="ws-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
+          <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
+          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">YT 原頁 ↗</a>
+          <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
+          <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
+        </div>
+
+        <div id="pdfSlot"></div>
+        <div id="ytSlot"></div>
+
+        ${statementHtml}
+
+        <div class="ws-sec-title">Sample 測資預覽</div>
+        <div id="sampleSlot">${renderSamplesHtml(c56.samples || [])}</div>
+
+        <div class="ws-sec-title">分階段提示（預設隱藏，卡住再拆鎖）</div>
+        ${hintStageHtml}
+
+        <details class="note-details" ${personalNote.trim() ? 'open' : ''}>
+          <summary>
+            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
+            <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
+          </summary>
+          <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
+        </details>
+
+        <details class="note-details">
+          <summary>
+            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.chart} 歷屆出題紀錄（${totalExams} 場統計）</span>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:500;">${c56.history_count ? '考過 ' + c56.history_count + ' 次' : '新題型'}</span>
+          </summary>
+          <div style="padding:10px 12px;border-top:1px solid var(--border);"><div class="tag-row">${appsHtml}</div></div>
+        </details>
+
+        <div class="mastery-bar" id="wsMasteryBarSlot" style="margin-top:14px;padding-top:10px;">
+          <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
+          <div class="mastery-btns">
+            ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['秒寫', '卡一下', '忘了'], isCpe56Ac(c56) ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>` : '')}
+          </div>
+        </div>
+      </section>
+
+      ${renderCodeEditorPanelHtml(c56, draftCode)}
+    </div>
+  `;
+
+  const noteEl = document.getElementById('wsPersonalNote');
+  if (noteEl) {
+    noteEl.addEventListener('input', () => savePersonalNote(code, noteEl.value));
+  }
+
+  bindWorkspaceEditorEvents(c56);
+  if (typeof botApplyDock === 'function') botApplyDock(false);
 
   if (window.AhbiPet) {
     window.AhbiPet.setRoute('workspace');
@@ -3694,6 +3746,8 @@ function buildDrillPool() {
 }
 
 function setDrillScope(scope) {
+  if (wsCurrentCode) delete drillCodeDrafts[wsCurrentCode];
+  wsResetTimer();
   drillScope = scope;
   drillScopeUserPicked = true;
   drillQueue = buildDrillPool();
@@ -3704,6 +3758,8 @@ function setDrillScope(scope) {
 }
 
 function selectDrillDueProblem(code) {
+  if (wsCurrentCode) delete drillCodeDrafts[wsCurrentCode];
+  wsResetTimer();
   drillScope = 'due';
   drillScopeUserPicked = true;
   drillQueue = buildDrillPool();
@@ -3745,6 +3801,8 @@ function resetDrillTimer() {
 }
 
 function nextDrillCard() {
+  if (wsCurrentCode) delete drillCodeDrafts[wsCurrentCode];
+  wsResetTimer();
   if (drillScope === 'due') {
     const freshDue = buildDrillPool();
     if (!freshDue.length) {
@@ -3818,6 +3876,50 @@ function initSubTabsHints() {
   });
 }
 
+function renderDrillRevealHtml(prob, stage) {
+  if (stage === 0) {
+    return `
+      <div class="think-steps">
+        <div class="think-steps-title">不看程式碼，先在腦中或右側編輯區試著想出骨架：</div>
+        <div class="think-step"><span class="think-n">1</span><span>輸入外框怎麼寫？（EOF / <code>t</code> 組 / <code>0 0</code>）</span></div>
+        <div class="think-step"><span class="think-n">2</span><span>核心資料結構與迴圈邊界？</span></div>
+        <div class="think-step"><span class="think-n">3</span><span>輸出空白、換行、型別（<code>long long</code>）地雷？</span></div>
+      </div>
+    `;
+  }
+  if (stage === 1) {
+    return `
+      <div style="margin-top:14px;">
+        <div class="sec-heading" style="margin:0 0 6px;">步驟 2｜中文註解骨架（看著步驟寫出 C++）</div>
+        ${(prob && prob.skeleton_html) || '<div class="empty" style="padding:14px;">此題尚未撰寫骨架筆記，點「查看題目詳情 ↗」看原題與解答影片！</div>'}
+      </div>
+    `;
+  }
+  return `
+    <div class="flash-back" style="margin-top:14px;">
+      ${(prob && (prob.flash_back || prob.html)) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「查看題目詳情 ↗」看原題 PDF 與解答影片！</div>'}
+    </div>
+  `;
+}
+
+function setDrillReveal(stage) {
+  const nextStage = Number(stage) || 0;
+  drillReveal = nextStage;
+  if (nextStage > 0) {
+    wsUsedHint = true;
+    if (nextStage > wsMaxHintStage) wsMaxHintStage = nextStage;
+  }
+  const slot = document.getElementById('drillRevealSlot');
+  if (slot) {
+    const item = drillQueue[drillIdx] || null;
+    const prob = item ? getProblemBySlug(item.slug) : null;
+    slot.innerHTML = renderDrillRevealHtml(prob, nextStage);
+  }
+  document.querySelectorAll('.drill-steps .chip[data-stage]').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.stage) === nextStage);
+  });
+}
+
 function renderDrill() {
   const subBar = renderSubTabsHtml('盲寫與閃卡模式', `
     <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';stopFlashCountdown();renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
@@ -3825,6 +3927,9 @@ function renderDrill() {
   `);
 
   if (drillSub === 'flash') {
+    setWorkspaceWide(false);
+    wsCurrentCode = '';
+    wsResetTimer();
     renderFlashContent(subBar);
     return;
   }
@@ -3861,6 +3966,7 @@ function renderDrill() {
   }
   const item = drillQueue[drillIdx] || null;
   const prob = item ? getProblemBySlug(item.slug) : null;
+  const c56 = item ? ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === item.code) : null;
   const mEntry = item ? getMasteryEntry(item.uva) : null;
 
   const c56AcCnt = ((DATA.cpe56 && DATA.cpe56.problems) || []).filter(x => isCpe56Ac(x)).length;
@@ -3913,7 +4019,7 @@ function renderDrill() {
     </section>
   `;
 
-  let cardHtml = drillScope === 'due'
+  let mainAreaHtml = drillScope === 'due'
     ? `
       <div class="empty">
         <div>今日到期複習題目已全數完成！${upcomingList.length ? `（另有 ${upcomingList.length} 題尚未到期，未混入今日佇列）` : ''}</div>
@@ -3923,65 +4029,72 @@ function renderDrill() {
       </div>
     `
     : '<div class="empty">目前此範圍沒有題目，切回「全部 56 題輪巡」或到題庫工作台開始練習吧！</div>';
-  if (item) {
+  if (item && c56) {
     drillLastCat = item.catId;
-    let revealArea = '';
-    if (drillReveal === 0) {
-      revealArea = `
-        <div class="think-steps">
-          <div class="think-steps-title">不看程式碼，先在腦中或編輯區試著想出骨架：</div>
-          <div class="think-step"><span class="think-n">1</span><span>輸入外框怎麼寫？（EOF / <code>t</code> 組 / <code>0 0</code>）</span></div>
-          <div class="think-step"><span class="think-n">2</span><span>核心資料結構與迴圈邊界？</span></div>
-          <div class="think-step"><span class="think-n">3</span><span>輸出空白、換行、型別（<code>long long</code>）地雷？</span></div>
-        </div>
-      `;
-    } else if (drillReveal === 1) {
-      revealArea = `
-        <div style="margin-top:14px;">
-          <div class="sec-heading" style="margin:0 0 6px;">步驟 2｜中文註解骨架（看著步驟寫出 C++）</div>
-          ${(prob && prob.skeleton_html) || '<div class="empty" style="padding:14px;">此題尚未撰寫骨架筆記，點「查看題目詳情 ↗」看原題與解答影片！</div>'}
-        </div>
-      `;
-    } else {
-      revealArea = `
-        <div class="flash-back" style="margin-top:14px;">
-          ${(prob && (prob.flash_back || prob.html)) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「查看題目詳情 ↗」看原題 PDF 與解答影片！</div>'}
-        </div>
-      `;
-    }
+    setWorkspaceWide(true);
+    wsDraftMode = 'drill';
+    wsCurrentCode = c56.code;
+    wsUsedHint = drillReveal > 0;
+    wsMaxHintStage = drillReveal;
+    wsUsedAhbi = false;
+    wsEnteredAt = Date.now();
+    wsCurrentAttemptId = '';
+    wsLastJudge = null;
+    wsMobilePane = 'problem';
+    wsResetTimer();
+    const draftCode = wsLoadDraft(c56.code);
+    const revealArea = renderDrillRevealHtml(prob, drillReveal);
 
-    cardHtml = `
-      <div class="drill-card">
-        <div class="card-top">
-          <span class="card-id">${escapeHtml(item.code)} · UVa ${escapeHtml(item.uva)} · ${escapeHtml(item.catName)}</span>
-          <div class="card-badges">
-            ${masteryDotHtml(item.uva)}
-            <span class="tag">${mEntry ? `上次 ${escapeHtml(mEntry.last)} · 練 ${mEntry.count || 1} 次` : '尚未盲寫'}</span>
+    mainAreaHtml = `
+      <div class="ws-pane-switch" id="wsPaneSwitch">
+        <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">${UI_ICONS.book} 題目與提示</button>
+        <button type="button" class="ws-pane-btn" data-pane="code" onclick="setWsMobilePane('code')">${UI_ICONS.code} 寫程式 / Judge</button>
+      </div>
+      <div class="ws-grid" id="wsGrid" data-mobile-pane="problem">
+        <section class="ws-card ws-left drill-card">
+          <div class="card-top">
+            <span class="card-id">${escapeHtml(item.code)} · UVa ${escapeHtml(item.uva)} · ${escapeHtml(item.catName)}</span>
+            <div class="card-badges">
+              <span id="drillMasteryDotSlot">${masteryDotHtml(item.uva)}</span>
+              <span class="tag" id="drillMasteryTagSlot">${mEntry ? `上次 ${escapeHtml(mEntry.last)} · 練 ${mEntry.count || 1} 次` : '尚未盲寫'}</span>
+            </div>
           </div>
-        </div>
-        <div class="drill-srs-strip" id="drillCardSrsStrip">
-          ${renderSrsBadgeHtml(item.code, true)}
-        </div>
-        <h2 class="flash-title" style="margin:6px 0 10px;">${escapeHtml(item.title)}</h2>
-        <div class="flash-q">
-          <div class="flash-q-label">題目一句話</div>
-          ${(prob && prob.summary) || `主題 ${escapeHtml(item.catId)} ${escapeHtml(item.catName)} 經典題，建議直接進入工作台看題並實作！`}
-        </div>
-        <div class="drill-steps">
-          <button class="chip ${drillReveal === 0 ? 'active' : ''}" onclick="drillReveal=0;renderDrill()">1. 只看題意</button>
-          ${prob ? `<button class="chip ${drillReveal === 1 ? 'active' : ''}" onclick="drillReveal=1;renderDrill()">2. 註解骨架</button>` : ''}
-          ${prob ? `<button class="chip ${drillReveal === 2 ? 'active' : ''}" onclick="drillReveal=2;renderDrill()">3. 參考解答</button>` : ''}
-          <button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">查看題目詳情 ↗</button>
-        </div>
-        ${revealArea}
-        <div class="mastery-bar">
-          <div class="mastery-btns">
-            ${renderMasteryButtonsHtml(item.uva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '')}
+          <div class="drill-srs-strip" id="drillCardSrsStrip">
+            ${renderSrsBadgeHtml(item.code, true)}
           </div>
-          <button class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>
-        </div>
+          <h2 class="flash-title" style="margin:6px 0 10px;">${escapeHtml(item.title)}</h2>
+          <div class="flash-q">
+            <div class="flash-q-label">題目一句話</div>
+            ${(prob && prob.summary) || `主題 ${escapeHtml(item.catId)} ${escapeHtml(item.catName)} 經典題，建議直接在右側寫 C++ 並 Judge！`}
+          </div>
+          <details class="note-details" open style="margin-top:10px;">
+            <summary>
+              <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.file} Sample 測資</span>
+              <span style="font-size:11.5px;color:var(--muted);font-weight:500;">可一鍵帶入自訂輸入</span>
+            </summary>
+            <div id="sampleSlot" style="padding:8px 10px;">${renderSamplesHtml(c56.samples || [])}</div>
+          </details>
+          <div class="drill-steps">
+            <button type="button" class="chip ${drillReveal === 0 ? 'active' : ''}" data-stage="0" onclick="setDrillReveal(0)">1. 只看題意</button>
+            ${prob ? `<button type="button" class="chip ${drillReveal === 1 ? 'active' : ''}" data-stage="1" onclick="setDrillReveal(1)">2. 註解骨架</button>` : ''}
+            ${prob ? `<button type="button" class="chip ${drillReveal === 2 ? 'active' : ''}" data-stage="2" onclick="setDrillReveal(2)">3. 參考解答</button>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">查看題目詳情 ↗</button>
+          </div>
+          <div id="drillRevealSlot">${revealArea}</div>
+          <div class="mastery-bar">
+            <div class="mastery-btns" id="drillMasteryBarSlot">
+              ${renderMasteryButtonsHtml(item.uva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '')}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>
+          </div>
+        </section>
+        ${renderCodeEditorPanelHtml(c56, draftCode)}
       </div>
     `;
+  } else {
+    setWorkspaceWide(false);
+    wsCurrentCode = '';
+    wsResetTimer();
   }
 
   document.getElementById('app').innerHTML = `
@@ -3991,22 +4104,19 @@ function renderDrill() {
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
         ${scopes.map(([k, lbl]) => `<button class="chip ${drillScope === k ? 'active' : ''}" onclick="setDrillScope('${k}')">${lbl}</button>`).join('')}
       </div>
-      <div class="timer-bar">
-        ${UI_ICONS.clock}
-        <span id="drillTimerVal">${formatTimer(timerSec)}</span>
-        <button class="btn btn-ghost btn-sm" id="drillTimerBtn" onclick="toggleDrillTimer()">${timerRunning ? '暫停' : '開始計時'}</button>
-        <button class="btn btn-ghost btn-sm" onclick="resetDrillTimer()">歸零</button>
-      </div>
     </div>
-    ${cardHtml}
+    ${mainAreaHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
-      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：今日到期複習 → 忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練</span>
+      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：今日到期複習 → 忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練（右側預設空白起手式，不影響工作台草稿）</span>
       <div style="display:flex;gap:6px;">
         <button class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">${UI_ICONS.download} 匯出備份 JSON</button>
         <button class="btn btn-ghost btn-sm" onclick="triggerImportMastery()">${UI_ICONS.upload} 匯入還原</button>
       </div>
     </div>
   `;
+  if (item && c56) {
+    bindWorkspaceEditorEvents(c56);
+  }
   initSubTabsHints();
 }
 

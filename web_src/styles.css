@@ -2073,6 +2073,7 @@
     .ws-grid[data-mobile-pane="code"] .ws-left { display: none; }
   }
   .ws-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .ws-grid .drill-card { margin: 0; }
   @media (min-width: 980px) {
     .ws-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
     .ws-right { position: sticky; top: 118px; max-height: calc(100dvh - 134px); overflow-y: auto; }
