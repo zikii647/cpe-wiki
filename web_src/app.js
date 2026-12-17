@@ -1218,7 +1218,7 @@ function renderWelcomeCardHtml() {
       <ul class="welcome-list">
         <li>這是 2027 新制 CPE 56 題庫，14 個主題共 56 題，點「開始寫題」就能直接寫程式和線上判題。</li>
         <li>寫過的題目會依記憶曲線自動排複習，不用自己記。</li>
-        <li>點 <strong>Ahbi</strong> 可以陪你拆題目、看錯誤原因。</li>
+        <li>內建每週配速計畫與盲寫抽考，幫你穩穩安排考前進度。</li>
         <li>登入 Google 可以跨裝置同步進度（不登入也能用）。</li>
       </ul>
       <div class="welcome-actions">
@@ -1692,7 +1692,7 @@ function renderProblems() {
     <div class="search-row">
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" type="search" placeholder="搜尋代碼（cpe56021）、UVa 題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        <input class="search-box" type="search" placeholder="搜尋題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
         <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">${UI_ICONS.map} 地圖</button>
@@ -3031,7 +3031,7 @@ function openCheatDrawer() {
       <button class="bot-qbtn" onclick="closeCheatDrawer()">✕ 關閉</button>
     </div>
     <div style="padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface);">
-      <input class="search-box" style="padding-left:12px;" type="search" placeholder="篩選語法（如 getline、sort、map、queue）" value="${escapeHtml(cheatDrawerQuery)}" oninput="cheatDrawerQuery=this.value;renderCheatDrawerBody()">
+      <input class="search-box" style="padding-left:12px;" type="search" placeholder="篩選語法（如 getline、sort）" value="${escapeHtml(cheatDrawerQuery)}" oninput="cheatDrawerQuery=this.value;renderCheatDrawerBody()">
     </div>
     <div class="drawer-body" id="cheatDrawerList"></div>
   `;
@@ -4384,7 +4384,7 @@ function renderConcepts() {
     body = `
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" type="search" placeholder="查白話語法（如 getline、size、find、queue、long long）" value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
+        <input class="search-box" type="search" placeholder="查語法（如 getline、map、queue）" value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
       </div>
       <div id="syntaxListSlot">${buildSyntaxResultsHtml()}</div>
     `;

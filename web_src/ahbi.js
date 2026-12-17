@@ -817,13 +817,15 @@ function askAhbiQuiz(code) {
   const quietBtn = document.getElementById('petQuietBtn');
   if (!pet || !bubble || !bubbleText) return;
 
-  const SIT_AFTER_MS = 60 * 1000;
+  const SIT_AFTER_MS = 25 * 1000;
   const SLEEP_AFTER_MS = 3 * 60 * 1000;
   const CELEBRATE_MS = 950;
   const TILT_MS = 2100;
   const JUDGE_BUBBLE_MS = 3000;
   const LS_QUIET = 'cpe_ahbi_quiet_v1';
   const LS_BUBBLE_DISMISS = 'cpe_ahbi_bubble_dismiss_date';
+  const LS_INTRO_SHOWN = 'cpe_ahbi_intro_shown_v1';
+  const LS_PACING_BUBBLE_DATE = 'cpe_ahbi_pacing_bubble_date_v1';
 
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let quietPref = null; // null: 跟隨系統 | '1': 手動安靜 | '0': 手動開啟動畫
@@ -902,24 +904,53 @@ function askAhbiQuiz(code) {
 
   function buildHomeMessage() {
     try {
+      if (localStorage.getItem(LS_INTRO_SHOWN) !== '1') {
+        localStorage.setItem(LS_INTRO_SHOWN, '1');
+        return '我是 Ahbi，點我可以陪你拆題目';
+      }
+    } catch (e) {}
+
+    try {
       if (typeof getDueSrsProblems === 'function') {
         const due = getDueSrsProblems();
         if (due && due.length > 0) {
-          return `今天有 ${due.length} 題 SRS 到期，先複習吧`;
-        }
-      }
-      if (typeof computePacingPlan === 'function') {
-        const plan = computePacingPlan();
-        if (plan && !plan.inReviewPhase && plan.weeklyRemaining > 0) {
-          return `本週配速還差 ${plan.weeklyRemaining} 題，慢慢推進`;
+          return `今天有 ${due.length} 題複習到期，寫完就輕鬆了`;
         }
       }
     } catch (e) {}
-    const h = new Date().getHours();
-    if (h < 5) return '夜深了，寫完這題早點休息';
-    if (h < 12) return '早安！選一題用註解骨架暖身吧';
-    if (h < 18) return '午安！今天也穩穩推進進度';
-    return '晚上好！靜下心把下一題拆乾淨';
+
+    const now = new Date();
+    const h = now.getHours();
+    const day = now.getDay();
+    if (h >= 23 || h < 5) {
+      return '夜深了，早點休息明天再戰';
+    }
+    if (day === 0 || day === 6) {
+      return '週末輕鬆一下，有空再寫一題就好';
+    }
+
+    try {
+      if (typeof computePacingPlan === 'function') {
+        const plan = computePacingPlan();
+        if (plan && !plan.inReviewPhase && plan.weeklyRemaining > 0) {
+          const today = todayKey();
+          let pacingShownToday = false;
+          try {
+            pacingShownToday = localStorage.getItem(LS_PACING_BUBBLE_DATE) === today;
+            if (!pacingShownToday) {
+              localStorage.setItem(LS_PACING_BUBBLE_DATE, today);
+            }
+          } catch (e) {}
+          if (!pacingShownToday) {
+            return `本週目標 ${plan.weeklyTarget} 題，先拆一題就好`;
+          }
+        }
+      }
+    } catch (e) {}
+
+    if (h < 12) return '早安！挑一題暖暖身吧';
+    if (h < 18) return '午安！今天也照自己的步調來';
+    return '晚上好！靜下心看一題吧';
   }
 
   function maybeShowHomeBubble() {
@@ -1009,6 +1040,8 @@ function askAhbiQuiz(code) {
     if (currentMode === 'home') {
       pet.style.setProperty('--pet-patrol-x', '0px');
       pet.style.removeProperty('--pet-slot-offset');
+      pet.style.removeProperty('--pet-mobile-offset');
+      pet.style.removeProperty('--pet-bubble-max-w');
       return;
     }
     if (currentMode === 'workspace') {
@@ -1016,19 +1049,26 @@ function askAhbiQuiz(code) {
       const slotW = slot ? slot.clientWidth : 0;
       const petW = pet.offsetWidth || 56;
       const usable = Math.max(0, slotW - petW - 16);
-      const travel = Math.min(220, usable);
+      const travel = Math.min(140, Math.round(usable * 0.65));
       const startOffset = Math.max(0, Math.floor((slotW - petW - travel) / 2));
       pet.style.setProperty('--pet-slot-offset', `${startOffset}px`);
       pet.style.setProperty('--pet-patrol-x', `${travel}px`);
-      pet.style.setProperty('--pet-patrol-dur', `${Math.max(4.5, Math.min(9, travel / 28 || 5)).toFixed(1)}s`);
+      pet.style.setProperty('--pet-patrol-dur', `${Math.max(6.5, Math.min(13.5, (travel / 18) || 7)).toFixed(1)}s`);
+      pet.style.removeProperty('--pet-mobile-offset');
+      pet.style.removeProperty('--pet-bubble-max-w');
       return;
     }
     if (currentMode === 'mobile') {
       const vw = window.innerWidth || 390;
       const petW = pet.offsetWidth || Math.round(30 * 1.28);
-      const travel = Math.max(40, vw - petW - 24);
+      const travel = Math.max(40, Math.min(140, Math.round((vw - petW) * 0.42)));
+      const startOffset = Math.max(16, Math.floor((vw - petW - travel) / 2));
+      const safeHalf = Math.max(72, startOffset + petW / 2 - 10);
+      const bubbleMaxW = Math.min(220, Math.floor(safeHalf * 2));
+      pet.style.setProperty('--pet-mobile-offset', `${startOffset}px`);
       pet.style.setProperty('--pet-patrol-x', `${travel}px`);
-      pet.style.setProperty('--pet-patrol-dur', `${Math.max(6, Math.min(12, travel / 32)).toFixed(1)}s`);
+      pet.style.setProperty('--pet-patrol-dur', `${Math.max(8.5, Math.min(16, travel / 16)).toFixed(1)}s`);
+      pet.style.setProperty('--pet-bubble-max-w', `${bubbleMaxW}px`);
     }
   }
 
@@ -1081,16 +1121,9 @@ function askAhbiQuiz(code) {
 
     document.body.classList.toggle('ahbi-pet-replaces-fab', targetMode === 'home');
 
-    if (targetMode === 'mobile') {
-      bubble.classList.add('is-mobile-bubble');
-      if (bubble.parentElement !== document.body) {
-        document.body.appendChild(bubble);
-      }
-    } else {
-      bubble.classList.remove('is-mobile-bubble');
-      if (track && bubble.parentElement !== track) {
-        track.insertBefore(bubble, track.firstChild);
-      }
+    bubble.classList.remove('is-mobile-bubble');
+    if (track && bubble.parentElement !== track) {
+      track.insertBefore(bubble, track.firstChild);
     }
 
     updatePatrolMetrics();
@@ -1249,7 +1282,7 @@ function askAhbiQuiz(code) {
     });
   }
 
-  ['pointerdown', 'keydown'].forEach(ev => {
+  ['pointerdown', 'keydown', 'input'].forEach(ev => {
     window.addEventListener(ev, () => wake(true), { passive: true });
   });
 
