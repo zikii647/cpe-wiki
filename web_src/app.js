@@ -15,6 +15,7 @@ let wsMobilePane = 'problem'; // 'problem' | 'code'
 let drillSub = 'drill'; // 'drill' | 'flash'
 let drillScope = 'cpe56_all'; // 'due' | 'cpe56_all' | 'cpe56_ac' | 'weak'
 let drillScopeUserPicked = false;
+let drillTargetCode = '';
 let drillQueue = [];
 let drillIdx = 0;
 let drillReveal = 0; // 0: 題意, 1: 註解骨架, 2: 完整解答
@@ -937,6 +938,18 @@ function applyTheme(id, persist = true) {
     btn.textContent = t.label;
     btn.title = t.id === 'cream' ? '切換為深色玻璃（夜間）' : '切換為奶油玻璃（日間）';
   }
+  const optCream = document.getElementById('themeOptCream');
+  const optGlass = document.getElementById('themeOptGlass');
+  if (optCream) {
+    const isCream = t.id === 'cream';
+    optCream.classList.toggle('active', isCream);
+    optCream.setAttribute('aria-pressed', isCream ? 'true' : 'false');
+  }
+  if (optGlass) {
+    const isGlass = t.id === 'glass';
+    optGlass.classList.toggle('active', isGlass);
+    optGlass.setAttribute('aria-pressed', isGlass ? 'true' : 'false');
+  }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.meta);
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
@@ -947,6 +960,15 @@ function applyTheme(id, persist = true) {
   // 通知 Ahbi 寵物重新評估跑道狀態
   try { window.dispatchEvent(new Event('resize')); } catch (e) {}
 }
+function selectThemeManual(id) {
+  const cur = document.documentElement.getAttribute('data-theme') || getAutoThemeByTime();
+  const t = THEMES.find(x => x.id === id);
+  if (!t) return;
+  applyTheme(t.id, true);
+  if (cur !== t.id) {
+    showToast(`已切換為「${t.fullLabel}」主題`);
+  }
+}
 function cycleTheme() {
   const cur = document.documentElement.getAttribute('data-theme') || getAutoThemeByTime();
   const idx = THEMES.findIndex(x => x.id === cur);
@@ -954,6 +976,37 @@ function cycleTheme() {
   applyTheme(next.id, true);
   showToast(`已切換為「${next.fullLabel}」主題`);
 }
+
+function setSettingsMenuOpen(open) {
+  const menu = document.getElementById('settingsMenu');
+  const btn = document.getElementById('settingsBtn');
+  if (!menu || !btn) return;
+  menu.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.classList.toggle('is-open', open);
+}
+function toggleSettingsMenu(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const menu = document.getElementById('settingsMenu');
+  if (!menu) return;
+  setSettingsMenuOpen(menu.hidden);
+}
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('settingsWrap');
+  const menu = document.getElementById('settingsMenu');
+  if (!wrap || !menu || menu.hidden) return;
+  if (!wrap.contains(e.target)) {
+    setSettingsMenuOpen(false);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const menu = document.getElementById('settingsMenu');
+  if (!menu || menu.hidden) return;
+  setSettingsMenuOpen(false);
+  const btn = document.getElementById('settingsBtn');
+  if (btn && typeof btn.focus === 'function') btn.focus();
+});
 (function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem(THEME_STORE_KEY); } catch (e) {}
@@ -1090,7 +1143,12 @@ function timeGreeting() {
   return `晚上好，${who}靜下心把下一題拆乾淨。`;
 }
 
+const WELCOME_DISMISSED_KEY = 'cpe56_welcome_dismissed_v1';
+let welcomeForceShow = false;
+let diffFilterExpanded = false;
+
 function openDrillDueQueue() {
+  drillTargetCode = '';
   drillSub = 'drill';
   drillScope = 'due';
   drillScopeUserPicked = true;
@@ -1100,57 +1158,150 @@ function openDrillDueQueue() {
   switchTab('drill');
 }
 
-function renderSrsBanner() {
-  const due = getDueSrsProblems();
-  if (!due.length) return '';
-  const show = due.slice(0, 6);
+function openDrillForCode(code) {
+  drillTargetCode = String(code || '');
+  drillSub = 'drill';
+  drillScope = 'due';
+  drillScopeUserPicked = true;
+  drillQueue = [];
+  drillIdx = 0;
+  drillReveal = 0;
+  switchTab('drill');
+}
+
+function shouldShowWelcomeCard() {
+  if (welcomeForceShow) return true;
+  try {
+    if (localStorage.getItem(WELCOME_DISMISSED_KEY) === '1') return false;
+  } catch (e) {}
+  const st = getCpe56ProgressStats();
+  if (st.acCount > 0) return false;
+  return true;
+}
+
+function dismissWelcomeCard() {
+  welcomeForceShow = false;
+  try { localStorage.setItem(WELCOME_DISMISSED_KEY, '1'); } catch (e) {}
+  const slot = document.getElementById('welcomeCardSlot');
+  if (slot) slot.innerHTML = '';
+}
+
+function startPracticeFromWelcome() {
+  dismissWelcomeCard();
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const nextTodo = c56.find(p => !isCpe56Ac(p)) || c56[0];
+  if (nextTodo) {
+    openCpe56Problem(nextTodo.code);
+  }
+}
+
+function reopenWelcomeCard() {
+  welcomeForceShow = true;
+  if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
+  if (currentTab !== 'problems') {
+    switchTab('problems');
+    return;
+  }
+  const slot = document.getElementById('welcomeCardSlot');
+  if (slot) slot.innerHTML = renderWelcomeCardHtml();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWelcomeCardHtml() {
+  if (!shouldShowWelcomeCard()) return '';
   return `
-    <section class="srs-card">
-      <div class="srs-head">
-        <div>
-          <div class="srs-title">
-            <span>今日記憶曲線複習</span>
-            <span class="badge badge-wip">${due.length} 題到期</span>
-          </div>
-          <div class="srs-sub">依 1 → 3 → 7 → 14 → 30 天間隔排程，建議不看提示重寫一遍。</div>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="openDrillDueQueue()">前往盲寫複習佇列 →</button>
+    <section class="welcome-card" aria-label="新手引導歡迎卡">
+      <div class="welcome-head">
+        <div class="welcome-title">${UI_ICONS.sparkles} 歡迎來到 CPE 56 隨身手帳</div>
+        <button type="button" class="welcome-close-x" onclick="dismissWelcomeCard()" aria-label="關閉歡迎卡" title="關閉">×</button>
       </div>
-      <div class="srs-pills">
-        ${show.map(d => {
-          const dueTag = d.overdue > 0 ? `逾期 ${d.overdue} 天` : '今日到期';
-          return `
-            <button class="srs-pill" onclick="openCpe56Problem('${escapeHtml(d.problem.code)}')">
-              <span>${escapeHtml(d.problem.code)} (${escapeHtml(d.problem.uva)})</span>
-              <span style="color:var(--muted);font-weight:500;">${escapeHtml(d.problem.title)}</span>
-              <span class="tag">${dueTag} · 間隔 ${d.srs.days} 天 · 下次 ${escapeHtml(d.srs.next)}</span>
-            </button>
-          `;
-        }).join('')}
+      <ul class="welcome-list">
+        <li>這是 2027 新制 CPE 56 題庫，14 個主題共 56 題，點「開始寫題」就能直接寫程式和線上判題。</li>
+        <li>寫過的題目會依記憶曲線自動排複習，不用自己記。</li>
+        <li>點 <strong>Ahbi</strong> 可以陪你拆題目、看錯誤原因。</li>
+        <li>登入 Google 可以跨裝置同步進度（不登入也能用）。</li>
+      </ul>
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="startPracticeFromWelcome()">${UI_ICONS.play} 開始練習</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="dismissWelcomeCard()">關閉</button>
       </div>
     </section>
   `;
 }
 
-function renderPacingStripHtml() {
+function renderTodayTaskCard() {
   const plan = computePacingPlan();
-  const isPositive = plan.statusKind === 'met' || plan.statusKind === 'done';
-  const mainText = plan.inReviewPhase
-    ? `配速計畫：${escapeHtml(plan.statusText)}`
-    : `本週目標 <strong>${plan.weeklyTarget}</strong> 題新題，已完成 <strong>${plan.weeklyDone}</strong> 題`;
-  const srsText = plan.dueSrsCount > 0
-    ? `<span class="pacing-strip-srs">SRS 到期 ${plan.dueSrsCount} 題</span>`
-    : '';
+  const due = getDueSrsProblems();
+  const isPacingOk = plan.statusKind === 'met' || plan.statusKind === 'done';
+  const isAllClear = due.length === 0 && isPacingOk;
+  const weekPct = plan.inReviewPhase
+    ? 100
+    : (plan.weeklyTarget > 0 ? Math.min(100, Math.round((plan.weeklyDone / plan.weeklyTarget) * 100)) : 100);
+
+  const badgeText = isAllClear ? '今日達標' : plan.statusText;
+  const badgeCls = isPacingOk ? 'is-ok' : 'is-soft';
+
+  const bodyHtml = isAllClear
+    ? `
+      <div class="today-clear-box">
+        <div class="today-clear-msg">${UI_ICONS.check} 今天的記憶曲線複習與本週新題配速都已達標！可以安心休息，或往下挑一題有興趣的題目預習。</div>
+        <div class="today-clear-meta">本週新題已完成 ${plan.weeklyDone}${plan.inReviewPhase ? '' : ` / ${plan.weeklyTarget}`} 題 · 今日到期複習 0 題</div>
+      </div>
+    `
+    : `
+      <div class="today-pacing-block">
+        <div class="today-pacing-row">
+          <span class="today-pacing-text">
+            ${plan.inReviewPhase
+              ? `本週已新 AC <strong>${plan.weeklyDone}</strong> 題（${escapeHtml(plan.statusText)}）`
+              : `本週新題目標 <strong>${plan.weeklyTarget}</strong> 題 · 已完成 <strong>${plan.weeklyDone}</strong> 題${plan.weeklyRemaining > 0 ? ` · 還差 <strong>${plan.weeklyRemaining}</strong> 題` : ''}`
+            }
+          </span>
+        </div>
+        <div class="plan-track"><div class="plan-fill ${isPacingOk ? 'core' : 'all'}" style="width:${weekPct}%"></div></div>
+      </div>
+      <div class="today-srs-block">
+        <div class="today-srs-head">
+          <div class="today-srs-title">
+            <span>今日記憶曲線複習</span>
+            ${due.length > 0
+              ? `<span class="badge badge-wip">${due.length} 題到期</span>`
+              : `<span class="today-srs-none">今日沒有到期的複習題</span>`
+            }
+          </div>
+          ${due.length > 0
+            ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openDrillDueQueue()">前往盲寫複習 →</button>`
+            : ''
+          }
+        </div>
+        ${due.length > 0 ? `
+          <div class="srs-pills">
+            ${due.slice(0, 6).map(d => {
+              const dueTag = d.overdue > 0 ? `逾期 ${d.overdue} 天` : '今日到期';
+              return `
+                <button type="button" class="srs-pill" onclick="openDrillForCode('${escapeHtml(d.problem.code)}')" title="點擊進入此題盲寫複習">
+                  <span>${escapeHtml(d.problem.code)} (${escapeHtml(d.problem.uva)})</span>
+                  <span class="srs-pill-title">${escapeHtml(d.problem.title)}</span>
+                  <span class="tag">${dueTag}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
   return `
-    <button type="button" class="pacing-strip" onclick="openPacingCard()" title="前往地圖分頁查看完整配速計畫">
-      <span class="pacing-strip-main">
-        <span class="pacing-strip-ico">${UI_ICONS.target}</span>
-        <span class="pacing-strip-text">${mainText}</span>
-        ${plan.inReviewPhase ? '' : `<span class="pacing-status-pill ${isPositive ? 'is-ok' : 'is-soft'}">${escapeHtml(plan.statusText)}</span>`}
-        ${srsText}
-      </span>
-      <span class="pacing-strip-link">配速計畫 →</span>
-    </button>
+    <section class="today-task-card ${isAllClear ? 'is-clear' : ''}" aria-label="今日任務">
+      <div class="today-task-head">
+        <div class="today-task-title-row">
+          <div class="today-task-title">${UI_ICONS.target} 今日任務</div>
+          <span class="pacing-status-pill ${badgeCls}">${escapeHtml(badgeText)}</span>
+        </div>
+        <button type="button" class="today-task-link" onclick="openPacingCard()" title="前往地圖分頁查看完整配速計畫">配速計畫 →</button>
+      </div>
+      <div class="today-task-body">${bodyHtml}</div>
+    </section>
   `;
 }
 
@@ -1261,8 +1412,8 @@ function renderPacingCardHtml() {
 }
 
 function updatePacingUi() {
-  const stripSlot = document.getElementById('pacingStripSlot');
-  if (stripSlot) stripSlot.innerHTML = renderPacingStripHtml();
+  const todaySlot = document.getElementById('todayTaskSlot');
+  if (todaySlot) todaySlot.innerHTML = renderTodayTaskCard();
   const cardSlot = document.getElementById('pacingCardSlot');
   if (cardSlot) cardSlot.innerHTML = renderPacingCardHtml();
   const heroDaysEl = document.getElementById('heroExamDaysVal');
@@ -1289,6 +1440,7 @@ function renderHero() {
   const nextTodo = c56.find(p => !isCpe56Ac(p));
 
   return `
+    <div id="welcomeCardSlot">${renderWelcomeCardHtml()}</div>
     <section class="hero-card">
       <div class="hero-grid">
         <div class="hero-left">
@@ -1318,9 +1470,8 @@ function renderHero() {
       </div>
       <div class="hero-prog" aria-hidden="true"><div class="hero-prog-fill" style="width:${st.pct}%"></div></div>
     </section>
-    <div id="pacingStripSlot">${renderPacingStripHtml()}</div>
+    <div id="todayTaskSlot">${renderTodayTaskCard()}</div>
     <div id="pwaStripSlot">${renderPwaStripHtml()}</div>
-    ${renderSrsBanner()}
   `;
 }
 
@@ -1354,6 +1505,11 @@ function toggleAllCats() {
   const c56Cats = (DATA.cpe56 && DATA.cpe56.categories) || [];
   if (catOpenIds.size < c56Cats.length) c56Cats.forEach(c => catOpenIds.add(c.id));
   else catOpenIds.clear();
+  updateProblemsList();
+}
+
+function toggleDiffFilterPanel() {
+  diffFilterExpanded = !diffFilterExpanded;
   updateProblemsList();
 }
 
@@ -1410,14 +1566,23 @@ function buildProblemsResultsHtml() {
     ['挑戰', `★★★ 挑戰 (${diffCnt['挑戰']})`],
   ];
 
+  const moreLabel = diffFilter !== 'all'
+    ? `難度：${escapeHtml(diffFilter)} ${diffFilterExpanded ? '▴' : '▾'}`
+    : (diffFilterExpanded ? '收合篩選 ▴' : '更多篩選 ▾');
+
   const filterBar = `
-    <div class="filter-row is-stacked">
-      ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
+    <div class="filter-bar-row">
+      <div class="filter-row">
+        ${filters.map(([k, lbl]) => `<button class="chip ${probFilter === k ? 'active' : ''}" onclick="probFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
+      </div>
+      <button type="button" class="chip filter-more-btn ${diffFilter !== 'all' ? 'active' : ''}" onclick="toggleDiffFilterPanel()" aria-expanded="${diffFilterExpanded ? 'true' : 'false'}" aria-controls="diffFilterRow">${moreLabel}</button>
     </div>
-    <div class="filter-row diff-filter-row" role="group" aria-label="題目難度篩選">
-      <span class="filter-group-lbl">難度</span>
-      ${diffFilters.map(([k, lbl]) => `<button class="chip ${diffFilter === k ? 'active' : ''}" onclick="diffFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
-    </div>
+    ${diffFilterExpanded ? `
+      <div class="filter-row diff-filter-row" id="diffFilterRow" role="group" aria-label="題目難度篩選">
+        <span class="filter-group-lbl">難度</span>
+        ${diffFilters.map(([k, lbl]) => `<button class="chip ${diffFilter === k ? 'active' : ''}" onclick="diffFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
+      </div>
+    ` : ''}
   `;
 
   if (cpe56View === 'map') {
@@ -3689,6 +3854,11 @@ function renderDrill() {
   }
 
   if (drillIdx >= drillQueue.length) drillIdx = 0;
+  if (drillTargetCode) {
+    const targetIdx = drillQueue.findIndex(q => String(q.code) === String(drillTargetCode));
+    if (targetIdx >= 0) drillIdx = targetIdx;
+    drillTargetCode = '';
+  }
   const item = drillQueue[drillIdx] || null;
   const prob = item ? getProblemBySlug(item.slug) : null;
   const mEntry = item ? getMasteryEntry(item.uva) : null;
@@ -5060,29 +5230,38 @@ function updateLofiUi() {
   const pill = document.getElementById('musicPill');
   const btn = document.getElementById('musicBtn');
   const label = document.getElementById('musicLabel');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const musicDot = document.getElementById('settingsMusicDot');
   const stateEl = document.getElementById('musicPopState');
   const volInput = document.getElementById('musicVol');
   const volVal = document.getElementById('musicVolVal');
   const toggleBtn = document.getElementById('musicPopToggle');
   const offBtn = document.getElementById('musicPopOff');
   const noteEl = document.getElementById('musicPopNote');
-  if (!pill || !btn) return;
 
   const isStandby = lofiEnabled && !lofiPlaying;
-  pill.classList.toggle('is-on', lofiEnabled);
-  pill.classList.toggle('is-playing', lofiPlaying);
-  pill.classList.toggle('is-standby', isStandby);
-  btn.setAttribute('aria-pressed', lofiEnabled ? 'true' : 'false');
+  if (pill && btn) {
+    pill.classList.toggle('is-on', lofiEnabled);
+    pill.classList.toggle('is-playing', lofiPlaying);
+    pill.classList.toggle('is-standby', isStandby);
+    btn.setAttribute('aria-pressed', lofiEnabled ? 'true' : 'false');
 
-  if (lofiPlaying) {
-    btn.title = '點擊關閉 Lo-Fi 輕音樂';
-    if (label) label.textContent = '播放中';
-  } else if (isStandby) {
-    btn.title = '上次已開啟輕音樂，點擊開始播放（不自動播放）';
-    if (label) label.textContent = '點此播放';
-  } else {
-    btn.title = '開啟 Lo-Fi 輕音樂';
-    if (label) label.textContent = '輕音樂';
+    if (lofiPlaying) {
+      btn.title = '點擊關閉 Lo-Fi 輕音樂';
+      if (label) label.textContent = '播放中';
+    } else if (isStandby) {
+      btn.title = '上次已開啟輕音樂，點擊開始播放（不自動播放）';
+      if (label) label.textContent = '點此播放';
+    } else {
+      btn.title = '開啟 Lo-Fi 輕音樂';
+      if (label) label.textContent = '輕音樂';
+    }
+  }
+  if (settingsBtn) {
+    settingsBtn.classList.toggle('has-music', lofiPlaying);
+  }
+  if (musicDot) {
+    musicDot.hidden = !lofiPlaying;
   }
 
   if (volInput && Number(volInput.value) !== lofiVolume) {
@@ -5385,7 +5564,6 @@ async function toggleLofiMusic() {
     saveLofiState();
     await startLofiEngine();
     updateLofiUi();
-    setLofiPopoverOpen(true);
     if (lofiPlaying && typeof showToast === 'function') {
       showToast('已開啟 Lo-Fi 輕音樂');
     }
@@ -5406,7 +5584,6 @@ async function toggleLofiMusic() {
   stopLofiEngine();
   saveLofiState();
   updateLofiUi();
-  setLofiPopoverOpen(false);
 }
 
 function toggleLofiFromPopover() {

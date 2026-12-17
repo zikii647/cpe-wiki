@@ -979,6 +979,8 @@ function askAhbiQuiz(code) {
     if (quietBtn) {
       quietBtn.classList.toggle('is-quiet', q);
       quietBtn.setAttribute('aria-pressed', q ? 'true' : 'false');
+      const stateText = document.getElementById('petQuietStateText');
+      if (stateText) stateText.textContent = q ? '安靜模式' : '已開啟';
       if (q && quietPref !== '1' && reduceMotionQuery.matches) {
         quietBtn.title = '目前依系統減少動態設定為安靜模式（點按可強制開啟 Ahbi 動畫）';
       } else {
