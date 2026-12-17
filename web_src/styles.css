@@ -175,6 +175,24 @@
     white-space: nowrap;
   }
   .ahbi-pet-zzz span { display: inline-block; opacity: 0; }
+  .ahbi-pet-stars {
+    position: absolute;
+    inset: -12px -8px auto -8px;
+    height: 22px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ahbi-pet-stars span {
+    position: absolute;
+    font-size: 10px;
+    line-height: 1;
+    color: #eab308;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    opacity: 0;
+  }
+  .ahbi-pet-stars span:nth-child(1) { left: 12%; top: 6px; font-size: 10px; }
+  .ahbi-pet-stars span:nth-child(2) { left: 48%; top: 0px; font-size: 11px; }
+  .ahbi-pet-stars span:nth-child(3) { right: 12%; top: 7px; font-size: 9px; }
 
   /* 狀態機：run / sit / sleep / celebrate / tilt */
   .ahbi-pet[data-state="run"] .ahbi-pet-sprite {
@@ -183,9 +201,7 @@
     background-size: 400% 100%;
     animation: ahbiRun 0.45s steps(4, end) infinite;
   }
-  .ahbi-pet[data-state="sit"] .ahbi-pet-sprite,
-  .ahbi-pet[data-state="tilt"] .ahbi-pet-sprite,
-  .ahbi-pet[data-state="celebrate"] .ahbi-pet-sprite {
+  .ahbi-pet[data-state="sit"] .ahbi-pet-sprite {
     background-image: url('ahbi_sit.png');
     background-position: 50% 100%;
     background-size: contain;
@@ -209,11 +225,43 @@
   .ahbi-pet[data-state="sleep"] .ahbi-pet-zzz span:nth-child(1) { animation: ahbiZzz 2.2s ease-out infinite 0s; }
   .ahbi-pet[data-state="sleep"] .ahbi-pet-zzz span:nth-child(2) { animation: ahbiZzz 2.2s ease-out infinite .45s; font-size: 12px; }
   .ahbi-pet[data-state="sleep"] .ahbi-pet-zzz span:nth-child(3) { animation: ahbiZzz 2.2s ease-out infinite .9s; font-size: 13px; }
+  .ahbi-pet[data-state="celebrate"] .ahbi-pet-sprite {
+    top: auto;
+    bottom: calc(var(--pet-h) * -0.02);
+    left: 50%;
+    right: auto;
+    width: calc(var(--pet-h) * 1.08 * 0.8375);
+    height: calc(var(--pet-h) * 1.08);
+    transform: translateX(-50%);
+    background-image: url('ahbi_celebrate.png');
+    background-position: 0% 100%;
+    background-size: 400% 100%;
+    animation: ahbiCelebrateSprite 0.9s steps(4, jump-none) 1 forwards;
+  }
   .ahbi-pet[data-state="celebrate"] .ahbi-pet-body {
-    animation: ahbiCelebrate 1.5s cubic-bezier(.22, 1, .36, 1) forwards;
+    animation: ahbiCelebrateHop 0.9s cubic-bezier(.22, 1, .36, 1) 1 forwards;
+  }
+  .ahbi-pet[data-state="celebrate"] .ahbi-pet-stars {
+    opacity: 1;
+  }
+  .ahbi-pet[data-state="celebrate"] .ahbi-pet-stars span:nth-child(1) { animation: ahbiStarPop 0.78s ease-out 0.08s 1 forwards; }
+  .ahbi-pet[data-state="celebrate"] .ahbi-pet-stars span:nth-child(2) { animation: ahbiStarPop 0.82s ease-out 0.16s 1 forwards; }
+  .ahbi-pet[data-state="celebrate"] .ahbi-pet-stars span:nth-child(3) { animation: ahbiStarPop 0.75s ease-out 0.24s 1 forwards; }
+  .ahbi-pet[data-state="tilt"] .ahbi-pet-sprite {
+    top: auto;
+    bottom: calc(var(--pet-h) * -0.015);
+    left: 50%;
+    right: auto;
+    width: calc(var(--pet-h) * 1.08 * 0.8375);
+    height: calc(var(--pet-h) * 1.08);
+    transform: translateX(-50%);
+    background-image: url('ahbi_confused.png');
+    background-position: 0% 100%;
+    background-size: 300% 100%;
+    animation: ahbiConfusedSprite 0.6s steps(3, jump-none) 1 forwards;
   }
   .ahbi-pet[data-state="tilt"] .ahbi-pet-body {
-    animation: ahbiTilt 1s ease-in-out forwards;
+    animation: none;
   }
 
   /* 非跑步狀態停在原地，不跳回起點 */
@@ -230,6 +278,10 @@
 
   /* 安靜模式與系統減少動態：固定顯示坐著的靜態圖 */
   .ahbi-pet.is-quiet .ahbi-pet-sprite {
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
     background-image: url('ahbi_sit.png') !important;
     background-position: 50% 100% !important;
     background-size: contain !important;
@@ -238,14 +290,20 @@
   .ahbi-pet.is-quiet .ahbi-pet-track,
   .ahbi-pet.is-quiet .ahbi-pet-flip,
   .ahbi-pet.is-quiet .ahbi-pet-body,
-  .ahbi-pet.is-quiet .ahbi-pet-zzz span {
+  .ahbi-pet.is-quiet .ahbi-pet-zzz span,
+  .ahbi-pet.is-quiet .ahbi-pet-stars span {
     animation: none !important;
     animation-play-state: paused !important;
   }
-  .ahbi-pet.is-quiet .ahbi-pet-zzz { opacity: 0 !important; }
+  .ahbi-pet.is-quiet .ahbi-pet-zzz,
+  .ahbi-pet.is-quiet .ahbi-pet-stars { opacity: 0 !important; }
 
   @media (prefers-reduced-motion: reduce) {
     .ahbi-pet:not(.force-motion) .ahbi-pet-sprite {
+      inset: 0 !important;
+      width: auto !important;
+      height: auto !important;
+      transform: none !important;
       background-image: url('ahbi_sit.png') !important;
       background-position: 50% 100% !important;
       background-size: contain !important;
@@ -254,10 +312,12 @@
     .ahbi-pet:not(.force-motion) .ahbi-pet-track,
     .ahbi-pet:not(.force-motion) .ahbi-pet-flip,
     .ahbi-pet:not(.force-motion) .ahbi-pet-body,
-    .ahbi-pet:not(.force-motion) .ahbi-pet-zzz span {
+    .ahbi-pet:not(.force-motion) .ahbi-pet-zzz span,
+    .ahbi-pet:not(.force-motion) .ahbi-pet-stars span {
       animation: none !important;
     }
-    .ahbi-pet:not(.force-motion) .ahbi-pet-zzz { opacity: 0 !important; }
+    .ahbi-pet:not(.force-motion) .ahbi-pet-zzz,
+    .ahbi-pet:not(.force-motion) .ahbi-pet-stars { opacity: 0 !important; }
   }
 
   /* 對話氣泡（不接收點擊，僅關閉鈕可點） */
@@ -362,18 +422,24 @@
     30%  { opacity: 1; }
     100% { opacity: 0; transform: translate(6px, -12px) scale(1.1); }
   }
-  @keyframes ahbiCelebrate {
-    0%   { transform: translateY(0) rotate(0deg); }
-    30%  { transform: translateY(-20px) rotate(160deg); }
-    65%  { transform: translateY(-16px) rotate(360deg); }
-    85%  { transform: translateY(0) rotate(360deg); }
-    100% { transform: translateY(0) rotate(360deg); }
+  @keyframes ahbiCelebrateSprite {
+    from { background-position: 0% 100%; }
+    to   { background-position: 100% 100%; }
   }
-  @keyframes ahbiTilt {
-    0%   { transform: rotate(0deg); }
-    25%  { transform: rotate(10deg); }
-    75%  { transform: rotate(10deg); }
-    100% { transform: rotate(0deg); }
+  @keyframes ahbiCelebrateHop {
+    0%, 20%   { transform: translateY(0); }
+    38%       { transform: translateY(-6px); }
+    58%       { transform: translateY(-11px); }
+    80%, 100% { transform: translateY(0); }
+  }
+  @keyframes ahbiConfusedSprite {
+    from { background-position: 0% 100%; }
+    to   { background-position: 100% 100%; }
+  }
+  @keyframes ahbiStarPop {
+    0%   { opacity: 0; transform: translateY(2px) scale(0.4); }
+    35%  { opacity: 1; transform: translateY(-3px) scale(1); }
+    100% { opacity: 0; transform: translateY(-10px) scale(0.7); }
   }
 
   /* ===== 黏性頂部導覽列 ===== */

@@ -769,6 +769,8 @@ def build() -> Path:
         WEB_SRC_DIR / "assets" / "ahbi_run.png",
         WEB_SRC_DIR / "assets" / "ahbi_sit.png",
         WEB_SRC_DIR / "assets" / "ahbi_sleep.png",
+        WEB_SRC_DIR / "assets" / "ahbi_celebrate.png",
+        WEB_SRC_DIR / "assets" / "ahbi_confused.png",
     ]
     for f in required_files:
         if not f.exists():

@@ -817,8 +817,8 @@ function askAhbiQuiz(code) {
 
   const SIT_AFTER_MS = 60 * 1000;
   const SLEEP_AFTER_MS = 3 * 60 * 1000;
-  const CELEBRATE_MS = 1500;
-  const TILT_MS = 1000;
+  const CELEBRATE_MS = 950;
+  const TILT_MS = 2100;
   const JUDGE_BUBBLE_MS = 3000;
   const LS_QUIET = 'cpe_ahbi_quiet_v1';
   const LS_BUBBLE_DISMISS = 'cpe_ahbi_bubble_dismiss_date';
@@ -1113,6 +1113,18 @@ function askAhbiQuiz(code) {
     updateKbdVisibility();
   }
 
+  function triggerReactionState(stateName) {
+    if (isQuiet()) {
+      setState('sit');
+      return;
+    }
+    if (pet.getAttribute('data-state') === stateName) {
+      pet.setAttribute('data-state', 'sit');
+      void pet.offsetWidth;
+    }
+    setState(stateName);
+  }
+
   function onJudgeResult(verdict) {
     const v = String(verdict || '').toUpperCase();
     if (!v || v === 'NO_CASES' || v === 'NO_COMPILER' || v === 'RUN_OK') return;
@@ -1121,22 +1133,34 @@ function askAhbiQuiz(code) {
     clearIdleTimers();
 
     if (v === 'AC') {
-      if (!isQuiet()) setState('celebrate');
       showBubble('AC！好厲害！', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      if (isQuiet()) {
+        setState('sit');
+        return;
+      }
+      triggerReactionState('celebrate');
       reactTimer = setTimeout(() => {
         if (currentState === 'celebrate') setState('sit');
         scheduleIdleTimers();
       }, CELEBRATE_MS);
     } else if (v === 'CE') {
-      if (!isQuiet()) setState('tilt');
       showBubble('語法小卡住，再看一眼括號或分號', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      if (isQuiet()) {
+        setState('sit');
+        return;
+      }
+      triggerReactionState('tilt');
       reactTimer = setTimeout(() => {
         if (currentState === 'tilt') setState('sit');
         scheduleIdleTimers();
       }, TILT_MS);
     } else {
-      if (!isQuiet()) setState('tilt');
       showBubble('差一點，再看一次邊界條件', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      if (isQuiet()) {
+        setState('sit');
+        return;
+      }
+      triggerReactionState('tilt');
       reactTimer = setTimeout(() => {
         if (currentState === 'tilt') setState('sit');
         scheduleIdleTimers();
@@ -1223,6 +1247,11 @@ function askAhbiQuiz(code) {
     setStateForTest: s => setState(s),
     getState: () => ({ route: currentRoute, mode: currentMode, state: currentState, quiet: isQuiet(), kbdOpen }),
   };
+
+  ['ahbi_sit.png', 'ahbi_sleep.png', 'ahbi_celebrate.png', 'ahbi_confused.png'].forEach(src => {
+    const img = new Image();
+    img.src = src;
+  });
 
   updateQuietUi();
   setRoute('home');

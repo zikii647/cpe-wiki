@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpe56-pwa-95f02d499f';
+const CACHE_NAME = 'cpe56-pwa-2feed496f8';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const PRECACHE_URLS = [
   './ahbi_run.png',
   './ahbi_sit.png',
   './ahbi_sleep.png',
+  './ahbi_celebrate.png',
+  './ahbi_confused.png',
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
