@@ -806,139 +806,414 @@ function askAhbiQuiz(code) {
   ]);
 }
 
-// ===== 頂部跑道小雪納瑞 =====
-(function initPet() {
-  const lane = document.getElementById('petLane');
-  const pet = document.getElementById('pet');
-  const flip = document.getElementById('petFlip');
-  const bubble = document.getElementById('petBubble');
-  if (!lane || !pet) return;
+// ===== 小 Ahbi 陪讀寵物（單一全身節點 + 跨頁 FLIP 平滑移動 + 純 CSS 動畫） =====
+(function initAhbiPet() {
+  const pet = document.getElementById('ahbiPet');
+  const bubble = document.getElementById('ahbiPetBubble');
+  const bubbleText = document.getElementById('ahbiPetBubbleText');
+  const bubbleClose = document.getElementById('ahbiPetBubbleClose');
+  const quietBtn = document.getElementById('petQuietBtn');
+  if (!pet || !bubble || !bubbleText) return;
 
-  const W = 78, SPEED = 48, SLEEP_AFTER = 45000;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const IDLE_MSGS = ['汪！今天也練一題吧 🐾', '試著切到「註解骨架」盲寫！', '記得喝口水', '寫卡住就先拆題 3 問'];
-  const BARK_MSGS = ['汪！🐾', '汪汪～'];
+  const SIT_AFTER_MS = 60 * 1000;
+  const SLEEP_AFTER_MS = 3 * 60 * 1000;
+  const CELEBRATE_MS = 1500;
+  const TILT_MS = 1000;
+  const JUDGE_BUBBLE_MS = 3000;
+  const LS_QUIET = 'cpe_ahbi_quiet_v1';
+  const LS_BUBBLE_DISMISS = 'cpe_ahbi_bubble_dismiss_date';
 
-  let x = Math.max(0, lane.clientWidth * 0.25), dir = 1;
-  let state = reduce ? 'sit' : 'run';
-  let until = performance.now() + 5000;
-  let last = performance.now();
-  let lastActive = Date.now();
+  const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let quietMode = false;
+  try { quietMode = localStorage.getItem(LS_QUIET) === '1'; } catch (e) {}
+
+  let currentRoute = 'home'; // 'home' | 'workspace'
+  let currentMode = 'home';  // 'home' | 'workspace' | 'mobile'
+  let currentState = 'run';  // 'run' | 'sit' | 'sleep' | 'celebrate' | 'tilt'
+  let mobilePane = 'problem';
+  let kbdOpen = false;
+  let sitTimer = null;
+  let sleepTimer = null;
+  let reactTimer = null;
   let bubbleTimer = null;
-  let bubbleW = 120;
-  let rafId = null;
+  let flipTimer = null;
+  let pendingFromRect = null;
+  let homeBubbleShown = false;
 
-  function rand(a, b) { return a + Math.random() * (b - a); }
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function isQuiet() {
+    return quietMode || reduceMotionQuery.matches;
+  }
 
-  function stopLoop() {
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
+  function todayKey() {
+    if (typeof todayStr === 'function') return todayStr();
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function isBubbleDismissedToday() {
+    try {
+      return localStorage.getItem(LS_BUBBLE_DISMISS) === todayKey();
+    } catch (e) {
+      return false;
     }
   }
 
-  function startLoop() {
-    if (rafId !== null || document.hidden || reduce || !lane.clientWidth) return;
-    last = performance.now();
-    rafId = requestAnimationFrame(tick);
+  function dismissBubbleToday() {
+    try { localStorage.setItem(LS_BUBBLE_DISMISS, todayKey()); } catch (e) {}
+    hideBubble();
   }
 
-  function setState(s, ms) {
-    state = s;
-    until = performance.now() + (ms || 0);
-    pet.classList.remove('run', 'sit', 'sleep', 'jump');
-    pet.classList.add(s);
-  }
-
-  function say(text, ms) {
-    if (!lane.clientWidth) return;
-    bubble.textContent = text;
-    bubble.classList.add('show');
-    bubbleW = bubble.offsetWidth || 120;
-    placeBubble();
+  function hideBubble() {
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms || 2400);
+    bubbleTimer = null;
+    bubble.classList.remove('show');
+    bubble.hidden = true;
   }
 
-  function placeBubble() {
-    const laneW = lane.clientWidth;
-    const left = Math.min(Math.max(0, x + W / 2 - bubbleW / 2), Math.max(0, laneW - bubbleW));
-    bubble.style.left = left + 'px';
-  }
-
-  function render() {
-    pet.style.transform = `translateX(${x}px)`;
-    flip.style.transform = `scaleX(${dir})`;
-    if (bubble.classList.contains('show')) placeBubble();
-  }
-
-  function wake(silent) {
-    lastActive = Date.now();
-    if (state === 'sleep') {
-      setState('sit', 1200);
-      if (!silent) say('汪，醒來了 🐾', 1600);
+  function showBubble(text, opts = {}) {
+    if (!text || kbdOpen && currentMode === 'mobile') return;
+    clearTimeout(bubbleTimer);
+    bubbleTimer = null;
+    bubbleText.textContent = text;
+    if (bubbleClose) {
+      bubbleClose.hidden = opts.closable === false;
+    }
+    bubble.hidden = false;
+    requestAnimationFrame(() => bubble.classList.add('show'));
+    if (opts.autoHideMs > 0) {
+      bubbleTimer = setTimeout(() => {
+        hideBubble();
+      }, opts.autoHideMs);
     }
   }
 
-  function tick(now) {
-    rafId = null;
-    if (document.hidden || reduce) return;
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    const laneW = lane.clientWidth;
-    if (!laneW) return;
-    const maxX = Math.max(0, laneW - W);
-
-    if (state !== 'sleep' && Date.now() - lastActive > SLEEP_AFTER) {
-      setState('sleep', 0);
-    }
-
-    if (state === 'run' && !reduce) {
-      x += dir * SPEED * dt;
-      if (x <= 0) { x = 0; dir = 1; }
-      if (x >= maxX) { x = maxX; dir = -1; }
-      if (now >= until) {
-        setState('sit', rand(2600, 4800));
-        if (Math.random() < 0.3) say(pick(IDLE_MSGS), 2200);
+  function buildHomeMessage() {
+    try {
+      if (typeof getDueSrsProblems === 'function') {
+        const due = getDueSrsProblems();
+        if (due && due.length > 0) {
+          return `今天有 ${due.length} 題 SRS 到期，先複習吧`;
+        }
       }
-    } else if (state === 'sit') {
-      if (now >= until && !reduce) {
-        if (Math.random() < 0.5) dir = -dir;
-        setState('run', rand(4500, 9000));
+      if (typeof computePacingPlan === 'function') {
+        const plan = computePacingPlan();
+        if (plan && !plan.inReviewPhase && plan.weeklyRemaining > 0) {
+          return `本週配速還差 ${plan.weeklyRemaining} 題，慢慢推進`;
+        }
       }
-    } else if (state === 'jump') {
-      if (now >= until) setState('sit', 1500);
-    }
-    if (x > maxX) x = maxX;
-    render();
-    rafId = requestAnimationFrame(tick);
+    } catch (e) {}
+    const h = new Date().getHours();
+    if (h < 5) return '夜深了，寫完這題早點休息';
+    if (h < 12) return '早安！選一題用註解骨架暖身吧';
+    if (h < 18) return '午安！今天也穩穩推進進度';
+    return '晚上好！靜下心把下一題拆乾淨';
   }
 
-  pet.addEventListener('click', () => {
-    lastActive = Date.now();
-    setState('jump', 650);
-    say(pick(BARK_MSGS), 1500);
-    const panel = document.getElementById('botPanel');
-    if (panel && !panel.classList.contains('open')) toggleBot();
+  function maybeShowHomeBubble() {
+    if (currentMode === 'workspace') return;
+    if (homeBubbleShown || isBubbleDismissedToday()) return;
+    homeBubbleShown = true;
+    showBubble(buildHomeMessage(), { closable: true, autoHideMs: 0 });
+  }
+
+  function setState(next) {
+    currentState = next;
+    pet.setAttribute('data-state', isQuiet() ? 'sit' : next);
+  }
+
+  function clearIdleTimers() {
+    clearTimeout(sitTimer);
+    clearTimeout(sleepTimer);
+    sitTimer = null;
+    sleepTimer = null;
+  }
+
+  function scheduleIdleTimers() {
+    clearIdleTimers();
+    if (document.hidden || isQuiet()) return;
+    sitTimer = setTimeout(() => {
+      if (!document.hidden && !isQuiet() && currentState === 'run') {
+        setState('sit');
+      }
+    }, SIT_AFTER_MS);
+    sleepTimer = setTimeout(() => {
+      if (!document.hidden && !isQuiet() && (currentState === 'run' || currentState === 'sit')) {
+        setState('sleep');
+      }
+    }, SLEEP_AFTER_MS);
+  }
+
+  function wake(fromActivity) {
+    if (isQuiet()) {
+      setState('sit');
+      return;
+    }
+    if (fromActivity && (currentState === 'celebrate' || currentState === 'tilt')) {
+      scheduleIdleTimers();
+      return;
+    }
+    if (currentState !== 'run') {
+      setState('run');
+    }
+    scheduleIdleTimers();
+  }
+
+  function updateQuietUi() {
+    const q = isQuiet();
+    pet.classList.toggle('is-quiet', q);
+    if (quietBtn) {
+      quietBtn.classList.toggle('is-quiet', quietMode);
+      quietBtn.setAttribute('aria-pressed', quietMode ? 'true' : 'false');
+      quietBtn.title = quietMode ? '安靜模式已開啟（點按恢復 Ahbi 動畫）' : 'Ahbi 動畫開關（安靜模式）';
+    }
+    if (q) {
+      clearIdleTimers();
+      clearTimeout(reactTimer);
+      setState('sit');
+    } else {
+      wake(false);
+    }
+  }
+
+  function updatePatrolMetrics() {
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (bottomNav) {
+      const navH = bottomNav.offsetHeight || 58;
+      pet.style.setProperty('--ahbi-bottom-nav-h', `${navH}px`);
+    }
+    if (currentMode === 'home') {
+      pet.style.setProperty('--pet-patrol-x', '0px');
+      pet.style.removeProperty('--pet-slot-offset');
+      return;
+    }
+    if (currentMode === 'workspace') {
+      const slot = document.getElementById('wsPetSlot');
+      const slotW = slot ? slot.clientWidth : 0;
+      const petW = pet.offsetWidth || 56;
+      const usable = Math.max(0, slotW - petW - 16);
+      const travel = Math.min(220, usable);
+      const startOffset = Math.max(0, Math.floor((slotW - petW - travel) / 2));
+      pet.style.setProperty('--pet-slot-offset', `${startOffset}px`);
+      pet.style.setProperty('--pet-patrol-x', `${travel}px`);
+      pet.style.setProperty('--pet-patrol-dur', `${Math.max(4.5, Math.min(9, travel / 28 || 5)).toFixed(1)}s`);
+      return;
+    }
+    if (currentMode === 'mobile') {
+      const vw = window.innerWidth || 390;
+      const petW = pet.offsetWidth || 51;
+      const travel = Math.max(40, Math.min(vw - petW - 28, Math.round(vw * 0.52)));
+      pet.style.setProperty('--pet-patrol-x', `${travel}px`);
+      pet.style.setProperty('--pet-patrol-dur', `${Math.max(5.5, Math.min(9.5, travel / 26)).toFixed(1)}s`);
+    }
+  }
+
+  function updateKbdVisibility() {
+    const vv = window.visualViewport;
+    const isNarrow = window.innerWidth < 768;
+    const ed = document.getElementById('wsCodeEditor');
+    const editorFocused = !!(ed && document.activeElement === ed);
+    const vpShrunk = !!(vv && vv.height < window.innerHeight - 100);
+    kbdOpen = isNarrow && currentRoute === 'workspace' && mobilePane === 'code' && (vpShrunk || editorFocused);
+    pet.classList.toggle('is-kbd-hidden', kbdOpen);
+    if (kbdOpen) hideBubble();
+  }
+
+  function applyModeAndMove(targetMode) {
+    const prevRect = pendingFromRect || pet.getBoundingClientRect();
+    pendingFromRect = null;
+
+    currentMode = targetMode;
+    pet.setAttribute('data-mode', targetMode);
+    pet.setAttribute('tabindex', targetMode === 'workspace' ? '-1' : '0');
+    pet.setAttribute('aria-hidden', targetMode === 'workspace' ? 'true' : 'false');
+
+    const slot = targetMode === 'workspace' ? document.getElementById('wsPetSlot') : null;
+    const targetParent = slot || document.body;
+    if (pet.parentElement !== targetParent) {
+      targetParent.appendChild(pet);
+    }
+
+    document.body.classList.toggle('ahbi-pet-replaces-fab', targetMode === 'home');
+    updatePatrolMetrics();
+
+    if (targetMode === 'workspace') {
+      hideBubble();
+    } else {
+      maybeShowHomeBubble();
+    }
+
+    if (prevRect && prevRect.width > 0 && prevRect.height > 0) {
+      const nextRect = pet.getBoundingClientRect();
+      const dx = prevRect.left - nextRect.left;
+      const dy = prevRect.top - nextRect.top;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        clearTimeout(flipTimer);
+        if (isQuiet()) {
+          pet.style.transition = 'none';
+          pet.style.opacity = '0';
+          void pet.offsetWidth;
+          pet.style.transition = 'opacity .26s ease';
+          pet.style.opacity = '1';
+        } else {
+          pet.style.transition = 'none';
+          pet.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          void pet.offsetWidth;
+          pet.style.transition = 'transform .42s cubic-bezier(.22, 1, .36, 1), opacity .26s ease';
+          pet.style.transform = 'translate3d(0, 0, 0)';
+          flipTimer = setTimeout(() => {
+            pet.style.transition = '';
+            pet.style.transform = '';
+          }, 450);
+        }
+      }
+    }
+  }
+
+  function resolveMode(route) {
+    if (window.innerWidth < 768) return 'mobile';
+    if (route === 'workspace') {
+      const slot = document.getElementById('wsPetSlot');
+      if (slot) return 'workspace';
+    }
+    return 'home';
+  }
+
+  function beforeAppRender() {
+    if (pet.parentElement && pet.parentElement.id === 'wsPetSlot') {
+      pendingFromRect = pet.getBoundingClientRect();
+      document.body.appendChild(pet);
+    } else {
+      pendingFromRect = pet.getBoundingClientRect();
+    }
+  }
+
+  function setRoute(route) {
+    currentRoute = route === 'workspace' ? 'workspace' : 'home';
+    const nextMode = resolveMode(currentRoute);
+    applyModeAndMove(nextMode);
+    updateKbdVisibility();
+  }
+
+  function setMobilePane(pane) {
+    mobilePane = pane === 'code' ? 'code' : 'problem';
+    updateKbdVisibility();
+  }
+
+  function onJudgeResult(verdict) {
+    const v = String(verdict || '').toUpperCase();
+    if (!v || v === 'NO_CASES' || v === 'NO_COMPILER' || v === 'RUN_OK') return;
+
+    clearTimeout(reactTimer);
+    clearIdleTimers();
+
+    if (v === 'AC') {
+      if (!isQuiet()) setState('celebrate');
+      showBubble('AC！好厲害！', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      reactTimer = setTimeout(() => {
+        if (currentState === 'celebrate') setState('sit');
+        scheduleIdleTimers();
+      }, CELEBRATE_MS);
+    } else if (v === 'CE') {
+      if (!isQuiet()) setState('tilt');
+      showBubble('語法小卡住，再看一眼括號或分號', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      reactTimer = setTimeout(() => {
+        if (currentState === 'tilt') setState('sit');
+        scheduleIdleTimers();
+      }, TILT_MS);
+    } else {
+      if (!isQuiet()) setState('tilt');
+      showBubble('差一點，再看一次邊界條件', { closable: false, autoHideMs: JUDGE_BUBBLE_MS });
+      reactTimer = setTimeout(() => {
+        if (currentState === 'tilt') setState('sit');
+        scheduleIdleTimers();
+      }, TILT_MS);
+    }
+  }
+
+  function openChatFromPet() {
+    if (currentMode === 'workspace') return;
+    if (typeof toggleBot === 'function') toggleBot();
+  }
+
+  pet.addEventListener('click', e => {
+    if (e.target && e.target.closest('#ahbiPetBubbleClose')) return;
+    wake(true);
+    openChatFromPet();
   });
 
-  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(ev =>
-    window.addEventListener(ev, () => wake(true), { passive: true })
-  );
+  pet.addEventListener('keydown', e => {
+    if (currentMode === 'workspace') return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      wake(true);
+      openChatFromPet();
+    }
+  });
+
+  if (bubbleClose) {
+    bubbleClose.addEventListener('click', e => {
+      e.stopPropagation();
+      dismissBubbleToday();
+    });
+  }
+
+  ['pointerdown', 'keydown'].forEach(ev => {
+    window.addEventListener(ev, () => wake(true), { passive: true });
+  });
+
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopLoop();
-    else startLoop();
-  });
-  window.addEventListener('resize', () => {
-    render();
-    if (!document.hidden && lane.clientWidth > 0) startLoop();
+    if (document.hidden) {
+      pet.classList.add('is-paused');
+      clearIdleTimers();
+    } else {
+      pet.classList.remove('is-paused');
+      if (!isQuiet()) scheduleIdleTimers();
+    }
   });
 
-  setState(state, 5000);
-  render();
-  startLoop();
-  setTimeout(() => say('汪！CPE 56 一起加油 🐾', 2400), 900);
+  window.addEventListener('resize', () => {
+    const nextMode = resolveMode(currentRoute);
+    if (nextMode !== currentMode) {
+      applyModeAndMove(nextMode);
+    } else {
+      updatePatrolMetrics();
+    }
+    updateKbdVisibility();
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateKbdVisibility);
+  }
+
+  if (typeof reduceMotionQuery.addEventListener === 'function') {
+    reduceMotionQuery.addEventListener('change', updateQuietUi);
+  }
+
+  window.togglePetQuietMode = function () {
+    quietMode = !quietMode;
+    try { localStorage.setItem(LS_QUIET, quietMode ? '1' : '0'); } catch (e) {}
+    updateQuietUi();
+    if (typeof showToast === 'function') {
+      showToast(quietMode ? '已開啟 Ahbi 安靜模式' : '已恢復 Ahbi 陪讀動畫');
+    }
+  };
+
+  window.AhbiPet = {
+    beforeAppRender,
+    setRoute,
+    setMobilePane,
+    onTyping: () => wake(true),
+    onEditorFocusChange: () => updateKbdVisibility(),
+    onJudgeResult,
+    setStateForTest: s => setState(s),
+    getState: () => ({ route: currentRoute, mode: currentMode, state: currentState, quiet: isQuiet(), kbdOpen }),
+  };
+
+  updateQuietUi();
+  setRoute('home');
 })();
 
 (function initBotDrag() {

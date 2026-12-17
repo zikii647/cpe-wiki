@@ -1019,6 +1019,7 @@ function stopDrillTimerOnly() {
 }
 
 function leaveWorkspace() {
+  if (window.AhbiPet) window.AhbiPet.beforeAppRender();
   wsCurrentCode = '';
   wsUsedHint = false;
   wsMaxHintStage = 0;
@@ -1047,11 +1048,13 @@ function switchTab(tab) {
 }
 
 function renderMain() {
+  if (window.AhbiPet) window.AhbiPet.beforeAppRender();
   if (currentTab === 'problems') renderProblems();
   else if (currentTab === 'drill') renderDrill();
   else if (currentTab === 'concepts') renderConcepts();
   else if (currentTab === 'cheat') renderCheat();
   else if (currentTab === 'roadmap') renderRoadmap();
+  if (window.AhbiPet) window.AhbiPet.setRoute('home');
 }
 
 function statusBadgeHtml(state, text) {
@@ -2552,6 +2555,7 @@ function renderJudgeResult(res, c56, attempt) {
     `;
     renderWorkspaceReasonSlot(attempt);
     if (c56) updateWorkspaceHistoryUi(c56.code);
+    if (window.AhbiPet) window.AhbiPet.onJudgeResult('CE');
     return;
   }
 
@@ -2656,6 +2660,7 @@ function renderJudgeResult(res, c56, attempt) {
   `;
   renderWorkspaceReasonSlot(attempt);
   if (c56) updateWorkspaceHistoryUi(c56.code);
+  if (window.AhbiPet) window.AhbiPet.onJudgeResult(v);
   if (typeof box.scrollIntoView === 'function') {
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -2887,11 +2892,13 @@ function setWsMobilePane(pane) {
   if (wsMobilePane === 'code') {
     requestAnimationFrame(() => wsSyncHighlight());
   }
+  if (window.AhbiPet) window.AhbiPet.setMobilePane(wsMobilePane);
 }
 
 function openCpe56Problem(code) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!c56) return;
+  if (window.AhbiPet) window.AhbiPet.beforeAppRender();
   stopDrillTimerOnly();
   setNavActive('problems');
   setWorkspaceWide(true);
@@ -2995,7 +3002,8 @@ function openCpe56Problem(code) {
   document.getElementById('app').innerHTML = `
     <div class="ws-topbar">
       <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
+      <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
         ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
         ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
       </div>
@@ -3135,6 +3143,7 @@ function openCpe56Problem(code) {
       wsSaveDraft(code, ed.value);
       wsSyncHighlight();
       wsScheduleCaretMargin(ed, true);
+      if (window.AhbiPet) window.AhbiPet.onTyping();
     });
     ed.addEventListener('paste', () => {
       wsScheduleCaretMargin(ed, true);
@@ -3146,6 +3155,10 @@ function openCpe56Problem(code) {
     });
     ed.addEventListener('focus', () => {
       wsScheduleCaretMargin(ed, true);
+      if (window.AhbiPet) window.AhbiPet.onEditorFocusChange();
+    });
+    ed.addEventListener('blur', () => {
+      if (window.AhbiPet) window.AhbiPet.onEditorFocusChange();
     });
     ed.addEventListener('scroll', wsSyncScroll);
     ed.addEventListener('keydown', e => {
@@ -3317,6 +3330,10 @@ function openCpe56Problem(code) {
     }
   });
 
+  if (window.AhbiPet) {
+    window.AhbiPet.setRoute('workspace');
+    window.AhbiPet.setMobilePane(wsMobilePane);
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -3394,6 +3411,7 @@ function openProblem(slug, defaultMode) {
   if (defaultMode) {
     document.querySelectorAll('.code-wrap').forEach(w => applyCodeWrapMode(w, defaultMode));
   }
+  if (window.AhbiPet) window.AhbiPet.setRoute('home');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -4271,6 +4289,7 @@ function openConcept(slug) {
       ${c.html}
     </article>
   `;
+  if (window.AhbiPet) window.AhbiPet.setRoute('home');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 

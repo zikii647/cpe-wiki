@@ -766,12 +766,20 @@ def build() -> Path:
         WEB_SRC_DIR / "manifest.webmanifest",
         WEB_SRC_DIR / "sw.js",
         WEB_SRC_DIR / "privacy.html",
+        WEB_SRC_DIR / "assets" / "ahbi_run.png",
+        WEB_SRC_DIR / "assets" / "ahbi_sit.png",
+        WEB_SRC_DIR / "assets" / "ahbi_sleep.png",
     ]
     for f in required_files:
         if not f.exists():
             raise FileNotFoundError(f"缺少前端模組檔案：{f}")
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    assets_dir = WEB_SRC_DIR / "assets"
+    if assets_dir.is_dir():
+        for asset in assets_dir.iterdir():
+            if asset.is_file():
+                shutil.copyfile(asset, DOCS_DIR / asset.name)
     data = collect_data()
     safe_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
