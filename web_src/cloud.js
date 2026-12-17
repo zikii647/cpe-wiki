@@ -101,6 +101,7 @@
     try { localStorage.removeItem(SRS_STORE); } catch (e) {}
     try { localStorage.removeItem(NOTES_STORE); } catch (e) {}
     try { localStorage.removeItem(ATTEMPTS_STORE); } catch (e) {}
+    try { if (typeof PACING_STORE !== 'undefined') localStorage.removeItem(PACING_STORE); } catch (e) {}
     try { localStorage.removeItem(PENDING_SYNC_STORE); } catch (e) {}
     try { localStorage.removeItem(SYNC_UID_STORE); } catch (e) {}
     try {
@@ -123,6 +124,11 @@
         ? mergeAttemptsLists(data.attempts, [])
         : (Array.isArray(data.attempts) ? data.attempts : []);
       localStorage.setItem(ATTEMPTS_STORE, JSON.stringify(attemptsList));
+    } catch (e) {}
+    try {
+      if (data.pacing && typeof savePacingSettings === 'function') {
+        savePacingSettings(data.pacing, { keepUpdatedAt: true, silentCloud: true });
+      }
     } catch (e) {}
     try {
       const oldKeys = [];
@@ -201,11 +207,25 @@
     return out;
   }
 
+  function mergePacing(localPacing, remotePacing) {
+    const norm = typeof normalizePacingSettings === 'function'
+      ? normalizePacingSettings
+      : (v => v || {});
+    const l = norm(localPacing);
+    const r = norm(remotePacing);
+    if (!remotePacing || typeof remotePacing !== 'object') return l;
+    if (!localPacing || typeof localPacing !== 'object') return r;
+    return (Number(r.updatedAt) || 0) > (Number(l.updatedAt) || 0) ? r : l;
+  }
+
   function mergeLocalWithRemote(remote, replaceWithRemoteOnly) {
     const r = (remote && typeof remote === 'object') ? remote : {};
     const normAttempts = arr => (typeof mergeAttemptsLists === 'function'
       ? mergeAttemptsLists(arr, [])
       : (Array.isArray(arr) ? arr : []));
+    const normPacing = typeof normalizePacingSettings === 'function'
+      ? normalizePacingSettings
+      : (v => v || {});
     if (replaceWithRemoteOnly) {
       return {
         mastery: (r.mastery && typeof r.mastery === 'object') ? r.mastery : {},
@@ -214,12 +234,14 @@
         notes: (r.notes && typeof r.notes === 'object') ? r.notes : {},
         drafts: (r.drafts && typeof r.drafts === 'object') ? r.drafts : {},
         attempts: normAttempts(r.attempts),
+        pacing: normPacing(r.pacing),
       };
     }
     const localAttempts = typeof loadAttempts === 'function' ? loadAttempts() : [];
     const mergedAttempts = typeof mergeAttemptsLists === 'function'
       ? mergeAttemptsLists(localAttempts, r.attempts)
       : normAttempts(localAttempts);
+    const localPacing = typeof loadPacingSettings === 'function' ? loadPacingSettings() : null;
     return {
       mastery: mergeMastery(safeParseObj(MASTERY_STORE), r.mastery),
       localAc: mergeLocalAc(safeParseObj(LOCAL_AC_STORE), r.localAc),
@@ -227,6 +249,7 @@
       notes: mergeLongerTextMap(safeParseObj(NOTES_STORE), r.notes),
       drafts: mergeLongerTextMap(collectAllDrafts(), r.drafts),
       attempts: mergedAttempts,
+      pacing: mergePacing(localPacing, r.pacing),
     };
   }
 
@@ -300,6 +323,7 @@
         const notes = loadPersonalNotes();
         const drafts = collectAllDrafts();
         const attempts = typeof loadAttempts === 'function' ? loadAttempts() : [];
+        const pacing = typeof loadPacingSettings === 'function' ? loadPacingSettings() : null;
         const { doc, setDoc, serverTimestamp } = fb.fsMod;
 
         await setDoc(doc(fb.db, 'users', uid), {
@@ -309,6 +333,7 @@
           notes,
           drafts,
           attempts,
+          pacing,
           updatedAt: serverTimestamp(),
         });
 

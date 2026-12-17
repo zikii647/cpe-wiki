@@ -47,6 +47,11 @@ const SRS_STORE = 'cpe56_srs_v1';
 const DRAFT_STORE_PREFIX = 'cpe56_draft_';
 const NOTES_STORE = 'cpe56_notes_v1';
 const ATTEMPTS_STORE = 'cpe56_attempts_v1';
+const PACING_STORE = 'cpe56_pacing_v1';
+const DEFAULT_PACING_EXAM = '2027-03-23';
+const VALID_PACING_EXAMS = ['2027-03-23', '2027-05-25'];
+const DEFAULT_PACING_BUFFER = 14;
+const VALID_PACING_BUFFERS = [0, 7, 14, 21];
 const MAX_ATTEMPTS_STORE = 2000;
 const VALID_ATTEMPT_RESULTS = new Set(['AC', 'WA', 'CE', 'RE', 'TLE']);
 const ATTEMPT_ERROR_REASONS = [
@@ -118,6 +123,64 @@ function daysBetween(d1, d2) {
   const t1 = new Date(d1 + 'T00:00:00');
   const t2 = new Date(d2 + 'T00:00:00');
   return Math.max(0, Math.round((t2 - t1) / 86400000));
+}
+
+function signedDaysBetween(fromDateStr, toDateStr) {
+  if (!fromDateStr || !toDateStr) return 0;
+  const t1 = new Date(fromDateStr + 'T00:00:00');
+  const t2 = new Date(toDateStr + 'T00:00:00');
+  return Math.round((t2 - t1) / 86400000);
+}
+
+function getWeekBounds(dateStr) {
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : todayStr();
+  const d = new Date(base + 'T00:00:00');
+  const diffToMon = (d.getDay() + 6) % 7;
+  const start = addDaysStr(base, -diffToMon);
+  const end = addDaysStr(start, 6);
+  return { start, end };
+}
+
+function normalizePacingSettings(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const examDate = VALID_PACING_EXAMS.includes(String(src.examDate || ''))
+    ? String(src.examDate)
+    : DEFAULT_PACING_EXAM;
+  const bufNum = Number(src.bufferDays);
+  const bufferDays = VALID_PACING_BUFFERS.includes(bufNum)
+    ? bufNum
+    : DEFAULT_PACING_BUFFER;
+  const rawUpd = Number(src.updatedAt);
+  const updatedAt = Number.isFinite(rawUpd) && rawUpd > 0 ? rawUpd : 0;
+  return { examDate, bufferDays, updatedAt };
+}
+
+function loadPacingSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PACING_STORE) || 'null');
+    return normalizePacingSettings(raw);
+  } catch (e) {
+    return normalizePacingSettings(null);
+  }
+}
+
+function savePacingSettings(next, opts) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const norm = normalizePacingSettings(next);
+  if (!options.keepUpdatedAt) {
+    norm.updatedAt = Date.now();
+  }
+  try { localStorage.setItem(PACING_STORE, JSON.stringify(norm)); } catch (e) {}
+  if (!options.silentCloud) cloudNotifyChange();
+  return norm;
+}
+
+function getTargetExam() {
+  const settings = loadPacingSettings();
+  const exams = DATA.exams || [];
+  const matched = exams.find(ex => ex && ex.date === settings.examDate);
+  if (matched) return matched;
+  return getNextUpcomingExam();
 }
 
 function getNextUpcomingExam() {
@@ -249,14 +312,28 @@ function getCpe56StateText(item) {
   return item && item.status_text ? item.status_text : '待練';
 }
 function setLocalCpe56Ac(code, flag, meta) {
+  const key = String(code);
   const lac = loadLocalAc();
   if (flag) {
-    lac[String(code)] = Object.assign({ at: todayStr() }, meta || {});
+    const prev = lac[key] && typeof lac[key] === 'object' ? lac[key] : null;
+    const prevAt = prev && /^\d{4}-\d{2}-\d{2}$/.test(String(prev.at || '')) ? String(prev.at) : '';
+    const item = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => String(x.code) === key);
+    const isStaticOldAc = !!(item && item.state === 'ac' && !window.cloudForeignUser);
+    const nextRec = Object.assign({}, prev || {}, meta || {});
+    if (prevAt) {
+      nextRec.at = prevAt;
+    } else if (!isStaticOldAc) {
+      nextRec.at = todayStr();
+    } else {
+      delete nextRec.at;
+    }
+    lac[key] = nextRec;
   } else {
-    delete lac[String(code)];
+    delete lac[key];
   }
   saveLocalAc(lac);
   updateHeaderProgress();
+  if (typeof updatePacingUi === 'function') updatePacingUi();
 }
 function getCpe56ProgressStats() {
   const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
@@ -264,6 +341,97 @@ function getCpe56ProgressStats() {
   const acCount = probs.filter(p => isCpe56Ac(p)).length;
   const pct = totalCount ? Math.round((acCount / totalCount) * 100) : 0;
   return { acCount, totalCount, pct };
+}
+function computePacingPlan(opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(String(o.today || '')) ? String(o.today) : todayStr();
+  const saved = loadPacingSettings();
+  const norm = normalizePacingSettings({
+    examDate: o.examDate !== undefined ? o.examDate : saved.examDate,
+    bufferDays: o.bufferDays !== undefined ? o.bufferDays : saved.bufferDays,
+    updatedAt: saved.updatedAt,
+  });
+  const probs = Array.isArray(o.problems) ? o.problems : ((DATA.cpe56 && DATA.cpe56.problems) || []);
+  const lac = o.localAc && typeof o.localAc === 'object' ? o.localAc : loadLocalAc();
+  const totalCount = probs.length || DATA.total_count || 56;
+  const week = getWeekBounds(today);
+  const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+
+  let acCount = 0;
+  let weeklyDone = 0;
+  let undatedAcCount = 0;
+  const remStars = { star1: 0, star2: 0, star3: 0 };
+
+  probs.forEach(p => {
+    const codeKey = String(p.code);
+    const localRec = lac[codeKey];
+    const hasLocalRec = !!(localRec && typeof localRec === 'object');
+    const isStaticAc = !!(p.state === 'ac' && !window.cloudForeignUser);
+    const isAc = o.problems && o.localAc ? (isStaticAc || hasLocalRec) : isCpe56Ac(p);
+    if (isAc) {
+      acCount++;
+      const atStr = hasLocalRec && dateRe.test(String(localRec.at || '')) ? String(localRec.at) : '';
+      if (atStr) {
+        if (atStr >= week.start && atStr <= week.end) weeklyDone++;
+      } else {
+        undatedAcCount++;
+      }
+    } else {
+      if (p.difficulty === '入門') remStars.star1++;
+      else if (p.difficulty === '進階') remStars.star2++;
+      else if (p.difficulty === '挑戰') remStars.star3++;
+    }
+  });
+
+  const remainingCount = Math.max(0, totalCount - acCount);
+  const effectiveDeadline = addDaysStr(norm.examDate, -norm.bufferDays);
+  const rawDaysToExam = signedDaysBetween(today, norm.examDate);
+  const daysToExam = Math.max(0, rawDaysToExam);
+  const rawDaysToDeadline = signedDaysBetween(today, effectiveDeadline);
+  const daysToDeadline = Math.max(0, rawDaysToDeadline);
+  const isPastDeadline = rawDaysToDeadline < 0;
+  const inReviewPhase = remainingCount === 0 || isPastDeadline;
+  const remainingWeeks = inReviewPhase ? 0 : Math.max(1, Math.ceil(daysToDeadline / 7));
+  const weeklyTarget = inReviewPhase ? 0 : Math.ceil(remainingCount / remainingWeeks);
+  const weeklyRemaining = inReviewPhase ? 0 : Math.max(0, weeklyTarget - weeklyDone);
+
+  let statusKind = 'progress';
+  let statusText = `還差 ${weeklyRemaining} 題，慢慢來`;
+  if (remainingCount === 0) {
+    statusKind = 'done';
+    statusText = '新題已完成，進入複習期';
+  } else if (isPastDeadline) {
+    statusKind = 'review';
+    statusText = '已進入考前複習緩衝期';
+  } else if (weeklyDone >= weeklyTarget) {
+    statusKind = 'met';
+    statusText = '本週配速達標';
+  }
+
+  const dueSrsCount = typeof o.dueSrsCount === 'number' ? o.dueSrsCount : getDueSrsProblems().length;
+  return {
+    today,
+    examDate: norm.examDate,
+    bufferDays: norm.bufferDays,
+    effectiveDeadline,
+    daysToExam,
+    daysToDeadline,
+    isPastDeadline,
+    inReviewPhase,
+    acCount,
+    totalCount,
+    remainingCount,
+    remStars,
+    remainingWeeks,
+    weeklyTarget,
+    weeklyDone,
+    weeklyRemaining,
+    undatedAcCount,
+    week,
+    statusKind,
+    statusText,
+    dueSrsCount,
+  };
 }
 function loadSrs() {
   try { return JSON.parse(localStorage.getItem(SRS_STORE) || '{}') || {}; }
@@ -682,7 +850,8 @@ function exportMasteryJson() {
     srs: loadSrs(),
     drafts: collectAllDrafts(),
     notes: loadPersonalNotes(),
-    attempts: loadAttempts()
+    attempts: loadAttempts(),
+    pacing: loadPacingSettings()
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -690,7 +859,7 @@ function exportMasteryJson() {
   a.download = `cpe56-backup-${todayStr()}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('已匯出完整備份（含 AC、熟練度、草稿、筆記與作答歷程）');
+  showToast('已匯出完整備份（含 AC、熟練度、草稿、筆記、作答歷程與配速設定）');
 }
 function triggerImportMastery() {
   const inp = document.createElement('input');
@@ -715,8 +884,11 @@ function triggerImportMastery() {
           if (Array.isArray(obj.attempts)) {
             saveAttempts(mergeAttemptsLists(loadAttempts(), obj.attempts));
           }
+          if (obj.pacing && typeof obj.pacing === 'object') {
+            savePacingSettings(obj.pacing);
+          }
           updateHeaderProgress();
-          showToast('已成功還原完整學習紀錄（含草稿、筆記與作答歷程）！');
+          showToast('已成功還原完整學習紀錄（含草稿、筆記、作答歷程與配速設定）！');
           renderMain();
         } else {
           showToast('JSON 格式不符，找不到 mastery 欄位');
@@ -800,6 +972,15 @@ function updateHeaderProgress() {
   if (fill) fill.style.width = st.pct + '%';
   if (pctEl) pctEl.textContent = st.pct + '%';
   if (acEl) acEl.textContent = `${st.acCount}/${st.totalCount}`;
+  const targetEx = getTargetExam();
+  const diffDays = getExamDays(targetEx.date);
+  const shortMonth = getExamShortMonth(targetEx.date);
+  const examEl = document.getElementById('examPill');
+  if (examEl) {
+    const compactMonth = shortMonth.replace(/\s+/g, '');
+    examEl.textContent = diffDays > 0 ? `${compactMonth} ${diffDays}天` : `目標 ${compactMonth}`;
+    examEl.title = diffDays > 0 ? `距離 ${targetEx.date}（${shortMonth}）約 ${diffDays} 天` : `目標場次：${targetEx.date}`;
+  }
 }
 (function initHeader() {
   updateHeaderProgress();
@@ -808,15 +989,6 @@ function updateHeaderProgress() {
     const shortDate = String(DATA.updated_at || '').slice(0, 10);
     updatedEl.textContent = shortDate ? `更新 ${shortDate}` : 'CPE 56 工作台';
     updatedEl.title = `CPE 56 實戰工作台 · 更新於 ${DATA.updated_at}`;
-  }
-  const nextEx = getNextUpcomingExam();
-  const diffDays = getExamDays(nextEx.date);
-  const shortMonth = getExamShortMonth(nextEx.date);
-  const examEl = document.getElementById('examPill');
-  if (examEl) {
-    const compactMonth = shortMonth.replace(/\s+/g, '');
-    examEl.textContent = diffDays > 0 ? `${compactMonth} ${diffDays}天` : `目標 ${compactMonth}`;
-    examEl.title = diffDays > 0 ? `距離 ${nextEx.date}（${shortMonth}）約 ${diffDays} 天` : `目標場次：${nextEx.date}`;
   }
 })();
 
@@ -957,9 +1129,151 @@ function renderSrsBanner() {
   `;
 }
 
+function renderPacingStripHtml() {
+  const plan = computePacingPlan();
+  const isPositive = plan.statusKind === 'met' || plan.statusKind === 'done';
+  const mainText = plan.inReviewPhase
+    ? `配速計畫：${escapeHtml(plan.statusText)}`
+    : `本週目標 <strong>${plan.weeklyTarget}</strong> 題新題，已完成 <strong>${plan.weeklyDone}</strong> 題`;
+  const srsText = plan.dueSrsCount > 0
+    ? `<span class="pacing-strip-srs">SRS 到期 ${plan.dueSrsCount} 題</span>`
+    : '';
+  return `
+    <button type="button" class="pacing-strip" onclick="openPacingCard()" title="前往地圖分頁查看完整配速計畫">
+      <span class="pacing-strip-main">
+        <span class="pacing-strip-ico">${UI_ICONS.target}</span>
+        <span class="pacing-strip-text">${mainText}</span>
+        ${plan.inReviewPhase ? '' : `<span class="pacing-status-pill ${isPositive ? 'is-ok' : 'is-soft'}">${escapeHtml(plan.statusText)}</span>`}
+        ${srsText}
+      </span>
+      <span class="pacing-strip-link">配速計畫 →</span>
+    </button>
+  `;
+}
+
+function openPacingCard() {
+  roadSub = 'cpe56_map';
+  switchTab('roadmap');
+  setTimeout(() => {
+    const el = document.getElementById('pacingCard');
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 40);
+}
+
+function setPacingExamDate(dateStr) {
+  const cur = loadPacingSettings();
+  savePacingSettings({ examDate: dateStr, bufferDays: cur.bufferDays });
+  updateHeaderProgress();
+  updatePacingUi();
+  showToast(`目標考試日已切換為 ${dateStr}`);
+}
+
+function setPacingBufferDays(days) {
+  const cur = loadPacingSettings();
+  savePacingSettings({ examDate: cur.examDate, bufferDays: Number(days) });
+  updatePacingUi();
+  showToast(`考前緩衝期已設為 ${Number(days)} 天`);
+}
+
+function renderPacingCardHtml() {
+  const plan = computePacingPlan();
+  const isPositive = plan.statusKind === 'met' || plan.statusKind === 'done';
+  const weekPct = plan.inReviewPhase
+    ? 100
+    : (plan.weeklyTarget > 0 ? Math.min(100, Math.round((plan.weeklyDone / plan.weeklyTarget) * 100)) : 100);
+  const examOptions = VALID_PACING_EXAMS.map(d => {
+    const active = plan.examDate === d;
+    return `<button type="button" class="pacing-opt-btn ${active ? 'active' : ''}" aria-pressed="${active}" onclick="setPacingExamDate('${d}')">${escapeHtml(d)}</button>`;
+  }).join('');
+  const bufferOptions = VALID_PACING_BUFFERS.map(d => {
+    const active = plan.bufferDays === d;
+    return `<button type="button" class="pacing-opt-btn ${active ? 'active' : ''}" aria-pressed="${active}" onclick="setPacingBufferDays(${d})">${d} 天</button>`;
+  }).join('');
+
+  return `
+    <section class="pacing-card" id="pacingCard" aria-label="配速計畫">
+      <div class="pacing-head">
+        <div class="pacing-title-row">
+          <div class="pacing-title">${UI_ICONS.target} 配速計畫</div>
+          <span class="pacing-status-pill ${isPositive ? 'is-ok' : 'is-soft'}">${escapeHtml(plan.statusText)}</span>
+        </div>
+        <span class="analytics-privacy-pill">${UI_ICONS.lock} 僅自己可見</span>
+      </div>
+
+      <div class="pacing-controls">
+        <div class="pacing-ctrl-group">
+          <span class="pacing-ctrl-lbl">目標考試日</span>
+          <div class="pacing-opt-row" role="group" aria-label="目標考試日">${examOptions}</div>
+        </div>
+        <div class="pacing-ctrl-group">
+          <span class="pacing-ctrl-lbl">考前複習緩衝</span>
+          <div class="pacing-opt-row" role="group" aria-label="考前複習緩衝天數">${bufferOptions}</div>
+        </div>
+      </div>
+
+      <div class="pacing-kpi-grid">
+        <div class="pacing-kpi">
+          <div class="pacing-kpi-lbl">距離考試</div>
+          <div class="pacing-kpi-val">${plan.daysToExam}<span class="unit">天</span></div>
+          <div class="pacing-kpi-sub">目標 ${escapeHtml(plan.examDate)}</div>
+        </div>
+        <div class="pacing-kpi">
+          <div class="pacing-kpi-lbl">距離有效截止日</div>
+          <div class="pacing-kpi-val">${plan.isPastDeadline ? '複習期' : `${plan.daysToDeadline}<span class="unit">天</span>`}</div>
+          <div class="pacing-kpi-sub">${escapeHtml(plan.effectiveDeadline)}（緩衝 ${plan.bufferDays} 天）</div>
+        </div>
+        <div class="pacing-kpi">
+          <div class="pacing-kpi-lbl">剩餘新題</div>
+          <div class="pacing-kpi-val">${plan.remainingCount}<span class="unit">題</span></div>
+          <div class="pacing-kpi-sub">★ ${plan.remStars.star1} · ★★ ${plan.remStars.star2} · ★★★ ${plan.remStars.star3}</div>
+        </div>
+        <div class="pacing-kpi">
+          <div class="pacing-kpi-lbl">每週新題目標</div>
+          <div class="pacing-kpi-val">${plan.inReviewPhase ? '0' : plan.weeklyTarget}<span class="unit">${plan.inReviewPhase ? '題' : '題/週'}</span></div>
+          <div class="pacing-kpi-sub">${plan.inReviewPhase ? '專心 SRS 複習與模擬考' : `有效截止前剩 ${plan.remainingWeeks} 週`}</div>
+        </div>
+      </div>
+
+      <div class="pacing-week-box">
+        <div class="pacing-week-head">
+          <span>本週新題（${escapeHtml(plan.week.start.slice(5))} ～ ${escapeHtml(plan.week.end.slice(5))}）</span>
+          <span>${plan.inReviewPhase
+            ? `本週已新 AC <strong>${plan.weeklyDone}</strong> 題`
+            : `已完成 <strong>${plan.weeklyDone}</strong> / ${plan.weeklyTarget} 題${plan.weeklyRemaining > 0 ? ` · 還差 ${plan.weeklyRemaining} 題` : ''}`
+          }</span>
+        </div>
+        <div class="plan-track"><div class="plan-fill ${isPositive ? 'core' : 'all'}" style="width:${weekPct}%"></div></div>
+      </div>
+
+      <div class="pacing-srs-row">
+        <span>今日 SRS 到期複習：<strong>${plan.dueSrsCount}</strong> 題（與新題配速分開計算）</span>
+        ${plan.dueSrsCount > 0 ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openDrillDueQueue()">前往盲寫複習 →</button>` : ''}
+      </div>
+
+      ${plan.undatedAcCount > 0 ? `<div class="pacing-note">註：原有 ${plan.undatedAcCount} 題已 AC 紀錄沒有完成日期，本週進度從有日期紀錄的新 AC 題目開始統計。</div>` : ''}
+    </section>
+  `;
+}
+
+function updatePacingUi() {
+  const stripSlot = document.getElementById('pacingStripSlot');
+  if (stripSlot) stripSlot.innerHTML = renderPacingStripHtml();
+  const cardSlot = document.getElementById('pacingCardSlot');
+  if (cardSlot) cardSlot.innerHTML = renderPacingCardHtml();
+  const heroDaysEl = document.getElementById('heroExamDaysVal');
+  const heroMonthEl = document.getElementById('heroExamMonthLbl');
+  if (heroDaysEl || heroMonthEl) {
+    const targetEx = getTargetExam();
+    if (heroDaysEl) heroDaysEl.innerHTML = `${getExamDays(targetEx.date)}<span class="unit">天</span>`;
+    if (heroMonthEl) heroMonthEl.textContent = `距 ${getExamShortMonth(targetEx.date)}`;
+  }
+}
+
 function renderHero() {
   const st = getCpe56ProgressStats();
-  const nextEx = getNextUpcomingExam();
+  const nextEx = getTargetExam();
   const diffDays = getExamDays(nextEx.date);
   const shortMonth = getExamShortMonth(nextEx.date);
   const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
@@ -990,8 +1304,8 @@ function renderHero() {
             <div class="hero-stat-lbl">已 AC（${st.pct}%）</div>
           </div>
           <div class="hero-stat-item">
-            <div class="hero-stat-val">${diffDays}<span class="unit">天</span></div>
-            <div class="hero-stat-lbl">距 ${escapeHtml(shortMonth)}</div>
+            <div class="hero-stat-val" id="heroExamDaysVal">${diffDays}<span class="unit">天</span></div>
+            <div class="hero-stat-lbl" id="heroExamMonthLbl">距 ${escapeHtml(shortMonth)}</div>
           </div>
           <div class="hero-stat-item">
             <div class="hero-stat-val">${weakCnt + neverDrilledAc}<span class="unit">題</span></div>
@@ -1001,6 +1315,7 @@ function renderHero() {
       </div>
       <div class="hero-prog" aria-hidden="true"><div class="hero-prog-fill" style="width:${st.pct}%"></div></div>
     </section>
+    <div id="pacingStripSlot">${renderPacingStripHtml()}</div>
     <div id="pwaStripSlot">${renderPwaStripHtml()}</div>
     ${renderSrsBanner()}
   `;
@@ -4375,6 +4690,7 @@ function renderRoadmap() {
           <div class="plan-track"><div class="plan-fill core" style="width:${greenPct}%"></div></div>
         </div>
       </section>
+      <div id="pacingCardSlot">${renderPacingCardHtml()}</div>
       <div class="heatmap-grid">${rowsHtml}</div>
       ${renderErrorAnalyticsSection()}
     `;
