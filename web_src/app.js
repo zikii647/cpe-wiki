@@ -54,6 +54,10 @@ const VALID_PACING_EXAMS = ['2027-03-23', '2027-05-25'];
 const DEFAULT_PACING_BUFFER = 14;
 const VALID_PACING_BUFFERS = [0, 7, 14, 21];
 const MAX_ATTEMPTS_STORE = 2000;
+const MOCK_ACTIVE_STORE = 'cpe56_mock_active_v1';
+const MOCK_HISTORY_STORE = 'cpe56_mock_history_v1';
+const MOCK_DRAFT_PREFIX = 'cpe56_mock_draft_v1_';
+const MAX_MOCK_HISTORY = 20;
 const VALID_ATTEMPT_RESULTS = new Set(['AC', 'WA', 'CE', 'RE', 'TLE']);
 const ATTEMPT_ERROR_REASONS = [
   '題意理解',
@@ -68,6 +72,18 @@ const ATTEMPT_ERROR_REASONS = [
   '其他',
 ];
 const ATTEMPT_ERROR_REASON_SET = new Set(ATTEMPT_ERROR_REASONS);
+const ERROR_REASON_TIPS = {
+  '題意理解': '先圈出輸入結束條件、輸出格式與每筆測資是否要空行，再動手寫。',
+  '想不到方法': '先看輸入規模判斷能否暴力模擬，再套用常見積木（排序、map、DP、BFS）。',
+  '邊界條件': '送出前必測最小值（0/1）、最大值、全相同與空行輸入。',
+  '輸入格式': '確認是 EOF、0 結尾還是 T 筆；混用 cin 與 getline 前記得清掉換行。',
+  '輸出格式': '逐字核對大小寫、單複數、行尾空白與測資間空行規則。',
+  '型別溢位': '平方、階乘或累加容易爆 int，預設改用 long long 更保險。',
+  '邏輯錯誤': '用小測資手跑一次迴圈狀態，確認初始化與重置變數沒有漏掉。',
+  '語法錯誤': '記熟標頭檔（<iostream>、<vector>、<algorithm>、<string>）與分號結尾。',
+  '寫太慢': '先在腦中列 3 行步驟骨架再打字，善用 STL sort/map 避免手刻輪子。',
+  '其他': '把卡住的點寫進該題「我的易錯便利貼」，考前快速複習最有感。',
+};
 const SRS_INTERVALS = [1, 3, 7, 14, 30];
 const SEARCH_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
 function uiSvg(pathHtml, size = 14) {
@@ -97,6 +113,8 @@ const UI_ICONS = {
   terminal: uiSvg('<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>', 13),
   layers: uiSvg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>', 14),
   users: uiSvg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', 14),
+  flag: uiSvg('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>', 13),
+  trophy: uiSvg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>', 14),
   sparkles: uiSvg('<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m18.4 5.6-2.1 2.1"/><path d="m7.7 16.3-2.1 2.1"/>', 14),
 };
 function mDot(level) {
@@ -1123,6 +1141,7 @@ function stopDrillTimerOnly() {
 
 function leaveWorkspace() {
   if (window.AhbiPet) window.AhbiPet.beforeAppRender();
+  stopMockCountdownTicker();
   wsCurrentCode = '';
   wsUsedHint = false;
   wsMaxHintStage = 0;
@@ -2999,6 +3018,12 @@ function wsResetTimer() {
 }
 
 function wsLoadDraft(code) {
+  if (wsDraftMode === 'mock') {
+    try {
+      const saved = localStorage.getItem(MOCK_DRAFT_PREFIX + code);
+      return saved !== null ? saved : CPP_STARTER_TEMPLATE;
+    } catch (e) { return CPP_STARTER_TEMPLATE; }
+  }
   if (wsDraftMode === 'drill') {
     return Object.prototype.hasOwnProperty.call(drillCodeDrafts, code)
       ? drillCodeDrafts[code]
@@ -3010,6 +3035,10 @@ function wsLoadDraft(code) {
   } catch (e) { return CPP_STARTER_TEMPLATE; }
 }
 function wsSaveDraft(code, val) {
+  if (wsDraftMode === 'mock') {
+    try { localStorage.setItem(MOCK_DRAFT_PREFIX + code, val); } catch (e) {}
+    return;
+  }
   if (wsDraftMode === 'drill') {
     drillCodeDrafts[code] = val;
     return;
@@ -3484,6 +3513,9 @@ async function runWorkspaceJudge(mode) {
           if (attempt) wsCurrentAttemptId = attempt.id;
         }
         renderJudgeResult(data, c56, attempt);
+        if (mode === 'judge' && wsDraftMode === 'mock') {
+          recordMockJudgeOutcome(c56.code, data.verdict);
+        }
         return;
       } catch (err) {
         wsJudgeOnline = false;
@@ -3513,6 +3545,9 @@ async function runWorkspaceJudge(mode) {
         if (attempt) wsCurrentAttemptId = attempt.id;
       }
       renderJudgeResult(data, c56, attempt);
+      if (mode === 'judge' && wsDraftMode === 'mock') {
+        recordMockJudgeOutcome(c56.code, data.verdict);
+      }
     } catch (err2) {
       box.innerHTML = `
         <div class="verdict-banner v-wa">
@@ -3690,7 +3725,7 @@ function renderSamplesHtml(samples) {
   `).join('') + (hiddenCnt > 0 ? `<div class="hidden-tc-pill">${UI_ICONS.lock} 另含 ${hiddenCnt} 組隱藏邊界測資（送出 Judge 時自動驗證）</div>` : '');
 }
 
-function renderCodeEditorPanelHtml(c56, draftCode) {
+function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
   const initPillCls = wsJudgeOnline === true ? 'judge-status-pill online' : 'judge-status-pill cloud';
   const initPillText = wsJudgeOnline === true ? '本機 g++ 已連線' : '雲端 Judge 就緒';
   const initSaveCls = wsJudgeOnline === true ? 'btn btn-ghost' : 'btn btn-ghost is-offline-hidden';
@@ -3719,7 +3754,7 @@ function renderCodeEditorPanelHtml(c56, draftCode) {
           <button type="button" class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
           <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
           <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
-          <button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>
+          ${isMock ? '' : '<button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>'}
         </div>
         <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排</span>
       </div>
@@ -3963,20 +3998,32 @@ function bindWorkspaceEditorEvents(c56) {
   });
 }
 
-function openCpe56Problem(code) {
+function openCpe56Problem(code, opts = {}) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!c56) return;
   if (window.AhbiPet) window.AhbiPet.beforeAppRender();
   stopDrillTimerOnly();
-  setNavActive('problems');
+  stopMockCountdownTicker();
+  const isMock = !!(opts && opts.mockExam && isMockExamProblemActive(code));
+  setNavActive(isMock ? 'drill' : 'problems');
   setWorkspaceWide(true);
-  const targetHash = '#cpe56/' + encodeURIComponent(code);
-  if (location.hash !== targetHash && location.hash !== '#cpe56/' + code) {
-    history.pushState(null, '', '#cpe56/' + code);
+  if (!isMock) {
+    const targetHash = '#cpe56/' + encodeURIComponent(code);
+    if (location.hash !== targetHash && location.hash !== '#cpe56/' + code) {
+      history.pushState(null, '', '#cpe56/' + code);
+    }
+  } else {
+    const botPanel = document.getElementById('botPanel');
+    if (botPanel && botPanel.classList.contains('open') && typeof toggleBot === 'function') {
+      botPanel.classList.remove('open');
+      const bd = document.getElementById('botBackdrop');
+      if (bd) bd.classList.remove('open');
+    }
+    if (typeof closeCheatDrawer === 'function') closeCheatDrawer();
   }
 
   closePdfModal();
-  wsDraftMode = 'workspace';
+  wsDraftMode = isMock ? 'mock' : 'workspace';
   wsCurrentCode = code;
   wsUsedHint = false;
   wsMaxHintStage = 0;
@@ -4011,7 +4058,14 @@ function openCpe56Problem(code) {
     </div>
   ` : '';
 
-  const hintStageHtml = prob ? `
+  const hintStageHtml = isMock
+    ? `
+      <div class="mock-lock-card">
+        <div class="mock-lock-title">${UI_ICONS.lock} 模擬考模式：參考提示與解答已鎖定</div>
+        <div class="mock-lock-sub">考試期間已隱藏邏輯骨架、解題精髓、參考程式碼、解答影片、語法小抄與 Ahbi 陪讀；交卷後即可進入一般工作台查看詳解與訂正。</div>
+      </div>
+    `
+    : (prob ? `
     <details class="hint-details" ontoggle="wsOnHintToggle(1, this.open)">
       <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span class="hint-pill hint-pill-safe">純骨架 · 不影響秒寫</span></summary>
       <div class="hint-body">
@@ -4031,23 +4085,71 @@ function openCpe56Problem(code) {
     <div style="padding:11px 13px;border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.65;">
       這題尚未寫入參考筆記：可以先看原題 PDF 或站內解答影片，自己寫寫看；若卡住可點上方 <strong>請 Ahbi 拆這題</strong>（給方向不直接劇透）。
     </div>
-  `;
+  `);
 
   const draftCode = wsLoadDraft(code);
   const personalNote = getPersonalNote(code);
+  const topHeaderHtml = isMock
+    ? renderMockExamBarHtml(code)
+    : `
+      <div class="ws-topbar">
+        <div class="ws-topbar-left">
+          <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
+          <span class="ws-breadcrumb hide-mobile">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)} · #${String(c56.order).padStart(2,'0')}/56</span>
+        </div>
+        <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
+        <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
+          ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
+        </div>
+      </div>
+    `;
+  const wsActionsHtml = isMock
+    ? `
+      <div class="ws-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
+        <span class="tag">${UI_ICONS.lock} 考場防劇透鎖定中</span>
+      </div>
+    `
+    : `
+      <div class="ws-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
+        <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
+        <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener" onclick="wsMarkSolutionViewed('video')">YT 原頁 ↗</a>
+        <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
+        <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
+        <a class="btn btn-ghost btn-sm" href="${escapeHtml(buildErrataIssueUrl(c56, prob))}" target="_blank" rel="noopener" title="回報題意、測資或題解勘誤">${UI_ICONS.flag} 回報勘誤</a>
+      </div>
+    `;
+  const extraPanelsHtml = isMock
+    ? ''
+    : `
+      <details class="note-details" ${personalNote.trim() ? 'open' : ''}>
+        <summary>
+          <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
+          <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
+        </summary>
+        <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
+      </details>
+
+      <details class="note-details">
+        <summary>
+          <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.chart} 歷屆出題紀錄（${totalExams} 場統計）</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:500;">${c56.history_count ? '考過 ' + c56.history_count + ' 次' : '新題型'}</span>
+        </summary>
+        <div style="padding:10px 12px;border-top:1px solid var(--border);"><div class="tag-row">${appsHtml}</div></div>
+      </details>
+
+      <div class="mastery-bar" id="wsMasteryBarSlot" style="margin-top:14px;padding-top:10px;">
+        <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
+        <div class="mastery-btns">
+          ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['秒寫', '卡一下', '忘了'], isCpe56Ac(c56) ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>` : '')}
+        </div>
+      </div>
+    `;
 
   document.getElementById('app').innerHTML = `
-    <div class="ws-topbar">
-      <div class="ws-topbar-left">
-        <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
-        <span class="ws-breadcrumb hide-mobile">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)} · #${String(c56.order).padStart(2,'0')}/56</span>
-      </div>
-      <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
-      <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
-        ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
-      </div>
-    </div>
+    ${topHeaderHtml}
 
     <div class="ws-pane-switch" id="wsPaneSwitch">
       <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">${UI_ICONS.book} 題目與提示</button>
@@ -4060,8 +4162,8 @@ function openCpe56Problem(code) {
           <span class="card-id">#${String(c56.order).padStart(2,'0')} · ${escapeHtml(c56.code)} · UVa ${escapeHtml(c56.uva)}</span>
           <div class="card-badges">
             ${difficultyBadgeHtml(c56.difficulty)}
-            <span id="wsMasteryDotSlot">${masteryDotHtml(c56.uva)}</span>
-            <span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>
+            ${isMock ? '' : `<span id="wsMasteryDotSlot">${masteryDotHtml(c56.uva)}</span>`}
+            ${isMock ? '' : `<span id="wsAcBadgeSlot">${statusBadgeHtml(pState, pStateText)}</span>`}
           </div>
         </div>
         <h1 class="ws-title">${escapeHtml(c56.title)}</h1>
@@ -4070,13 +4172,7 @@ function openCpe56Problem(code) {
           ${c56.note ? `<span class="tag">${escapeHtml(c56.note)}</span>` : ''}
         </div>
 
-        <div class="ws-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
-          <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
-          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener" onclick="wsMarkSolutionViewed('video')">YT 原頁 ↗</a>
-          <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
-          <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
-        </div>
+        ${wsActionsHtml}
 
         <div id="pdfSlot"></div>
         <div id="ytSlot"></div>
@@ -4086,36 +4182,17 @@ function openCpe56Problem(code) {
         <div class="ws-sec-title">Sample 測資預覽</div>
         <div id="sampleSlot">${renderSamplesHtml(c56.samples || [])}</div>
 
-        <div class="ws-sec-title">分階段提示（預設隱藏，卡住再拆鎖）</div>
+        <div class="ws-sec-title">${isMock ? '考場鎖定狀態' : '分階段提示（預設隱藏，卡住再拆鎖）'}</div>
         ${hintStageHtml}
 
-        <details class="note-details" ${personalNote.trim() ? 'open' : ''}>
-          <summary>
-            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
-            <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
-          </summary>
-          <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
-        </details>
-
-        <details class="note-details">
-          <summary>
-            <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.chart} 歷屆出題紀錄（${totalExams} 場統計）</span>
-            <span style="font-size:11.5px;color:var(--muted);font-weight:500;">${c56.history_count ? '考過 ' + c56.history_count + ' 次' : '新題型'}</span>
-          </summary>
-          <div style="padding:10px 12px;border-top:1px solid var(--border);"><div class="tag-row">${appsHtml}</div></div>
-        </details>
-
-        <div class="mastery-bar" id="wsMasteryBarSlot" style="margin-top:14px;padding-top:10px;">
-          <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
-          <div class="mastery-btns">
-            ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['秒寫', '卡一下', '忘了'], isCpe56Ac(c56) ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>` : '')}
-          </div>
-        </div>
+        ${extraPanelsHtml}
       </section>
 
-      ${renderCodeEditorPanelHtml(c56, draftCode)}
+      ${renderCodeEditorPanelHtml(c56, draftCode, isMock)}
     </div>
   `;
+
+  if (isMock) startMockCountdownTicker();
 
   const noteEl = document.getElementById('wsPersonalNote');
   if (noteEl) {
@@ -4147,6 +4224,22 @@ function askAhbiAboutCpe56(code) {
   }
 }
 
+function buildErrataIssueUrl(c56, prob) {
+  const code = c56 ? c56.code : (prob && prob.cpe56 ? prob.cpe56 : '');
+  const uva = (c56 && c56.uva) || (prob && prob.uva) || '';
+  const title = (c56 && c56.title) || (prob && prob.title) || '';
+  const tag = [code, uva ? `UVa ${uva}` : ''].filter(Boolean).join(' / ');
+  const issueTitle = `[勘誤] ${tag}${title ? `（${title}）` : ''}`;
+  const bodyLines = [
+    `題目：${tag || '未指定'}${title ? ` - ${title}` : ''}`,
+    `回報類型：（請保留或勾選）[ ] 題意敘述 [ ] Sample 測資 [ ] 參考程式碼 [ ] 原題連結失效`,
+    '',
+    '問題說明：',
+    '（請簡述哪裡需要修正或補充）',
+  ];
+  return `https://github.com/zikii647/cpe-wiki/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+}
+
 function openProblem(slug, defaultMode) {
   const p = getProblemBySlug(slug);
   if (!p) return;
@@ -4171,6 +4264,7 @@ function openProblem(slug, defaultMode) {
       <button type="button" class="ext-link-pill" onclick="openPdfModal('${escapeHtml(c56.code)}')">原題 PDF</button>
       <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
       ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
+      <a class="ext-link-pill" href="${escapeHtml(buildErrataIssueUrl(c56, p))}" target="_blank" rel="noopener">${UI_ICONS.flag} 回報勘誤 ↗</a>
     </div>
   ` : '';
 
@@ -4534,10 +4628,20 @@ function setDrillReveal(stage) {
 }
 
 function renderDrill() {
-  const subBar = renderSubTabsHtml('盲寫與閃卡模式', `
+  const mockLive = isMockExamActive();
+  const subBar = renderSubTabsHtml('盲寫與模擬考模式', `
     <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';stopFlashCountdown();renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
     <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';flashTimerCardKey='';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
+    <button type="button" class="sub-tab ${drillSub === 'mock' ? 'active' : ''}" onclick="drillSub='mock';stopFlashCountdown();renderDrill()">${UI_ICONS.clock} 限時模擬考${mockLive ? '<span class="mock-live-dot" aria-label="進行中"></span>' : ''}</button>
   `);
+
+  if (drillSub === 'mock') {
+    setWorkspaceWide(false);
+    wsCurrentCode = '';
+    wsResetTimer();
+    renderMockExamView(subBar);
+    return;
+  }
 
   if (drillSub === 'flash') {
     setWorkspaceWide(false);
@@ -4741,6 +4845,514 @@ function renderDrill() {
 }
 
 // ===== 10 秒快刷閃卡（純 CPE 56） =====
+// ===== 限時 CPE 模擬考模式 =====
+const MOCK_PRESETS = {
+  quick: { id: 'quick', label: '快速暖身', minutes: 45, counts: { '入門': 1, '進階': 1, '挑戰': 0 }, desc: '45 分鐘 · 2 題（1 入門 + 1 進階），適合平日小測' },
+  standard: { id: 'standard', label: '標準實戰', minutes: 90, counts: { '入門': 1, '進階': 1, '挑戰': 1 }, desc: '90 分鐘 · 3 題（入門／進階／挑戰各 1 題），推薦考前演練' },
+  full: { id: 'full', label: '完整衝刺', minutes: 180, counts: { '入門': 2, '進階': 2, '挑戰': 1 }, desc: '180 分鐘 · 5 題（2 入門 + 2 進階 + 1 挑戰），模擬正式 3 小時節奏' },
+};
+const MOCK_SCOPES = {
+  smart: '智慧混合（優先未 AC／非秒寫題）',
+  all: '全部 56 題隨機盲抽',
+  weak: '弱點加強（優先近期 WA／紅黃燈）',
+};
+let mockSelectedPreset = 'standard';
+let mockSelectedScope = 'smart';
+let mockTimerHandle = null;
+let mockLastSummary = null;
+let mockConfirmFinish = false;
+let mockConfirmAbandon = false;
+
+function loadActiveMockExam() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MOCK_ACTIVE_STORE) || 'null');
+    if (!raw || !Array.isArray(raw.problems) || !raw.problems.length) return null;
+    return raw;
+  } catch (e) { return null; }
+}
+function saveActiveMockExam(exam) {
+  try { localStorage.setItem(MOCK_ACTIVE_STORE, JSON.stringify(exam)); } catch (e) {}
+}
+function clearActiveMockExam() {
+  try { localStorage.removeItem(MOCK_ACTIVE_STORE); } catch (e) {}
+}
+function loadMockHistory() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(MOCK_HISTORY_STORE) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveMockHistory(list) {
+  const trimmed = Array.isArray(list) ? list.slice(0, MAX_MOCK_HISTORY) : [];
+  try { localStorage.setItem(MOCK_HISTORY_STORE, JSON.stringify(trimmed)); } catch (e) {}
+}
+function isMockExamActive() {
+  return !!loadActiveMockExam();
+}
+function isMockExamProblemActive(code) {
+  const exam = loadActiveMockExam();
+  if (!exam) return false;
+  return exam.problems.some(p => String(p.code) === String(code));
+}
+window.isMockExamRunning = () => isMockExamActive() && wsDraftMode === 'mock';
+
+function formatCountdown(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+function shuffleInPlace(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function pickMockExamProblems(presetId, scope) {
+  const preset = MOCK_PRESETS[presetId] || MOCK_PRESETS.standard;
+  const allProbs = ((DATA.cpe56 && DATA.cpe56.problems) || []).slice();
+  const mastery = loadMastery();
+  const attempts = loadAttempts();
+  const failCountMap = new Map();
+  attempts.forEach(a => {
+    if (a.result !== 'AC' && a.problemId) {
+      failCountMap.set(String(a.problemId), (failCountMap.get(String(a.problemId)) || 0) + 1);
+    }
+  });
+
+  const scoreWeight = (p) => {
+    if (scope === 'all') return 1;
+    const isAc = isCpe56Ac(p);
+    const lv = (mastery[String(p.uva)] || {}).level || '';
+    const fails = failCountMap.get(String(p.code)) || 0;
+    if (scope === 'weak') {
+      return (fails > 0 ? 4 : 0) + (lv === 'red' || lv === 'yellow' ? 3 : 0) + (!isAc ? 2 : 0);
+    }
+    return (!isAc ? 3 : 0) + (lv !== 'green' ? 2 : 0) + (fails > 0 ? 1 : 0);
+  };
+
+  const rankPool = (pool) => {
+    const grouped = new Map();
+    pool.forEach(p => {
+      const w = scoreWeight(p);
+      if (!grouped.has(w)) grouped.set(w, []);
+      grouped.get(w).push(p);
+    });
+    const weights = Array.from(grouped.keys()).sort((a, b) => b - a);
+    const out = [];
+    weights.forEach(w => out.push(...shuffleInPlace(grouped.get(w))));
+    return out;
+  };
+
+  const chosen = [];
+  const chosenSet = new Set();
+  const diffs = ['入門', '進階', '挑戰'];
+  diffs.forEach(diff => {
+    const need = preset.counts[diff] || 0;
+    if (!need) return;
+    const pool = rankPool(allProbs.filter(p => (p.difficulty || '入門') === diff && !chosenSet.has(p.code)));
+    for (let i = 0; i < need && i < pool.length; i++) {
+      chosen.push(pool[i]);
+      chosenSet.add(pool[i].code);
+    }
+  });
+
+  const totalNeed = Object.values(preset.counts).reduce((a, b) => a + b, 0);
+  if (chosen.length < totalNeed) {
+    const rest = rankPool(allProbs.filter(p => !chosenSet.has(p.code)));
+    while (chosen.length < totalNeed && rest.length) {
+      const p = rest.shift();
+      chosen.push(p);
+      chosenSet.add(p.code);
+    }
+  }
+
+  return chosen.map((p, idx) => ({
+    slot: idx + 1,
+    code: p.code,
+    uva: p.uva,
+    title: p.title,
+    difficulty: p.difficulty || '入門',
+    category: p.category || '',
+    ac: false,
+    submissions: 0,
+    lastVerdict: '',
+    acElapsedSec: null,
+  }));
+}
+
+function stopMockCountdownTicker() {
+  if (mockTimerHandle) {
+    clearInterval(mockTimerHandle);
+    mockTimerHandle = null;
+  }
+}
+
+function startMockCountdownTicker() {
+  stopMockCountdownTicker();
+  const tick = () => {
+    const exam = loadActiveMockExam();
+    if (!exam) {
+      stopMockCountdownTicker();
+      return;
+    }
+    const remSec = Math.max(0, Math.ceil((exam.endsAt - Date.now()) / 1000));
+    const el = document.getElementById('mockTimerDisplay');
+    const pill = document.getElementById('mockTimerPill');
+    if (el) el.textContent = formatCountdown(remSec);
+    if (pill) {
+      pill.classList.toggle('is-warn', remSec > 180 && remSec <= 600);
+      pill.classList.toggle('is-danger', remSec <= 180);
+    }
+    if (remSec <= 0) {
+      stopMockCountdownTicker();
+      finishMockExam(true);
+    }
+  };
+  tick();
+  mockTimerHandle = setInterval(tick, 1000);
+}
+
+function renderMockExamBarHtml(activeCode) {
+  const exam = loadActiveMockExam();
+  if (!exam) return '';
+  const remSec = Math.max(0, Math.ceil((exam.endsAt - Date.now()) / 1000));
+  const timerCls = remSec <= 180 ? 'is-danger' : (remSec <= 600 ? 'is-warn' : '');
+  const finishCtrlHtml = mockConfirmFinish
+    ? `
+      <div class="mock-confirm-group">
+        <button type="button" class="btn btn-primary btn-sm" onclick="finishMockExam(false)">確定交卷</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="cancelFinishMockExam()">繼續作答</button>
+      </div>
+    `
+    : `<button type="button" class="btn btn-primary btn-sm" onclick="requestFinishMockExam()">提前交卷</button>`;
+
+  return `
+    <div class="mock-exam-bar" id="mockExamBar" role="region" aria-label="模擬考狀態列">
+      <div class="mock-exam-bar-left">
+        <span class="mock-timer-pill ${timerCls}" id="mockTimerPill">
+          ${UI_ICONS.clock}
+          <span>剩餘</span>
+          <strong id="mockTimerDisplay">${formatCountdown(remSec)}</strong>
+        </span>
+        <div class="mock-q-pills">
+          ${exam.problems.map((p, idx) => {
+            const isCur = String(p.code) === String(activeCode);
+            const cls = isCur ? 'is-active' : (p.ac ? 'is-ac' : (p.submissions > 0 ? 'is-tried' : ''));
+            return `<button type="button" class="mock-q-pill ${cls}" onclick="openMockExamProblem(${idx})" title="${escapeHtml(p.code)} ${escapeHtml(p.title)}">Q${idx + 1}${p.ac ? ' ✓' : ''}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="mock-exam-bar-right">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="drillSub='mock';switchTab('drill')">模擬考大廳</button>
+        ${finishCtrlHtml}
+      </div>
+    </div>
+  `;
+}
+
+function startMockExam() {
+  if (isMockExamActive()) {
+    openMockExamProblem(loadActiveMockExam().currentIdx || 0);
+    return;
+  }
+  const preset = MOCK_PRESETS[mockSelectedPreset] || MOCK_PRESETS.standard;
+  const problems = pickMockExamProblems(preset.id, mockSelectedScope);
+  if (!problems.length) {
+    showToast('題庫資料尚未載入完成');
+    return;
+  }
+  problems.forEach(p => {
+    try { localStorage.removeItem(MOCK_DRAFT_PREFIX + p.code); } catch (e) {}
+  });
+  const now = Date.now();
+  const exam = {
+    id: 'mock_' + now,
+    presetId: preset.id,
+    presetLabel: preset.label,
+    scope: mockSelectedScope,
+    startedAt: now,
+    durationSec: preset.minutes * 60,
+    endsAt: now + preset.minutes * 60 * 1000,
+    currentIdx: 0,
+    problems,
+  };
+  mockLastSummary = null;
+  mockConfirmFinish = false;
+  mockConfirmAbandon = false;
+  saveActiveMockExam(exam);
+  openMockExamProblem(0);
+}
+
+function openMockExamProblem(idx) {
+  const exam = loadActiveMockExam();
+  if (!exam) return;
+  if (Date.now() >= exam.endsAt) {
+    finishMockExam(true);
+    return;
+  }
+  const safeIdx = Math.max(0, Math.min(exam.problems.length - 1, Number(idx) || 0));
+  exam.currentIdx = safeIdx;
+  mockConfirmFinish = false;
+  saveActiveMockExam(exam);
+  openCpe56Problem(exam.problems[safeIdx].code, { mockExam: true });
+}
+
+function recordMockJudgeOutcome(code, verdict) {
+  const exam = loadActiveMockExam();
+  if (!exam) return;
+  const target = exam.problems.find(p => String(p.code) === String(code));
+  if (!target) return;
+  target.submissions = (target.submissions || 0) + 1;
+  target.lastVerdict = String(verdict || 'ERR');
+  if (verdict === 'AC' && !target.ac) {
+    target.ac = true;
+    target.acElapsedSec = Math.max(0, Math.round((Date.now() - exam.startedAt) / 1000));
+  }
+  saveActiveMockExam(exam);
+  const bar = document.getElementById('mockExamBar');
+  if (bar) {
+    bar.outerHTML = renderMockExamBarHtml(wsCurrentCode);
+    startMockCountdownTicker();
+  }
+  if (exam.problems.every(p => p.ac)) {
+    showToast('模擬考全部題目皆已 AC！可點右上「提前交卷」結算成績');
+  }
+}
+
+function requestFinishMockExam() {
+  mockConfirmFinish = true;
+  const bar = document.getElementById('mockExamBar');
+  if (bar) {
+    bar.outerHTML = renderMockExamBarHtml(wsCurrentCode);
+    startMockCountdownTicker();
+  }
+}
+
+function cancelFinishMockExam() {
+  mockConfirmFinish = false;
+  const bar = document.getElementById('mockExamBar');
+  if (bar) {
+    bar.outerHTML = renderMockExamBarHtml(wsCurrentCode);
+    startMockCountdownTicker();
+  }
+}
+
+function finishMockExam(isTimeout = false) {
+  const exam = loadActiveMockExam();
+  stopMockCountdownTicker();
+  mockConfirmFinish = false;
+  mockConfirmAbandon = false;
+  if (!exam) return;
+
+  const now = Date.now();
+  const elapsedSec = Math.min(exam.durationSec, Math.max(0, Math.round((now - exam.startedAt) / 1000)));
+  const acCount = exam.problems.filter(p => p.ac).length;
+  const totalCount = exam.problems.length;
+  const summary = {
+    id: exam.id,
+    presetId: exam.presetId,
+    presetLabel: exam.presetLabel,
+    scope: exam.scope,
+    startedAt: exam.startedAt,
+    finishedAt: now,
+    durationSec: exam.durationSec,
+    elapsedSec,
+    timedOut: !!isTimeout,
+    acCount,
+    totalCount,
+    problems: exam.problems.map(p => ({ ...p })),
+  };
+
+  const hist = loadMockHistory();
+  hist.unshift(summary);
+  saveMockHistory(hist);
+  clearActiveMockExam();
+  mockLastSummary = summary;
+  wsDraftMode = 'workspace';
+  drillSub = 'mock';
+  switchTab('drill');
+  showToast(isTimeout ? '模擬考時間到！已自動交卷結算' : `模擬考已交卷：${acCount}/${totalCount} AC`);
+}
+
+function requestAbandonMockExam() {
+  mockConfirmAbandon = true;
+  renderDrill();
+}
+
+function cancelAbandonMockExam() {
+  mockConfirmAbandon = false;
+  renderDrill();
+}
+
+function abandonMockExam() {
+  stopMockCountdownTicker();
+  clearActiveMockExam();
+  mockConfirmAbandon = false;
+  mockConfirmFinish = false;
+  renderDrill();
+  showToast('已放棄本次模擬考');
+}
+
+function markMockProblemNeedsReview(uva, code, btnEl) {
+  if (!uva) return;
+  setMastery(uva, 'red', true);
+  if (btnEl) {
+    btnEl.textContent = '已標記待複習';
+    btnEl.disabled = true;
+  }
+  showToast(`已將 ${code || uva} 標記為紅燈（加入待複習）`);
+}
+
+function renderMockSummaryCardHtml(summary) {
+  if (!summary) return '';
+  const pct = summary.totalCount ? Math.round((summary.acCount / summary.totalCount) * 100) : 0;
+  const passText = summary.acCount >= Math.ceil(summary.totalCount * 0.6) ? '表現穩健' : '繼續打底';
+  return `
+    <section class="mock-summary-card" aria-label="模擬考成績結算">
+      <div class="mock-summary-head">
+        <div>
+          <div class="mock-summary-badge">${UI_ICONS.trophy} ${escapeHtml(summary.presetLabel)} · ${summary.timedOut ? '時間到自動交卷' : '已完成交卷'}</div>
+          <h2 class="mock-summary-title">本次成績：${summary.acCount} / ${summary.totalCount} AC（${pct}%）</h2>
+          <div class="mock-summary-sub">總耗時 ${escapeHtml(formatDurationHuman(summary.elapsedSec))} / 限時 ${Math.round(summary.durationSec / 60)} 分鐘 · ${passText}</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="mockLastSummary=null;renderDrill()">收合</button>
+      </div>
+      <div class="mock-summary-list">
+        ${summary.problems.map((p, idx) => `
+          <div class="mock-summary-row ${p.ac ? 'is-ac' : 'is-miss'}">
+            <div class="mock-summary-row-info">
+              <div class="mock-summary-row-head">
+                <span class="badge ${p.ac ? 'badge-ac' : 'badge-wip'}">Q${idx + 1} · ${p.ac ? 'AC' : (p.lastVerdict || '未通過')}</span>
+                <strong>${escapeHtml(p.code)}</strong>
+                <span class="tag">UVa ${escapeHtml(p.uva)}</span>
+                ${difficultyBadgeHtml(p.difficulty)}
+              </div>
+              <div class="mock-summary-row-title">${escapeHtml(p.title)}</div>
+              <div class="mock-summary-row-meta">
+                送出 ${p.submissions || 0} 次${p.ac && p.acElapsedSec != null ? ` · 於 ${escapeHtml(formatDurationHuman(p.acElapsedSec))} 解出` : ''}
+              </div>
+            </div>
+            <div class="mock-summary-row-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(p.code)}')">看詳解訂正 →</button>
+              ${!p.ac ? `<button type="button" class="btn btn-ghost btn-sm" onclick="markMockProblemNeedsReview('${escapeHtml(p.uva)}','${escapeHtml(p.code)}',this)">加入待複習</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderMockExamView(subBar) {
+  const activeExam = loadActiveMockExam();
+  const history = loadMockHistory();
+
+  let resumeBannerHtml = '';
+  if (activeExam) {
+    const remSec = Math.max(0, Math.ceil((activeExam.endsAt - Date.now()) / 1000));
+    const acDone = activeExam.problems.filter(p => p.ac).length;
+    resumeBannerHtml = `
+      <section class="mock-resume-banner" aria-label="進行中的模擬考">
+        <div class="mock-resume-info">
+          <div class="mock-resume-title"><span class="mock-live-dot"></span> 你有一場進行中的「${escapeHtml(activeExam.presetLabel)}」模擬考</div>
+          <div class="mock-resume-sub">已完成 ${acDone}/${activeExam.problems.length} 題 AC · 剩餘時間 <strong>${formatCountdown(remSec)}</strong>（離開考場不會中斷計時）</div>
+        </div>
+        <div class="mock-resume-actions">
+          <button type="button" class="btn btn-primary" onclick="openMockExamProblem(${activeExam.currentIdx || 0})">${UI_ICONS.play} 回到考場繼續作答</button>
+          ${mockConfirmAbandon
+            ? `<button type="button" class="btn btn-ghost btn-sm" onclick="abandonMockExam()">確定放棄</button><button type="button" class="btn btn-ghost btn-sm" onclick="cancelAbandonMockExam()">保留</button>`
+            : `<button type="button" class="btn btn-ghost btn-sm" onclick="requestAbandonMockExam()">放棄本場</button>`}
+        </div>
+      </section>
+    `;
+  }
+
+  const summaryHtml = mockLastSummary ? renderMockSummaryCardHtml(mockLastSummary) : '';
+
+  const presetsHtml = Object.values(MOCK_PRESETS).map(pr => {
+    const selected = mockSelectedPreset === pr.id;
+    return `
+      <button type="button" class="mock-preset-card ${selected ? 'active' : ''}" onclick="mockSelectedPreset='${pr.id}';renderDrill()" aria-pressed="${selected ? 'true' : 'false'}">
+        <div class="mock-preset-head">
+          <strong>${escapeHtml(pr.label)}</strong>
+          <span class="badge ${selected ? 'badge-ac' : 'badge-todo'}">${pr.minutes} 分鐘</span>
+        </div>
+        <div class="mock-preset-desc">${escapeHtml(pr.desc)}</div>
+      </button>
+    `;
+  }).join('');
+
+  const scopesHtml = Object.entries(MOCK_SCOPES).map(([key, label]) => `
+    <button type="button" class="chip ${mockSelectedScope === key ? 'active' : ''}" onclick="mockSelectedScope='${key}';renderDrill()">${escapeHtml(label)}</button>
+  `).join('');
+
+  const historyHtml = history.length ? `
+    <section class="mock-history-card" aria-label="歷史模擬考紀錄">
+      <div class="mock-history-title">${UI_ICONS.chart} 歷史模擬考紀錄（最近 ${history.length} 場）</div>
+      <div class="mock-history-list">
+        ${history.map(h => {
+          const dt = new Date(h.finishedAt || h.startedAt);
+          const dateLabel = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          return `
+            <details class="mock-history-item">
+              <summary>
+                <span class="mock-history-main">
+                  <span class="badge ${h.acCount === h.totalCount ? 'badge-ac' : 'badge-hist'}">${h.acCount}/${h.totalCount} AC</span>
+                  <strong>${escapeHtml(h.presetLabel)}</strong>
+                  <span class="mock-history-date">${escapeHtml(dateLabel)}</span>
+                </span>
+                <span class="mock-history-dur">耗時 ${escapeHtml(formatDurationHuman(h.elapsedSec))}</span>
+              </summary>
+              <div class="mock-history-body">
+                ${(h.problems || []).map((p, i) => `
+                  <div class="mock-history-prob">
+                    <span>Q${i + 1} · <strong>${escapeHtml(p.code)}</strong> ${escapeHtml(p.title)}</span>
+                    <span class="mock-history-prob-right">
+                      <span class="badge ${p.ac ? 'badge-ac' : 'badge-wip'}">${p.ac ? 'AC' : (p.lastVerdict || '未過')}</span>
+                      <button type="button" class="analytics-inline-link" onclick="openCpe56Problem('${escapeHtml(p.code)}')">訂正 →</button>
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  ` : '';
+
+  document.getElementById('app').innerHTML = `
+    ${subBar}
+    ${resumeBannerHtml}
+    ${summaryHtml}
+    <section class="mock-lobby-card" aria-label="限時 CPE 模擬考設定">
+      <div class="mock-lobby-head">
+        <div>
+          <h2 class="plan-hero-title" style="margin:0 0 4px;">限時 CPE 模擬考</h2>
+          <div class="mock-lobby-sub">模擬真實考場環境：開考後自動倒數計時，並鎖定解答、邏輯骨架、影片、語法小抄與 Ahbi 陪讀。</div>
+        </div>
+      </div>
+      <div class="mock-sec-label">1. 選擇考卷規格</div>
+      <div class="mock-preset-grid">${presetsHtml}</div>
+      <div class="mock-sec-label">2. 選擇抽題範圍</div>
+      <div class="filter-row" style="margin-bottom:14px;">${scopesHtml}</div>
+      <div class="mock-lobby-foot">
+        <div class="mock-rules-note">${UI_ICONS.lock} 使用獨立考場空白草稿，不洩漏平時練習程式碼；交卷後才可進入工作台看詳解與訂正。</div>
+        <button type="button" class="btn btn-primary" onclick="startMockExam()" ${activeExam ? 'disabled title="請先完成或放棄進行中的模擬考"' : ''}>${UI_ICONS.play} 開始限時模擬考</button>
+      </div>
+    </section>
+    ${historyHtml}
+  `;
+}
+
 function stopFlashCountdown() {
   if (flashCountdownHandle) {
     clearInterval(flashCountdownHandle);
@@ -5394,11 +6006,31 @@ function computeAttemptAnalytics(attempts) {
   const stage2Rate = total > 0 ? Math.round((stage2Count / total) * 100) : null;
 
   const reasonMap = new Map();
+  const reasonProbMap = new Map();
   let taggedErrorTotal = 0;
+  let untaggedFailCount = 0;
+  const probMetaMap = new Map();
+  ((DATA.cpe56 && DATA.cpe56.problems) || []).forEach(p => {
+    probMetaMap.set(String(p.code), p);
+  });
+
   list.forEach(a => {
-    if (a.result !== 'AC' && a.errorReason && ATTEMPT_ERROR_REASON_SET.has(a.errorReason)) {
-      taggedErrorTotal++;
-      reasonMap.set(a.errorReason, (reasonMap.get(a.errorReason) || 0) + 1);
+    if (a.result !== 'AC') {
+      if (a.errorReason && ATTEMPT_ERROR_REASON_SET.has(a.errorReason)) {
+        taggedErrorTotal++;
+        reasonMap.set(a.errorReason, (reasonMap.get(a.errorReason) || 0) + 1);
+        if (!reasonProbMap.has(a.errorReason)) reasonProbMap.set(a.errorReason, new Map());
+        const pMap = reasonProbMap.get(a.errorReason);
+        const code = String(a.problemId || '');
+        if (code) {
+          const prev = pMap.get(code) || { code, count: 0, lastAt: '' };
+          prev.count++;
+          if (String(a.timestamp || '') > prev.lastAt) prev.lastAt = String(a.timestamp || '');
+          pMap.set(code, prev);
+        }
+      } else {
+        untaggedFailCount++;
+      }
     }
   });
   const reasonOrder = new Map(ATTEMPT_ERROR_REASONS.map((r, i) => [r, i]));
@@ -5410,6 +6042,22 @@ function computeAttemptAnalytics(attempts) {
     }))
     .sort((a, b) => b.count - a.count || (reasonOrder.get(a.reason) ?? 99) - (reasonOrder.get(b.reason) ?? 99));
 
+  const reasonProblems = {};
+  reasonProbMap.forEach((pMap, reason) => {
+    reasonProblems[reason] = Array.from(pMap.values())
+      .map(item => {
+        const meta = probMetaMap.get(item.code) || {};
+        return {
+          code: item.code,
+          uva: meta.uva || '',
+          title: meta.title || item.code,
+          count: item.count,
+          lastAt: item.lastAt,
+        };
+      })
+      .sort((a, b) => b.count - a.count || b.lastAt.localeCompare(a.lastAt));
+  });
+
   const probCatMap = new Map();
   ((DATA.cpe56 && DATA.cpe56.problems) || []).forEach(p => {
     probCatMap.set(String(p.code), {
@@ -5419,19 +6067,74 @@ function computeAttemptAnalytics(attempts) {
   });
 
   const topicMap = new Map();
+  const probFailMap = new Map();
   list.forEach(a => {
-    const meta = probCatMap.get(String(a.problemId)) || { catId: '99', catName: '其他題目' };
+    const code = String(a.problemId || '');
+    const meta = probCatMap.get(code) || { catId: '99', catName: '其他題目' };
     const key = meta.catId + '|' + meta.catName;
     if (!topicMap.has(key)) {
-      topicMap.set(key, { catId: meta.catId, catName: meta.catName, total: 0, wa: 0, ac: 0 });
+      topicMap.set(key, { catId: meta.catId, catName: meta.catName, total: 0, wa: 0, ac: 0, failCodes: new Map() });
     }
     const row = topicMap.get(key);
     row.total++;
     if (a.result === 'WA') row.wa++;
     if (a.result === 'AC') row.ac++;
+    else if (code) row.failCodes.set(code, (row.failCodes.get(code) || 0) + 1);
+
+    if (code) {
+      if (!probFailMap.has(code)) {
+        probFailMap.set(code, { code, total: 0, fail: 0, lastAt: '', lastResult: '', reasons: new Map() });
+      }
+      const pf = probFailMap.get(code);
+      pf.total++;
+      if (a.result !== 'AC') {
+        pf.fail++;
+        if (a.errorReason && ATTEMPT_ERROR_REASON_SET.has(a.errorReason)) {
+          pf.reasons.set(a.errorReason, (pf.reasons.get(a.errorReason) || 0) + 1);
+        }
+      }
+      if (String(a.timestamp || '') >= pf.lastAt) {
+        pf.lastAt = String(a.timestamp || '');
+        pf.lastResult = a.result || '';
+      }
+    }
   });
+
   const topicStats = Array.from(topicMap.values())
+    .map(row => {
+      let weakCode = '';
+      if (row.failCodes.size > 0) {
+        weakCode = Array.from(row.failCodes.entries()).sort((a, b) => b[1] - a[1])[0][0];
+      } else {
+        const catProbs = ((DATA.cpe56 && DATA.cpe56.problems) || []).filter(p => String(p.category_id || '') === row.catId);
+        const todo = catProbs.find(p => !isCpe56Ac(p)) || catProbs[0];
+        if (todo) weakCode = String(todo.code);
+      }
+      return { catId: row.catId, catName: row.catName, total: row.total, wa: row.wa, ac: row.ac, weakCode };
+    })
     .sort((a, b) => b.wa - a.wa || b.total - a.total || a.catId.localeCompare(b.catId));
+
+  const weakProblems = Array.from(probFailMap.values())
+    .filter(pf => pf.fail > 0)
+    .map(pf => {
+      const meta = probMetaMap.get(pf.code) || {};
+      const topReason = pf.reasons.size > 0
+        ? Array.from(pf.reasons.entries()).sort((a, b) => b[1] - a[1])[0][0]
+        : '';
+      return {
+        code: pf.code,
+        uva: meta.uva || '',
+        title: meta.title || pf.code,
+        total: pf.total,
+        fail: pf.fail,
+        isAc: meta.code ? isCpe56Ac(meta) : false,
+        lastResult: pf.lastResult,
+        lastAt: pf.lastAt,
+        topReason,
+      };
+    })
+    .sort((a, b) => b.fail - a.fail || b.lastAt.localeCompare(a.lastAt))
+    .slice(0, 6);
 
   return {
     total,
@@ -5441,9 +6144,31 @@ function computeAttemptAnalytics(attempts) {
     stage2Count,
     stage2Rate,
     taggedErrorTotal,
+    untaggedFailCount,
     reasonCounts,
+    reasonProblems,
     topicStats,
+    weakProblems,
   };
+}
+
+let analyticsSelectedReason = '';
+
+function toggleAnalyticsReason(reason) {
+  analyticsSelectedReason = (analyticsSelectedReason === reason) ? '' : String(reason || '');
+  renderRoadmap();
+}
+
+function openWeakTopicProblem(catId) {
+  const attempts = loadAttempts();
+  const stats = computeAttemptAnalytics(attempts);
+  const found = stats.topicStats.find(t => String(t.catId) === String(catId));
+  if (found && found.weakCode) {
+    openCpe56Problem(found.weakCode);
+    return;
+  }
+  const first = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(p => String(p.category_id || '') === String(catId));
+  if (first) openCpe56Problem(first.code);
 }
 
 function renderErrorAnalyticsSection() {
@@ -5472,13 +6197,29 @@ function renderErrorAnalyticsSection() {
   const reasonListHtml = stats.reasonCounts.length
     ? stats.reasonCounts.map(item => {
         const w = Math.max(8, Math.round((item.count / maxReason) * 100));
+        const isOpen = analyticsSelectedReason === item.reason;
+        const probs = stats.reasonProblems[item.reason] || [];
+        const probsHtml = isOpen && probs.length ? `
+          <div class="analytics-reason-probs">
+            ${probs.map(pr => `
+              <button type="button" class="analytics-reason-prob-pill" onclick="openCpe56Problem('${escapeHtml(pr.code)}')" title="開啟 ${escapeHtml(pr.code)} 工作台">
+                <strong>${escapeHtml(pr.code)}</strong>
+                <span>${escapeHtml(pr.title)}</span>
+                <span class="analytics-reason-cnt">×${pr.count}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : '';
         return `
-          <div class="analytics-bar-row">
-            <div class="analytics-bar-head">
-              <span class="analytics-bar-label">${escapeHtml(item.reason)}</span>
-              <span class="analytics-bar-val">${item.count} 次 · ${item.pct}%</span>
-            </div>
-            <div class="analytics-bar-track"><div class="analytics-bar-fill reason" style="width:${w}%"></div></div>
+          <div class="analytics-bar-row ${isOpen ? 'is-open' : ''}">
+            <button type="button" class="analytics-bar-btn" onclick="toggleAnalyticsReason('${escapeHtml(item.reason)}')" aria-expanded="${isOpen ? 'true' : 'false'}">
+              <div class="analytics-bar-head">
+                <span class="analytics-bar-label">${escapeHtml(item.reason)} <span class="analytics-bar-caret">${isOpen ? '▾' : '▸'}</span></span>
+                <span class="analytics-bar-val">${item.count} 次 · ${item.pct}%</span>
+              </div>
+              <div class="analytics-bar-track"><div class="analytics-bar-fill reason" style="width:${w}%"></div></div>
+            </button>
+            ${probsHtml}
           </div>
         `;
       }).join('')
@@ -5491,13 +6232,61 @@ function renderErrorAnalyticsSection() {
           <div class="analytics-bar-row">
             <div class="analytics-bar-head">
               <span class="analytics-bar-label">${t.catId !== '99' ? `${escapeHtml(t.catId)} ` : ''}${escapeHtml(t.catName)}</span>
-              <span class="analytics-bar-val">判題 ${t.total} 次 · WA ${t.wa} 次</span>
+              <span class="analytics-bar-val">
+                判題 ${t.total} 次 · WA ${t.wa} 次
+                ${t.weakCode ? `<button type="button" class="analytics-inline-link" onclick="openWeakTopicProblem('${escapeHtml(t.catId)}')">重練弱題 →</button>` : ''}
+              </span>
             </div>
             <div class="analytics-bar-track"><div class="analytics-bar-fill topic" style="width:${w}%"></div></div>
           </div>
         `;
       }).join('')
     : '<div class="analytics-panel-empty">尚無主題判題紀錄。</div>';
+
+  const topTips = stats.reasonCounts.slice(0, 2);
+  const tipsHtml = topTips.length ? `
+    <div class="analytics-tips-box">
+      <div class="analytics-tips-title">${UI_ICONS.lightbulb} 考前避雷對策（依你的前 ${topTips.length} 大錯因）</div>
+      <div class="analytics-tips-grid">
+        ${topTips.map(item => `
+          <div class="analytics-tip-item">
+            <div class="analytics-tip-head">
+              <strong>${escapeHtml(item.reason)}</strong>
+              <span class="tag">${item.count} 次 · ${item.pct}%</span>
+            </div>
+            <div class="analytics-tip-body">${escapeHtml(ERROR_REASON_TIPS[item.reason] || ERROR_REASON_TIPS['其他'])}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const untaggedHintHtml = stats.untaggedFailCount > 0
+    ? `<div class="analytics-sparse-note">目前有 ${stats.untaggedFailCount} 次非 AC 紀錄尚未標記錯因；之後判題非 AC 時可在結果區一鍵點選原因，避雷統計會更精準。</div>`
+    : '';
+
+  const weakListHtml = stats.weakProblems.length ? `
+    <div class="analytics-weak-box">
+      <div class="analytics-panel-title">最常卡關的題目（Top ${stats.weakProblems.length}）</div>
+      <div class="analytics-weak-list">
+        ${stats.weakProblems.map(wp => `
+          <div class="analytics-weak-row">
+            <div class="analytics-weak-info">
+              <div class="analytics-weak-head">
+                <strong>${escapeHtml(wp.code)}</strong>
+                ${wp.uva ? `<span class="tag">UVa ${escapeHtml(wp.uva)}</span>` : ''}
+                <span class="badge ${wp.isAc ? 'badge-ac' : 'badge-wip'}">${wp.isAc ? '已補 AC' : '待克服'}</span>
+                ${wp.topReason ? `<span class="tag">${escapeHtml(wp.topReason)}</span>` : ''}
+              </div>
+              <div class="analytics-weak-title">${escapeHtml(wp.title)}</div>
+              <div class="analytics-weak-meta">非 AC ${wp.fail} 次 / 共判題 ${wp.total} 次</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(wp.code)}')">進工作台重練 →</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
 
   const sparseHintHtml = stats.total < 3
     ? `<div class="analytics-sparse-note">目前累計 ${stats.total} 筆判題紀錄，多練幾題後錯誤趨勢與用時分析會更完整。</div>`
@@ -5507,12 +6296,13 @@ function renderErrorAnalyticsSection() {
     <section class="analytics-card" id="errorAnalyticsSection" aria-label="錯誤分析">
       <div class="analytics-head">
         <div class="analytics-title-wrap">
-          <div class="plan-hero-title" style="margin:0;">錯誤分析與作答統計</div>
+          <div class="plan-hero-title" style="margin:0;">錯因弱點分析與作答統計</div>
           <span class="analytics-privacy-pill">${UI_ICONS.lock} 僅自己可見</span>
         </div>
-        <div class="analytics-sub">自本功能上線後開始記錄；既有 AC 紀錄不會補造舊歷程。</div>
+        <div class="analytics-sub">自本功能上線後開始記錄；既有 AC 紀錄不會補造舊歷程。點擊錯因可展開對應題目。</div>
       </div>
       ${sparseHintHtml}
+      ${untaggedHintHtml}
       <div class="analytics-kpi-grid">
         <div class="analytics-kpi">
           <div class="analytics-kpi-label">總判題次數</div>
@@ -5535,6 +6325,7 @@ function renderErrorAnalyticsSection() {
           <div class="analytics-kpi-sub">開過階段 2 解答 ${stats.stage2Count}/${stats.total} 次</div>
         </div>
       </div>
+      ${tipsHtml}
       <div class="analytics-split">
         <div class="analytics-panel">
           <div class="analytics-panel-title">最常出現的錯誤原因</div>
@@ -5545,8 +6336,35 @@ function renderErrorAnalyticsSection() {
           ${topicListHtml}
         </div>
       </div>
+      ${weakListHtml}
       <div class="analytics-foot-note">作答歷程與錯誤原因僅存於個人空間，不會出現在朋友排行榜或任何公開欄位。</div>
     </section>
+  `;
+}
+
+function renderAnalyticsTeaserBar() {
+  const attempts = loadAttempts();
+  if (!attempts.length) {
+    return `
+      <div class="analytics-teaser-bar">
+        <div class="analytics-teaser-text">
+          <strong>${UI_ICONS.chart} 錯因弱點分析</strong>
+          <span>到題庫工作台判幾題後，這裡會自動統計你的常見錯因與考前避雷對策。</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="roadSub='analytics';renderRoadmap()">查看分析頁 →</button>
+      </div>
+    `;
+  }
+  const stats = computeAttemptAnalytics(attempts);
+  const topReason = stats.reasonCounts[0];
+  return `
+    <div class="analytics-teaser-bar">
+      <div class="analytics-teaser-text">
+        <strong>${UI_ICONS.chart} 錯因弱點分析</strong>
+        <span>累計判題 ${stats.total} 次 · AC 率 ${stats.acRate}%${topReason ? ` · 最常錯因：<strong>${escapeHtml(topReason.reason)}</strong>（${topReason.count} 次）` : ''}</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="roadSub='analytics';renderRoadmap()">展開完整弱點分析 →</button>
+    </div>
   `;
 }
 
@@ -5554,6 +6372,7 @@ function renderRoadmap() {
   const st = getCpe56ProgressStats();
   const subs = [
     ['cpe56_map', `14 主題熱力地圖 (${st.acCount}/${st.totalCount})`],
+    ['analytics', `${UI_ICONS.chart} 錯因弱點分析`],
     ['history', '歷屆出題次數統計'],
     ['friends', `${UI_ICONS.users} 朋友排行榜`],
   ];
@@ -5612,8 +6431,10 @@ function renderRoadmap() {
       </section>
       <div id="pacingCardSlot">${renderPacingCardHtml()}</div>
       <div class="heatmap-grid">${rowsHtml}</div>
-      ${renderErrorAnalyticsSection()}
+      ${renderAnalyticsTeaserBar()}
     `;
+  } else if (roadSub === 'analytics') {
+    body = `${renderErrorAnalyticsSection()}`;
   } else if (roadSub === 'friends') {
     const cloudEnabled = typeof window.cloudIsEnabled === 'function' && window.cloudIsEnabled();
     const signedIn = cloudEnabled && typeof window.cloudIsSignedIn === 'function' && window.cloudIsSignedIn();

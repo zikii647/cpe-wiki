@@ -61,6 +61,10 @@ function botToggleSide() {
 }
 
 function toggleBot() {
+  if (typeof window.isMockExamRunning === 'function' && window.isMockExamRunning()) {
+    if (typeof showToast === 'function') showToast('模擬考進行中，Ahbi 暫時休眠（交卷後恢復）');
+    return;
+  }
   const panel = document.getElementById('botPanel');
   const isOpen = panel.classList.toggle('open');
   const bd = document.getElementById('botBackdrop');
