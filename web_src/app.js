@@ -530,8 +530,8 @@ function getMasteryEntry(uva) {
   return m[String(uva)] || null;
 }
 function setMastery(uva, level, reRender) {
-  if (level === 'green' && reRender === 'workspace' && wsMaxHintStage >= 2) {
-    showToast('已看過解答，本次打卡最高只能選「卡一下」');
+  if (level === 'green' && (reRender === 'workspace' || reRender === 'drill') && wsMaxHintStage >= 2) {
+    showToast(getMasteryLockReason());
     return;
   }
   const m = loadMastery();
@@ -628,7 +628,21 @@ function updateDrillMasteryUi(uva, code) {
   }
   const bar = document.getElementById('drillMasteryBarSlot');
   if (bar) {
-    bar.innerHTML = renderMasteryButtonsHtml(targetUva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '');
+    const blockGreen = wsMaxHintStage >= 2;
+    bar.innerHTML = renderMasteryButtonsHtml(targetUva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '', {
+      blockGreen,
+      blockGreenReason: getMasteryLockReason(),
+    });
+  }
+  const lockNote = document.getElementById('drillMasteryLockNote');
+  if (lockNote) {
+    if (wsMaxHintStage >= 2) {
+      lockNote.hidden = false;
+      lockNote.innerHTML = `${UI_ICONS.lock} <span>${escapeHtml(getMasteryLockReason())}</span>`;
+    } else {
+      lockNote.hidden = true;
+      lockNote.innerHTML = '';
+    }
   }
 }
 function updateWorkspaceMasteryUi(uva, code) {
@@ -640,13 +654,14 @@ function updateWorkspaceMasteryUi(uva, code) {
   if (bar) {
     const mEntry = getMasteryEntry(targetUva);
     const blockGreen = wsMaxHintStage >= 2;
+    const lockReason = getMasteryLockReason();
     const extraBtn = c56 && isCpe56Ac(c56)
       ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>`
       : '';
     bar.innerHTML = `
       <span style="font-size:12.5px;color:var(--muted);">寫完打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
-      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['秒寫', '卡一下', '忘了'], extraBtn, { blockGreen, blockGreenReason: '已看過解答，最高只能選「卡一下」' })}</div>
-      ${blockGreen ? '<div class="mastery-lock-note" id="wsMasteryLockNote">已看過解答，「秒寫」已停用，本次最高只能選「卡一下」</div>' : ''}
+      <div class="mastery-btns">${renderMasteryButtonsHtml(targetUva, 'workspace', ['秒寫', '卡一下', '忘了'], extraBtn, { blockGreen, blockGreenReason: lockReason })}</div>
+      ${blockGreen ? `<div class="mastery-lock-note" id="wsMasteryLockNote">${UI_ICONS.lock} <span>${escapeHtml(lockReason)}</span></div>` : ''}
     `;
   }
 }
@@ -1054,6 +1069,16 @@ function updateHeaderProgress() {
     examEl.textContent = diffDays > 0 ? `${compactMonth} ${diffDays}天` : `目標 ${compactMonth}`;
     examEl.title = diffDays > 0 ? `距離 ${targetEx.date}（${shortMonth}）約 ${diffDays} 天` : `目標場次：${targetEx.date}`;
   }
+  const dueCnt = getDueSrsProblems().length;
+  document.querySelectorAll('[data-due-badge]').forEach(el => {
+    if (dueCnt > 0) {
+      el.textContent = dueCnt > 99 ? '99+' : String(dueCnt);
+      el.hidden = false;
+    } else {
+      el.textContent = '';
+      el.hidden = true;
+    }
+  });
 }
 (function initHeader() {
   updateHeaderProgress();
@@ -1101,6 +1126,7 @@ function leaveWorkspace() {
   wsCurrentCode = '';
   wsUsedHint = false;
   wsMaxHintStage = 0;
+  wsSolutionSource = '';
   wsUsedAhbi = false;
   wsEnteredAt = 0;
   wsCurrentAttemptId = '';
@@ -1171,6 +1197,441 @@ function timeGreeting() {
 const WELCOME_DISMISSED_KEY = 'cpe56_welcome_dismissed_v1';
 let welcomeForceShow = false;
 let diffFilterExpanded = false;
+let recSkipOffset = 0;
+
+function computeLearningStreak() {
+  const today = todayStr();
+  const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+  const activeDates = new Set();
+  const todayProblems = new Set();
+  let todayActions = 0;
+
+  const attempts = loadAttempts();
+  attempts.forEach(a => {
+    const dStr = String(a.timestamp || '').slice(0, 10);
+    if (dateRe.test(dStr)) {
+      activeDates.add(dStr);
+      if (dStr === today) {
+        todayActions++;
+        if (a.problemId) todayProblems.add(String(a.problemId));
+      }
+    }
+  });
+
+  const lac = loadLocalAc();
+  Object.keys(lac).forEach(code => {
+    const rec = lac[code];
+    const dStr = rec && typeof rec === 'object' ? String(rec.at || '') : '';
+    if (dateRe.test(dStr)) {
+      activeDates.add(dStr);
+      if (dStr === today) {
+        todayActions++;
+        todayProblems.add(String(code));
+      }
+    }
+  });
+
+  const mastery = loadMastery();
+  Object.keys(mastery).forEach(uva => {
+    const rec = mastery[uva];
+    const dStr = rec && typeof rec === 'object' ? String(rec.last || '') : '';
+    if (dateRe.test(dStr)) {
+      activeDates.add(dStr);
+      if (dStr === today) {
+        todayActions++;
+        todayProblems.add('uva:' + String(uva));
+      }
+    }
+  });
+
+  let streakDays = 0;
+  let cursor = activeDates.has(today) ? today : addDaysStr(today, -1);
+  if (activeDates.has(cursor)) {
+    while (activeDates.has(cursor)) {
+      streakDays++;
+      cursor = addDaysStr(cursor, -1);
+    }
+  }
+  return {
+    streakDays,
+    todayActiveCount: todayProblems.size,
+    todayActions,
+    practicedToday: activeDates.has(today),
+  };
+}
+
+function analyzeUserSituation() {
+  const today = todayStr();
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const cats = (DATA.cpe56 && DATA.cpe56.categories) || [];
+  const plan = computePacingPlan({ today });
+  const dueList = getDueSrsProblems();
+  const mastery = loadMastery();
+  const attempts = loadAttempts();
+  const drafts = collectAllDrafts();
+  const localAc = loadLocalAc();
+  const streak = computeLearningStreak();
+
+  const catStats = {};
+  cats.forEach(c => {
+    catStats[c.id] = { id: c.id, name: c.name, total: 0, ac: 0, green: 0, weak: 0, nonAcAttempts: 0 };
+  });
+
+  let acCount = 0;
+  c56.forEach(p => {
+    const cs = catStats[p.category_id] || (catStats[p.category_id] = {
+      id: p.category_id, name: p.category, total: 0, ac: 0, green: 0, weak: 0, nonAcAttempts: 0
+    });
+    cs.total++;
+    const isAc = isCpe56Ac(p);
+    if (isAc) {
+      acCount++;
+      cs.ac++;
+    }
+    const me = mastery[String(p.uva)];
+    if (me && me.level === 'green') cs.green++;
+    if (me && (me.level === 'red' || me.level === 'yellow')) cs.weak++;
+  });
+
+  const recentCutoff = addDaysStr(today, -7);
+  const recentFailedByCode = {};
+  const sortedAttempts = [...attempts].sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
+  let recentFailStreak = 0;
+  for (let i = 0; i < sortedAttempts.length; i++) {
+    if (sortedAttempts[i].result === 'AC') break;
+    recentFailStreak++;
+  }
+
+  sortedAttempts.forEach(a => {
+    const dStr = String(a.timestamp || '').slice(0, 10);
+    const pObj = c56.find(x => String(x.code) === String(a.problemId));
+    if (pObj && a.result !== 'AC' && catStats[pObj.category_id]) {
+      catStats[pObj.category_id].nonAcAttempts++;
+    }
+    if (a.result !== 'AC' && dStr >= recentCutoff) {
+      const rec = recentFailedByCode[a.problemId] || {
+        failCount: 0,
+        lastDate: dStr,
+        lastResult: a.result,
+        lastErrorReason: a.errorReason || '',
+      };
+      rec.failCount++;
+      if (!rec.lastErrorReason && a.errorReason) rec.lastErrorReason = a.errorReason;
+      recentFailedByCode[a.problemId] = rec;
+    }
+  });
+
+  let stage = 'starter';
+  let stageLabel = '新手暖身期';
+  if (acCount >= 56 || plan.inReviewPhase) {
+    stage = 'mastery';
+    stageLabel = acCount >= 56 ? '全制霸維持期' : '考前複習衝刺期';
+  } else if (acCount >= 28) {
+    stage = 'advancing';
+    stageLabel = '進階攻克期';
+  } else if (acCount >= 8) {
+    stage = 'building';
+    stageLabel = '穩健推進期';
+  }
+
+  return {
+    today,
+    acCount,
+    totalCount: c56.length || 56,
+    stage,
+    stageLabel,
+    plan,
+    dueList,
+    mastery,
+    drafts,
+    localAc,
+    catStats,
+    recentFailedByCode,
+    recentFailStreak,
+    streak,
+  };
+}
+
+function computeSmartRecommendations(opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const excludeSet = new Set(Array.isArray(o.excludeCodes) ? o.excludeCodes.map(String) : []);
+  const offset = Number.isFinite(Number(o.offset)) ? Math.max(0, Math.floor(Number(o.offset))) : 0;
+  const sit = analyzeUserSituation();
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const candidates = c56.filter(p => !excludeSet.has(String(p.code)));
+  const poolSource = candidates.length ? candidates : c56;
+
+  // 1. 軌道 A：到期複習與接續未完
+  const reviewCandidates = [];
+  sit.dueList.forEach(d => {
+    const p = d.problem;
+    if (!p || excludeSet.has(String(p.code))) return;
+    const score = 150 + Math.min(80, d.overdue * 20) + Math.max(0, 14 - d.srs.days);
+    const reason = d.overdue > 0
+      ? `記憶曲線已逾期 ${d.overdue} 天，趁還沒完全忘記用盲寫搶救記憶最有效率。`
+      : `今天是這題的記憶曲線到期日（間隔 ${d.srs.days} 天），完成盲寫可推進下一輪長期記憶。`;
+    reviewCandidates.push({
+      problem: p,
+      mode: 'drill',
+      track: 'review',
+      badge: d.overdue > 0 ? `逾期 ${d.overdue} 天` : '今日到期複習',
+      badgeTone: d.overdue > 0 ? 'warn' : 'accent',
+      actionLabel: '進入盲寫複習 →',
+      reason,
+      signals: [
+        d.overdue > 0 ? `SRS 逾期 ${d.overdue} 天` : 'SRS 今日到期',
+        `間隔 ${d.srs.days} 天`,
+        `${p.category_id} ${p.category}`,
+      ],
+      score,
+    });
+  });
+
+  // 2. 軌道 B：最佳新題推進（含近期失敗續戰與草稿優先）
+  const newCandidates = [];
+  poolSource.filter(p => !isCpe56Ac(p)).forEach(p => {
+    const cs = sit.catStats[p.category_id] || { total: 4, ac: 0 };
+    const failInfo = sit.recentFailedByCode[p.code] || null;
+    const hasDraft = !!sit.drafts[p.code];
+    const hasNote = !!p.problem_slug;
+    const hasSamples = !!(p.samples && p.samples.length);
+
+    let diffScore = 0;
+    if (sit.stage === 'starter') {
+      diffScore = p.difficulty === '入門' ? 45 : (p.difficulty === '進階' ? 10 : -30);
+    } else if (sit.stage === 'building') {
+      diffScore = p.difficulty === '入門' ? 30 : (p.difficulty === '進階' ? 35 : 5);
+    } else {
+      diffScore = p.difficulty === '入門' ? 20 : (p.difficulty === '進階' ? 35 : 38);
+    }
+    if (sit.recentFailStreak >= 3 && p.difficulty === '入門') {
+      diffScore += 22;
+    }
+
+    const histScore = Math.min(28, (p.history_count || 0) * 6);
+    let catMomentumScore = 0;
+    if (cs.ac === cs.total - 1 && cs.total > 1) catMomentumScore = 24;
+    else if (cs.ac > 0 && cs.ac < cs.total) catMomentumScore = 14;
+    else if (cs.ac === 0) catMomentumScore = 6;
+
+    const friendScore = (hasSamples ? 8 : 0) + (hasNote ? 6 : 0) + Math.max(0, 12 - Math.floor(((p.order || 56) - 1) / 5));
+    const resumeScore = (failInfo ? 34 + Math.min(12, failInfo.failCount * 4) : 0) + (hasDraft ? 20 : 0);
+    const totalScore = diffScore + histScore + catMomentumScore + friendScore + resumeScore;
+
+    let badge = '推進新題';
+    let badgeTone = 'accent';
+    let reason = '';
+    const signals = [];
+
+    if (failInfo) {
+      badge = '接續攻克';
+      badgeTone = 'warn';
+      const errNote = failInfo.lastErrorReason ? `（上次標記「${failInfo.lastErrorReason}」）` : `（上次 ${failInfo.lastResult}）`;
+      reason = `近期已嘗試 ${failInfo.failCount} 次${errNote}，趁解法記憶還熱著再調一次就過！`;
+      signals.push(`近期 ${failInfo.failCount} 次未過`);
+      if (hasDraft) signals.push('已有草稿');
+    } else if (hasDraft) {
+      badge = '續寫草稿';
+      badgeTone = 'accent';
+      reason = `這題編輯器裡已有你寫到一半的草稿，直接接續完成最省時間。`;
+      signals.push('保留未完草稿');
+    } else if (cs.ac === cs.total - 1 && cs.total > 1) {
+      badge = '主題收尾';
+      badgeTone = 'good';
+      reason = `主題 ${p.category_id}「${p.category}」只差這 1 題就能 ${cs.total}/${cs.total} 全破！`;
+      signals.push(`主題差 1 題全破`);
+    } else if (sit.recentFailStreak >= 3 && p.difficulty === '入門') {
+      badge = '重拾手感';
+      badgeTone = 'good';
+      reason = `連卡幾題後先寫這題高友善「${p.difficulty}」題，快速找回 AC 節奏。`;
+      signals.push('入門暖身');
+    } else if (sit.stage === 'starter' && p.difficulty === '入門') {
+      reason = p.history_count > 0
+        ? `目前為${sit.stageLabel}，這題是「${p.category}」歷屆考過 ${p.history_count} 次的入門高頻題，適合穩穩拿分。`
+        : `目前為${sit.stageLabel}，這題難度「入門」且${hasSamples ? '內建範例測資' : '適合打底'}，最適合快速累積進度。`;
+    } else if ((p.history_count || 0) >= 3) {
+      reason = `歷屆大考出現過 ${p.history_count} 次的「${p.category}」${p.difficulty || ''}必刷題，投資報酬率高。`;
+    } else if (cs.ac > 0 && cs.ac < cs.total) {
+      reason = `延續你在「${p.category}」（目前 ${cs.ac}/${cs.total}）的解題手感，趁熱推進下一題。`;
+    } else {
+      reason = `展開新主題 ${p.category_id}「${p.category}」（${p.difficulty || '入門'}），均衡推進本週目標。`;
+    }
+
+    if (p.difficulty) signals.push(p.difficulty);
+    if (p.history_count > 0) signals.push(`歷屆 ${p.history_count} 次`);
+    if (hasSamples) signals.push('含測資');
+
+    newCandidates.push({
+      problem: p,
+      mode: 'workspace',
+      track: failInfo || hasDraft ? 'resume' : 'new',
+      badge,
+      badgeTone,
+      actionLabel: hasDraft ? '續寫這題 →' : '立即開始寫題 →',
+      reason,
+      signals: signals.slice(0, 3),
+      score: totalScore,
+    });
+  });
+  newCandidates.sort((a, b) => b.score - a.score || (a.problem.order || 999) - (b.problem.order || 999));
+
+  // 3. 軌道 C：弱項補強（已 AC 但紅黃燈 / 當初看提示過關 / 從未盲寫）
+  const weakCandidates = [];
+  poolSource.filter(p => isCpe56Ac(p)).forEach(p => {
+    const me = sit.mastery[String(p.uva)];
+    const lacRec = sit.localAc[p.code];
+    const usedHint = !!(lacRec && typeof lacRec === 'object' && lacRec.usedHint);
+    let score = 0;
+    let badge = '弱項複習';
+    let reason = '';
+    const signals = [];
+
+    if (me && me.level === 'red') {
+      score = 120;
+      badge = '紅燈急救';
+      reason = `這題上次標記「忘了重練」，建議不看程式碼再盲寫一次把解法刻進記憶裡。`;
+      signals.push('紅燈待補強');
+    } else if (me && me.level === 'yellow') {
+      score = 92;
+      badge = '黃燈鞏固';
+      reason = `這題上次「卡一下」，趁記憶還在用盲寫挑戰一次「秒寫」綠燈！`;
+      signals.push('黃燈待鞏固');
+    } else if (usedHint) {
+      score = 76;
+      badge = '無提示重練';
+      reason = `上次看過提示才 AC，建議嘗試不開提示獨立寫過一次。`;
+      signals.push('曾看提示 AC');
+    } else if (!me) {
+      score = 62;
+      badge = '盲寫驗證';
+      reason = `這題已 AC 但尚未做過盲寫抽考，花幾分鐘驗證自己真的能秒寫！`;
+      signals.push('尚未盲寫打卡');
+    } else {
+      score = 25;
+      badge = '維持手感';
+      reason = `高頻題定期保鮮，用盲寫計時測驗一下自己的手速。`;
+      signals.push('綠燈保鮮');
+    }
+
+    const daysAgo = me && me.last ? daysBetween(me.last, sit.today) : 10;
+    score += Math.min(30, daysAgo * 3) + Math.min(18, (p.history_count || 0) * 3);
+    if (p.difficulty) signals.push(p.difficulty);
+    if (p.history_count > 0) signals.push(`歷屆 ${p.history_count} 次`);
+
+    weakCandidates.push({
+      problem: p,
+      mode: 'drill',
+      track: 'weak',
+      badge,
+      badgeTone: me && me.level === 'red' ? 'warn' : 'good',
+      actionLabel: '進入盲寫補強 →',
+      reason,
+      signals: signals.slice(0, 3),
+      score,
+    });
+  });
+  weakCandidates.sort((a, b) => b.score - a.score || (a.problem.order || 999) - (b.problem.order || 999));
+
+  // 4. 依情境組合主推薦清單與雙備選
+  const hasUrgentReview = reviewCandidates.length > 0 && (
+    sit.dueList[0].overdue > 0 ||
+    sit.dueList.length >= 3 ||
+    sit.plan.statusKind === 'met' ||
+    sit.plan.inReviewPhase ||
+    newCandidates.length === 0
+  );
+
+  let ranked = [];
+  if (hasUrgentReview) {
+    ranked = [...reviewCandidates, ...newCandidates, ...weakCandidates];
+  } else if (newCandidates.length > 0) {
+    const resumeTop = newCandidates.filter(x => x.track === 'resume');
+    const pureNew = newCandidates.filter(x => x.track === 'new');
+    ranked = [...resumeTop, ...pureNew, ...reviewCandidates, ...weakCandidates];
+  } else {
+    ranked = [...reviewCandidates, ...weakCandidates];
+  }
+
+  // 依 problem.code 去重，保留高優先項目
+  const uniqueRanked = [];
+  const seenCode = new Set();
+  ranked.forEach(item => {
+    const k = String(item.problem.code);
+    if (!seenCode.has(k)) {
+      seenCode.add(k);
+      uniqueRanked.push(item);
+    }
+  });
+
+  const poolSize = Math.min(uniqueRanked.length, 8);
+  const primaryIdx = poolSize > 0 ? (offset % poolSize) : 0;
+  const primary = uniqueRanked[primaryIdx] || null;
+
+  // 挑出最多 2 個不同視角的備選題
+  const alternatives = [];
+  const pickedCodes = new Set(primary ? [String(primary.problem.code)] : []);
+  const pickFirstFrom = list => {
+    const found = list.find(x => !pickedCodes.has(String(x.problem.code)));
+    if (found) {
+      pickedCodes.add(String(found.problem.code));
+      alternatives.push(found);
+    }
+  };
+
+  if (primary) {
+    if (primary.track === 'review') {
+      pickFirstFrom(newCandidates);
+      pickFirstFrom(weakCandidates);
+    } else if (primary.track === 'new' || primary.track === 'resume') {
+      if (reviewCandidates.length) pickFirstFrom(reviewCandidates);
+      else pickFirstFrom(weakCandidates);
+      pickFirstFrom(newCandidates.filter(x => x.problem.category_id !== primary.problem.category_id));
+    } else {
+      pickFirstFrom(newCandidates);
+      pickFirstFrom(reviewCandidates);
+    }
+    while (alternatives.length < 2 && uniqueRanked.length > pickedCodes.size) {
+      pickFirstFrom(uniqueRanked);
+    }
+  }
+
+  return {
+    situation: sit,
+    primary,
+    alternatives: alternatives.slice(0, 2),
+  };
+}
+
+function cycleNextRecommendation() {
+  recSkipOffset = (recSkipOffset + 1) % 8;
+  const slot = document.getElementById('todayTaskSlot');
+  if (slot) slot.innerHTML = renderTodayTaskCard();
+  if (currentTab === 'problems' && document.getElementById('problemsListSlot')) {
+    updateProblemsList();
+  }
+}
+
+function launchRecommendedProblem(code, mode) {
+  if (!code) return;
+  if (mode === 'drill') {
+    const due = getDueSrsProblems();
+    const isDue = due.some(d => String(d.problem.code) === String(code));
+    drillTargetCode = String(code);
+    drillSub = 'drill';
+    drillScope = isDue ? 'due' : 'cpe56_all';
+    drillScopeUserPicked = true;
+    drillQueue = [];
+    drillIdx = 0;
+    drillReveal = 0;
+    switchTab('drill');
+    return;
+  }
+  openCpe56Problem(code);
+}
+
+window.getNextProblemRecommendation = function (opts) {
+  return computeSmartRecommendations(opts);
+};
 
 function openDrillDueQueue() {
   drillTargetCode = '';
@@ -1213,6 +1674,11 @@ function dismissWelcomeCard() {
 
 function startPracticeFromWelcome() {
   dismissWelcomeCard();
+  const rec = computeSmartRecommendations();
+  if (rec && rec.primary) {
+    launchRecommendedProblem(rec.primary.problem.code, rec.primary.mode);
+    return;
+  }
   const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
   const nextTodo = c56.find(p => !isCpe56Ac(p)) || c56[0];
   if (nextTodo) {
@@ -1263,69 +1729,108 @@ function renderTodayTaskCard() {
     ? 100
     : (plan.weeklyTarget > 0 ? Math.min(100, Math.round((plan.weeklyDone / plan.weeklyTarget) * 100)) : 100);
 
-  const badgeText = isAllClear ? '今日達標' : plan.statusText;
+  const badgeText = isAllClear
+    ? '今日達標'
+    : (plan.inReviewPhase ? plan.statusText : `本週 ${plan.weeklyDone}/${plan.weeklyTarget} 題`);
   const badgeCls = isPacingOk ? 'is-ok' : 'is-soft';
 
-  const bodyHtml = isAllClear
-    ? `
-      <div class="today-clear-box">
-        <div class="today-clear-msg">${UI_ICONS.check} 今天的記憶曲線複習與本週新題配速都已達標！可以安心休息，或往下挑一題有興趣的題目預習。</div>
-        <div class="today-clear-meta">本週新題已完成 ${plan.weeklyDone}${plan.inReviewPhase ? '' : ` / ${plan.weeklyTarget}`} 題 · 今日到期複習 0 題</div>
+  const rec = computeSmartRecommendations({ offset: recSkipOffset });
+  const pri = rec && rec.primary ? rec.primary : null;
+  const sit = rec && rec.situation ? rec.situation : null;
+
+  const pacingSummaryHtml = isAllClear
+    ? `<span>${UI_ICONS.check} 本週配速與今日複習已全數達標（本週 ${plan.weeklyDone}${plan.inReviewPhase ? '' : `/${plan.weeklyTarget}`} 題）</span>`
+    : (plan.inReviewPhase
+      ? `<span>本週已新 AC <strong>${plan.weeklyDone}</strong> 題（${escapeHtml(plan.statusText)}）${due.length === 0 ? ' · 今日無到期複習' : ''}</span>`
+      : `<span>本週新題 <strong>${plan.weeklyDone}/${plan.weeklyTarget}</strong> 題${plan.weeklyRemaining > 0 ? `（還差 ${plan.weeklyRemaining} 題）` : ''}${due.length === 0 ? ' · 今日無到期複習' : ''}</span>`);
+
+  const srsInlineHtml = due.length > 0 ? `
+    <div class="today-hub-srs">
+      <span class="today-hub-srs-lbl">到期複習 <strong>${due.length}</strong> 題</span>
+      <div class="today-hub-srs-pills">
+        ${due.slice(0, 3).map(d => {
+          const dueTag = d.overdue > 0 ? `逾期${d.overdue}天` : '今日';
+          return `<button type="button" class="today-hub-srs-pill" onclick="openDrillForCode('${escapeHtml(d.problem.code)}')" title="${escapeHtml(d.problem.title)}（${dueTag}）">${escapeHtml(d.problem.code)} · ${dueTag}</button>`;
+        }).join('')}
       </div>
-    `
-    : `
-      <div class="today-pacing-block">
-        <div class="today-pacing-row">
-          <span class="today-pacing-text">
-            ${plan.inReviewPhase
-              ? `本週已新 AC <strong>${plan.weeklyDone}</strong> 題（${escapeHtml(plan.statusText)}）`
-              : `本週新題目標 <strong>${plan.weeklyTarget}</strong> 題 · 已完成 <strong>${plan.weeklyDone}</strong> 題${plan.weeklyRemaining > 0 ? ` · 還差 <strong>${plan.weeklyRemaining}</strong> 題` : ''}`
-            }
-          </span>
+      <button type="button" class="today-task-link" onclick="openDrillDueQueue()">全部盲寫 →</button>
+    </div>
+  ` : '';
+
+  let recHtml = '';
+  if (pri) {
+    const p = pri.problem;
+    const cEsc = escapeHtml(p.code);
+    const modeEsc = escapeHtml(pri.mode);
+    const metaParts = [
+      `主題 ${p.category_id}｜${p.category}`,
+      p.history_count > 0 ? `歷屆 ${p.history_count} 次` : '',
+      sit ? sit.stageLabel : '',
+    ].filter(Boolean);
+
+    const altsHtml = rec.alternatives.length ? `
+      <div class="today-hub-alts">
+        <span class="today-hub-alts-lbl">也可改練</span>
+        <div class="today-hub-alt-list">
+          ${rec.alternatives.map(alt => {
+            const ap = alt.problem;
+            return `
+              <button type="button" class="today-hub-alt-btn" onclick="launchRecommendedProblem('${escapeHtml(ap.code)}','${escapeHtml(alt.mode)}')">
+                <span class="today-hub-alt-tag">${escapeHtml(alt.badge)}</span>
+                <strong>${escapeHtml(ap.code)}</strong>
+                <span class="today-hub-alt-title">${escapeHtml(ap.title)}</span>
+                <span class="today-hub-alt-arr">→</span>
+              </button>
+            `;
+          }).join('')}
         </div>
-        <div class="plan-track"><div class="plan-fill ${isPacingOk ? 'core' : 'all'}" style="width:${weekPct}%"></div></div>
       </div>
-      <div class="today-srs-block">
-        <div class="today-srs-head">
-          <div class="today-srs-title">
-            <span>今日記憶曲線複習</span>
-            ${due.length > 0
-              ? `<span class="badge badge-wip">${due.length} 題到期</span>`
-              : `<span class="today-srs-none">今日沒有到期的複習題</span>`
-            }
+    ` : '';
+
+    recHtml = `
+      <div class="today-hub-rec">
+        <div class="today-hub-rec-top">
+          <div class="today-hub-rec-main" onclick="launchRecommendedProblem('${cEsc}','${modeEsc}')">
+            <div class="today-hub-rec-meta">
+              <span class="rec-badge is-${escapeHtml(pri.badgeTone || 'accent')}">${escapeHtml(pri.badge)}</span>
+              <span class="card-id">#${String(p.order).padStart(2,'0')} · ${cEsc} · UVa ${escapeHtml(p.uva)}</span>
+              ${difficultyBadgeHtml(p.difficulty)}
+              ${masteryDotHtml(p.uva)}
+            </div>
+            <div class="today-hub-rec-title">${escapeHtml(p.title)}</div>
+            <div class="today-hub-rec-sub">${escapeHtml(metaParts.join(' · '))}</div>
+            <div class="today-hub-rec-reason">${escapeHtml(pri.reason)}</div>
           </div>
-          ${due.length > 0
-            ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openDrillDueQueue()">前往盲寫複習 →</button>`
-            : ''
-          }
+          <div class="today-hub-rec-cta">
+            <button type="button" class="btn btn-primary today-hub-cta-btn" onclick="launchRecommendedProblem('${cEsc}','${modeEsc}')">${UI_ICONS.play} ${escapeHtml(pri.actionLabel)}</button>
+            ${pri.mode === 'drill' ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${cEsc}')">改開工作台</button>` : ''}
+          </div>
         </div>
-        ${due.length > 0 ? `
-          <div class="srs-pills">
-            ${due.slice(0, 6).map(d => {
-              const dueTag = d.overdue > 0 ? `逾期 ${d.overdue} 天` : '今日到期';
-              return `
-                <button type="button" class="srs-pill" onclick="openDrillForCode('${escapeHtml(d.problem.code)}')" title="點擊進入此題盲寫複習">
-                  <span>${escapeHtml(d.problem.code)} (${escapeHtml(d.problem.uva)})</span>
-                  <span class="srs-pill-title">${escapeHtml(d.problem.title)}</span>
-                  <span class="tag">${dueTag}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        ` : ''}
+        ${altsHtml}
       </div>
     `;
+  }
 
   return `
-    <section class="today-task-card ${isAllClear ? 'is-clear' : ''}" aria-label="今日任務">
-      <div class="today-task-head">
+    <section class="today-task-card today-hub-card ${isAllClear ? 'is-clear' : ''}" aria-label="今日任務與建議下一題">
+      <div class="today-hub-head">
         <div class="today-task-title-row">
           <div class="today-task-title">${UI_ICONS.target} 今日任務</div>
           <span class="pacing-status-pill ${badgeCls}">${escapeHtml(badgeText)}</span>
         </div>
-        <button type="button" class="today-task-link" onclick="openPacingCard()" title="前往地圖分頁查看完整配速計畫">配速計畫 →</button>
+        <div class="today-hub-head-actions">
+          ${pri ? `<button type="button" class="rec-swap-btn" onclick="cycleNextRecommendation()" title="換另一道推薦題目">${UI_ICONS.refresh} 換一題</button>` : ''}
+          <button type="button" class="today-task-link" onclick="openPacingCard()" title="前往地圖分頁查看完整配速計畫">配速計畫 →</button>
+        </div>
       </div>
-      <div class="today-task-body">${bodyHtml}</div>
+
+      <div class="today-hub-progress">
+        <div class="today-hub-progress-row">${pacingSummaryHtml}</div>
+        <div class="plan-track"><div class="plan-fill ${isPacingOk ? 'core' : 'all'}" style="width:${weekPct}%"></div></div>
+        ${srsInlineHtml}
+      </div>
+
+      ${recHtml}
     </section>
   `;
 }
@@ -1462,17 +1967,25 @@ function renderHero() {
     return isCpe56Ac(p) && e && (e.level === 'red' || e.level === 'yellow');
   }).length;
   const neverDrilledAc = c56.filter(p => isCpe56Ac(p) && !mastery[String(p.uva)]).length;
-  const nextTodo = c56.find(p => !isCpe56Ac(p));
+  const streak = computeLearningStreak();
+  const streakHtml = (streak.streakDays > 0 || streak.todayActiveCount > 0) ? `
+    <div class="hero-streak-row">
+      ${streak.streakDays > 0 ? `<span class="streak-pill">${UI_ICONS.sparkles} 連續練習 ${streak.streakDays} 天</span>` : ''}
+      ${streak.todayActiveCount > 0 ? `<span class="streak-pill is-today">${UI_ICONS.check} 今日已練 ${streak.todayActiveCount} 題</span>` : ''}
+    </div>
+  ` : '';
 
   return `
     <div id="welcomeCardSlot">${renderWelcomeCardHtml()}</div>
     <section class="hero-card">
       <div class="hero-grid">
         <div class="hero-left">
-          <div class="hero-eyebrow">2027 CPE 56 · PRACTICE WORKBENCH</div>
+          <div class="hero-eyebrow-row">
+            <div class="hero-eyebrow">2027 CPE 56 · PRACTICE WORKBENCH</div>
+            ${streakHtml}
+          </div>
           <p class="hero-greet">${timeGreeting()}</p>
           <div class="hero-actions">
-            ${nextTodo ? `<button class="btn btn-primary hero-cta-main" onclick="openCpe56Problem('${escapeHtml(nextTodo.code)}')">${UI_ICONS.play} 開始寫題：${escapeHtml(nextTodo.code)} (${escapeHtml(nextTodo.uva)})</button>` : ''}
             <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">${UI_ICONS.target} 盲寫抽考</button>
             <button class="btn btn-ghost" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
             <button class="btn btn-ghost hide-mobile" onclick="roadSub='cpe56_map';switchTab('roadmap')">${UI_ICONS.calendar} 報名與考期</button>
@@ -1613,31 +2126,37 @@ function buildProblemsResultsHtml() {
   if (cpe56View === 'map') {
     ensureCatMobileInit(c56Cats, c56Probs);
     const hasActiveFilter = !!(q || probFilter !== 'all' || diffFilter !== 'all');
+    const recInfo = computeSmartRecommendations({ offset: recSkipOffset });
+    const recCode = recInfo && recInfo.primary ? String(recInfo.primary.problem.code) : '';
     const catCards = c56Cats.map(cat => {
       const items = filtered.filter(p => p.category_id === cat.id);
       if (hasActiveFilter && !items.length) return '';
       const catAc = items.filter(p => isCpe56Ac(p)).length;
       const catPct = items.length ? Math.round((catAc / items.length) * 100) : 0;
+      const isComplete = !hasActiveFilter && items.length > 0 && catAc === items.length;
       const isOpen = hasActiveFilter ? true : catOpenIds.has(cat.id);
       const cidEsc = escapeHtml(cat.id);
       return `
-        <div class="cat-card ${isOpen ? '' : 'is-collapsed'}" data-cat-id="${cidEsc}">
+        <div class="cat-card ${isOpen ? '' : 'is-collapsed'} ${isComplete ? 'is-complete' : ''}" data-cat-id="${cidEsc}">
           <div class="cat-head" role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleCatCard('${cidEsc}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCatCard('${cidEsc}');}">
             <div class="cat-title"><span class="cat-num">${cidEsc}</span>${escapeHtml(cat.name)}</div>
             <span class="cat-head-right">
               <span class="cat-mini-bar" aria-hidden="true"><span class="cat-mini-fill" style="width:${catPct}%"></span></span>
               <span class="cat-prog">${catAc}/${items.length}</span>
+              ${isComplete ? `<span class="cat-done-ico" title="本主題已全破">${UI_ICONS.check}</span>` : ''}
               <span class="cat-chevron" aria-hidden="true">▾</span>
             </span>
           </div>
           <div class="cat-prob-list">
             ${items.map(p => {
               const pState = getCpe56State(p);
+              const isRec = String(p.code) === recCode;
               return `
-                <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''}" onclick="openCpe56Problem('${p.code}')">
+                <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''} ${isRec ? 'is-recommended' : ''}" onclick="openCpe56Problem('${p.code}')">
                   <div class="cat-prob-main">
                     <div class="cat-prob-code-row">
                       <span class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
+                      ${isRec ? '<span class="badge badge-rec">推薦</span>' : ''}
                       ${difficultyBadgeHtml(p.difficulty)}
                     </div>
                     <div class="cat-prob-name">${escapeHtml(p.title)}</div>
@@ -1664,13 +2183,17 @@ function buildProblemsResultsHtml() {
     return `${filterBar}${expandBar}${mapBody}`;
   }
 
+  const recInfoList = computeSmartRecommendations({ offset: recSkipOffset });
+  const recCodeList = recInfoList && recInfoList.primary ? String(recInfoList.primary.problem.code) : '';
   const cards = filtered.length ? filtered.map(p => {
     const pState = getCpe56State(p);
+    const isRec = String(p.code) === recCodeList;
     return `
-      <div class="card" onclick="openCpe56Problem('${p.code}')">
+      <div class="card ${isRec ? 'is-recommended' : ''}" onclick="openCpe56Problem('${p.code}')">
         <div class="card-top">
           <span class="card-id">#${String(p.order).padStart(2,'0')} · ${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
           <div class="card-badges">
+            ${isRec ? '<span class="badge badge-rec">推薦</span>' : ''}
             ${masteryDotHtml(p.uva)}
             ${difficultyBadgeHtml(p.difficulty)}
             ${historyBadgeHtml(p)}
@@ -1717,7 +2240,8 @@ function renderProblems() {
     <div class="search-row">
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" type="search" placeholder="搜尋題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        <kbd class="search-kbd hide-mobile" aria-hidden="true">/</kbd>
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
         <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">${UI_ICONS.map} 地圖</button>
@@ -1739,6 +2263,7 @@ const drillCodeDrafts = {};
 let wsCurrentCode = '';
 let wsUsedHint = false;
 let wsMaxHintStage = 0;
+let wsSolutionSource = '';
 let wsUsedAhbi = false;
 let wsEnteredAt = 0;
 let wsCurrentAttemptId = '';
@@ -1857,6 +2382,7 @@ function renderYtEmbedHtml(url, code) {
 
 function toggleYtPlayer(code) {
   wsShowYt = !wsShowYt;
+  if (wsShowYt) wsMarkSolutionViewed('video');
   const slot = document.getElementById('ytSlot');
   const btn = document.getElementById('ytToggleBtn');
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
@@ -2349,6 +2875,8 @@ function wsSyncHighlight() {
     const nums = [];
     for (let i = 1; i <= count; i++) nums.push(i);
     gut.textContent = nums.join('\n');
+    const lcEl = document.getElementById('wsLineCount');
+    if (lcEl) lcEl.textContent = `${count} 行`;
   }
   wsSyncScroll();
 }
@@ -2617,15 +3145,38 @@ function computeWorkspaceDurationSec() {
   return 0;
 }
 
+function getMasteryLockReason() {
+  return wsSolutionSource === 'video'
+    ? '已看過解答影片，「秒寫」已停用，本次最高只能選「卡一下」'
+    : '已看過解答，「秒寫」已停用，本次最高只能選「卡一下」';
+}
+
+function wsMarkSolutionViewed(source = 'solution') {
+  wsUsedHint = true;
+  if (wsMaxHintStage < 2) {
+    wsMaxHintStage = 2;
+  }
+  if (!wsSolutionSource) {
+    wsSolutionSource = source || 'solution';
+  }
+  if (wsCurrentCode) {
+    const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === wsCurrentCode);
+    if (c56) {
+      if (wsDraftMode === 'drill') updateDrillMasteryUi(c56.uva, c56.code);
+      else updateWorkspaceMasteryUi(c56.uva, c56.code);
+    }
+  }
+}
+
 function wsOnHintToggle(stage, isOpen) {
   if (!isOpen) return;
   wsUsedHint = true;
+  if (stage >= 2) {
+    wsMarkSolutionViewed('solution');
+    return;
+  }
   if (stage > wsMaxHintStage) {
     wsMaxHintStage = stage;
-  }
-  if (wsMaxHintStage >= 2 && wsCurrentCode) {
-    const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === wsCurrentCode);
-    if (c56) updateWorkspaceMasteryUi(c56.uva, c56.code);
   }
 }
 
@@ -2790,9 +3341,8 @@ function renderJudgeResult(res, c56, attempt) {
     }
     setLocalCpe56Ac(c56.code, true, { usedHint: wsUsedHint, timeSec: usedTimeSec });
     const srsRec = recordSrsReview(c56.code, wsUsedHint ? 'hard' : 'good');
-    const cList = (DATA.cpe56 && DATA.cpe56.problems) || [];
-    const curIdx = cList.findIndex(x => x.code === c56.code);
-    const nextItem = curIdx >= 0 && curIdx < cList.length - 1 ? cList[curIdx + 1] : null;
+    const recAfterAc = computeSmartRecommendations({ excludeCodes: [c56.code] });
+    const recPrimary = recAfterAc && recAfterAc.primary ? recAfterAc.primary : null;
     const badgeEl = document.getElementById('wsAcBadgeSlot');
     if (badgeEl) badgeEl.innerHTML = statusBadgeHtml('ac', '已 AC');
     if (wsDraftMode === 'drill') updateDrillMasteryUi(c56.uva, c56.code);
@@ -2800,7 +3350,7 @@ function renderJudgeResult(res, c56, attempt) {
     const timeNote = usedTimeSec > 0 ? ` · 用時 ${formatTimer(usedTimeSec)}` : '';
     const nextBtnHtml = wsDraftMode === 'drill'
       ? `<button class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>`
-      : (nextItem ? `<button class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(nextItem.code)}')">下一題：${escapeHtml(nextItem.code)} (${escapeHtml(nextItem.uva)}) →</button>` : '');
+      : (recPrimary ? `<button class="btn btn-primary btn-sm" onclick="launchRecommendedProblem('${escapeHtml(recPrimary.problem.code)}','${escapeHtml(recPrimary.mode)}')">推薦下一題：${escapeHtml(recPrimary.problem.code)}（${escapeHtml(recPrimary.badge)}）→</button>` : '');
     acExtra = `
       <div style="font-size:12.5px;margin-top:4px;font-weight:500;">
         已標記本題 AC${timeNote}（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
@@ -2865,6 +3415,17 @@ function renderJudgeResult(res, c56, attempt) {
   `;
   renderWorkspaceReasonSlot(attempt);
   if (c56) updateWorkspaceHistoryUi(c56.code);
+  const codePaneBtn = document.querySelector('#wsPaneSwitch .ws-pane-btn[data-pane="code"]');
+  if (codePaneBtn) {
+    let dot = codePaneBtn.querySelector('.ws-pane-dot');
+    if (!dot) {
+      dot = document.createElement('span');
+      dot.className = 'ws-pane-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      codePaneBtn.appendChild(dot);
+    }
+    dot.className = `ws-pane-dot ${allAc ? 'is-ac' : 'is-err'}`;
+  }
   if (window.AhbiPet) window.AhbiPet.onJudgeResult(v);
   if (typeof box.scrollIntoView === 'function') {
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3136,8 +3697,15 @@ function renderCodeEditorPanelHtml(c56, draftCode) {
   const initSaveAttr = wsJudgeOnline === true ? '' : 'disabled';
   return `
     <section class="ws-card ws-right">
+      <div class="ws-mobile-code-ctx">
+        <span class="ws-mobile-ctx-title">${escapeHtml(c56.code)} · ${escapeHtml(c56.title)}</span>
+        <button type="button" class="bot-qbtn" onclick="setWsMobilePane('problem')">看題意 / Sample</button>
+      </div>
       <div class="ide-head">
-        <span class="${initPillCls}" id="judgeStatusPill"><span class="status-dot" aria-hidden="true"></span><span>${initPillText}</span></span>
+        <div class="ide-head-left">
+          <span class="${initPillCls}" id="judgeStatusPill"><span class="status-dot" aria-hidden="true"></span><span>${initPillText}</span></span>
+          <span class="ws-line-count" id="wsLineCount">1 行</span>
+        </div>
         <div class="timer-bar">
           ${UI_ICONS.clock}
           <span id="wsTimerVal">00:00</span>
@@ -3164,7 +3732,13 @@ function renderCodeEditorPanelHtml(c56, draftCode) {
         </div>
       </div>
       <div class="mobile-sym-bar" aria-label="快速插入 C++ 符號">
+        <button type="button" class="sym-btn" onclick="wsInsertSym('for ')">for</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('int ')">int</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('cin >> ')">cin</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('cout << ')">cout</button>
         <button type="button" class="sym-btn" onclick="wsInsertSym('{}')">{}</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('()')">()</button>
+        <button type="button" class="sym-btn" onclick="wsInsertSym('[]')">[]</button>
         <button type="button" class="sym-btn" onclick="wsInsertSym(';')">;</button>
         <button type="button" class="sym-btn" onclick="wsInsertSym(' << ')">&lt;&lt;</button>
         <button type="button" class="sym-btn" onclick="wsInsertSym(' >> ')">&gt;&gt;</button>
@@ -3176,7 +3750,7 @@ function renderCodeEditorPanelHtml(c56, draftCode) {
       </div>
 
       <div class="ide-run-row">
-        <button type="button" class="btn btn-primary" id="wsJudgeBtn" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge</button>
+        <button type="button" class="btn btn-primary" id="wsJudgeBtn" onclick="runWorkspaceJudge('judge')">${UI_ICONS.play} 編譯並 Judge <kbd class="btn-kbd hide-mobile">Ctrl↵</kbd></button>
         <button type="button" class="btn btn-ghost" id="wsRunCustomBtn" onclick="runWorkspaceJudge('run')">${UI_ICONS.terminal} 自訂輸入測試</button>
         <button type="button" class="${initSaveCls}" id="wsSaveBtn" ${initSaveAttr} onclick="saveWorkspaceCode()">${UI_ICONS.download} 存檔 .cpp</button>
       </div>
@@ -3406,6 +3980,7 @@ function openCpe56Problem(code) {
   wsCurrentCode = code;
   wsUsedHint = false;
   wsMaxHintStage = 0;
+  wsSolutionSource = '';
   wsUsedAhbi = false;
   wsEnteredAt = Date.now();
   wsCurrentAttemptId = '';
@@ -3438,13 +4013,13 @@ function openCpe56Problem(code) {
 
   const hintStageHtml = prob ? `
     <details class="hint-details" ontoggle="wsOnHintToggle(1, this.open)">
-      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span style="color:var(--muted);font-size:12px;">不看程式碼</span></summary>
+      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.lightbulb} 階段 1｜精簡邏輯骨架</span><span class="hint-pill hint-pill-safe">純骨架 · 不影響秒寫</span></summary>
       <div class="hint-body">
         ${prob.skeleton_html || '<div class="empty" style="padding:12px;">此題無註解骨架，請看下方完整參考。</div>'}
       </div>
     </details>
     <details class="hint-details" ontoggle="wsOnHintToggle(2, this.open)">
-      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span style="color:var(--accent);font-size:12px;">參考解答</span></summary>
+      <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span class="hint-pill hint-pill-lock">展開後鎖定秒寫</span></summary>
       <div class="hint-body">
         ${prob.flash_back || prob.html}
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -3463,7 +4038,10 @@ function openCpe56Problem(code) {
 
   document.getElementById('app').innerHTML = `
     <div class="ws-topbar">
-      <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
+      <div class="ws-topbar-left">
+        <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
+        <span class="ws-breadcrumb hide-mobile">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)} · #${String(c56.order).padStart(2,'0')}/56</span>
+      </div>
       <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
       <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
         ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
@@ -3495,7 +4073,7 @@ function openCpe56Problem(code) {
         <div class="ws-actions">
           <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
           <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
-          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">YT 原頁 ↗</a>
+          <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener" onclick="wsMarkSolutionViewed('video')">YT 原頁 ↗</a>
           <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
           <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
         </div>
@@ -3643,12 +4221,36 @@ function applyCodeWrapMode(wrap, mode) {
 }
 
 function setCodeMode(btn, mode) {
-  const wrap = btn.closest('.code-wrap');
+  const wrap = btn && btn.closest('.code-wrap');
+  if (!wrap) return;
+  if (wrap.dataset.skeletonOnly === '1' && mode !== 'skeleton' && mode !== 'mask') {
+    return;
+  }
+  if (wsCurrentCode && (mode === 'full' || mode === 'clean')) {
+    wsMarkSolutionViewed('solution');
+  }
   applyCodeWrapMode(wrap, mode);
+}
+
+function toggleSkeletonMask(btn) {
+  const wrap = btn && btn.closest('.code-wrap');
+  if (!wrap) return;
+  const toMask = !wrap.classList.contains('mode-mask');
+  wrap.classList.remove('mode-full', 'mode-clean', 'masked');
+  wrap.classList.toggle('mode-skeleton', !toMask);
+  wrap.classList.toggle('mode-mask', toMask);
+  btn.classList.toggle('active', toMask);
+  btn.textContent = toMask ? '顯示骨架' : '全遮';
 }
 
 function toggleMask(btn) {
   const wrap = btn.closest('.code-wrap');
+  if (!wrap) return;
+  if (wrap.dataset.skeletonOnly === '1') {
+    const skBtn = wrap.querySelector('[data-skeleton-mask="1"]');
+    if (skBtn) toggleSkeletonMask(skBtn);
+    return;
+  }
   const isMask = wrap.classList.contains('mode-mask') || wrap.classList.contains('masked');
   applyCodeWrapMode(wrap, isMask ? 'full' : 'mask');
 }
@@ -3666,7 +4268,14 @@ function copySampleText(btn) {
 }
 
 function copyCode(btn) {
-  const raw = btn.closest('.code-wrap').querySelector('.code-raw').value;
+  const wrap = btn && btn.closest('.code-wrap');
+  if (!wrap || wrap.dataset.skeletonOnly === '1') return;
+  const rawEl = wrap.querySelector('.code-raw');
+  if (!rawEl) return;
+  if (wsCurrentCode) {
+    wsMarkSolutionViewed('solution');
+  }
+  const raw = rawEl.value;
   copyTextSafe(raw).then(() => {
     const orig = btn.textContent;
     btn.textContent = '已複製';
@@ -3907,7 +4516,11 @@ function setDrillReveal(stage) {
   drillReveal = nextStage;
   if (nextStage > 0) {
     wsUsedHint = true;
-    if (nextStage > wsMaxHintStage) wsMaxHintStage = nextStage;
+    if (nextStage >= 2) {
+      wsMarkSolutionViewed('solution');
+    } else if (nextStage > wsMaxHintStage) {
+      wsMaxHintStage = nextStage;
+    }
   }
   const slot = document.getElementById('drillRevealSlot');
   if (slot) {
@@ -4035,7 +4648,13 @@ function renderDrill() {
     wsDraftMode = 'drill';
     wsCurrentCode = c56.code;
     wsUsedHint = drillReveal > 0;
-    wsMaxHintStage = drillReveal;
+    if (drillReveal >= 2) {
+      wsMaxHintStage = 2;
+      if (!wsSolutionSource) wsSolutionSource = 'solution';
+    } else {
+      wsMaxHintStage = drillReveal;
+      wsSolutionSource = '';
+    }
     wsUsedAhbi = false;
     wsEnteredAt = Date.now();
     wsCurrentAttemptId = '';
@@ -4083,9 +4702,10 @@ function renderDrill() {
           <div id="drillRevealSlot">${revealArea}</div>
           <div class="mastery-bar">
             <div class="mastery-btns" id="drillMasteryBarSlot">
-              ${renderMasteryButtonsHtml(item.uva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '')}
+              ${renderMasteryButtonsHtml(item.uva, 'drill', ['秒寫出來', '卡一下', '忘了重練'], '', { blockGreen: wsMaxHintStage >= 2, blockGreenReason: getMasteryLockReason() })}
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="nextDrillCard()">抽下一題 →</button>
+            <div class="mastery-lock-note" id="drillMasteryLockNote" ${wsMaxHintStage >= 2 ? '' : 'hidden'}>${wsMaxHintStage >= 2 ? `${UI_ICONS.lock} <span>${escapeHtml(getMasteryLockReason())}</span>` : ''}</div>
           </div>
         </section>
         ${renderCodeEditorPanelHtml(c56, draftCode)}
@@ -4494,7 +5114,8 @@ function renderConcepts() {
     body = `
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" type="search" placeholder="查語法（如 getline、map、queue）" value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
+        <input class="search-box" id="syntaxSearchInput" type="search" placeholder="查語法（如 getline、map、queue）" value="${escapeHtml(syntaxQuery)}" oninput="onSyntaxSearch(this.value)">
+        <kbd class="search-kbd hide-mobile" aria-hidden="true">/</kbd>
       </div>
       <div id="syntaxListSlot">${buildSyntaxResultsHtml()}</div>
     `;
@@ -5729,3 +6350,24 @@ document.addEventListener('click', e => {
 // 僅還原狀態與 UI，不自動播放音樂
 loadLofiState();
 updateLofiUi();
+
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+  const isEditing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+  if (e.key === '/' && !isEditing && !wsCurrentCode) {
+    const inp = document.getElementById('probSearchInput') || document.getElementById('syntaxSearchInput');
+    if (inp) {
+      e.preventDefault();
+      inp.focus();
+      inp.select();
+    }
+  } else if (e.key === 'Escape' && e.target && (e.target.id === 'probSearchInput' || e.target.id === 'syntaxSearchInput')) {
+    if (e.target.value) {
+      e.target.value = '';
+      if (e.target.id === 'probSearchInput') onSearch('');
+      else onSyntaxSearch('');
+    }
+    e.target.blur();
+  }
+});

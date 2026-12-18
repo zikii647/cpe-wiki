@@ -199,7 +199,7 @@ def split_cpp_comment(line: str) -> tuple[str, str]:
     return line, ""
 
 
-def render_cpp_lines(raw_code: str) -> tuple[str, bool]:
+def render_cpp_lines(raw_code: str, *, skeleton_only: bool = False) -> tuple[str, bool]:
     """將 C++ 程式碼渲染為逐行 <span class="code-line">，並偵測是否具備 // 註解骨架。"""
     lines = raw_code.replace("\r\n", "\n").split("\n")
     rendered_lines: list[str] = []
@@ -209,8 +209,22 @@ def render_cpp_lines(raw_code: str) -> tuple[str, bool]:
         has_line_cmt = bool(cmt_part.strip())
         if has_line_cmt:
             cmt_count += 1
+        if skeleton_only and not has_line_cmt:
+            continue
         ln_html = f'<span class="ln">{idx:02d}</span>'
-        if code_part and cmt_part:
+        if skeleton_only:
+            if code_part:
+                leading = code_part[: len(code_part) - len(code_part.lstrip())]
+                bar_len = max(4, min(22, len(code_part.strip()) // 2 + 2))
+                placeholder = "\u00a0" * bar_len
+                body_html = (
+                    f'{html.escape(leading)}'
+                    f'<span class="code-part is-skeleton-placeholder" aria-hidden="true">{placeholder}</span>'
+                    f'<span class="cmt-part">{html.escape(cmt_part)}</span>'
+                )
+            else:
+                body_html = f'<span class="cmt-part">{html.escape(cmt_part)}</span>'
+        elif code_part and cmt_part:
             body_html = f'<span class="code-part">{highlight_cpp(code_part)}</span><span class="cmt-part">{html.escape(cmt_part)}</span>'
         elif code_part:
             body_html = f'<span class="code-part">{highlight_cpp(code_part)}</span>'
@@ -231,39 +245,47 @@ def render_code_block(
     default_mode: str = "full",
     code_id: str | None = None,
     label: str | None = None,
+    skeleton_only: bool = False,
 ) -> tuple[str, bool]:
-    """產生支援 4 段切換（含註解 / 註解骨架 / 純淨版 / 全遮）的程式碼區塊。"""
+    """產生支援 4 段切換（含註解 / 註解骨架 / 純淨版 / 全遮）或純骨架模式的程式碼區塊。"""
     is_cpp = lang in ("cpp", "c++", "c")
+    use_skeleton_only = bool(skeleton_only and is_cpp)
     if is_cpp:
-        rendered, has_comments = render_cpp_lines(raw_code)
+        rendered, has_comments = render_cpp_lines(raw_code, skeleton_only=use_skeleton_only)
     else:
         rendered = html.escape(raw_code)
         has_comments = False
 
-    mode_cls = f" mode-{default_mode}" if is_cpp else ""
+    mode_cls = " mode-skeleton is-skeleton-only" if use_skeleton_only else (f" mode-{default_mode}" if is_cpp else "")
     btns: list[str] = []
-    if allow_modes and is_cpp:
-        def btn(mode: str, text: str) -> str:
-            act = " active" if default_mode == mode else ""
-            return f'<button class="code-btn{act}" data-mode="{mode}" onclick="setCodeMode(this,\'{mode}\')">{text}</button>'
+    if use_skeleton_only:
+        btns.append('<span class="code-lock-pill">純骨架模式 · 不含程式碼</span>')
+        btns.append('<button type="button" class="code-btn" data-skeleton-mask="1" onclick="toggleSkeletonMask(this)">全遮</button>')
+    else:
+        if allow_modes and is_cpp:
+            def btn(mode: str, text: str) -> str:
+                act = " active" if default_mode == mode else ""
+                return f'<button class="code-btn{act}" data-mode="{mode}" onclick="setCodeMode(this,\'{mode}\')">{text}</button>'
 
-        btns.append(btn("full", "含註解"))
-        if has_comments:
-            btns.append(btn("skeleton", "註解骨架"))
-            btns.append(btn("clean", "純淨版"))
-        btns.append(btn("mask", "全遮"))
-    btns.append('<button class="code-btn copy-btn" onclick="copyCode(this)">複製</button>')
+            btns.append(btn("full", "含註解"))
+            if has_comments:
+                btns.append(btn("skeleton", "註解骨架"))
+                btns.append(btn("clean", "純淨版"))
+            btns.append(btn("mask", "全遮"))
+        btns.append('<button class="code-btn copy-btn" onclick="copyCode(this)">複製</button>')
 
     id_attr = f' id="{code_id}"' if code_id else ""
+    skel_attr = ' data-skeleton-only="1"' if use_skeleton_only else ""
     head_label = label or (lang.upper() or "CODE")
+    raw_textarea = "" if use_skeleton_only else f'<textarea class="code-raw" aria-hidden="true">{html.escape(raw_code)}</textarea>'
     block_html = (
-        f'<div class="code-wrap{mode_cls}">'
+        f'<div class="code-wrap{mode_cls}"{skel_attr}>'
         f'<div class="code-head">'
         f'<span class="code-lang">{html.escape(head_label)}</span>'
         f'<div class="code-actions">{"".join(btns)}</div>'
         f"</div>"
         f'<pre class="code-pre"{id_attr}><code>{rendered}</code></pre>'
-        f'<textarea class="code-raw" aria-hidden="true">{html.escape(raw_code)}</textarea>'
+        f"{raw_textarea}"
         f"</div>"
     )
     return block_html, has_comments
@@ -579,7 +601,8 @@ def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool, str]:
         parts.append(full_block)
         if has_comments:
             skeleton_html, _ = render_code_block(
-                raw_code, "cpp", allow_modes=True, default_mode="skeleton", label="中文註解骨架（照步驟盲寫）"
+                raw_code, "cpp", allow_modes=False, default_mode="skeleton",
+                label="中文註解骨架（照步驟盲寫）", skeleton_only=True
             )
     return "\n".join(parts), skeleton_html, has_comments, raw_code
 

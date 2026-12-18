@@ -114,6 +114,30 @@ function botAction(act) {
       { label: '開始盲寫抽考', fn: () => { drillSub = 'drill'; nextDrillCard(); switchTab('drill'); } }
     ]);
   } else if (act === 'next') {
+    const recRes = typeof window.getNextProblemRecommendation === 'function'
+      ? window.getNextProblemRecommendation()
+      : null;
+    if (recRes && recRes.primary) {
+      const pri = recRes.primary;
+      const todo = pri.problem;
+      const btns = [
+        {
+          label: pri.mode === 'drill' ? `進入盲寫 ${todo.code}` : `打開工作台 ${todo.code}`,
+          fn: () => {
+            if (typeof launchRecommendedProblem === 'function') launchRecommendedProblem(todo.code, pri.mode);
+            else openCpe56Problem(todo.code);
+          }
+        },
+        { label: '請 Ahbi 拆這題', fn: () => askAhbiAboutCpe56(todo.code), keep: true }
+      ];
+      addBotMsg(
+        `依你目前進度（${escapeHtml(recRes.situation.stageLabel)}）推薦下一題：<strong>#${String(todo.order).padStart(2,'0')} ${escapeHtml(todo.code)} / UVa ${escapeHtml(todo.uva)}</strong>（${escapeHtml(todo.title)}）<br>` +
+        `<span style="color:var(--accent);font-size:12px;font-weight:600;">[${escapeHtml(pri.badge)}]</span> ` +
+        `<span style="color:var(--muted);font-size:12.5px;">${escapeHtml(pri.reason)}</span>`,
+        btns
+      );
+      return;
+    }
     const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
     const checkAc = typeof isCpe56Ac === 'function' ? isCpe56Ac : (x => x.state === 'ac');
     const todo = c56.find(p => !checkAc(p));
