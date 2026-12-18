@@ -1054,6 +1054,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  const supModal = document.getElementById('supportModal');
+  if (supModal && !supModal.hidden) {
+    closeSupportModal();
+    return;
+  }
   const menu = document.getElementById('settingsMenu');
   if (!menu || menu.hidden) return;
   setSettingsMenuOpen(false);
@@ -6644,6 +6649,27 @@ function closePwaGuideModal() {
     modal.hidden = true;
   }
 }
+
+function openSupportModal() {
+  if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
+  const backdrop = document.getElementById('supportModalBackdrop');
+  const modal = document.getElementById('supportModal');
+  if (!backdrop || !modal) return;
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+}
+
+function closeSupportModal() {
+  const backdrop = document.getElementById('supportModalBackdrop');
+  const modal = document.getElementById('supportModal');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
 
 async function triggerPwaInstall() {
   if (isPwaStandalone()) {
