@@ -1757,7 +1757,12 @@
     border-top: 1px solid var(--border);
     text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.75;
   }
-  .site-footer a { font-weight: 600; }
+  .footer-meta {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 2px 6px;
+  }
+  .footer-item { white-space: nowrap; }
+  .site-footer a { font-weight: 600; white-space: nowrap; }
   .footer-pwa-row { margin-top: 8px; }
   .footer-install-btn {
     border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
@@ -3831,7 +3836,17 @@
   /* ===== 手機端分頁列隱藏原生捲軸（覆蓋主題全域 scrollbar-width: thin） ===== */
   .sub-tabs,
   [data-theme="cream"] .sub-tabs,
-  [data-theme="glass"] .sub-tabs {
+  [data-theme="glass"] .sub-tabs,
+  [data-theme="cream"] .mobile-sym-bar,
+  [data-theme="glass"] .mobile-sym-bar,
+  [data-theme="cream"] .ws-actions,
+  [data-theme="glass"] .ws-actions,
+  [data-theme="cream"] .code-actions,
+  [data-theme="glass"] .code-actions,
+  [data-theme="cream"] .filter-row,
+  [data-theme="glass"] .filter-row,
+  [data-theme="cream"] .bot-quick,
+  [data-theme="glass"] .bot-quick {
     scrollbar-width: none;
   }
   /* ===== 深色程式碼區塊高對比捲軸（覆蓋主題全域淡色設定） ===== */
@@ -4331,6 +4346,32 @@
       font-size: 12.5px; font-weight: 700; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
+    [data-theme="cream"] .ws-pane-switch {
+      background: rgba(244, 237, 224, 0.96);
+      border-color: rgba(120, 96, 68, 0.18);
+      box-shadow: 0 6px 18px rgba(64, 48, 28, 0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    [data-theme="cream"] .ws-pane-btn { color: #5c5042; }
+    [data-theme="cream"] .ws-pane-btn.active {
+      background: #fffdf9;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(64, 48, 28, 0.12);
+    }
+    [data-theme="glass"] .ws-pane-switch {
+      background: rgba(20, 22, 30, 0.94);
+      border-color: rgba(255, 255, 255, 0.13);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    [data-theme="glass"] .ws-pane-btn { color: #a1a1aa; }
+    [data-theme="glass"] .ws-pane-btn.active {
+      background: rgba(42, 46, 62, 0.98);
+      color: #a5b4fc;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
   }
 
   /* ===== 手機版工作台與題目列精緻優化 ===== */
@@ -4356,6 +4397,14 @@
     .ide-run-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .ide-run-row #wsJudgeBtn { grid-column: 1 / -1; }
     .ide-run-row .btn { min-height: 42px; width: 100%; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+    .footer-sep { display: none; }
+    .footer-meta { flex-direction: column; gap: 2px; }
+    .mobile-sym-bar {
+      padding-right: 20px;
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%);
+    }
+    .mobile-sym-bar::-webkit-scrollbar { display: none; width: 0; height: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
