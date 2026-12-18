@@ -1054,6 +1054,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  const supModal = document.getElementById('supportModal');
+  if (supModal && !supModal.hidden) {
+    closeSupportModal();
+    return;
+  }
   const menu = document.getElementById('settingsMenu');
   if (!menu || menu.hidden) return;
   setSettingsMenuOpen(false);
@@ -6642,6 +6647,45 @@ function closePwaGuideModal() {
   if (modal) {
     modal.classList.remove('open');
     modal.hidden = true;
+  }
+}
+
+function openSupportModal() {
+  if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
+  const backdrop = document.getElementById('supportModalBackdrop');
+  const modal = document.getElementById('supportModal');
+  if (!backdrop || !modal) return;
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+}
+
+function closeSupportModal() {
+  const backdrop = document.getElementById('supportModalBackdrop');
+  const modal = document.getElementById('supportModal');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
+function copySupportAccount() {
+  const acc = '909968595';
+  const done = () => {
+    const btn = document.getElementById('supportCopyBtn');
+    if (btn) {
+      btn.textContent = '已複製 ✓';
+      setTimeout(() => { if (btn) btn.textContent = '複製帳號'; }, 1800);
+    }
+    showToast('已複製街口帳號 909968595（代碼 396）');
+  };
+  if (typeof copyText === 'function') {
+    copyText(acc).then(done).catch(() => showToast('請手動複製帳號：909968595'));
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(acc).then(done).catch(() => showToast('請手動複製帳號：909968595'));
+  } else {
+    showToast('街口代碼 396 · 帳號 909968595');
   }
 }
 

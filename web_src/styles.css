@@ -516,6 +516,27 @@
     .mock-lobby-card, .mock-summary-card, .mock-history-card, .mock-resume-banner { padding: 14px; }
   }
 
+  /* ===== 支持作者小視窗 ===== */
+  .support-modal { max-width: 460px; }
+  .support-modal-body { display: grid; gap: 10px; }
+  .support-intro { margin: 0 0 2px; font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .support-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 13px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .support-card-primary {
+    border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+    background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface-2);
+  }
+  .support-card-info { min-width: 0; flex: 1; }
+  .support-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .support-card-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .support-card-sub code {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ahbi-pet:not(.force-motion) .ahbi-pet-sprite {
       inset: 0 !important;
@@ -1927,6 +1948,15 @@
   }
   .footer-item { white-space: nowrap; }
   .site-footer a { font-weight: 600; white-space: nowrap; }
+  .footer-links-row {
+    display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 4px 6px;
+  }
+  .footer-support-btn {
+    border: none; background: transparent; padding: 0; font: inherit; font-weight: 600;
+    color: var(--warm); cursor: pointer; white-space: nowrap;
+  }
+  .footer-support-btn:hover { color: var(--accent); text-decoration: underline; }
   .footer-pwa-row { margin-top: 8px; }
   .footer-install-btn {
     border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
@@ -4119,6 +4149,16 @@
     border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
     background: var(--accent-soft); color: var(--accent);
   }
+  .settings-support-btn {
+    border-color: color-mix(in srgb, var(--warm) 36%, var(--border-strong));
+    background: var(--warm-soft);
+    color: var(--warm);
+  }
+  .settings-support-btn:hover {
+    border-color: var(--warm);
+    color: var(--warm);
+    background: color-mix(in srgb, var(--warm) 18%, transparent);
+  }
 
   [data-theme="cream"] .settings-btn {
     background: rgba(255, 255, 255, 0.68); border-color: rgba(82, 63, 41, 0.14);
@@ -4733,6 +4773,27 @@
   @media (max-width: 720px) {
     .mock-preset-grid { grid-template-columns: 1fr; }
     .mock-lobby-card, .mock-summary-card, .mock-history-card, .mock-resume-banner { padding: 14px; }
+  }
+
+  /* ===== 支持作者小視窗 ===== */
+  .support-modal { max-width: 460px; }
+  .support-modal-body { display: grid; gap: 10px; }
+  .support-intro { margin: 0 0 2px; font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .support-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 13px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .support-card-primary {
+    border-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+    background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface-2);
+  }
+  .support-card-info { min-width: 0; flex: 1; }
+  .support-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .support-card-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .support-card-sub code {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
   }
 
   @media (prefers-reduced-motion: reduce) {
