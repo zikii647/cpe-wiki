@@ -325,12 +325,20 @@
       <a class="btn btn-primary btn-sm" href="https://portaly.cc/ziki647" target="_blank" rel="noopener noreferrer">前往 Portaly ↗</a>
     </div>
 
-    <div class="support-card">
-      <div class="support-card-info">
-        <div class="support-card-title">街口支付／全銀行轉帳</div>
-        <div class="support-card-sub">銀行／電支代碼 <code>396</code> · 帳號 <code id="supportJkoAcc">909968595</code>（支援各銀行與電支轉帳）</div>
+    <div class="support-card support-card-qr">
+      <div class="support-card-row">
+        <div class="support-card-info">
+          <div class="support-card-title">街口支付／全銀行轉帳（TWQR）</div>
+          <div class="support-card-sub">銀行／電支代碼 <code>396</code> · 帳號 <code id="supportJkoAcc">909968595</code></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="supportCopyBtn" onclick="copySupportAccount()">複製帳號</button>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm" id="supportCopyBtn" onclick="copySupportAccount()">複製帳號</button>
+      <div class="support-qr-wrap">
+        <div class="support-qr-frame">
+          <img class="support-qr-img" src="jkopay_twqr.png" alt="街口支付 TWQR 掃碼收款碼（代碼 396，帳號 909968595）" loading="lazy">
+        </div>
+        <div class="support-qr-note">支援街口、台灣 Pay、各家銀行與電支 App 直接掃碼</div>
+      </div>
     </div>
 
     <div class="support-card">
