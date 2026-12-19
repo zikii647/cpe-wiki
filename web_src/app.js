@@ -1054,16 +1054,43 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  const isModalOpen = el => !!(el && (!el.hidden || el.classList.contains('open')));
   const supModal = document.getElementById('supportModal');
-  if (supModal && !supModal.hidden) {
+  if (isModalOpen(supModal) && typeof closeSupportModal === 'function') {
     closeSupportModal();
     return;
   }
+  const pdfM = document.getElementById('pdfModal');
+  if (isModalOpen(pdfM) && typeof closePdfModal === 'function') {
+    closePdfModal();
+    return;
+  }
+  const acct = document.getElementById('accountModal');
+  if (isModalOpen(acct) && typeof closeAccountModal === 'function') {
+    closeAccountModal();
+    return;
+  }
+  const pwa = document.getElementById('pwaModal');
+  if (isModalOpen(pwa) && typeof closePwaGuideModal === 'function') {
+    closePwaGuideModal();
+    return;
+  }
   const menu = document.getElementById('settingsMenu');
-  if (!menu || menu.hidden) return;
-  setSettingsMenuOpen(false);
-  const btn = document.getElementById('settingsBtn');
-  if (btn && typeof btn.focus === 'function') btn.focus();
+  if (menu && !menu.hidden) {
+    setSettingsMenuOpen(false);
+    const btn = document.getElementById('settingsBtn');
+    if (btn && typeof btn.focus === 'function') btn.focus();
+    return;
+  }
+  const dr = document.getElementById('cheatDrawer');
+  if (dr && dr.classList.contains('open') && typeof closeCheatDrawer === 'function') {
+    closeCheatDrawer();
+    return;
+  }
+  const bp = document.getElementById('botPanel');
+  if (bp && bp.classList.contains('open') && typeof toggleBot === 'function') {
+    toggleBot();
+  }
 });
 (function initTheme() {
   let saved = null;
@@ -1690,6 +1717,10 @@ function shouldShowWelcomeCard() {
 function dismissWelcomeCard() {
   welcomeForceShow = false;
   try { localStorage.setItem(WELCOME_DISMISSED_KEY, '1'); } catch (e) {}
+  if (currentTab === 'problems' && !wsCurrentCode) {
+    renderProblems();
+    return;
+  }
   const slot = document.getElementById('welcomeCardSlot');
   if (slot) slot.innerHTML = '';
 }
@@ -1711,12 +1742,11 @@ function startPracticeFromWelcome() {
 function reopenWelcomeCard() {
   welcomeForceShow = true;
   if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
-  if (currentTab !== 'problems') {
+  if (currentTab !== 'problems' || wsCurrentCode) {
     switchTab('problems');
     return;
   }
-  const slot = document.getElementById('welcomeCardSlot');
-  if (slot) slot.innerHTML = renderWelcomeCardHtml();
+  renderProblems();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1997,8 +2027,8 @@ function renderHero() {
     </div>
   ` : '';
 
-  return `
-    <div id="welcomeCardSlot">${renderWelcomeCardHtml()}</div>
+  const showingWelcome = shouldShowWelcomeCard();
+  const heroCardHtml = showingWelcome ? '' : `
     <section class="hero-card">
       <div class="hero-grid">
         <div class="hero-left">
@@ -2030,6 +2060,11 @@ function renderHero() {
       </div>
       <div class="hero-prog" aria-hidden="true"><div class="hero-prog-fill" style="width:${st.pct}%"></div></div>
     </section>
+  `;
+
+  return `
+    <div id="welcomeCardSlot">${renderWelcomeCardHtml()}</div>
+    ${heroCardHtml}
     <div id="todayTaskSlot">${renderTodayTaskCard()}</div>
     <div id="pwaStripSlot">${renderPwaStripHtml()}</div>
   `;
@@ -2073,11 +2108,22 @@ function toggleDiffFilterPanel() {
   updateProblemsList();
 }
 
+function resetAllProblemFilters() {
+  searchQuery = '';
+  probFilter = 'all';
+  diffFilter = 'all';
+  const inp = document.getElementById('probSearchInput');
+  if (inp) inp.value = '';
+  updateProblemsList();
+}
+
 function buildProblemsResultsHtml() {
   const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
   const c56Cats = (DATA.cpe56 && DATA.cpe56.categories) || [];
   const q = searchQuery.trim().toLowerCase();
   const mastery = loadMastery();
+  const personalNotes = loadPersonalNotes();
+  const getNoteText = code => String(personalNotes[String(code)] || '').trim();
   const acCnt = c56Probs.filter(p => isCpe56Ac(p)).length;
   const todoCnt = c56Probs.filter(p => !isCpe56Ac(p)).length;
   const histCnt = c56Probs.filter(p => p.history_count > 0).length;
@@ -2085,6 +2131,7 @@ function buildProblemsResultsHtml() {
     const e = mastery[String(p.uva)];
     return e && (e.level === 'red' || e.level === 'yellow');
   }).length;
+  const notedCnt = c56Probs.filter(p => !!getNoteText(p.code)).length;
 
   const matchesStatus = p => {
     const pAc = isCpe56Ac(p);
@@ -2095,11 +2142,13 @@ function buildProblemsResultsHtml() {
       const e = mastery[String(p.uva)];
       if (!e || (e.level !== 'red' && e.level !== 'yellow')) return false;
     }
+    if (probFilter === 'noted' && !getNoteText(p.code)) return false;
     return true;
   };
   const matchesSearch = p => {
     if (!q) return true;
-    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.difficulty || ''} ${p.note || ''}`.toLowerCase().includes(q);
+    const pNote = getNoteText(p.code);
+    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.difficulty || ''} ${p.note || ''} ${pNote}`.toLowerCase().includes(q);
   };
   const matchesDiff = p => diffFilter === 'all' || p.difficulty === diffFilter;
 
@@ -2110,6 +2159,7 @@ function buildProblemsResultsHtml() {
   });
 
   const filtered = baseForDiff.filter(matchesDiff);
+  const hasActiveFilter = !!(q || probFilter !== 'all' || diffFilter !== 'all');
 
   const filters = [
     ['all', `全部 (${c56Probs.length})`],
@@ -2117,6 +2167,7 @@ function buildProblemsResultsHtml() {
     ['todo', `待練 (${todoCnt})`],
     ['history', `歷屆考過 (${histCnt})`],
     ['weak', `紅黃燈補強 (${weakCnt})`],
+    ...(notedCnt > 0 || probFilter === 'noted' ? [['noted', `便利貼 (${notedCnt})`]] : []),
   ];
 
   const diffFilters = [
@@ -2129,6 +2180,13 @@ function buildProblemsResultsHtml() {
   const moreLabel = diffFilter !== 'all'
     ? `難度：${escapeHtml(diffFilter)} ${diffFilterExpanded ? '▴' : '▾'}`
     : (diffFilterExpanded ? '收合篩選 ▴' : '更多篩選 ▾');
+
+  const activeFilterBar = hasActiveFilter ? `
+    <div class="filter-active-bar">
+      <span>篩選結果：<strong>${filtered.length}</strong> / ${c56Probs.length} 題</span>
+      <button type="button" class="filter-reset-btn" onclick="resetAllProblemFilters()">重設全部篩選</button>
+    </div>
+  ` : '';
 
   const filterBar = `
     <div class="filter-bar-row">
@@ -2143,11 +2201,18 @@ function buildProblemsResultsHtml() {
         ${diffFilters.map(([k, lbl]) => `<button class="chip ${diffFilter === k ? 'active' : ''}" onclick="diffFilter='${k}';updateProblemsList()">${lbl}</button>`).join('')}
       </div>
     ` : ''}
+    ${activeFilterBar}
+  `;
+
+  const emptyHtml = `
+    <div class="empty">
+      <div>找不到符合條件的 CPE 56 題目</div>
+      ${hasActiveFilter ? '<div style="margin-top:10px;"><button type="button" class="btn btn-ghost btn-sm" onclick="resetAllProblemFilters()">清除全部篩選</button></div>' : ''}
+    </div>
   `;
 
   if (cpe56View === 'map') {
     ensureCatMobileInit(c56Cats, c56Probs);
-    const hasActiveFilter = !!(q || probFilter !== 'all' || diffFilter !== 'all');
     const recInfo = computeSmartRecommendations({ offset: recSkipOffset });
     const recCode = recInfo && recInfo.primary ? String(recInfo.primary.problem.code) : '';
     const catCards = c56Cats.map(cat => {
@@ -2173,6 +2238,8 @@ function buildProblemsResultsHtml() {
             ${items.map(p => {
               const pState = getCpe56State(p);
               const isRec = String(p.code) === recCode;
+              const pNote = getNoteText(p.code);
+              const pNoteLine = pNote ? pNote.replace(/\s+/g, ' ') : '';
               return `
                 <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''} ${isRec ? 'is-recommended' : ''}" onclick="openCpe56Problem('${p.code}')">
                   <div class="cat-prob-main">
@@ -2182,6 +2249,7 @@ function buildProblemsResultsHtml() {
                       ${difficultyBadgeHtml(p.difficulty)}
                     </div>
                     <div class="cat-prob-name">${escapeHtml(p.title)}</div>
+                    ${pNoteLine ? `<div class="prob-note-preview" title="${escapeHtml(pNote)}">${UI_ICONS.note} <span>${escapeHtml(pNoteLine)}</span></div>` : ''}
                   </div>
                   <div class="cat-prob-right">
                     ${masteryDotHtml(p.uva)}
@@ -2201,7 +2269,7 @@ function buildProblemsResultsHtml() {
         <button type="button" class="bot-qbtn" id="catExpandAllBtn" onclick="toggleAllCats()">${catOpenIds.size < c56Cats.length ? '全部展開' : '全部收合'}</button>
       </div>
     `;
-    const mapBody = catCards ? `<div class="cat-grid">${catCards}</div>` : `<div class="empty">找不到符合條件的 CPE 56 題目</div>`;
+    const mapBody = catCards ? `<div class="cat-grid">${catCards}</div>` : emptyHtml;
     return `${filterBar}${expandBar}${mapBody}`;
   }
 
@@ -2210,6 +2278,8 @@ function buildProblemsResultsHtml() {
   const cards = filtered.length ? filtered.map(p => {
     const pState = getCpe56State(p);
     const isRec = String(p.code) === recCodeList;
+    const pNote = getNoteText(p.code);
+    const pNoteLine = pNote ? pNote.replace(/\s+/g, ' ') : '';
     return `
       <div class="card ${isRec ? 'is-recommended' : ''}" onclick="openCpe56Problem('${p.code}')">
         <div class="card-top">
@@ -2224,6 +2294,7 @@ function buildProblemsResultsHtml() {
         </div>
         <div class="card-title">${escapeHtml(p.title)}</div>
         <div class="card-summary">${escapeHtml(p.category)}${p.note ? ' · ' + escapeHtml(p.note) : ''}${p.last_date ? ' · 最近考出 ' + escapeHtml(p.last_date) : ''}</div>
+        ${pNoteLine ? `<div class="prob-note-preview is-card" title="${escapeHtml(pNote)}">${UI_ICONS.note} <span>${escapeHtml(pNoteLine)}</span></div>` : ''}
         <div class="tag-row">
           <span class="tag">${escapeHtml(p.category_id)} ${escapeHtml(p.category)}</span>
           <button type="button" class="ext-link-pill hide-mobile" onclick="event.stopPropagation();openPdfModal('${escapeHtml(p.code)}')">原題 PDF</button>
@@ -2231,7 +2302,7 @@ function buildProblemsResultsHtml() {
         </div>
       </div>
     `;
-  }).join('') : `<div class="empty">找不到符合條件的 CPE 56 題目</div>`;
+  }).join('') : emptyHtml;
   return `${filterBar}<div class="card-list grid-2">${cards}</div>`;
 }
 
@@ -4159,7 +4230,10 @@ function openCpe56Problem(code, opts = {}) {
           <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
           <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
         </summary>
-        <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，並隨備份 JSON 匯出）...">${escapeHtml(personalNote)}</textarea>
+        <div class="note-quick-chips" aria-label="快速插入常見地雷">
+          ${['要開 long long', 'cin.ignore 吃換行', '邊界 n=0 / 負數', '注意輸出空行', '讀到 EOF 結束'].map(t => `<button type="button" class="note-quick-chip" onclick="appendPersonalNoteChip('${escapeHtml(code)}','${escapeHtml(t)}')">+ ${escapeHtml(t)}</button>`).join('')}
+        </div>
+        <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，會顯示在題庫卡片上並同步雲端）...">${escapeHtml(personalNote)}</textarea>
       </details>
 
       <details class="note-details">
@@ -4270,6 +4344,19 @@ function buildErrataIssueUrl(c56, prob) {
   return `https://github.com/zikii647/cpe-wiki/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
 }
 
+function appendPersonalNoteChip(code, chipText) {
+  const ta = document.getElementById('wsPersonalNote') || document.getElementById('probPersonalNote');
+  if (!ta) return;
+  const cur = ta.value.trim();
+  if (cur.includes(chipText)) {
+    ta.focus();
+    return;
+  }
+  ta.value = cur ? `${cur}；${chipText}` : chipText;
+  savePersonalNote(code, ta.value);
+  ta.focus();
+}
+
 function openProblem(slug, defaultMode) {
   const p = getProblemBySlug(slug);
   if (!p) return;
@@ -4319,6 +4406,21 @@ function openProblem(slug, defaultMode) {
             ${renderMasteryButtonsHtml(p.uva, 'problem', ['秒寫', '卡一下', '忘了'], '')}
           </div>
         </div>
+        ${c56 ? (() => {
+          const pNote = getPersonalNote(c56.code);
+          return `
+            <details class="note-details" style="margin-top:10px;" ${pNote.trim() ? 'open' : ''}>
+              <summary>
+                <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
+                <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${pNote.trim() ? '已自動保存' : '尚未填寫'}</span>
+              </summary>
+              <div class="note-quick-chips" aria-label="快速插入常見地雷">
+                ${['要開 long long', 'cin.ignore 吃換行', '邊界 n=0 / 負數', '注意輸出空行', '讀到 EOF 結束'].map(t => `<button type="button" class="note-quick-chip" onclick="appendPersonalNoteChip('${escapeHtml(c56.code)}','${escapeHtml(t)}')">+ ${escapeHtml(t)}</button>`).join('')}
+              </div>
+              <textarea class="personal-note-box" id="probPersonalNote" placeholder="記下這題的考場避坑提醒（自動存檔，會同步顯示於題庫卡片）...">${escapeHtml(pNote)}</textarea>
+            </details>
+          `;
+        })() : ''}
       </div>
       ${p.html}
     </article>
@@ -4327,6 +4429,10 @@ function openProblem(slug, defaultMode) {
       ${next ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${next.slug}')">${escapeHtml(next.cpe56 || next.uva)} →</button>` : '<span></span>'}
     </div>
   `;
+  const probNoteEl = document.getElementById('probPersonalNote');
+  if (probNoteEl && c56) {
+    probNoteEl.addEventListener('input', () => savePersonalNote(c56.code, probNoteEl.value));
+  }
   if (defaultMode) {
     document.querySelectorAll('.code-wrap').forEach(w => applyCodeWrapMode(w, defaultMode));
   }
@@ -6773,10 +6879,11 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// ===== 右上角 Lo-Fi 輕音樂合成引擎與狀態控制（無版權、離線可用、不自動播放） =====
+// ===== 右上角專注背景音合成引擎與狀態控制（4 頻道無版權合成、離線可用、不自動播放） =====
 const LOFI_STORAGE_KEY = 'cpe_lofi_v1';
 let lofiEnabled = false;
 let lofiVolume = 35;
+let lofiPreset = 'lofi';
 let lofiPlaying = false;
 
 let lofiCtx = null;
@@ -6785,18 +6892,98 @@ let lofiToneFilter = null;
 let lofiDelay = null;
 let lofiDelayGain = null;
 let lofiNoiseSrc = null;
+let lofiNoiseFilter = null;
 let lofiNoiseGain = null;
 let lofiTimerId = null;
 let lofiNextStepTime = 0;
 let lofiStepIndex = 0;
+let lofiLoopCount = 0;
 
-// Fmaj7 -> Em7 -> Dm7 -> Cmaj7 (柔和 Rhodes 電鋼琴和弦進行)
-const LOFI_CHORDS = [
-  { root: 174.61, notes: [261.63, 329.63, 349.23, 440.00], lead: [659.25, 523.25, 587.33] },
-  { root: 164.81, notes: [246.94, 293.66, 329.63, 392.00], lead: [587.33, 493.88, 523.25] },
-  { root: 146.83, notes: [220.00, 261.63, 293.66, 349.23], lead: [523.25, 440.00, 493.88] },
-  { root: 130.81, notes: [246.94, 261.63, 329.63, 392.00], lead: [493.88, 392.00, 440.00] }
-];
+const LOFI_PRESETS = {
+  lofi: {
+    name: '暖陽 Lo-Fi',
+    desc: '柔和電鋼琴與輕節拍，適合日常刷題',
+    bpm: 72,
+    toneFreq: 2400,
+    delayTime: 0.31,
+    delayGain: 0.22,
+    noiseMode: 'vinyl',
+    noiseFreq: 950,
+    noiseQ: 0.6,
+    noiseGain: 0.032,
+    hasDrums: true,
+    drumScale: 1.0,
+    mode: 'lofi',
+    chords: [
+      { root: 174.61, notes: [261.63, 329.63, 349.23, 440.00], lead: [659.25, 523.25, 587.33, 698.46] },
+      { root: 164.81, notes: [246.94, 293.66, 329.63, 392.00], lead: [587.33, 493.88, 523.25, 659.25] },
+      { root: 146.83, notes: [220.00, 261.63, 293.66, 349.23], lead: [523.25, 440.00, 493.88, 587.33] },
+      { root: 130.81, notes: [246.94, 261.63, 329.63, 392.00], lead: [493.88, 392.00, 440.00, 523.25] }
+    ]
+  },
+  night: {
+    name: '深夜爵士',
+    desc: '慢板小調七和弦與柔鼓，適合夜間專注',
+    bpm: 64,
+    toneFreq: 1850,
+    delayTime: 0.38,
+    delayGain: 0.26,
+    noiseMode: 'vinyl',
+    noiseFreq: 820,
+    noiseQ: 0.55,
+    noiseGain: 0.026,
+    hasDrums: true,
+    drumScale: 0.78,
+    mode: 'lofi',
+    chords: [
+      { root: 146.83, notes: [261.63, 329.63, 349.23, 440.00], lead: [523.25, 587.33, 659.25, 440.00] },
+      { root: 196.00, notes: [246.94, 329.63, 349.23, 440.00], lead: [493.88, 587.33, 659.25, 523.25] },
+      { root: 130.81, notes: [246.94, 293.66, 329.63, 392.00], lead: [493.88, 587.33, 523.25, 659.25] },
+      { root: 110.00, notes: [246.94, 261.63, 329.63, 392.00], lead: [493.88, 523.25, 440.00, 392.00] }
+    ]
+  },
+  piano: {
+    name: '純鋼琴',
+    desc: '無鼓點慢速分解和弦，適合閱讀與複習',
+    bpm: 58,
+    toneFreq: 2150,
+    delayTime: 0.44,
+    delayGain: 0.32,
+    noiseMode: 'soft',
+    noiseFreq: 760,
+    noiseQ: 0.5,
+    noiseGain: 0.009,
+    hasDrums: false,
+    drumScale: 0,
+    mode: 'piano',
+    chords: [
+      { root: 130.81, notes: [261.63, 329.63, 392.00, 493.88], lead: [523.25, 587.33, 659.25, 783.99] },
+      { root: 110.00, notes: [220.00, 261.63, 329.63, 392.00], lead: [440.00, 523.25, 587.33, 659.25] },
+      { root: 174.61, notes: [261.63, 329.63, 349.23, 440.00], lead: [523.25, 659.25, 698.46, 587.33] },
+      { root: 196.00, notes: [246.94, 293.66, 329.63, 392.00], lead: [493.88, 587.33, 659.25, 523.25] }
+    ]
+  },
+  rain: {
+    name: '雨聲白噪',
+    desc: '純粹柔和雨聲與環境底噪，無節拍干擾',
+    bpm: 60,
+    toneFreq: 1650,
+    delayTime: 0.35,
+    delayGain: 0.14,
+    noiseMode: 'rain',
+    noiseFreq: 1350,
+    noiseQ: 0.45,
+    noiseGain: 0.34,
+    hasDrums: false,
+    drumScale: 0,
+    mode: 'rain',
+    chords: []
+  }
+};
+
+function getCurrentLofiPreset() {
+  return LOFI_PRESETS[lofiPreset] || LOFI_PRESETS.lofi;
+}
 
 function clampLofiVol(v) {
   const n = Math.round(Number(v));
@@ -6812,6 +6999,7 @@ function loadLofiState() {
     if (obj && typeof obj === 'object') {
       lofiEnabled = Boolean(obj.enabled);
       if (obj.volume !== undefined) lofiVolume = clampLofiVol(obj.volume);
+      if (obj.preset && LOFI_PRESETS[obj.preset]) lofiPreset = obj.preset;
     }
   } catch (e) {}
 }
@@ -6820,7 +7008,8 @@ function saveLofiState() {
   try {
     localStorage.setItem(LOFI_STORAGE_KEY, JSON.stringify({
       enabled: lofiEnabled,
-      volume: lofiVolume
+      volume: lofiVolume,
+      preset: lofiPreset
     }));
   } catch (e) {}
 }
@@ -6830,6 +7019,7 @@ function lofiTargetGain() {
 }
 
 function updateLofiUi() {
+  const preset = getCurrentLofiPreset();
   const pill = document.getElementById('musicPill');
   const btn = document.getElementById('musicBtn');
   const label = document.getElementById('musicLabel');
@@ -6841,6 +7031,7 @@ function updateLofiUi() {
   const toggleBtn = document.getElementById('musicPopToggle');
   const offBtn = document.getElementById('musicPopOff');
   const noteEl = document.getElementById('musicPopNote');
+  const presetBtns = document.querySelectorAll('#musicPresetGrid .music-preset-btn');
 
   const isStandby = lofiEnabled && !lofiPlaying;
   if (pill && btn) {
@@ -6850,14 +7041,14 @@ function updateLofiUi() {
     btn.setAttribute('aria-pressed', lofiEnabled ? 'true' : 'false');
 
     if (lofiPlaying) {
-      btn.title = '點擊關閉 Lo-Fi 輕音樂';
+      btn.title = '點擊關閉背景音（' + preset.name + '）';
       if (label) label.textContent = '播放中';
     } else if (isStandby) {
-      btn.title = '上次已開啟輕音樂，點擊開始播放（不自動播放）';
+      btn.title = '上次已開啟背景音，點擊開始播放（不自動播放）';
       if (label) label.textContent = '點此播放';
     } else {
-      btn.title = '開啟 Lo-Fi 輕音樂';
-      if (label) label.textContent = '輕音樂';
+      btn.title = '開啟專注背景音';
+      if (label) label.textContent = '背景音';
     }
   }
   if (settingsBtn) {
@@ -6865,6 +7056,13 @@ function updateLofiUi() {
   }
   if (musicDot) {
     musicDot.hidden = !lofiPlaying;
+  }
+  if (presetBtns && presetBtns.length) {
+    presetBtns.forEach(b => {
+      const active = b.dataset.preset === lofiPreset;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   if (volInput && Number(volInput.value) !== lofiVolume) {
@@ -6874,10 +7072,10 @@ function updateLofiUi() {
 
   if (stateEl) {
     stateEl.className = 'music-pop-state' + (lofiPlaying ? ' is-playing' : (isStandby ? ' is-standby' : ''));
-    stateEl.textContent = lofiPlaying ? '播放中' : (isStandby ? '待點擊播放' : '已關閉');
+    stateEl.textContent = lofiPlaying ? preset.name : (isStandby ? '待點擊播放' : '已關閉');
   }
   if (toggleBtn) {
-    toggleBtn.textContent = lofiPlaying ? '關閉輕音樂' : (isStandby ? '繼續播放' : '開啟播放');
+    toggleBtn.textContent = lofiPlaying ? '關閉背景音' : (isStandby ? '繼續播放' : '開啟播放');
   }
   if (offBtn) {
     offBtn.hidden = !isStandby;
@@ -6885,21 +7083,40 @@ function updateLofiUi() {
   if (noteEl) {
     noteEl.textContent = isStandby
       ? '已保留上次開啟狀態，依瀏覽器規範需點擊後才會出聲'
-      : '無版權合成 Lo-Fi，不會自動播放';
+      : preset.desc;
   }
 }
 
-function lofiCreateNoiseBuffer(ctx, durationSec) {
+function lofiCreateNoiseBuffer(ctx, durationSec, mode) {
   const sampleRate = ctx.sampleRate;
   const len = Math.floor(sampleRate * durationSec);
   const buf = ctx.createBuffer(1, len, sampleRate);
   const data = buf.getChannelData(0);
+  if (mode === 'rain') {
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      let sample = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.095;
+      b6 = white * 0.115926;
+      if (Math.random() < 0.0018) {
+        sample += (Math.random() * 2 - 1) * 0.16;
+      }
+      data[i] = Math.max(-1, Math.min(1, sample));
+    }
+    return buf;
+  }
   let last = 0;
   for (let i = 0; i < len; i++) {
     const white = Math.random() * 2 - 1;
     last = (last + 0.04 * white) / 1.04;
     let sample = last * 1.4;
-    if (Math.random() < 0.0007) {
+    if (mode !== 'soft' && Math.random() < 0.0007) {
       sample += (Math.random() * 2 - 1) * 0.28;
     }
     data[i] = sample;
@@ -6907,22 +7124,30 @@ function lofiCreateNoiseBuffer(ctx, durationSec) {
   return buf;
 }
 
-function lofiPlayPadNote(ctx, freq, time, dur, peakGain, useEcho) {
+function lofiPlayPadNote(ctx, freq, time, dur, peakGain, useEcho, softPiano) {
   const osc1 = ctx.createOscillator();
   const osc2 = ctx.createOscillator();
   const gain = ctx.createGain();
   osc1.type = 'sine';
-  osc2.type = 'triangle';
+  osc2.type = softPiano ? 'sine' : 'triangle';
   osc1.frequency.setValueAtTime(freq, time);
-  osc2.frequency.setValueAtTime(freq * 1.0025, time);
+  osc2.frequency.setValueAtTime(softPiano ? freq * 2 : freq * 1.0025, time);
 
+  const attack = softPiano ? 0.025 : 0.06;
   gain.gain.setValueAtTime(0.0001, time);
-  gain.gain.linearRampToValueAtTime(peakGain, time + 0.06);
-  gain.gain.exponentialRampToValueAtTime(peakGain * 0.45, time + dur * 0.55);
+  gain.gain.linearRampToValueAtTime(peakGain, time + attack);
+  gain.gain.exponentialRampToValueAtTime(peakGain * (softPiano ? 0.32 : 0.45), time + dur * 0.55);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
   osc1.connect(gain);
-  osc2.connect(gain);
+  if (softPiano) {
+    const overtoneGain = ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.18, time);
+    osc2.connect(overtoneGain);
+    overtoneGain.connect(gain);
+  } else {
+    osc2.connect(gain);
+  }
   gain.connect(lofiToneFilter);
   if (useEcho && lofiDelay) gain.connect(lofiDelay);
 
@@ -6932,13 +7157,13 @@ function lofiPlayPadNote(ctx, freq, time, dur, peakGain, useEcho) {
   osc2.stop(time + dur + 0.05);
 }
 
-function lofiPlayBass(ctx, freq, time, dur) {
+function lofiPlayBass(ctx, freq, time, dur, ampScale) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'sine';
   osc.frequency.setValueAtTime(freq * 0.5, time);
   gain.gain.setValueAtTime(0.0001, time);
-  gain.gain.linearRampToValueAtTime(0.18, time + 0.04);
+  gain.gain.linearRampToValueAtTime(0.18 * (ampScale || 1), time + 0.04);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
   osc.connect(gain);
   gain.connect(lofiToneFilter);
@@ -6946,14 +7171,14 @@ function lofiPlayBass(ctx, freq, time, dur) {
   osc.stop(time + dur + 0.05);
 }
 
-function lofiPlayKick(ctx, time) {
+function lofiPlayKick(ctx, time, scale) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'sine';
   osc.frequency.setValueAtTime(115, time);
   osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
   gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.28, time + 0.008);
+  gain.gain.linearRampToValueAtTime(0.28 * (scale || 1), time + 0.008);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
   osc.connect(gain);
   gain.connect(lofiToneFilter);
@@ -6961,7 +7186,7 @@ function lofiPlayKick(ctx, time) {
   osc.stop(time + 0.26);
 }
 
-function lofiPlaySnare(ctx, time) {
+function lofiPlaySnare(ctx, time, scale) {
   const dur = 0.14;
   const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
   const ch = buf.getChannelData(0);
@@ -6976,7 +7201,7 @@ function lofiPlaySnare(ctx, time) {
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.09, time + 0.006);
+  gain.gain.linearRampToValueAtTime(0.09 * (scale || 1), time + 0.006);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
   src.connect(filter);
@@ -6986,7 +7211,7 @@ function lofiPlaySnare(ctx, time) {
   src.stop(time + dur + 0.02);
 }
 
-function lofiPlayHat(ctx, time, accent) {
+function lofiPlayHat(ctx, time, accent, scale) {
   const dur = 0.045;
   const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
   const ch = buf.getChannelData(0);
@@ -6999,7 +7224,7 @@ function lofiPlayHat(ctx, time, accent) {
   filter.frequency.setValueAtTime(5200, time);
 
   const gain = ctx.createGain();
-  const amp = accent ? 0.038 : 0.022;
+  const amp = (accent ? 0.038 : 0.022) * (scale || 1);
   gain.gain.setValueAtTime(0.001, time);
   gain.gain.linearRampToValueAtTime(amp, time + 0.004);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
@@ -7013,71 +7238,164 @@ function lofiPlayHat(ctx, time, accent) {
 
 function lofiScheduleStep(step, time) {
   if (!lofiCtx) return;
-  const stepDur = 60 / 72 / 4; // 72 BPM 十六分音符
-  const bar = Math.floor(step / 16) % LOFI_CHORDS.length;
-  const beatStep = step % 16;
-  const chord = LOFI_CHORDS[bar];
+  const preset = getCurrentLofiPreset();
+  const stepDur = 60 / preset.bpm / 4;
 
-  // 每小節開頭輕柔掃弦和弦與低音
-  if (beatStep === 0) {
-    chord.notes.forEach((f, idx) => {
-      lofiPlayPadNote(lofiCtx, f, time + idx * 0.032, stepDur * 14.5, 0.055, false);
-    });
-    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 13);
-  } else if (beatStep === 10) {
-    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 5);
+  if (preset.mode === 'rain') {
+    // 細微雨勢呼吸變化（不加節拍與旋律，維持純淨白噪音專注感）
+    if (step % 16 === 0 && lofiNoiseFilter) {
+      const targetFreq = 1150 + Math.random() * 480;
+      lofiNoiseFilter.frequency.setTargetAtTime(targetFreq, time, 1.4);
+    }
+    return;
   }
 
-  // 偶爾點綴五聲音階鐘琴旋律
-  if (beatStep === 6 || beatStep === 14) {
-    const idx = (bar + (beatStep === 14 ? 1 : 0)) % chord.lead.length;
-    if ((step + bar) % 3 !== 0) {
-      lofiPlayPadNote(lofiCtx, chord.lead[idx], time, stepDur * 5.5, 0.032, true);
+  const bar = Math.floor(step / 16) % preset.chords.length;
+  const beatStep = step % 16;
+  const chord = preset.chords[bar];
+  if (!chord) return;
+
+  if (preset.mode === 'piano') {
+    // 純鋼琴慢板：分解和弦 + 隨機柔和旋律點綴
+    if (beatStep === 0) {
+      lofiPlayBass(lofiCtx, chord.root, time, stepDur * 14, 0.72);
+      lofiPlayPadNote(lofiCtx, chord.notes[0], time, stepDur * 12, 0.06, true, true);
+    } else if (beatStep === 3) {
+      lofiPlayPadNote(lofiCtx, chord.notes[1], time, stepDur * 9, 0.048, true, true);
+    } else if (beatStep === 6) {
+      lofiPlayPadNote(lofiCtx, chord.notes[2], time, stepDur * 8, 0.045, true, true);
+    } else if (beatStep === 8) {
+      lofiPlayPadNote(lofiCtx, chord.notes[3], time, stepDur * 8, 0.046, true, true);
+    } else if (beatStep === 11 && Math.random() < 0.72) {
+      const leadIdx = (bar + lofiLoopCount + Math.floor(Math.random() * 2)) % chord.lead.length;
+      lofiPlayPadNote(lofiCtx, chord.lead[leadIdx], time, stepDur * 7, 0.036, true, true);
+    } else if (beatStep === 14 && Math.random() < 0.55) {
+      const leadIdx = (bar + lofiLoopCount + 2) % chord.lead.length;
+      lofiPlayPadNote(lofiCtx, chord.lead[leadIdx], time, stepDur * 6, 0.03, true, true);
+    }
+    return;
+  }
+
+  // Lo-Fi / 深夜爵士：每小節輕柔掃弦和弦 + 隨輪次微變化的旋律與節奏
+  if (beatStep === 0) {
+    const strumStep = preset.bpm < 68 ? 0.042 : 0.032;
+    const voicing = (lofiLoopCount % 2 === 1 && bar === 3)
+      ? chord.notes.slice().reverse()
+      : chord.notes;
+    voicing.forEach((f, idx) => {
+      lofiPlayPadNote(lofiCtx, f, time + idx * strumStep, stepDur * 14.5, 0.055, false, false);
+    });
+    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 13, 1.0);
+  } else if (beatStep === 10) {
+    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 5, 0.92);
+  }
+
+  // 帶隨機微變化的五聲音階點綴，降低長時間聆聽的重複感
+  if (beatStep === 6 || beatStep === 14 || (beatStep === 2 && lofiLoopCount % 2 === 1)) {
+    const chance = beatStep === 2 ? 0.35 : 0.62;
+    if (Math.random() < chance) {
+      const idx = (bar + lofiLoopCount + (beatStep === 14 ? 1 : 0) + Math.floor(Math.random() * 2)) % chord.lead.length;
+      lofiPlayPadNote(lofiCtx, chord.lead[idx], time, stepDur * 5.5, 0.03, true, false);
     }
   }
 
-  // 柔和 Lo-Fi 鼓組節奏
-  if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time);
-  if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time);
-  if (beatStep % 2 === 0) {
-    const swing = (beatStep % 4 === 2) ? 0.014 : 0;
-    lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0);
+  // 柔和鼓組節奏
+  if (preset.hasDrums) {
+    const s = preset.drumScale;
+    if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time, s);
+    if (beatStep === 15 && lofiLoopCount % 2 === 1 && bar === 3) lofiPlayKick(lofiCtx, time, s * 0.65);
+    if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time, s);
+    if (beatStep % 2 === 0) {
+      const swing = (beatStep % 4 === 2) ? 0.015 : 0;
+      lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0, s);
+    }
   }
 }
 
 function lofiSchedulerTick() {
   if (!lofiCtx || !lofiPlaying) return;
-  const stepDur = 60 / 72 / 4;
+  const preset = getCurrentLofiPreset();
+  const stepDur = 60 / preset.bpm / 4;
   while (lofiNextStepTime < lofiCtx.currentTime + 0.16) {
     lofiScheduleStep(lofiStepIndex, lofiNextStepTime);
     lofiNextStepTime += stepDur;
     lofiStepIndex = (lofiStepIndex + 1) % 64;
+    if (lofiStepIndex === 0) lofiLoopCount += 1;
   }
+}
+
+function applyLofiPresetNodes() {
+  if (!lofiCtx) return;
+  const preset = getCurrentLofiPreset();
+  const now = lofiCtx.currentTime;
+
+  if (lofiToneFilter) {
+    lofiToneFilter.frequency.setTargetAtTime(preset.toneFreq, now, 0.08);
+  }
+  if (lofiDelay) {
+    lofiDelay.delayTime.setTargetAtTime(preset.delayTime, now, 0.08);
+  }
+  if (lofiDelayGain) {
+    lofiDelayGain.gain.setTargetAtTime(preset.delayGain, now, 0.08);
+  }
+
+  if (lofiNoiseSrc) {
+    try { lofiNoiseSrc.stop(); } catch (e) {}
+    try { lofiNoiseSrc.disconnect(); } catch (e) {}
+    lofiNoiseSrc = null;
+  }
+  if (lofiNoiseFilter) {
+    try { lofiNoiseFilter.disconnect(); } catch (e) {}
+    lofiNoiseFilter = null;
+  }
+  if (lofiNoiseGain) {
+    try { lofiNoiseGain.disconnect(); } catch (e) {}
+    lofiNoiseGain = null;
+  }
+
+  lofiNoiseSrc = lofiCtx.createBufferSource();
+  lofiNoiseSrc.buffer = lofiCreateNoiseBuffer(lofiCtx, preset.noiseMode === 'rain' ? 6 : 4, preset.noiseMode);
+  lofiNoiseSrc.loop = true;
+
+  lofiNoiseFilter = lofiCtx.createBiquadFilter();
+  lofiNoiseFilter.type = preset.noiseMode === 'rain' ? 'lowpass' : 'bandpass';
+  lofiNoiseFilter.frequency.setValueAtTime(preset.noiseFreq, now);
+  lofiNoiseFilter.Q.setValueAtTime(preset.noiseQ, now);
+
+  lofiNoiseGain = lofiCtx.createGain();
+  lofiNoiseGain.gain.setValueAtTime(0.0001, now);
+  lofiNoiseGain.gain.setTargetAtTime(preset.noiseGain, now, 0.12);
+
+  lofiNoiseSrc.connect(lofiNoiseFilter);
+  lofiNoiseFilter.connect(lofiNoiseGain);
+  lofiNoiseGain.connect(lofiToneFilter);
+  lofiNoiseSrc.start();
 }
 
 async function startLofiEngine() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) {
-    if (typeof showToast === 'function') showToast('此瀏覽器不支援 Web Audio 輕音樂');
+    if (typeof showToast === 'function') showToast('此瀏覽器不支援 Web Audio 背景音');
     return false;
   }
   try {
     if (!lofiCtx || lofiCtx.state === 'closed') {
+      const preset = getCurrentLofiPreset();
       lofiCtx = new AudioCtx();
       lofiMasterGain = lofiCtx.createGain();
       lofiMasterGain.gain.setValueAtTime(0.0001, lofiCtx.currentTime);
 
       lofiToneFilter = lofiCtx.createBiquadFilter();
       lofiToneFilter.type = 'lowpass';
-      lofiToneFilter.frequency.setValueAtTime(2400, lofiCtx.currentTime);
+      lofiToneFilter.frequency.setValueAtTime(preset.toneFreq, lofiCtx.currentTime);
 
       lofiDelay = lofiCtx.createDelay(1.0);
-      lofiDelay.delayTime.setValueAtTime(0.31, lofiCtx.currentTime);
+      lofiDelay.delayTime.setValueAtTime(preset.delayTime, lofiCtx.currentTime);
       const echoFilter = lofiCtx.createBiquadFilter();
       echoFilter.type = 'lowpass';
       echoFilter.frequency.setValueAtTime(1600, lofiCtx.currentTime);
       lofiDelayGain = lofiCtx.createGain();
-      lofiDelayGain.gain.setValueAtTime(0.22, lofiCtx.currentTime);
+      lofiDelayGain.gain.setValueAtTime(preset.delayGain, lofiCtx.currentTime);
 
       lofiDelay.connect(echoFilter);
       echoFilter.connect(lofiDelayGain);
@@ -7092,25 +7410,12 @@ async function startLofiEngine() {
       await lofiCtx.resume();
     }
 
-    if (!lofiNoiseSrc) {
-      lofiNoiseSrc = lofiCtx.createBufferSource();
-      lofiNoiseSrc.buffer = lofiCreateNoiseBuffer(lofiCtx, 4);
-      lofiNoiseSrc.loop = true;
-      const noiseFilter = lofiCtx.createBiquadFilter();
-      noiseFilter.type = 'bandpass';
-      noiseFilter.frequency.setValueAtTime(950, lofiCtx.currentTime);
-      noiseFilter.Q.setValueAtTime(0.6, lofiCtx.currentTime);
-      lofiNoiseGain = lofiCtx.createGain();
-      lofiNoiseGain.gain.setValueAtTime(0.035, lofiCtx.currentTime);
-      lofiNoiseSrc.connect(noiseFilter);
-      noiseFilter.connect(lofiNoiseGain);
-      lofiNoiseGain.connect(lofiToneFilter);
-      lofiNoiseSrc.start();
-    }
+    applyLofiPresetNodes();
 
     lofiMasterGain.gain.setTargetAtTime(lofiTargetGain(), lofiCtx.currentTime, 0.08);
     lofiPlaying = true;
     lofiStepIndex = 0;
+    lofiLoopCount = 0;
     lofiNextStepTime = lofiCtx.currentTime + 0.05;
     if (lofiTimerId) clearInterval(lofiTimerId);
     lofiTimerId = setInterval(lofiSchedulerTick, 50);
@@ -7129,7 +7434,16 @@ function stopLofiEngine() {
   }
   if (lofiNoiseSrc) {
     try { lofiNoiseSrc.stop(); } catch (e) {}
+    try { lofiNoiseSrc.disconnect(); } catch (e) {}
     lofiNoiseSrc = null;
+  }
+  if (lofiNoiseFilter) {
+    try { lofiNoiseFilter.disconnect(); } catch (e) {}
+    lofiNoiseFilter = null;
+  }
+  if (lofiNoiseGain) {
+    try { lofiNoiseGain.disconnect(); } catch (e) {}
+    lofiNoiseGain = null;
   }
   if (lofiCtx && lofiMasterGain) {
     try {
@@ -7161,14 +7475,38 @@ function toggleLofiPopover(e) {
   setLofiPopoverOpen(pop.hidden);
 }
 
+async function selectLofiPreset(presetId) {
+  if (!LOFI_PRESETS[presetId]) return;
+  const changed = lofiPreset !== presetId;
+  lofiPreset = presetId;
+  lofiEnabled = true;
+  saveLofiState();
+
+  if (lofiPlaying && lofiCtx) {
+    if (changed) {
+      applyLofiPresetNodes();
+      lofiStepIndex = 0;
+      lofiLoopCount = 0;
+      lofiNextStepTime = lofiCtx.currentTime + 0.06;
+    }
+  } else {
+    await startLofiEngine();
+  }
+  updateLofiUi();
+  if (lofiPlaying && typeof showToast === 'function') {
+    showToast('背景音：' + getCurrentLofiPreset().name);
+  }
+}
+
 async function toggleLofiMusic() {
+  const preset = getCurrentLofiPreset();
   if (!lofiEnabled) {
     lofiEnabled = true;
     saveLofiState();
     await startLofiEngine();
     updateLofiUi();
     if (lofiPlaying && typeof showToast === 'function') {
-      showToast('已開啟 Lo-Fi 輕音樂');
+      showToast('已開啟背景音：' + preset.name);
     }
     return;
   }
@@ -7178,7 +7516,7 @@ async function toggleLofiMusic() {
     saveLofiState();
     updateLofiUi();
     if (lofiPlaying && typeof showToast === 'function') {
-      showToast('Lo-Fi 輕音樂繼續播放');
+      showToast('繼續播放：' + preset.name);
     }
     return;
   }

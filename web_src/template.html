@@ -59,19 +59,25 @@
         <div class="settings-menu" id="settingsMenu" role="dialog" aria-label="網站設定" hidden>
           <div class="settings-section">
             <div class="music-pop-head">
-              <span class="music-pop-title">Lo-Fi 輕音樂</span>
+              <span class="music-pop-title">專注背景音</span>
               <span class="music-pop-state" id="musicPopState">已關閉</span>
+            </div>
+            <div class="music-preset-grid" id="musicPresetGrid" role="group" aria-label="選擇背景音頻道">
+              <button type="button" class="music-preset-btn active" data-preset="lofi" onclick="selectLofiPreset('lofi')" aria-pressed="true">暖陽 Lo-Fi</button>
+              <button type="button" class="music-preset-btn" data-preset="night" onclick="selectLofiPreset('night')" aria-pressed="false">深夜爵士</button>
+              <button type="button" class="music-preset-btn" data-preset="piano" onclick="selectLofiPreset('piano')" aria-pressed="false">純鋼琴</button>
+              <button type="button" class="music-preset-btn" data-preset="rain" onclick="selectLofiPreset('rain')" aria-pressed="false">雨聲白噪</button>
             </div>
             <div class="music-pop-row">
               <label class="music-vol-label" for="musicVol">音量</label>
-              <input type="range" class="music-vol-range" id="musicVol" min="0" max="100" step="1" value="35" oninput="setLofiVolume(this.value)" onchange="setLofiVolume(this.value)" aria-label="輕音樂音量">
+              <input type="range" class="music-vol-range" id="musicVol" min="0" max="100" step="1" value="35" oninput="setLofiVolume(this.value)" onchange="setLofiVolume(this.value)" aria-label="背景音音量">
               <span class="music-vol-val" id="musicVolVal">35%</span>
             </div>
             <div class="music-pop-actions">
               <button type="button" class="music-pop-toggle" id="musicPopToggle" onclick="toggleLofiFromPopover()">開啟播放</button>
               <button type="button" class="music-pop-off" id="musicPopOff" onclick="turnOffLofiMusic()" hidden>關閉開關</button>
             </div>
-            <div class="music-pop-note" id="musicPopNote">無版權合成 Lo-Fi，不會自動播放</div>
+            <div class="music-pop-note" id="musicPopNote">無版權合成音效，離線可用、不會自動播放</div>
           </div>
 
           <div class="settings-section">

@@ -1752,31 +1752,6 @@ function handleHash() {
 }
 window.addEventListener('hashchange', handleHash);
 window.addEventListener('resize', () => botApplyDock(false));
-window.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  const pdfM = document.getElementById('pdfModal');
-  if (pdfM && pdfM.classList.contains('open') && typeof closePdfModal === 'function') {
-    closePdfModal();
-    return;
-  }
-  const acct = document.getElementById('accountModal');
-  if (acct && acct.classList.contains('open') && typeof closeAccountModal === 'function') {
-    closeAccountModal();
-    return;
-  }
-  const pwa = document.getElementById('pwaModal');
-  if (pwa && pwa.classList.contains('open') && typeof closePwaGuideModal === 'function') {
-    closePwaGuideModal();
-    return;
-  }
-  const dr = document.getElementById('cheatDrawer');
-  if (dr && dr.classList.contains('open') && typeof closeCheatDrawer === 'function') {
-    closeCheatDrawer();
-    return;
-  }
-  const bp = document.getElementById('botPanel');
-  if (bp && bp.classList.contains('open')) toggleBot();
-});
 window.addEventListener('scroll', () => {
   const btn = document.getElementById('topFab');
   if (btn) btn.classList.toggle('show', window.scrollY > 360);
