@@ -2247,9 +2247,10 @@ function buildProblemsResultsHtml() {
                       <span class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
                       ${isRec ? '<span class="badge badge-rec">推薦</span>' : ''}
                       ${difficultyBadgeHtml(p.difficulty)}
+                      ${pNoteLine && probFilter !== 'noted' ? `<span class="prob-note-ico" title="便利貼：${escapeHtml(pNote)}" aria-label="已有個人便利貼">${UI_ICONS.note}</span>` : ''}
                     </div>
                     <div class="cat-prob-name">${escapeHtml(p.title)}</div>
-                    ${pNoteLine ? `<div class="prob-note-preview" title="${escapeHtml(pNote)}">${UI_ICONS.note} <span>${escapeHtml(pNoteLine)}</span></div>` : ''}
+                    ${pNoteLine && probFilter === 'noted' ? `<div class="prob-note-preview" title="${escapeHtml(pNote)}">${UI_ICONS.note} <span>${escapeHtml(pNoteLine)}</span></div>` : ''}
                   </div>
                   <div class="cat-prob-right">
                     ${masteryDotHtml(p.uva)}
@@ -4219,7 +4220,6 @@ function openCpe56Problem(code, opts = {}) {
         <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener" onclick="wsMarkSolutionViewed('video')">YT 原頁 ↗</a>
         <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
         <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
-        <a class="btn btn-ghost btn-sm" href="${escapeHtml(buildErrataIssueUrl(c56, prob))}" target="_blank" rel="noopener" title="回報題意、測資或題解勘誤">${UI_ICONS.flag} 回報勘誤</a>
       </div>
     `;
   const extraPanelsHtml = isMock
@@ -4249,6 +4249,11 @@ function openCpe56Problem(code, opts = {}) {
         <div class="mastery-btns">
           ${renderMasteryButtonsHtml(c56.uva, 'workspace', ['秒寫', '卡一下', '忘了'], isCpe56Ac(c56) ? `<button type="button" class="m-btn" onclick="resetLocalAcForCurrent()" title="清除本機 AC 紀錄重新練習">${UI_ICONS.refresh} 重設未練</button>` : '')}
         </div>
+      </div>
+
+      <div class="ws-errata-row">
+        <span>發現題意、測資或題解有誤？</span>
+        <a class="ws-errata-link" href="${escapeHtml(buildErrataIssueUrl(c56, prob))}" target="_blank" rel="noopener">${UI_ICONS.flag} 回報勘誤 ↗</a>
       </div>
     `;
 
@@ -4381,7 +4386,6 @@ function openProblem(slug, defaultMode) {
       <button type="button" class="ext-link-pill" onclick="openPdfModal('${escapeHtml(c56.code)}')">原題 PDF</button>
       <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
       ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
-      <a class="ext-link-pill" href="${escapeHtml(buildErrataIssueUrl(c56, p))}" target="_blank" rel="noopener">${UI_ICONS.flag} 回報勘誤 ↗</a>
     </div>
   ` : '';
 
@@ -4423,6 +4427,12 @@ function openProblem(slug, defaultMode) {
         })() : ''}
       </div>
       ${p.html}
+      ${c56 ? `
+        <div class="ws-errata-row">
+          <span>發現題意、測資或題解有誤？</span>
+          <a class="ws-errata-link" href="${escapeHtml(buildErrataIssueUrl(c56, p))}" target="_blank" rel="noopener">${UI_ICONS.flag} 回報勘誤 ↗</a>
+        </div>
+      ` : ''}
     </article>
     <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;max-width:780px;margin-left:auto;margin-right:auto;">
       ${prev ? `<button class="back-btn" style="margin:0;" onclick="openProblem('${prev.slug}')">← ${escapeHtml(prev.cpe56 || prev.uva)}</button>` : '<span></span>'}
@@ -6879,7 +6889,7 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// ===== 右上角專注背景音合成引擎與狀態控制（4 頻道無版權合成、離線可用、不自動播放） =====
+// ===== 右上角專注背景音合成引擎與狀態控制（4 頻道立體聲合成、離線可用、不自動播放） =====
 const LOFI_STORAGE_KEY = 'cpe_lofi_v1';
 let lofiEnabled = false;
 let lofiVolume = 35;
@@ -6888,96 +6898,131 @@ let lofiPlaying = false;
 
 let lofiCtx = null;
 let lofiMasterGain = null;
+let lofiCompressor = null;
 let lofiToneFilter = null;
-let lofiDelay = null;
+let lofiVoiceBus = null;
+let lofiReverbInBus = null;
+let lofiDelayInBus = null;
+let lofiReverb = null;
+let lofiReverbGain = null;
+let lofiDelayL = null;
 let lofiDelayGain = null;
-let lofiNoiseSrc = null;
-let lofiNoiseFilter = null;
-let lofiNoiseGain = null;
+let lofiPianoBodyWave = null;
+let lofiPianoBrightWave = null;
+let lofiShortNoiseBuf = null;
+let lofiAmbientNodes = [];
+let lofiAmbientSources = [];
+let lofiRainBedFilter = null;
+let lofiRainDrizzleGain = null;
 let lofiTimerId = null;
 let lofiNextStepTime = 0;
 let lofiStepIndex = 0;
 let lofiLoopCount = 0;
+let lofiRainSwellCountdown = 24;
+
+function lofiMidi(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
 
 const LOFI_PRESETS = {
   lofi: {
     name: '暖陽 Lo-Fi',
-    desc: '柔和電鋼琴與輕節拍，適合日常刷題',
-    bpm: 72,
-    toneFreq: 2400,
-    delayTime: 0.31,
-    delayGain: 0.22,
-    noiseMode: 'vinyl',
-    noiseFreq: 950,
-    noiseQ: 0.6,
-    noiseGain: 0.032,
-    hasDrums: true,
-    drumScale: 1.0,
+    desc: '輕快暖調電鋼琴與柔和節拍，適合日常刷題',
+    bpm: 84,
+    toneFreq: 3400,
+    reverbGain: 0.24,
+    delayTime: 0.268,
+    delayGain: 0.2,
+    gainScale: 1.0,
     mode: 'lofi',
-    chords: [
-      { root: 174.61, notes: [261.63, 329.63, 349.23, 440.00], lead: [659.25, 523.25, 587.33, 698.46] },
-      { root: 164.81, notes: [246.94, 293.66, 329.63, 392.00], lead: [587.33, 493.88, 523.25, 659.25] },
-      { root: 146.83, notes: [220.00, 261.63, 293.66, 349.23], lead: [523.25, 440.00, 493.88, 587.33] },
-      { root: 130.81, notes: [246.94, 261.63, 329.63, 392.00], lead: [493.88, 392.00, 440.00, 523.25] }
+    bars: [
+      { bass: 48, notes: [60, 64, 67, 71, 74], lead: [76, 79, 74, 71] },
+      { bass: 47, notes: [59, 62, 66, 69, 74], lead: [78, 74, 71, 76] },
+      { bass: 45, notes: [57, 60, 64, 67, 71], lead: [76, 74, 72, 79] },
+      { bass: 43, notes: [55, 59, 62, 66, 69], lead: [74, 71, 74, 78] },
+      { bass: 48, notes: [60, 64, 67, 71, 74], lead: [79, 76, 74, 72] },
+      { bass: 50, notes: [60, 66, 69, 71, 76], lead: [78, 76, 74, 79] },
+      { bass: 40, notes: [59, 62, 66, 67, 74], lead: [76, 74, 71, 74] },
+      { bass: 45, bass2: 50, notes: [61, 64, 67, 71], notes2: [60, 66, 69, 74], lead: [76, 78, 79, 74] }
     ]
   },
   night: {
     name: '深夜爵士',
-    desc: '慢板小調七和弦與柔鼓，適合夜間專注',
-    bpm: 64,
-    toneFreq: 1850,
-    delayTime: 0.38,
-    delayGain: 0.26,
-    noiseMode: 'vinyl',
-    noiseFreq: 820,
-    noiseQ: 0.55,
-    noiseGain: 0.026,
-    hasDrums: true,
-    drumScale: 0.78,
-    mode: 'lofi',
-    chords: [
-      { root: 146.83, notes: [261.63, 329.63, 349.23, 440.00], lead: [523.25, 587.33, 659.25, 440.00] },
-      { root: 196.00, notes: [246.94, 329.63, 349.23, 440.00], lead: [493.88, 587.33, 659.25, 523.25] },
-      { root: 130.81, notes: [246.94, 293.66, 329.63, 392.00], lead: [493.88, 587.33, 523.25, 659.25] },
-      { root: 110.00, notes: [246.94, 261.63, 329.63, 392.00], lead: [493.88, 523.25, 440.00, 392.00] }
+    desc: '慢板搖擺爵士、行走低音與刷鼓，適合夜間專注',
+    bpm: 58,
+    toneFreq: 5600,
+    reverbGain: 0.36,
+    delayTime: 0.34,
+    delayGain: 0.08,
+    gainScale: 1.06,
+    mode: 'night',
+    bars: [
+      { walk: [38, 41, 45, 44], comp: [53, 57, 60, 64], vibes: [69, 72, 76, 74] },
+      { walk: [43, 47, 50, 41], comp: [53, 57, 59, 64], vibes: [71, 74, 76, 72] },
+      { walk: [36, 40, 43, 42], comp: [52, 55, 59, 62], vibes: [71, 69, 67, 74] },
+      { walk: [45, 43, 40, 37], comp: [55, 58, 61, 64], vibes: [70, 69, 67, 64] },
+      { walk: [38, 40, 41, 45], comp: [53, 57, 60, 64], vibes: [72, 74, 76, 69] },
+      { walk: [46, 45, 43, 41], comp: [57, 60, 62, 64], vibes: [74, 72, 69, 67] },
+      { walk: [40, 43, 46, 44], comp: [55, 58, 62, 64], vibes: [70, 72, 74, 67] },
+      { walk: [45, 43, 41, 40], comp: [55, 58, 61, 65], vibes: [69, 67, 65, 64] }
     ]
   },
   piano: {
     name: '純鋼琴',
-    desc: '無鼓點慢速分解和弦，適合閱讀與複習',
-    bpm: 58,
-    toneFreq: 2150,
-    delayTime: 0.44,
-    delayGain: 0.32,
-    noiseMode: 'soft',
-    noiseFreq: 760,
-    noiseQ: 0.5,
-    noiseGain: 0.009,
-    hasDrums: false,
-    drumScale: 0,
+    desc: '原聲鋼琴慢板分解和弦與抒情旋律，適合閱讀複習',
+    bpm: 62,
+    toneFreq: 8200,
+    reverbGain: 0.38,
+    delayTime: 0.3,
+    delayGain: 0.0,
+    gainScale: 1.24,
     mode: 'piano',
-    chords: [
-      { root: 130.81, notes: [261.63, 329.63, 392.00, 493.88], lead: [523.25, 587.33, 659.25, 783.99] },
-      { root: 110.00, notes: [220.00, 261.63, 329.63, 392.00], lead: [440.00, 523.25, 587.33, 659.25] },
-      { root: 174.61, notes: [261.63, 329.63, 349.23, 440.00], lead: [523.25, 659.25, 698.46, 587.33] },
-      { root: 196.00, notes: [246.94, 293.66, 329.63, 392.00], lead: [493.88, 587.33, 659.25, 523.25] }
+    bars: [
+      {
+        lh: [41, 48, 53, 55, 57, 55, 53, 48],
+        rh: [[0, [69], 0.72, 5.5], [6, [67], 0.56, 2.5], [8, [65], 0.64, 4.0], [12, [67], 0.54, 3.8]]
+      },
+      {
+        lh: [40, 48, 55, 57, 60, 55, 52, 48],
+        rh: [[0, [72, 64], 0.76, 7.5], [8, [67], 0.58, 5.2], [14, [69], 0.52, 2.4]]
+      },
+      {
+        lh: [38, 45, 50, 52, 53, 52, 50, 45],
+        rh: [[0, [69, 65], 0.72, 4.2], [4, [65], 0.56, 3.8], [8, [64], 0.62, 4.0], [12, [65], 0.55, 3.6]]
+      },
+      {
+        lh: [45, 52, 55, 60, 57, 55, 52, 48],
+        rh: [[0, [67, 64], 0.68, 7.2], [8, [64], 0.54, 4.0], [12, [62], 0.5, 3.8]]
+      },
+      {
+        lh: [46, 53, 57, 58, 62, 58, 57, 53],
+        rh: [[0, [69, 65], 0.74, 5.4], [6, [67], 0.56, 2.4], [8, [69], 0.64, 4.0], [12, [72], 0.68, 4.2]]
+      },
+      {
+        lh: [45, 53, 57, 60, 62, 60, 57, 53],
+        rh: [[0, [74, 65], 0.78, 4.2], [4, [72], 0.64, 4.0], [8, [69], 0.6, 5.5], [14, [67], 0.52, 2.4]]
+      },
+      {
+        lh: [43, 50, 53, 57, 58, 57, 53, 50],
+        rh: [[0, [69, 62], 0.7, 5.4], [6, [67], 0.56, 2.5], [8, [65], 0.62, 4.0], [12, [67], 0.56, 3.8]]
+      },
+      {
+        lh: [36, 43, 48, 53, 55, 52, 48, 43],
+        rh: [[0, [67, 62], 0.66, 7.0], [8, [67, 64], 0.6, 5.8], [14, [67], 0.5, 2.4]]
+      }
     ]
   },
   rain: {
     name: '雨聲白噪',
-    desc: '純粹柔和雨聲與環境底噪，無節拍干擾',
+    desc: '立體聲窗外細雨、雨滴與微風起伏，純淨無節拍干擾',
     bpm: 60,
-    toneFreq: 1650,
-    delayTime: 0.35,
-    delayGain: 0.14,
-    noiseMode: 'rain',
-    noiseFreq: 1350,
-    noiseQ: 0.45,
-    noiseGain: 0.34,
-    hasDrums: false,
-    drumScale: 0,
+    toneFreq: 11200,
+    reverbGain: 0.22,
+    delayTime: 0.25,
+    delayGain: 0.0,
+    gainScale: 0.96,
     mode: 'rain',
-    chords: []
+    bars: []
   }
 };
 
@@ -7015,7 +7060,8 @@ function saveLofiState() {
 }
 
 function lofiTargetGain() {
-  return (lofiVolume / 100) * 0.45;
+  const preset = getCurrentLofiPreset();
+  return (lofiVolume / 100) * 0.5 * (preset.gainScale || 1.0);
 }
 
 function updateLofiUi() {
@@ -7087,69 +7133,221 @@ function updateLofiUi() {
   }
 }
 
-function lofiCreateNoiseBuffer(ctx, durationSec, mode) {
-  const sampleRate = ctx.sampleRate;
-  const len = Math.floor(sampleRate * durationSec);
-  const buf = ctx.createBuffer(1, len, sampleRate);
-  const data = buf.getChannelData(0);
-  if (mode === 'rain') {
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      let sample = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.095;
-      b6 = white * 0.115926;
-      if (Math.random() < 0.0018) {
-        sample += (Math.random() * 2 - 1) * 0.16;
-      }
-      data[i] = Math.max(-1, Math.min(1, sample));
-    }
-    return buf;
+function lofiCreatePanner(ctx, pan) {
+  if (typeof ctx.createStereoPanner === 'function') {
+    const p = ctx.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, pan || 0));
+    return p;
   }
-  let last = 0;
-  for (let i = 0; i < len; i++) {
-    const white = Math.random() * 2 - 1;
-    last = (last + 0.04 * white) / 1.04;
-    let sample = last * 1.4;
-    if (mode !== 'soft' && Math.random() < 0.0007) {
-      sample += (Math.random() * 2 - 1) * 0.28;
+  return ctx.createGain();
+}
+
+function lofiCreateReverbIR(ctx, durationSec, decay) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * durationSec);
+  const ir = ctx.createBuffer(2, len, sr);
+  const attackSamples = Math.floor(sr * 0.022);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = ir.getChannelData(ch);
+    let lp1 = 0;
+    let lp2 = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const white = Math.random() * 2 - 1;
+      lp1 = lp1 * 0.62 + white * 0.38;
+      lp2 = lp2 * 0.48 + lp1 * 0.52;
+      const env = (i < attackSamples ? (i / attackSamples) : 1) * Math.pow(1 - t, decay);
+      data[i] = lp2 * env * 0.85;
     }
-    data[i] = sample;
+  }
+  return ir;
+}
+
+function lofiCreateShortNoiseBuf(ctx) {
+  const len = Math.floor(ctx.sampleRate * 1.2);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    ch[i] = Math.random() * 2 - 1;
   }
   return buf;
 }
 
-function lofiPlayPadNote(ctx, freq, time, dur, peakGain, useEcho, softPiano) {
+function lofiCreateStereoLoopBuffer(ctx, durationSec, mode) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * durationSec);
+  const fadeLen = Math.floor(sr * 0.3);
+  const buf = ctx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch);
+    if (mode === 'rain-sheet') {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.085;
+        b6 = w * 0.115926;
+        // 混合極細微的高頻空氣感讓細雨聽起來清澈自然，不悶成低頻底噪
+        data[i] = Math.max(-1, Math.min(1, pink * 0.78 + w * 0.14));
+      }
+    } else if (mode === 'rain-warm') {
+      let last = 0;
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.06 * w) / 1.06;
+        lp = lp * 0.84 + last * 0.16;
+        data[i] = Math.max(-1, Math.min(1, lp * 2.2));
+      }
+    } else {
+      // 柔和黑膠暖感：極低底噪加上偶發微粒感，不刺耳
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.03 * w) / 1.03;
+        let sample = last * 0.55;
+        if (Math.random() < 0.00028) {
+          sample += (Math.random() * 2 - 1) * 0.24;
+        }
+        data[i] = Math.max(-1, Math.min(1, sample));
+      }
+    }
+    // 首尾等功率平滑淡接，循環時完全無接縫爆音
+    for (let i = 0; i < fadeLen; i++) {
+      const a = i / fadeLen;
+      const wIn = Math.sin(a * Math.PI * 0.5);
+      const wOut = Math.cos(a * Math.PI * 0.5);
+      const tailIdx = len - fadeLen + i;
+      data[i] = data[i] * wIn + data[tailIdx] * wOut;
+    }
+  }
+  return buf;
+}
+
+function lofiInitPianoWaves(ctx) {
+  if (lofiPianoBodyWave && lofiPianoBrightWave) return;
+  try {
+    // 原聲鋼琴擊弦 1/7 弦長物理泛音分布（第 7 泛音自然偏弱）
+    const bodyReal = new Float32Array(15);
+    const bodyImag = new Float32Array([
+      0, 1.0, 0.58, 0.36, 0.23, 0.15, 0.10, 0.032, 0.062, 0.04, 0.026, 0.017, 0.011, 0.007, 0.004
+    ]);
+    lofiPianoBodyWave = ctx.createPeriodicWave(bodyReal, bodyImag, { disableNormalization: false });
+
+    // 高頻擊弦亮部層（快速衰減，還原鋼琴槌剛敲到琴弦的明亮度）
+    const brightReal = new Float32Array(13);
+    const brightImag = new Float32Array([
+      0, 0.18, 0.48, 0.65, 0.52, 0.38, 0.28, 0.08, 0.2, 0.14, 0.09, 0.06, 0.035
+    ]);
+    lofiPianoBrightWave = ctx.createPeriodicWave(brightReal, brightImag, { disableNormalization: false });
+  } catch (e) {
+    lofiPianoBodyWave = null;
+    lofiPianoBrightWave = null;
+  }
+}
+
+function lofiRouteNode(node, pan, reverbSendAmt, delaySendAmt) {
+  if (!lofiCtx || !lofiVoiceBus) return;
+  const panner = lofiCreatePanner(lofiCtx, pan || 0);
+  node.connect(panner);
+  panner.connect(lofiVoiceBus);
+  if (reverbSendAmt && lofiReverbInBus) {
+    const rg = lofiCtx.createGain();
+    rg.gain.value = reverbSendAmt;
+    panner.connect(rg);
+    rg.connect(lofiReverbInBus);
+  }
+  if (delaySendAmt && lofiDelayInBus) {
+    const dg = lofiCtx.createGain();
+    dg.gain.value = delaySendAmt;
+    panner.connect(dg);
+    dg.connect(lofiDelayInBus);
+  }
+}
+
+// ===== 音色 1：暖陽 Lo-Fi 電鋼琴 (Vintage Rhodes) =====
+function lofiPlayRhodes(ctx, midi, time, dur, peakGain, pan, useDelay) {
+  const freq = lofiMidi(midi);
+  const out = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.setValueAtTime(Math.min(5200, freq * 5.2), time);
+  filt.frequency.exponentialRampToValueAtTime(Math.max(600, freq * 1.9), time + 0.24);
+  filt.Q.setValueAtTime(0.7, time);
+
+  // 溫暖基音 + 雙弦微走音厚度
   const osc1 = ctx.createOscillator();
   const osc2 = ctx.createOscillator();
+  osc1.type = 'sine';
+  osc2.type = 'triangle';
+  osc1.frequency.setValueAtTime(freq, time);
+  osc2.frequency.setValueAtTime(freq, time);
+  osc2.detune.setValueAtTime(3.2, time);
+  const osc2G = ctx.createGain();
+  osc2G.gain.setValueAtTime(0.24, time);
+
+  // Rhodes 標誌性音叉鐘聲泛音（快速閃過）
+  const tine = ctx.createOscillator();
+  tine.type = 'sine';
+  tine.frequency.setValueAtTime(freq * 4, time);
+  const tineG = ctx.createGain();
+  tineG.gain.setValueAtTime(0.0001, time);
+  tineG.gain.linearRampToValueAtTime(0.18, time + 0.006);
+  tineG.gain.exponentialRampToValueAtTime(0.0001, time + 0.14);
+
+  out.gain.setValueAtTime(0.0001, time);
+  out.gain.linearRampToValueAtTime(peakGain, time + 0.012);
+  out.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain * 0.42), time + Math.min(0.45, dur * 0.4));
+  out.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+  osc1.connect(filt);
+  osc2.connect(osc2G);
+  osc2G.connect(filt);
+  tine.connect(tineG);
+  tineG.connect(filt);
+  filt.connect(out);
+  lofiRouteNode(out, pan || 0, 0.28, useDelay ? 0.35 : 0);
+
+  osc1.start(time);
+  osc2.start(time);
+  tine.start(time);
+  osc1.stop(time + dur + 0.05);
+  osc2.stop(time + dur + 0.05);
+  tine.stop(time + 0.18);
+}
+
+function lofiPlayWarmBass(ctx, midi, time, dur, amp) {
+  const freq = lofiMidi(midi);
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filt = ctx.createBiquadFilter();
   const gain = ctx.createGain();
   osc1.type = 'sine';
-  osc2.type = softPiano ? 'sine' : 'triangle';
+  osc2.type = 'triangle';
   osc1.frequency.setValueAtTime(freq, time);
-  osc2.frequency.setValueAtTime(softPiano ? freq * 2 : freq * 1.0025, time);
+  osc2.frequency.setValueAtTime(freq, time);
 
-  const attack = softPiano ? 0.025 : 0.06;
+  filt.type = 'lowpass';
+  filt.frequency.setValueAtTime(320, time);
+  filt.frequency.exponentialRampToValueAtTime(175, time + Math.min(0.25, dur));
+
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.28, time);
+
   gain.gain.setValueAtTime(0.0001, time);
-  gain.gain.linearRampToValueAtTime(peakGain, time + attack);
-  gain.gain.exponentialRampToValueAtTime(peakGain * (softPiano ? 0.32 : 0.45), time + dur * 0.55);
+  gain.gain.linearRampToValueAtTime(amp || 0.22, time + 0.016);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
 
-  osc1.connect(gain);
-  if (softPiano) {
-    const overtoneGain = ctx.createGain();
-    overtoneGain.gain.setValueAtTime(0.18, time);
-    osc2.connect(overtoneGain);
-    overtoneGain.connect(gain);
-  } else {
-    osc2.connect(gain);
-  }
-  gain.connect(lofiToneFilter);
-  if (useEcho && lofiDelay) gain.connect(lofiDelay);
+  osc1.connect(filt);
+  osc2.connect(g2);
+  g2.connect(filt);
+  filt.connect(gain);
+  lofiRouteNode(gain, 0, 0.04, 0);
 
   osc1.start(time);
   osc2.start(time);
@@ -7157,158 +7355,534 @@ function lofiPlayPadNote(ctx, freq, time, dur, peakGain, useEcho, softPiano) {
   osc2.stop(time + dur + 0.05);
 }
 
-function lofiPlayBass(ctx, freq, time, dur, ampScale) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(freq * 0.5, time);
-  gain.gain.setValueAtTime(0.0001, time);
-  gain.gain.linearRampToValueAtTime(0.18 * (ampScale || 1), time + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-  osc.connect(gain);
-  gain.connect(lofiToneFilter);
-  osc.start(time);
-  osc.stop(time + dur + 0.05);
-}
-
 function lofiPlayKick(ctx, time, scale) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'sine';
-  osc.frequency.setValueAtTime(115, time);
-  osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
-  gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.28 * (scale || 1), time + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+  osc.frequency.setValueAtTime(128, time);
+  osc.frequency.exponentialRampToValueAtTime(43, time + 0.11);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(0.26 * (scale || 1), time + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
   osc.connect(gain);
-  gain.connect(lofiToneFilter);
+  lofiRouteNode(gain, 0, 0.03, 0);
   osc.start(time);
-  osc.stop(time + 0.26);
+  osc.stop(time + 0.24);
 }
 
 function lofiPlaySnare(ctx, time, scale) {
-  const dur = 0.14;
-  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-  const ch = buf.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  if (!lofiShortNoiseBuf) return;
+  const s = scale || 1;
+  // 清脆木質邊擊音頭 + 柔和濾波雜訊響弦
+  const body = ctx.createOscillator();
+  const bodyG = ctx.createGain();
+  body.type = 'triangle';
+  body.frequency.setValueAtTime(225, time);
+  body.frequency.exponentialRampToValueAtTime(135, time + 0.06);
+  bodyG.gain.setValueAtTime(0.0001, time);
+  bodyG.gain.linearRampToValueAtTime(0.095 * s, time + 0.004);
+  bodyG.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+  body.connect(bodyG);
+  lofiRouteNode(bodyG, -0.06, 0.16, 0);
+  body.start(time);
+  body.stop(time + 0.09);
+
   const src = ctx.createBufferSource();
-  src.buffer = buf;
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(1400, time);
-  filter.Q.setValueAtTime(0.9, time);
-
+  src.buffer = lofiShortNoiseBuf;
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'bandpass';
+  filt.frequency.setValueAtTime(1850, time);
+  filt.Q.setValueAtTime(1.1, time);
   const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.09 * (scale || 1), time + 0.006);
-  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(lofiToneFilter);
-  src.start(time);
-  src.stop(time + dur + 0.02);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(0.14 * s, time + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+  src.connect(filt);
+  filt.connect(gain);
+  lofiRouteNode(gain, -0.06, 0.18, 0);
+  src.start(time, Math.random() * 0.7, 0.15);
 }
 
-function lofiPlayHat(ctx, time, accent, scale) {
-  const dur = 0.045;
-  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-  const ch = buf.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+function lofiPlayHat(ctx, time, accent, open, scale) {
+  if (!lofiShortNoiseBuf) return;
+  const dur = open ? 0.16 : 0.042;
   const src = ctx.createBufferSource();
-  src.buffer = buf;
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'highpass';
-  filter.frequency.setValueAtTime(5200, time);
-
+  src.buffer = lofiShortNoiseBuf;
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'highpass';
+  filt.frequency.setValueAtTime(open ? 5600 : 6400, time);
   const gain = ctx.createGain();
-  const amp = (accent ? 0.038 : 0.022) * (scale || 1);
-  gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(amp, time + 0.004);
+  const amp = (open ? 0.042 : (accent ? 0.042 : 0.022)) * (scale || 1);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(amp, time + 0.003);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  src.connect(filt);
+  filt.connect(gain);
+  lofiRouteNode(gain, 0.18, 0.08, 0);
+  src.start(time, Math.random() * 0.7, dur + 0.02);
+}
 
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(lofiToneFilter);
-  src.start(time);
-  src.stop(time + dur + 0.01);
+// ===== 音色 2：深夜爵士三重奏（行走低音提琴 + 爵士搖擺銅鈸 + 刷鼓 + 鐵琴） =====
+function lofiPlayUprightBass(ctx, midi, time, dur, vel) {
+  const freq = lofiMidi(midi);
+  const v = vel || 0.75;
+  const out = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.setValueAtTime(720, time);
+  filt.frequency.exponentialRampToValueAtTime(165, time + 0.11);
+  filt.Q.setValueAtTime(1.2, time);
+
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  osc1.type = 'sine';
+  osc2.type = 'sawtooth';
+  osc1.frequency.setValueAtTime(freq, time);
+  osc2.frequency.setValueAtTime(freq, time);
+  const sawG = ctx.createGain();
+  sawG.gain.setValueAtTime(0.32, time);
+
+  // 原聲低音提琴手指撥弦木質瞬態
+  if (lofiShortNoiseBuf) {
+    const pluck = ctx.createBufferSource();
+    pluck.buffer = lofiShortNoiseBuf;
+    const pFilt = ctx.createBiquadFilter();
+    pFilt.type = 'bandpass';
+    pFilt.frequency.setValueAtTime(520, time);
+    pFilt.Q.setValueAtTime(2.0, time);
+    const pGain = ctx.createGain();
+    pGain.gain.setValueAtTime(0.0001, time);
+    pGain.gain.linearRampToValueAtTime(0.28 * v, time + 0.003);
+    pGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.025);
+    pluck.connect(pFilt);
+    pFilt.connect(pGain);
+    pGain.connect(out);
+    pluck.start(time, Math.random() * 0.7, 0.03);
+  }
+
+  out.gain.setValueAtTime(0.0001, time);
+  out.gain.linearRampToValueAtTime(0.26 * v, time + 0.008);
+  out.gain.exponentialRampToValueAtTime(0.11 * v, time + 0.16);
+  out.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+  osc1.connect(filt);
+  osc2.connect(sawG);
+  sawG.connect(filt);
+  filt.connect(out);
+  lofiRouteNode(out, -0.16, 0.14, 0);
+
+  osc1.start(time);
+  osc2.start(time);
+  osc1.stop(time + dur + 0.05);
+  osc2.stop(time + dur + 0.05);
+}
+
+function lofiPlayJazzRide(ctx, time, accent) {
+  if (!lofiShortNoiseBuf) return;
+  const dur = accent ? 0.34 : 0.2;
+  const amp = accent ? 0.032 : 0.019;
+
+  // 爵士 Ride 銅鈸金屬清脆叮聲（非諧波金屬泛音 + 高頻氣音延展）
+  const pingMix = ctx.createGain();
+  [3380, 4790, 6240].forEach((f, idx) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f + (Math.random() - 0.5) * 40, time);
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(amp * (idx === 0 ? 0.38 : 0.22), time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur * 0.65);
+    o.connect(g);
+    g.connect(pingMix);
+    o.start(time);
+    o.stop(time + dur + 0.02);
+  });
+
+  const src = ctx.createBufferSource();
+  src.buffer = lofiShortNoiseBuf;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'bandpass';
+  hp.frequency.setValueAtTime(accent ? 7400 : 8100, time);
+  hp.Q.setValueAtTime(1.1, time);
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, time);
+  ng.gain.linearRampToValueAtTime(amp * 1.15, time + 0.004);
+  ng.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  src.connect(hp);
+  hp.connect(ng);
+  ng.connect(pingMix);
+  src.start(time, Math.random() * 0.7, dur + 0.03);
+
+  lofiRouteNode(pingMix, 0.3, 0.22, 0);
+}
+
+function lofiPlayJazzBrush(ctx, time) {
+  if (!lofiShortNoiseBuf) return;
+  const dur = 0.22;
+  const src = ctx.createBufferSource();
+  src.buffer = lofiShortNoiseBuf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1750, time);
+  bp.frequency.exponentialRampToValueAtTime(3400, time + dur);
+  bp.Q.setValueAtTime(0.9, time);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(0.095, time + 0.045);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  src.connect(bp);
+  bp.connect(gain);
+  lofiRouteNode(gain, -0.2, 0.24, 0);
+  src.start(time, Math.random() * 0.7, dur + 0.03);
+}
+
+function lofiPlayVibes(ctx, midi, time, dur, vel, pan) {
+  const freq = lofiMidi(midi);
+  const v = vel || 0.55;
+  const tremGain = ctx.createGain();
+  tremGain.gain.setValueAtTime(1.0, time);
+  const out = ctx.createGain();
+
+  const osc = ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, time);
+
+  // 爵士鐵琴柔和 4 倍泛音槌擊聲
+  const mallet = ctx.createOscillator();
+  mallet.type = 'sine';
+  mallet.frequency.setValueAtTime(freq * 4, time);
+  const mGain = ctx.createGain();
+  mGain.gain.setValueAtTime(0.0001, time);
+  mGain.gain.linearRampToValueAtTime(0.11 * v, time + 0.004);
+  mGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+
+  // 經典鐵琴 5Hz 溫柔馬達顫音（獨立於包絡，收尾完全歸零無雜音）
+  const tremDepth = ctx.createGain();
+  tremDepth.gain.setValueAtTime(0.18, time);
+  const tremLfo = ctx.createOscillator();
+  tremLfo.type = 'sine';
+  tremLfo.frequency.setValueAtTime(5.1, time);
+  tremLfo.connect(tremDepth);
+  tremDepth.connect(tremGain.gain);
+
+  out.gain.setValueAtTime(0.0001, time);
+  out.gain.linearRampToValueAtTime(0.098 * v, time + 0.006);
+  out.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+  osc.connect(tremGain);
+  tremGain.connect(out);
+  mallet.connect(mGain);
+  mGain.connect(out);
+  lofiRouteNode(out, pan || 0.2, 0.45, 0.14);
+
+  osc.start(time);
+  mallet.start(time);
+  tremLfo.start(time);
+  osc.stop(time + dur + 0.05);
+  mallet.stop(time + 0.08);
+  tremLfo.stop(time + dur + 0.05);
+}
+
+// ===== 音色 3：物理擬真原聲鋼琴 (Acoustic Felt / Grand Piano) =====
+function lofiPlayAcousticPiano(ctx, midi, startTime, dur, vel, darkMode) {
+  const time = Math.max(ctx.currentTime + 0.001, startTime);
+  const freq = lofiMidi(midi);
+  const v = Math.max(0.15, Math.min(1.0, vel || 0.65));
+  // 鋼琴音高自然延音特性：低音共鳴久、高音清亮收得較快
+  const pitchDecayFactor = Math.max(0.55, Math.min(1.45, 1.35 - (midi - 40) * 0.016));
+  const totalDur = Math.max(0.45, dur * pitchDecayFactor);
+  const pan = Math.max(-0.46, Math.min(0.46, (midi - 60) / 34));
+
+  const out = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.Q.setValueAtTime(0.65, time);
+
+  // 關鍵鋼琴聲學特徵：擊弦瞬間高頻明亮閃現，150ms 內快速收斂成溫潤琴身共鳴
+  const brightScale = darkMode ? 0.58 : 1.0;
+  const openCutoff = Math.min(7600, Math.max(900, freq * (3.8 + v * 5.2) * brightScale));
+  const midCutoff = Math.min(3400, Math.max(520, freq * 2.25 * brightScale));
+  const tailCutoff = Math.min(1800, Math.max(360, freq * 1.28));
+  filt.frequency.setValueAtTime(openCutoff, time);
+  filt.frequency.exponentialRampToValueAtTime(midCutoff, time + 0.14);
+  filt.frequency.exponentialRampToValueAtTime(tailCutoff, time + totalDur * 0.85);
+
+  // 雙弦微走音（±1.2 cents）呈現真實鋼琴多弦同音共鳴厚度
+  const oscA = ctx.createOscillator();
+  const oscB = ctx.createOscillator();
+  if (lofiPianoBodyWave) {
+    oscA.setPeriodicWave(lofiPianoBodyWave);
+    oscB.setPeriodicWave(lofiPianoBodyWave);
+  } else {
+    oscA.type = 'triangle';
+    oscB.type = 'triangle';
+  }
+  oscA.frequency.setValueAtTime(freq, time);
+  oscB.frequency.setValueAtTime(freq, time);
+  oscA.detune.setValueAtTime(-1.2, time);
+  oscB.detune.setValueAtTime(1.4, time);
+
+  const mixB = ctx.createGain();
+  mixB.gain.setValueAtTime(0.82, time);
+
+  // 獨立的高泛音琴弦亮部層（快速衰減，還原真實敲擊泛音）
+  const oscBright = ctx.createOscillator();
+  if (lofiPianoBrightWave) {
+    oscBright.setPeriodicWave(lofiPianoBrightWave);
+  } else {
+    oscBright.type = 'sawtooth';
+  }
+  oscBright.frequency.setValueAtTime(freq, time);
+  const brightG = ctx.createGain();
+  brightG.gain.setValueAtTime(0.0001, time);
+  brightG.gain.linearRampToValueAtTime(0.32 * v * brightScale, time + 0.003);
+  brightG.gain.exponentialRampToValueAtTime(0.0001, time + Math.min(0.28, totalDur * 0.35));
+
+  // 真實羊毛琴槌敲擊弦的木質瞬態（極短 14ms）
+  if (lofiShortNoiseBuf) {
+    const hammer = ctx.createBufferSource();
+    hammer.buffer = lofiShortNoiseBuf;
+    const hFilt = ctx.createBiquadFilter();
+    hFilt.type = 'bandpass';
+    hFilt.frequency.setValueAtTime(Math.min(3200, Math.max(650, freq * 3.1)), time);
+    hFilt.Q.setValueAtTime(1.4, time);
+    const hGain = ctx.createGain();
+    hGain.gain.setValueAtTime(0.0001, time);
+    hGain.gain.linearRampToValueAtTime(0.14 * v * brightScale, time + 0.0025);
+    hGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.018);
+    hammer.connect(hFilt);
+    hFilt.connect(hGain);
+    hGain.connect(out);
+    hammer.start(time, Math.random() * 0.7, 0.025);
+  }
+
+  // 兩段式鋼琴振幅包絡：3.5ms 瞬發敲擊 → 初始能量快速跌落 → 踏板延音溫潤消散
+  const peakAmp = (darkMode ? 0.088 : 0.135) * v;
+  const stage1Time = Math.min(0.26, totalDur * 0.25);
+  out.gain.setValueAtTime(0.0001, time);
+  out.gain.linearRampToValueAtTime(peakAmp, time + 0.0035);
+  out.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakAmp * 0.44), time + stage1Time);
+  out.gain.exponentialRampToValueAtTime(0.0001, time + totalDur);
+
+  oscA.connect(filt);
+  oscB.connect(mixB);
+  mixB.connect(filt);
+  oscBright.connect(brightG);
+  brightG.connect(filt);
+  filt.connect(out);
+
+  lofiRouteNode(out, pan, darkMode ? 0.34 : 0.42, 0);
+
+  oscA.start(time);
+  oscB.start(time);
+  oscBright.start(time);
+  oscA.stop(time + totalDur + 0.06);
+  oscB.stop(time + totalDur + 0.06);
+  oscBright.stop(time + Math.min(0.35, totalDur) + 0.04);
+}
+
+// ===== 音色 4：多層立體聲真實雨聲與隨機雨滴（葉片細雨 + 水滴氣泡音 + 窗台輕敲） =====
+function lofiSpawnRainDrop(ctx, time, type) {
+  const pan = (Math.random() * 1.84) - 0.92;
+  if (type === 'plip') {
+    // 真實雨滴落入水面的 Minnaert 氣泡共振（極短上升正弦滑音）
+    const f0 = 880 + Math.random() * 1450;
+    const dur = 0.018 + Math.random() * 0.015;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f0, time);
+    osc.frequency.exponentialRampToValueAtTime(f0 * (1.6 + Math.random() * 0.45), time + dur);
+    const g = ctx.createGain();
+    const amp = 0.0055 + Math.random() * 0.011;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(amp, time + 0.0025);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    osc.connect(g);
+    lofiRouteNode(g, pan, 0.34, 0);
+    osc.start(time);
+    osc.stop(time + dur + 0.015);
+    return;
+  }
+
+  if (!lofiShortNoiseBuf) return;
+  const src = ctx.createBufferSource();
+  src.buffer = lofiShortNoiseBuf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  const g = ctx.createGain();
+
+  if (type === 'tap') {
+    // 較大雨滴輕敲窗台或屋簷的柔和低中頻點滴（補償窄頻濾波能量衰減）
+    const dur = 0.022 + Math.random() * 0.024;
+    bp.frequency.setValueAtTime(520 + Math.random() * 820, time);
+    bp.Q.setValueAtTime(2.0 + Math.random() * 1.4, time);
+    const amp = 0.15 + Math.random() * 0.2;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(amp, time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    src.connect(bp);
+    bp.connect(g);
+    lofiRouteNode(g, pan, 0.24, 0);
+    src.start(time, Math.random() * 0.8, dur + 0.02);
+  } else {
+    // 細密雨滴落在樹葉、遮雨棚與玻璃上的清脆沙沙點滴
+    const dur = 0.011 + Math.random() * 0.022;
+    bp.frequency.setValueAtTime(2300 + Math.random() * 4900, time);
+    bp.Q.setValueAtTime(1.8 + Math.random() * 2.0, time);
+    const amp = 0.085 + Math.random() * 0.16;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(amp, time + 0.0015);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    src.connect(bp);
+    bp.connect(g);
+    lofiRouteNode(g, pan, 0.16, 0);
+    src.start(time, Math.random() * 0.8, dur + 0.015);
+  }
 }
 
 function lofiScheduleStep(step, time) {
   if (!lofiCtx) return;
   const preset = getCurrentLofiPreset();
   const stepDur = 60 / preset.bpm / 4;
+  const beatDur = stepDur * 4;
 
   if (preset.mode === 'rain') {
-    // 細微雨勢呼吸變化（不加節拍與旋律，維持純淨白噪音專注感）
-    if (step % 16 === 0 && lofiNoiseFilter) {
-      const targetFreq = 1150 + Math.random() * 480;
-      lofiNoiseFilter.frequency.setTargetAtTime(targetFreq, time, 1.4);
+    // 每個時間切片（約 0.25s）撒入 4~6 顆立體聲隨機雨滴，營造真實窗外細雨
+    const dropCount = 4 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < dropCount; i++) {
+      const dt = Math.random() * stepDur;
+      const r = Math.random();
+      const type = r < 0.64 ? 'patter' : (r < 0.84 ? 'plip' : 'tap');
+      lofiSpawnRainDrop(lofiCtx, time + dt, type);
+    }
+    // 每隔約 7~13 秒自然微風陣雨起伏
+    lofiRainSwellCountdown -= 1;
+    if (lofiRainSwellCountdown <= 0) {
+      lofiRainSwellCountdown = 28 + Math.floor(Math.random() * 24);
+      if (lofiRainBedFilter && lofiRainDrizzleGain) {
+        const peakFreq = 7200 + Math.random() * 2200;
+        lofiRainBedFilter.frequency.setTargetAtTime(peakFreq, time, 1.1);
+        lofiRainBedFilter.frequency.setTargetAtTime(6400, time + 2.8, 1.6);
+        lofiRainDrizzleGain.gain.setTargetAtTime(0.16, time, 0.9);
+        lofiRainDrizzleGain.gain.setTargetAtTime(0.095, time + 2.8, 1.5);
+      }
     }
     return;
   }
 
-  const bar = Math.floor(step / 16) % preset.chords.length;
+  const barCount = preset.bars.length;
+  const barIdx = Math.floor(step / 16) % barCount;
   const beatStep = step % 16;
-  const chord = preset.chords[bar];
-  if (!chord) return;
+  const bar = preset.bars[barIdx];
+  if (!bar) return;
 
   if (preset.mode === 'piano') {
-    // 純鋼琴慢板：分解和弦 + 隨機柔和旋律點綴
+    // 純原聲鋼琴：左手流暢八分分解和弦 + 右手抒情主旋律（雙輪切換八度光澤變化）
+    if (beatStep % 2 === 0) {
+      const lhIdx = beatStep / 2;
+      const midi = bar.lh[lhIdx];
+      if (midi !== undefined) {
+        const rubato = (Math.random() - 0.5) * 0.012;
+        const lhVel = lhIdx === 0 ? 0.66 : (lhIdx === 4 ? 0.56 : 0.44);
+        const lhDur = lhIdx === 0 ? stepDur * 13.5 : stepDur * 7.5;
+        lofiPlayAcousticPiano(lofiCtx, midi, Math.max(lofiCtx.currentTime, time + rubato), lhDur, lhVel, false);
+      }
+    }
+    const octLift = (lofiLoopCount % 2 === 1 && barIdx >= 4) ? 12 : 0;
+    bar.rh.forEach(ev => {
+      if (ev[0] !== beatStep) return;
+      const notes = ev[1];
+      const baseVel = ev[2] * (octLift ? 0.86 : 1.0);
+      const dur = stepDur * ev[3];
+      notes.forEach((n, idx) => {
+        const roll = idx * 0.022 + (Math.random() - 0.5) * 0.008;
+        lofiPlayAcousticPiano(lofiCtx, n + (idx === 0 ? octLift : 0), Math.max(lofiCtx.currentTime, time + roll), dur, baseVel * (idx === 0 ? 1 : 0.78), false);
+      });
+    });
+    return;
+  }
+
+  if (preset.mode === 'night') {
+    // 深夜爵士三重奏：四拍行走低音提琴 + 三連音搖擺 Ride 銅鈸 + 刷鼓 + 爵士鋼琴和弦 + 鐵琴點綴
+    if (beatStep % 4 === 0) {
+      const beatNum = beatStep / 4;
+      const walkMidi = bar.walk[beatNum];
+      if (walkMidi !== undefined) {
+        lofiPlayUprightBass(lofiCtx, walkMidi, time, beatDur * 0.94, beatNum === 0 ? 0.88 : 0.72);
+      }
+      // 經典爵士搖擺銅鈸節奏：ding — ding-ga — ding — ding-ga
+      lofiPlayJazzRide(lofiCtx, time, beatNum === 0 || beatNum === 2);
+      if (beatNum === 1 || beatNum === 3) {
+        lofiPlayJazzRide(lofiCtx, time + beatDur * 0.66, false);
+        lofiPlayJazzBrush(lofiCtx, time);
+      }
+    }
+    // 爵士鋼琴柔和切分伴奏（第一拍 + 第二拍搖擺反拍）
     if (beatStep === 0) {
-      lofiPlayBass(lofiCtx, chord.root, time, stepDur * 14, 0.72);
-      lofiPlayPadNote(lofiCtx, chord.notes[0], time, stepDur * 12, 0.06, true, true);
-    } else if (beatStep === 3) {
-      lofiPlayPadNote(lofiCtx, chord.notes[1], time, stepDur * 9, 0.048, true, true);
-    } else if (beatStep === 6) {
-      lofiPlayPadNote(lofiCtx, chord.notes[2], time, stepDur * 8, 0.045, true, true);
-    } else if (beatStep === 8) {
-      lofiPlayPadNote(lofiCtx, chord.notes[3], time, stepDur * 8, 0.046, true, true);
-    } else if (beatStep === 11 && Math.random() < 0.72) {
-      const leadIdx = (bar + lofiLoopCount + Math.floor(Math.random() * 2)) % chord.lead.length;
-      lofiPlayPadNote(lofiCtx, chord.lead[leadIdx], time, stepDur * 7, 0.036, true, true);
-    } else if (beatStep === 14 && Math.random() < 0.55) {
-      const leadIdx = (bar + lofiLoopCount + 2) % chord.lead.length;
-      lofiPlayPadNote(lofiCtx, chord.lead[leadIdx], time, stepDur * 6, 0.03, true, true);
+      bar.comp.forEach((m, idx) => {
+        lofiPlayAcousticPiano(lofiCtx, m, time + idx * 0.028, beatDur * 2.1, 0.52, true);
+      });
+    } else if (beatStep === 4 && (barIdx % 2 === 0 || lofiLoopCount % 2 === 1)) {
+      const compTime = time + beatDur * 0.66;
+      bar.comp.forEach((m, idx) => {
+        lofiPlayAcousticPiano(lofiCtx, m, compTime + idx * 0.018, beatDur * 1.4, 0.42, true);
+      });
+    }
+    // 深夜煙燻鐵琴慢板即興點綴
+    if (beatStep === 2 && Math.random() < 0.72) {
+      const n = bar.vibes[(lofiLoopCount + barIdx) % bar.vibes.length];
+      lofiPlayVibes(lofiCtx, n, time + stepDur * 0.22, beatDur * 1.8, 0.58, 0.22);
+    } else if (beatStep === 10 && Math.random() < 0.78) {
+      const n = bar.vibes[(lofiLoopCount + barIdx + 1) % bar.vibes.length];
+      lofiPlayVibes(lofiCtx, n, time + stepDur * 0.18, beatDur * 1.6, 0.52, -0.18);
+    } else if (beatStep === 14 && Math.random() < 0.48) {
+      const n = bar.vibes[(lofiLoopCount + barIdx + 2) % bar.vibes.length];
+      lofiPlayVibes(lofiCtx, n, time + stepDur * 0.12, beatDur * 1.3, 0.44, 0.26);
     }
     return;
   }
 
-  // Lo-Fi / 深夜爵士：每小節輕柔掃弦和弦 + 隨輪次微變化的旋律與節奏
+  // 暖陽 Lo-Fi：84 BPM 明快電鋼琴 + 彈跳感低音 + 柔和 Boom-Bap 鼓組 + 陽光五聲點綴
   if (beatStep === 0) {
-    const strumStep = preset.bpm < 68 ? 0.042 : 0.032;
-    const voicing = (lofiLoopCount % 2 === 1 && bar === 3)
-      ? chord.notes.slice().reverse()
-      : chord.notes;
-    voicing.forEach((f, idx) => {
-      lofiPlayPadNote(lofiCtx, f, time + idx * strumStep, stepDur * 14.5, 0.055, false, false);
+    const chordDur = bar.notes2 ? stepDur * 7.5 : stepDur * 13.5;
+    bar.notes.forEach((m, idx) => {
+      const pan = -0.22 + idx * 0.11;
+      lofiPlayRhodes(lofiCtx, m, time + idx * 0.024, chordDur, 0.052, pan, false);
     });
-    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 13, 1.0);
+    lofiPlayWarmBass(lofiCtx, bar.bass, time, stepDur * 6.5, 0.21);
+  } else if (beatStep === 7) {
+    lofiPlayWarmBass(lofiCtx, bar.bass2 || bar.bass, time + 0.01, stepDur * 3.0, 0.15);
+  } else if (beatStep === 8 && bar.notes2) {
+    bar.notes2.forEach((m, idx) => {
+      const pan = -0.18 + idx * 0.12;
+      lofiPlayRhodes(lofiCtx, m, time + idx * 0.022, stepDur * 7.2, 0.05, pan, false);
+    });
   } else if (beatStep === 10) {
-    lofiPlayBass(lofiCtx, chord.root, time, stepDur * 5, 0.92);
-  }
-
-  // 帶隨機微變化的五聲音階點綴，降低長時間聆聽的重複感
-  if (beatStep === 6 || beatStep === 14 || (beatStep === 2 && lofiLoopCount % 2 === 1)) {
-    const chance = beatStep === 2 ? 0.35 : 0.62;
-    if (Math.random() < chance) {
-      const idx = (bar + lofiLoopCount + (beatStep === 14 ? 1 : 0) + Math.floor(Math.random() * 2)) % chord.lead.length;
-      lofiPlayPadNote(lofiCtx, chord.lead[idx], time, stepDur * 5.5, 0.03, true, false);
+    lofiPlayWarmBass(lofiCtx, bar.bass2 || bar.bass, time, stepDur * 5.2, 0.19);
+    if (!bar.notes2 && Math.random() < 0.55) {
+      bar.notes.slice(1, 4).forEach((m, idx) => {
+        lofiPlayRhodes(lofiCtx, m, time + idx * 0.018, stepDur * 4.2, 0.032, 0.12, true);
+      });
     }
   }
 
-  // 柔和鼓組節奏
-  if (preset.hasDrums) {
-    const s = preset.drumScale;
-    if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time, s);
-    if (beatStep === 15 && lofiLoopCount % 2 === 1 && bar === 3) lofiPlayKick(lofiCtx, time, s * 0.65);
-    if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time, s);
-    if (beatStep % 2 === 0) {
-      const swing = (beatStep % 4 === 2) ? 0.015 : 0;
-      lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0, s);
+  // 明快陽光電鋼琴小旋律
+  if (beatStep === 2 || beatStep === 6 || beatStep === 11 || beatStep === 14) {
+    const prob = (beatStep === 6 || beatStep === 14) ? 0.68 : 0.4;
+    if (Math.random() < prob) {
+      const idx = (barIdx + lofiLoopCount + (beatStep === 14 ? 2 : (beatStep === 6 ? 1 : 0))) % bar.lead.length;
+      lofiPlayRhodes(lofiCtx, bar.lead[idx], time, stepDur * 4.5, 0.038, (beatStep === 6 ? 0.24 : -0.2), true);
     }
+  }
+
+  // 輕快 Boom-Bap 鼓組
+  if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time, 1.0);
+  if (beatStep === 7 && (barIdx % 2 === 1)) lofiPlayKick(lofiCtx, time + 0.01, 0.58);
+  if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time, 0.95);
+  if (beatStep % 2 === 0) {
+    const swing = (beatStep % 4 === 2) ? 0.016 : 0;
+    const isOpen = beatStep === 14 && barIdx % 2 === 1;
+    lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0, isOpen, 0.92);
   }
 }
 
@@ -7316,11 +7890,70 @@ function lofiSchedulerTick() {
   if (!lofiCtx || !lofiPlaying) return;
   const preset = getCurrentLofiPreset();
   const stepDur = 60 / preset.bpm / 4;
-  while (lofiNextStepTime < lofiCtx.currentTime + 0.16) {
+  const totalSteps = preset.bars.length ? preset.bars.length * 16 : 64;
+  // 若分頁曾休眠導致排程落後，直接對齊當下時間，避免切回瞬間音符爆量重疊
+  if (lofiNextStepTime < lofiCtx.currentTime - 0.1) {
+    lofiNextStepTime = lofiCtx.currentTime + 0.04;
+  }
+  while (lofiNextStepTime < lofiCtx.currentTime + 0.14) {
     lofiScheduleStep(lofiStepIndex, lofiNextStepTime);
     lofiNextStepTime += stepDur;
-    lofiStepIndex = (lofiStepIndex + 1) % 64;
+    lofiStepIndex = (lofiStepIndex + 1) % totalSteps;
     if (lofiStepIndex === 0) lofiLoopCount += 1;
+  }
+}
+
+function stopLofiAmbientLayers() {
+  lofiAmbientSources.forEach(s => {
+    try { s.stop(); } catch (e) {}
+    try { s.disconnect(); } catch (e) {}
+  });
+  lofiAmbientNodes.forEach(n => {
+    try { n.disconnect(); } catch (e) {}
+  });
+  lofiAmbientSources = [];
+  lofiAmbientNodes = [];
+  lofiRainBedFilter = null;
+  lofiRainDrizzleGain = null;
+}
+
+function resetLofiVoiceBus() {
+  if (!lofiCtx || !lofiToneFilter) return;
+  const now = lofiCtx.currentTime;
+  const fadeOutBus = oldBus => {
+    if (!oldBus) return;
+    try {
+      oldBus.gain.cancelScheduledValues(now);
+      oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+      oldBus.gain.linearRampToValueAtTime(0.0001, now + 0.07);
+      setTimeout(() => { try { oldBus.disconnect(); } catch (e) {} }, 130);
+    } catch (e) {}
+  };
+  fadeOutBus(lofiVoiceBus);
+  fadeOutBus(lofiReverbInBus);
+  fadeOutBus(lofiDelayInBus);
+
+  lofiVoiceBus = lofiCtx.createGain();
+  lofiVoiceBus.gain.setValueAtTime(0.0001, now);
+  lofiVoiceBus.gain.linearRampToValueAtTime(1.0, now + 0.06);
+  lofiVoiceBus.connect(lofiToneFilter);
+
+  if (lofiReverb) {
+    lofiReverbInBus = lofiCtx.createGain();
+    lofiReverbInBus.gain.setValueAtTime(0.0001, now);
+    lofiReverbInBus.gain.linearRampToValueAtTime(1.0, now + 0.06);
+    lofiReverbInBus.connect(lofiReverb);
+  } else {
+    lofiReverbInBus = null;
+  }
+
+  if (lofiDelayL) {
+    lofiDelayInBus = lofiCtx.createGain();
+    lofiDelayInBus.gain.setValueAtTime(0.0001, now);
+    lofiDelayInBus.gain.linearRampToValueAtTime(1.0, now + 0.06);
+    lofiDelayInBus.connect(lofiDelayL);
+  } else {
+    lofiDelayInBus = null;
   }
 }
 
@@ -7329,47 +7962,131 @@ function applyLofiPresetNodes() {
   const preset = getCurrentLofiPreset();
   const now = lofiCtx.currentTime;
 
+  resetLofiVoiceBus();
+  stopLofiAmbientLayers();
+
   if (lofiToneFilter) {
-    lofiToneFilter.frequency.setTargetAtTime(preset.toneFreq, now, 0.08);
+    lofiToneFilter.frequency.setTargetAtTime(preset.toneFreq, now, 0.06);
   }
-  if (lofiDelay) {
-    lofiDelay.delayTime.setTargetAtTime(preset.delayTime, now, 0.08);
+  if (lofiReverbGain) {
+    lofiReverbGain.gain.setTargetAtTime(preset.reverbGain, now, 0.08);
+  }
+  if (lofiDelayL) {
+    lofiDelayL.delayTime.setTargetAtTime(preset.delayTime, now, 0.08);
   }
   if (lofiDelayGain) {
     lofiDelayGain.gain.setTargetAtTime(preset.delayGain, now, 0.08);
   }
-
-  if (lofiNoiseSrc) {
-    try { lofiNoiseSrc.stop(); } catch (e) {}
-    try { lofiNoiseSrc.disconnect(); } catch (e) {}
-    lofiNoiseSrc = null;
-  }
-  if (lofiNoiseFilter) {
-    try { lofiNoiseFilter.disconnect(); } catch (e) {}
-    lofiNoiseFilter = null;
-  }
-  if (lofiNoiseGain) {
-    try { lofiNoiseGain.disconnect(); } catch (e) {}
-    lofiNoiseGain = null;
+  if (lofiMasterGain && lofiPlaying) {
+    lofiMasterGain.gain.setTargetAtTime(lofiTargetGain(), now, 0.08);
   }
 
-  lofiNoiseSrc = lofiCtx.createBufferSource();
-  lofiNoiseSrc.buffer = lofiCreateNoiseBuffer(lofiCtx, preset.noiseMode === 'rain' ? 6 : 4, preset.noiseMode);
-  lofiNoiseSrc.loop = true;
+  if (preset.mode === 'rain') {
+    // 第一層：立體聲開闊窗外雨幕（挖空 1.15kHz 刺耳電視雜訊頻段，保留溫潤中低頻與清透細雨空氣感）
+    const sheetSrc = lofiCtx.createBufferSource();
+    sheetSrc.buffer = lofiCreateStereoLoopBuffer(lofiCtx, 10, 'rain-sheet');
+    sheetSrc.loop = true;
 
-  lofiNoiseFilter = lofiCtx.createBiquadFilter();
-  lofiNoiseFilter.type = preset.noiseMode === 'rain' ? 'lowpass' : 'bandpass';
-  lofiNoiseFilter.frequency.setValueAtTime(preset.noiseFreq, now);
-  lofiNoiseFilter.Q.setValueAtTime(preset.noiseQ, now);
+    const hp = lofiCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(175, now);
 
-  lofiNoiseGain = lofiCtx.createGain();
-  lofiNoiseGain.gain.setValueAtTime(0.0001, now);
-  lofiNoiseGain.gain.setTargetAtTime(preset.noiseGain, now, 0.12);
+    const midScoop = lofiCtx.createBiquadFilter();
+    midScoop.type = 'peaking';
+    midScoop.frequency.setValueAtTime(1180, now);
+    midScoop.Q.setValueAtTime(0.75, now);
+    midScoop.gain.setValueAtTime(-7.5, now);
 
-  lofiNoiseSrc.connect(lofiNoiseFilter);
-  lofiNoiseFilter.connect(lofiNoiseGain);
-  lofiNoiseGain.connect(lofiToneFilter);
-  lofiNoiseSrc.start();
+    const airShelf = lofiCtx.createBiquadFilter();
+    airShelf.type = 'highshelf';
+    airShelf.frequency.setValueAtTime(4200, now);
+    airShelf.gain.setValueAtTime(2.6, now);
+
+    const lp = lofiCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(6600, now);
+    lofiRainBedFilter = lp;
+
+    const sheetGain = lofiCtx.createGain();
+    sheetGain.gain.setValueAtTime(0.0001, now);
+    sheetGain.gain.setTargetAtTime(0.17, now, 0.35);
+
+    // 緩慢風勢呼吸調變（獨立增益節點，12 秒週期自然起伏）
+    const windMod = lofiCtx.createGain();
+    windMod.gain.setValueAtTime(1.0, now);
+    const windLfo = lofiCtx.createOscillator();
+    windLfo.type = 'sine';
+    windLfo.frequency.setValueAtTime(0.082, now);
+    const windDepth = lofiCtx.createGain();
+    windDepth.gain.setValueAtTime(0.16, now);
+    windLfo.connect(windDepth);
+    windDepth.connect(windMod.gain);
+
+    sheetSrc.connect(hp);
+    hp.connect(midScoop);
+    midScoop.connect(airShelf);
+    airShelf.connect(lp);
+    lp.connect(sheetGain);
+    sheetGain.connect(windMod);
+    windMod.connect(lofiVoiceBus);
+
+    // 第二層：室內聽見窗外雨景的柔和低頻包圍感
+    const warmSrc = lofiCtx.createBufferSource();
+    warmSrc.buffer = lofiCreateStereoLoopBuffer(lofiCtx, 9, 'rain-warm');
+    warmSrc.loop = true;
+    const warmBp = lofiCtx.createBiquadFilter();
+    warmBp.type = 'bandpass';
+    warmBp.frequency.setValueAtTime(380, now);
+    warmBp.Q.setValueAtTime(0.65, now);
+    const warmGain = lofiCtx.createGain();
+    warmGain.gain.setValueAtTime(0.0001, now);
+    warmGain.gain.setTargetAtTime(0.15, now, 0.4);
+    warmSrc.connect(warmBp);
+    warmBp.connect(warmGain);
+    warmGain.connect(lofiVoiceBus);
+
+    // 第三層：樹梢與雨棚的細密高頻雨霧層
+    const drizzleBp = lofiCtx.createBiquadFilter();
+    drizzleBp.type = 'bandpass';
+    drizzleBp.frequency.setValueAtTime(4400, now);
+    drizzleBp.Q.setValueAtTime(0.6, now);
+    const drizzleGain = lofiCtx.createGain();
+    drizzleGain.gain.setValueAtTime(0.0001, now);
+    drizzleGain.gain.setTargetAtTime(0.085, now, 0.35);
+    lofiRainDrizzleGain = drizzleGain;
+    sheetSrc.connect(drizzleBp);
+    drizzleBp.connect(drizzleGain);
+    drizzleGain.connect(lofiVoiceBus);
+
+    sheetSrc.start(now);
+    warmSrc.start(now);
+    windLfo.start(now);
+
+    lofiAmbientSources.push(sheetSrc, warmSrc, windLfo);
+    lofiAmbientNodes.push(hp, midScoop, airShelf, lp, sheetGain, windMod, windDepth, warmBp, warmGain, drizzleBp, drizzleGain);
+    lofiRainSwellCountdown = 18;
+    return;
+  }
+
+  if (preset.mode === 'lofi') {
+    // 暖陽 Lo-Fi 保留極輕微黑膠暖度（純鋼琴與深夜爵士保持清淨不加雜訊）
+    const vinylSrc = lofiCtx.createBufferSource();
+    vinylSrc.buffer = lofiCreateStereoLoopBuffer(lofiCtx, 6, 'vinyl');
+    vinylSrc.loop = true;
+    const bp = lofiCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1100, now);
+    bp.Q.setValueAtTime(0.7, now);
+    const vg = lofiCtx.createGain();
+    vg.gain.setValueAtTime(0.0001, now);
+    vg.gain.setTargetAtTime(0.018, now, 0.2);
+    vinylSrc.connect(bp);
+    bp.connect(vg);
+    vg.connect(lofiVoiceBus);
+    vinylSrc.start(now);
+    lofiAmbientSources.push(vinylSrc);
+    lofiAmbientNodes.push(bp, vg);
+  }
 }
 
 async function startLofiEngine() {
@@ -7382,27 +8099,55 @@ async function startLofiEngine() {
     if (!lofiCtx || lofiCtx.state === 'closed') {
       const preset = getCurrentLofiPreset();
       lofiCtx = new AudioCtx();
+      lofiInitPianoWaves(lofiCtx);
+      lofiShortNoiseBuf = lofiCreateShortNoiseBuf(lofiCtx);
+
       lofiMasterGain = lofiCtx.createGain();
       lofiMasterGain.gain.setValueAtTime(0.0001, lofiCtx.currentTime);
+
+      lofiCompressor = lofiCtx.createDynamicsCompressor();
+      lofiCompressor.threshold.setValueAtTime(-14, lofiCtx.currentTime);
+      lofiCompressor.knee.setValueAtTime(18, lofiCtx.currentTime);
+      lofiCompressor.ratio.setValueAtTime(3.2, lofiCtx.currentTime);
+      lofiCompressor.attack.setValueAtTime(0.008, lofiCtx.currentTime);
+      lofiCompressor.release.setValueAtTime(0.18, lofiCtx.currentTime);
 
       lofiToneFilter = lofiCtx.createBiquadFilter();
       lofiToneFilter.type = 'lowpass';
       lofiToneFilter.frequency.setValueAtTime(preset.toneFreq, lofiCtx.currentTime);
 
-      lofiDelay = lofiCtx.createDelay(1.0);
-      lofiDelay.delayTime.setValueAtTime(preset.delayTime, lofiCtx.currentTime);
+      // 立體聲自然空間殘響（讓原聲鋼琴、爵士鐵琴與雨滴具有溫潤空間感）
+      try {
+        lofiReverb = lofiCtx.createConvolver();
+        lofiReverb.buffer = lofiCreateReverbIR(lofiCtx, 2.1, 2.6);
+        lofiReverbGain = lofiCtx.createGain();
+        lofiReverbGain.gain.setValueAtTime(preset.reverbGain, lofiCtx.currentTime);
+        lofiReverb.connect(lofiReverbGain);
+        lofiReverbGain.connect(lofiToneFilter);
+      } catch (e) {
+        lofiReverb = null;
+        lofiReverbGain = null;
+      }
+
+      // 柔和立體聲回音（僅用於 Lo-Fi / 爵士點綴，純鋼琴與雨聲關閉）
+      lofiDelayL = lofiCtx.createDelay(1.0);
+      lofiDelayL.delayTime.setValueAtTime(preset.delayTime, lofiCtx.currentTime);
       const echoFilter = lofiCtx.createBiquadFilter();
       echoFilter.type = 'lowpass';
-      echoFilter.frequency.setValueAtTime(1600, lofiCtx.currentTime);
+      echoFilter.frequency.setValueAtTime(1800, lofiCtx.currentTime);
       lofiDelayGain = lofiCtx.createGain();
       lofiDelayGain.gain.setValueAtTime(preset.delayGain, lofiCtx.currentTime);
+      const echoOutGain = lofiCtx.createGain();
+      echoOutGain.gain.setValueAtTime(0.65, lofiCtx.currentTime);
 
-      lofiDelay.connect(echoFilter);
+      lofiDelayL.connect(echoFilter);
       echoFilter.connect(lofiDelayGain);
-      lofiDelayGain.connect(lofiDelay);
-      echoFilter.connect(lofiToneFilter);
+      lofiDelayGain.connect(lofiDelayL);
+      echoFilter.connect(echoOutGain);
+      echoOutGain.connect(lofiToneFilter);
 
-      lofiToneFilter.connect(lofiMasterGain);
+      lofiToneFilter.connect(lofiCompressor);
+      lofiCompressor.connect(lofiMasterGain);
       lofiMasterGain.connect(lofiCtx.destination);
     }
 
@@ -7410,15 +8155,16 @@ async function startLofiEngine() {
       await lofiCtx.resume();
     }
 
+    lofiPlaying = true;
     applyLofiPresetNodes();
 
     lofiMasterGain.gain.setTargetAtTime(lofiTargetGain(), lofiCtx.currentTime, 0.08);
-    lofiPlaying = true;
     lofiStepIndex = 0;
     lofiLoopCount = 0;
     lofiNextStepTime = lofiCtx.currentTime + 0.05;
     if (lofiTimerId) clearInterval(lofiTimerId);
-    lofiTimerId = setInterval(lofiSchedulerTick, 50);
+    lofiSchedulerTick();
+    lofiTimerId = setInterval(lofiSchedulerTick, 45);
     return true;
   } catch (e) {
     lofiPlaying = false;
@@ -7432,19 +8178,7 @@ function stopLofiEngine() {
     clearInterval(lofiTimerId);
     lofiTimerId = null;
   }
-  if (lofiNoiseSrc) {
-    try { lofiNoiseSrc.stop(); } catch (e) {}
-    try { lofiNoiseSrc.disconnect(); } catch (e) {}
-    lofiNoiseSrc = null;
-  }
-  if (lofiNoiseFilter) {
-    try { lofiNoiseFilter.disconnect(); } catch (e) {}
-    lofiNoiseFilter = null;
-  }
-  if (lofiNoiseGain) {
-    try { lofiNoiseGain.disconnect(); } catch (e) {}
-    lofiNoiseGain = null;
-  }
+  stopLofiAmbientLayers();
   if (lofiCtx && lofiMasterGain) {
     try {
       lofiMasterGain.gain.setTargetAtTime(0.0001, lofiCtx.currentTime, 0.04);
@@ -7456,7 +8190,7 @@ function stopLofiEngine() {
       if (!lofiPlaying && ctxRef && ctxRef.state === 'running') {
         ctxRef.suspend().catch(() => {});
       }
-    }, 140);
+    }, 150);
   }
 }
 
@@ -7487,7 +8221,8 @@ async function selectLofiPreset(presetId) {
       applyLofiPresetNodes();
       lofiStepIndex = 0;
       lofiLoopCount = 0;
-      lofiNextStepTime = lofiCtx.currentTime + 0.06;
+      lofiNextStepTime = lofiCtx.currentTime + 0.05;
+      lofiSchedulerTick();
     }
   } else {
     await startLofiEngine();

@@ -950,17 +950,37 @@
     cursor: pointer; font-family: inherit; transition: filter .15s ease, background .15s ease;
   }
   .filter-reset-btn:hover { background: var(--surface-hover); }
-  .prob-note-preview {
-    display: inline-flex; align-items: center; gap: 5px;
-    margin-top: 5px; padding: 3px 8px; border-radius: 7px; max-width: 100%;
-    background: var(--warm-soft); color: var(--warm);
-    font-size: 11.5px; font-weight: 500; line-height: 1.35;
+  .prob-note-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--muted); opacity: .72; line-height: 1;
+    transition: color .15s ease, opacity .15s ease;
   }
-  .prob-note-preview svg { flex-shrink: 0; width: 12px; height: 12px; }
+  .prob-note-ico svg { width: 12px; height: 12px; }
+  .cat-prob-row:hover .prob-note-ico { color: var(--warm); opacity: 1; }
+  .prob-note-preview {
+    display: flex; align-items: center; gap: 5px;
+    margin-top: 3px; padding: 0; max-width: 100%;
+    background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 400; line-height: 1.4;
+  }
+  .prob-note-preview svg { flex-shrink: 0; width: 11.5px; height: 11.5px; opacity: .78; }
   .prob-note-preview span {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .prob-note-preview.is-card { margin: 2px 0 8px; }
+  .prob-note-preview.is-card { margin: 0 0 8px; }
+  .ws-errata-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .ws-errata-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--muted); font-weight: 500; text-decoration: none;
+    transition: color .15s ease;
+  }
+  .ws-errata-link svg { width: 12px; height: 12px; }
+  .ws-errata-link:hover { color: var(--accent); text-decoration: underline; }
   .note-quick-chips {
     display: flex; flex-wrap: wrap; gap: 5px;
     padding: 8px 12px 0; border-top: 1px solid var(--border);
