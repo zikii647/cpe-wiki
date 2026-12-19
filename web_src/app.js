@@ -6922,6 +6922,12 @@ let lofiNextStepTime = 0;
 let lofiStepIndex = 0;
 let lofiLoopCount = 0;
 let lofiRainSwellCountdown = 24;
+let lofiSmplrMod = null;
+let lofiSmplrStorage = null;
+let lofiSmplrLoading = false;
+let lofiSmplrInsts = {};
+let lofiSmplrBuses = {};
+let lofiSwitchGen = 0;
 
 function lofiMidi(midi) {
   return 440 * Math.pow(2, (midi - 69) / 12);
@@ -6930,94 +6936,80 @@ function lofiMidi(midi) {
 const LOFI_PRESETS = {
   lofi: {
     name: '暖陽 Lo-Fi',
-    desc: '輕快暖調電鋼琴與柔和節拍，適合日常刷題',
-    bpm: 84,
-    toneFreq: 3400,
+    desc: '真實取樣 Rhodes 電鋼琴與柔和節拍，適合日常刷題',
+    bpm: 78,
+    toneFreq: 4200,
     reverbGain: 0.24,
-    delayTime: 0.268,
-    delayGain: 0.2,
+    delayTime: 0.288,
+    delayGain: 0.14,
     gainScale: 1.0,
     mode: 'lofi',
     bars: [
-      { bass: 48, notes: [60, 64, 67, 71, 74], lead: [76, 79, 74, 71] },
-      { bass: 47, notes: [59, 62, 66, 69, 74], lead: [78, 74, 71, 76] },
-      { bass: 45, notes: [57, 60, 64, 67, 71], lead: [76, 74, 72, 79] },
-      { bass: 43, notes: [55, 59, 62, 66, 69], lead: [74, 71, 74, 78] },
-      { bass: 48, notes: [60, 64, 67, 71, 74], lead: [79, 76, 74, 72] },
-      { bass: 50, notes: [60, 66, 69, 71, 76], lead: [78, 76, 74, 79] },
-      { bass: 40, notes: [59, 62, 66, 67, 74], lead: [76, 74, 71, 74] },
-      { bass: 45, bass2: 50, notes: [61, 64, 67, 71], notes2: [60, 66, 69, 74], lead: [76, 78, 79, 74] }
+      { bass: 48, notes: [60, 64, 67, 71, 74], mel: [[2, 76, 0.56, 3.5], [6, 74, 0.5, 2.5], [10, 71, 0.52, 4.5]] },
+      { bass: 47, notes: [59, 62, 66, 69, 74], mel: [[2, 74, 0.54, 4.0], [8, 71, 0.48, 3.5], [12, 69, 0.46, 3.5]] },
+      { bass: 45, notes: [57, 60, 64, 67, 71], mel: [[0, 72, 0.56, 5.0], [6, 74, 0.5, 2.5], [8, 76, 0.58, 5.5]] },
+      { bass: 43, notes: [55, 59, 62, 66, 69], mel: [[2, 74, 0.52, 5.5], [10, 71, 0.46, 4.5]] },
+      { bass: 48, notes: [60, 64, 67, 71, 74], mel: [[2, 79, 0.58, 3.5], [6, 76, 0.52, 2.5], [10, 74, 0.54, 4.5]] },
+      { bass: 50, notes: [60, 66, 69, 71, 76], mel: [[2, 78, 0.56, 4.0], [8, 76, 0.5, 3.5], [12, 74, 0.48, 3.5]] },
+      { bass: 40, notes: [59, 62, 66, 67, 74], mel: [[0, 76, 0.56, 5.5], [8, 74, 0.5, 3.5], [12, 71, 0.48, 3.5]] },
+      { bass: 45, bass2: 50, notes: [61, 64, 67, 71], notes2: [60, 66, 69, 74], mel: [[4, 74, 0.5, 3.5], [10, 76, 0.52, 4.5]] }
     ]
   },
   night: {
     name: '深夜爵士',
-    desc: '慢板搖擺爵士、行走低音與刷鼓，適合夜間專注',
-    bpm: 58,
-    toneFreq: 5600,
-    reverbGain: 0.36,
+    desc: '真實 Steinway 鋼琴、行走低音提琴、鐵琴與搖擺刷鼓',
+    bpm: 56,
+    toneFreq: 5800,
+    reverbGain: 0.34,
     delayTime: 0.34,
-    delayGain: 0.08,
-    gainScale: 1.06,
+    delayGain: 0.05,
+    gainScale: 1.04,
     mode: 'night',
     bars: [
-      { walk: [38, 41, 45, 44], comp: [53, 57, 60, 64], vibes: [69, 72, 76, 74] },
-      { walk: [43, 47, 50, 41], comp: [53, 57, 59, 64], vibes: [71, 74, 76, 72] },
-      { walk: [36, 40, 43, 42], comp: [52, 55, 59, 62], vibes: [71, 69, 67, 74] },
-      { walk: [45, 43, 40, 37], comp: [55, 58, 61, 64], vibes: [70, 69, 67, 64] },
-      { walk: [38, 40, 41, 45], comp: [53, 57, 60, 64], vibes: [72, 74, 76, 69] },
-      { walk: [46, 45, 43, 41], comp: [57, 60, 62, 64], vibes: [74, 72, 69, 67] },
-      { walk: [40, 43, 46, 44], comp: [55, 58, 62, 64], vibes: [70, 72, 74, 67] },
-      { walk: [45, 43, 41, 40], comp: [55, 58, 61, 65], vibes: [69, 67, 65, 64] }
+      { walk: [38, 41, 45, 44], comp: [53, 57, 60, 64], mel: [[2, 69, 0.62, 4.5], [10, 72, 0.54, 4.5]] },
+      { walk: [43, 47, 50, 41], comp: [53, 57, 59, 64], mel: [[0, 71, 0.58, 5.5], [8, 74, 0.56, 3.5], [12, 72, 0.5, 3.5]] },
+      { walk: [36, 40, 43, 42], comp: [52, 55, 59, 62], mel: [[2, 71, 0.6, 5.5], [10, 67, 0.5, 4.5]] },
+      { walk: [45, 43, 40, 37], comp: [55, 58, 61, 64], mel: [[4, 69, 0.54, 4.0], [10, 67, 0.5, 4.5]] },
+      { walk: [38, 40, 41, 45], comp: [53, 57, 60, 64], mel: [[0, 65, 0.56, 3.5], [4, 69, 0.6, 4.5], [10, 72, 0.58, 4.5]] },
+      { walk: [46, 45, 43, 41], comp: [57, 60, 62, 64], mel: [[2, 74, 0.62, 5.5], [10, 72, 0.52, 4.5]] },
+      { walk: [40, 43, 46, 44], comp: [55, 58, 62, 64], mel: [[2, 70, 0.58, 4.5], [8, 69, 0.54, 3.5], [12, 67, 0.5, 3.5]] },
+      { walk: [45, 43, 41, 40], comp: [55, 58, 61, 65], mel: [[2, 69, 0.56, 5.5], [12, 64, 0.46, 3.5]] }
     ]
   },
   piano: {
     name: '純鋼琴',
-    desc: '原聲鋼琴慢板分解和弦與抒情旋律，適合閱讀複習',
-    bpm: 62,
-    toneFreq: 8200,
-    reverbGain: 0.38,
+    desc: '真實 Steinway 平台鋼琴 16 小節抒情獨奏，適合閱讀複習',
+    bpm: 60,
+    toneFreq: 9500,
+    reverbGain: 0.34,
     delayTime: 0.3,
     delayGain: 0.0,
-    gainScale: 1.24,
+    gainScale: 1.12,
     mode: 'piano',
     bars: [
-      {
-        lh: [41, 48, 53, 55, 57, 55, 53, 48],
-        rh: [[0, [69], 0.72, 5.5], [6, [67], 0.56, 2.5], [8, [65], 0.64, 4.0], [12, [67], 0.54, 3.8]]
-      },
-      {
-        lh: [40, 48, 55, 57, 60, 55, 52, 48],
-        rh: [[0, [72, 64], 0.76, 7.5], [8, [67], 0.58, 5.2], [14, [69], 0.52, 2.4]]
-      },
-      {
-        lh: [38, 45, 50, 52, 53, 52, 50, 45],
-        rh: [[0, [69, 65], 0.72, 4.2], [4, [65], 0.56, 3.8], [8, [64], 0.62, 4.0], [12, [65], 0.55, 3.6]]
-      },
-      {
-        lh: [45, 52, 55, 60, 57, 55, 52, 48],
-        rh: [[0, [67, 64], 0.68, 7.2], [8, [64], 0.54, 4.0], [12, [62], 0.5, 3.8]]
-      },
-      {
-        lh: [46, 53, 57, 58, 62, 58, 57, 53],
-        rh: [[0, [69, 65], 0.74, 5.4], [6, [67], 0.56, 2.4], [8, [69], 0.64, 4.0], [12, [72], 0.68, 4.2]]
-      },
-      {
-        lh: [45, 53, 57, 60, 62, 60, 57, 53],
-        rh: [[0, [74, 65], 0.78, 4.2], [4, [72], 0.64, 4.0], [8, [69], 0.6, 5.5], [14, [67], 0.52, 2.4]]
-      },
-      {
-        lh: [43, 50, 53, 57, 58, 57, 53, 50],
-        rh: [[0, [69, 62], 0.7, 5.4], [6, [67], 0.56, 2.5], [8, [65], 0.62, 4.0], [12, [67], 0.56, 3.8]]
-      },
-      {
-        lh: [36, 43, 48, 53, 55, 52, 48, 43],
-        rh: [[0, [67, 62], 0.66, 7.0], [8, [67, 64], 0.6, 5.8], [14, [67], 0.5, 2.4]]
-      }
+      // Section A：溫暖溫柔主題（F 大調）
+      { lh: [41, 48, 53, 55, 57, 55, 53, 48], rh: [[0, [69], 0.68, 6.0], [6, [67], 0.54, 2.5], [8, [65], 0.62, 4.5], [12, [67], 0.52, 4.0]] },
+      { lh: [40, 48, 55, 57, 60, 55, 52, 48], rh: [[0, [72, 64], 0.72, 8.0], [8, [67], 0.56, 5.5], [14, [69], 0.5, 2.5]] },
+      { lh: [38, 45, 50, 52, 53, 52, 50, 45], rh: [[0, [69, 65], 0.68, 4.5], [4, [65], 0.54, 4.0], [8, [64], 0.6, 4.5], [12, [65], 0.52, 4.0]] },
+      { lh: [45, 52, 55, 60, 57, 55, 52, 48], rh: [[0, [67, 64], 0.66, 8.0], [8, [64], 0.52, 4.5], [12, [62], 0.48, 4.0]] },
+      { lh: [46, 53, 57, 58, 62, 58, 57, 53], rh: [[0, [69, 65], 0.7, 6.0], [6, [67], 0.54, 2.5], [8, [69], 0.62, 4.5], [12, [72], 0.66, 4.5]] },
+      { lh: [45, 53, 57, 60, 62, 60, 57, 53], rh: [[0, [74, 65], 0.74, 4.5], [4, [72], 0.62, 4.0], [8, [69], 0.58, 6.0], [14, [67], 0.5, 2.5]] },
+      { lh: [43, 50, 53, 57, 58, 57, 53, 50], rh: [[0, [69, 62], 0.66, 6.0], [6, [67], 0.54, 2.5], [8, [65], 0.6, 4.5], [12, [67], 0.54, 4.0]] },
+      { lh: [36, 43, 48, 53, 55, 52, 48, 43], rh: [[0, [67, 62], 0.64, 7.5], [8, [67, 64], 0.58, 6.5]] },
+      // Section B：微揚抒情過門與溫柔回落
+      { lh: [38, 45, 50, 53, 57, 53, 50, 45], rh: [[0, [74, 69], 0.72, 6.0], [6, [72], 0.58, 2.5], [8, [69], 0.62, 4.5], [12, [72], 0.58, 4.0]] },
+      { lh: [46, 53, 58, 60, 62, 60, 58, 53], rh: [[0, [74, 65], 0.74, 6.0], [6, [76], 0.62, 2.5], [8, [74], 0.64, 4.5], [12, [72], 0.58, 4.0]] },
+      { lh: [36, 43, 48, 52, 55, 52, 48, 43], rh: [[0, [72, 67], 0.7, 8.0], [8, [69], 0.56, 4.5], [12, [67], 0.52, 4.0]] },
+      { lh: [41, 48, 53, 57, 60, 57, 53, 48], rh: [[0, [69, 65], 0.68, 8.0], [8, [65], 0.52, 6.0]] },
+      { lh: [43, 50, 53, 58, 57, 53, 50, 43], rh: [[0, [70, 65], 0.68, 6.0], [6, [69], 0.56, 2.5], [8, [67], 0.6, 4.5], [12, [65], 0.54, 4.0]] },
+      { lh: [45, 52, 55, 57, 60, 57, 55, 52], rh: [[0, [69, 64], 0.66, 6.0], [6, [67], 0.54, 2.5], [8, [64], 0.58, 6.5]] },
+      { lh: [46, 53, 57, 58, 60, 58, 57, 53], rh: [[0, [67, 62], 0.64, 6.0], [6, [65], 0.52, 2.5], [8, [67], 0.58, 4.5], [12, [69], 0.56, 4.0]] },
+      { lh: [36, 43, 48, 52, 55, 53, 52, 48], rh: [[0, [67, 64], 0.62, 8.0], [8, [64], 0.5, 6.5]] }
     ]
   },
   rain: {
     name: '雨聲白噪',
-    desc: '立體聲窗外細雨、雨滴與微風起伏，純淨無節拍干擾',
+    desc: '立體聲窗外細雨、輕柔雨滴與微風起伏，純淨無節拍干擾',
     bpm: 60,
     toneFreq: 11200,
     reverbGain: 0.22,
@@ -7121,7 +7113,7 @@ function updateLofiUi() {
 
   if (stateEl) {
     stateEl.className = 'music-pop-state' + (lofiPlaying ? ' is-playing' : (isStandby ? ' is-standby' : ''));
-    stateEl.textContent = lofiPlaying ? preset.name : (isStandby ? '待點擊播放' : '已關閉');
+    stateEl.textContent = lofiSmplrLoading ? '載入真實音源...' : (lofiPlaying ? preset.name : (isStandby ? '待點擊播放' : '已關閉'));
   }
   if (toggleBtn) {
     toggleBtn.textContent = lofiPlaying ? '關閉背景音' : (isStandby ? '繼續播放' : '開啟播放');
@@ -7747,6 +7739,162 @@ function lofiSpawnRainDrop(ctx, time, type) {
   }
 }
 
+// ===== 真實取樣音源庫 (danigb/smplr，支援 CacheStorage 本機離線快取；載入失敗自動降級合成器) =====
+async function loadSmplrModule() {
+  if (lofiSmplrMod) return lofiSmplrMod;
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/smplr@1/dist/index.mjs',
+    'https://unpkg.com/smplr@1/dist/index.mjs'
+  ];
+  for (let i = 0; i < urls.length; i++) {
+    try {
+      const mod = await import(urls[i]);
+      if (mod && (mod.SplendidGrandPiano || mod.Soundfont)) {
+        lofiSmplrMod = mod;
+        try {
+          if (typeof mod.CacheStorage === 'function' && typeof caches !== 'undefined') {
+            lofiSmplrStorage = mod.CacheStorage('cpe-smplr-v1');
+          }
+        } catch (e) {
+          lofiSmplrStorage = null;
+        }
+        return lofiSmplrMod;
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+function getSmplrBus(key, gainVal, wetSend) {
+  if (!lofiCtx || !lofiToneFilter) return null;
+  if (lofiSmplrBuses[key]) return lofiSmplrBuses[key];
+  const bus = lofiCtx.createGain();
+  bus.gain.setValueAtTime(gainVal || 0.7, lofiCtx.currentTime);
+  bus.connect(lofiToneFilter);
+  if (wetSend && lofiReverb) {
+    const revSend = lofiCtx.createGain();
+    revSend.gain.setValueAtTime(wetSend, lofiCtx.currentTime);
+    bus.connect(revSend);
+    revSend.connect(lofiReverb);
+  }
+  lofiSmplrBuses[key] = bus;
+  return bus;
+}
+
+function stopAllSmplrVoices() {
+  Object.keys(lofiSmplrInsts).forEach(k => {
+    const inst = lofiSmplrInsts[k];
+    if (inst && typeof inst.stop === 'function') {
+      try { inst.stop(); } catch (e) {}
+    }
+  });
+}
+
+async function ensureSmplrForPreset(presetId, gen) {
+  if (!lofiCtx || presetId === 'rain') return;
+  const need = presetId === 'piano'
+    ? ['piano']
+    : (presetId === 'night' ? ['piano', 'bass', 'vibes'] : ['ep', 'bass']);
+  const missing = need.filter(k => !lofiSmplrInsts[k]);
+  if (!missing.length) return;
+
+  lofiSmplrLoading = true;
+  updateLofiUi();
+  try {
+    const mod = await loadSmplrModule();
+    if (!mod || gen !== lofiSwitchGen || !lofiCtx) return;
+    const storageOpt = lofiSmplrStorage ? { storage: lofiSmplrStorage } : {};
+
+    const tasks = missing.map(async key => {
+      if (lofiSmplrInsts[key]) return;
+      let inst = null;
+      if (key === 'piano' && mod.SplendidGrandPiano) {
+        const dest = getSmplrBus('piano', 0.62, 0.28);
+        inst = mod.SplendidGrandPiano(lofiCtx, Object.assign({ destination: dest, volume: 96, decayTime: 0.52 }, storageOpt));
+      } else if (key === 'ep' && mod.Soundfont) {
+        const dest = getSmplrBus('ep', 0.56, 0.22);
+        inst = mod.Soundfont(lofiCtx, Object.assign({ instrument: 'electric_piano_1', kit: 'FluidR3_GM', destination: dest, volume: 96 }, storageOpt));
+      } else if (key === 'bass' && mod.Soundfont) {
+        const dest = getSmplrBus('bass', 0.66, 0.06);
+        inst = mod.Soundfont(lofiCtx, Object.assign({ instrument: 'acoustic_bass', kit: 'FluidR3_GM', destination: dest, volume: 96 }, storageOpt));
+      } else if (key === 'vibes' && mod.Soundfont) {
+        const dest = getSmplrBus('vibes', 0.48, 0.34);
+        inst = mod.Soundfont(lofiCtx, Object.assign({ instrument: 'vibraphone', kit: 'FluidR3_GM', destination: dest, volume: 90 }, storageOpt));
+      }
+      if (!inst) return;
+      const readyPromise = inst.ready || inst.load;
+      if (readyPromise && typeof readyPromise.then === 'function') {
+        await Promise.race([
+          readyPromise,
+          new Promise((_, rej) => setTimeout(() => rej(new Error('smplr timeout')), 12000))
+        ]);
+      }
+      lofiSmplrInsts[key] = inst;
+    });
+    await Promise.allSettled(tasks);
+  } catch (e) {
+    // 離線或 CDN 無法存取時靜默降級為內建合成器
+  } finally {
+    if (gen === lofiSwitchGen) {
+      lofiSmplrLoading = false;
+      updateLofiUi();
+    }
+  }
+}
+
+function lofiPlaySampledPiano(ctx, midi, time, dur, vel, darkMode) {
+  const inst = lofiSmplrInsts.piano;
+  if (inst && typeof inst.start === 'function') {
+    const t = Math.max(ctx.currentTime + 0.002, time);
+    const vMidi = Math.max(18, Math.min(115, Math.round((vel || 0.62) * (darkMode ? 84 : 108))));
+    try {
+      inst.start({ note: midi, time: t, duration: Math.max(0.25, dur), velocity: vMidi });
+      return;
+    } catch (e) {}
+  }
+  lofiPlayAcousticPiano(ctx, midi, time, dur, vel, darkMode);
+}
+
+function lofiPlaySampledRhodes(ctx, midi, time, dur, vel, pan, useDelay) {
+  const inst = lofiSmplrInsts.ep;
+  if (inst && typeof inst.start === 'function') {
+    const t = Math.max(ctx.currentTime + 0.002, time);
+    const vMidi = Math.max(20, Math.min(112, Math.round((vel || 0.55) * 105)));
+    try {
+      inst.start({ note: midi, time: t, duration: Math.max(0.25, dur), velocity: vMidi });
+      return;
+    } catch (e) {}
+  }
+  lofiPlayRhodes(ctx, midi, time, dur, (vel || 0.5) * 0.09, pan, useDelay);
+}
+
+function lofiPlaySampledBass(ctx, midi, time, dur, vel, isJazz) {
+  const inst = lofiSmplrInsts.bass;
+  if (inst && typeof inst.start === 'function') {
+    const t = Math.max(ctx.currentTime + 0.002, time);
+    const vMidi = Math.max(24, Math.min(115, Math.round((vel || 0.72) * 106)));
+    try {
+      inst.start({ note: midi, time: t, duration: Math.max(0.2, dur), velocity: vMidi });
+      return;
+    } catch (e) {}
+  }
+  if (isJazz) lofiPlayUprightBass(ctx, midi, time, dur, vel);
+  else lofiPlayWarmBass(ctx, midi, time, dur, (vel || 0.7) * 0.25);
+}
+
+function lofiPlaySampledVibes(ctx, midi, time, dur, vel, pan) {
+  const inst = lofiSmplrInsts.vibes;
+  if (inst && typeof inst.start === 'function') {
+    const t = Math.max(ctx.currentTime + 0.002, time);
+    const vMidi = Math.max(20, Math.min(108, Math.round((vel || 0.55) * 102)));
+    try {
+      inst.start({ note: midi, time: t, duration: Math.max(0.3, dur), velocity: vMidi });
+      return;
+    } catch (e) {}
+  }
+  lofiPlayVibes(ctx, midi, time, dur, vel, pan);
+}
+
 function lofiScheduleStep(step, time) {
   if (!lofiCtx) return;
   const preset = getCurrentLofiPreset();
@@ -7754,15 +7902,14 @@ function lofiScheduleStep(step, time) {
   const beatDur = stepDur * 4;
 
   if (preset.mode === 'rain') {
-    // 每個時間切片（約 0.25s）撒入 2~3 顆立體聲隨機雨滴，自然清透且低負擔
+    // 每個時間切片（約 0.25s）撒入 2~3 顆立體聲隨機雨滴；降低正弦水滴音比例讓雨聲更像真實窗外自然細雨
     const dropCount = 2 + Math.floor(Math.random() * 2);
     for (let i = 0; i < dropCount; i++) {
       const dt = Math.random() * stepDur;
       const r = Math.random();
-      const type = r < 0.64 ? 'patter' : (r < 0.84 ? 'plip' : 'tap');
+      const type = r < 0.74 ? 'patter' : (r < 0.80 ? 'plip' : 'tap');
       lofiSpawnRainDrop(lofiCtx, time + dt, type);
     }
-    // 每隔約 7~13 秒自然微風陣雨起伏
     lofiRainSwellCountdown -= 1;
     if (lofiRainSwellCountdown <= 0) {
       lofiRainSwellCountdown = 28 + Math.floor(Math.random() * 24);
@@ -7784,112 +7931,100 @@ function lofiScheduleStep(step, time) {
   if (!bar) return;
 
   if (preset.mode === 'piano') {
-    // 純原聲鋼琴：左手流暢八分分解和弦 + 右手抒情主旋律（雙輪切換八度光澤變化）
+    // 真實 Steinway 平台鋼琴 16 小節完整抒情獨奏（細微真人彈性速度與踏板延音）
     if (beatStep % 2 === 0) {
       const lhIdx = beatStep / 2;
       const midi = bar.lh[lhIdx];
       if (midi !== undefined) {
-        const rubato = (Math.random() - 0.5) * 0.012;
-        const lhVel = lhIdx === 0 ? 0.66 : (lhIdx === 4 ? 0.56 : 0.44);
-        const lhDur = lhIdx === 0 ? stepDur * 13.5 : stepDur * 7.5;
-        lofiPlayAcousticPiano(lofiCtx, midi, Math.max(lofiCtx.currentTime, time + rubato), lhDur, lhVel, false);
+        const rubato = (Math.random() - 0.5) * 0.014;
+        const lhVel = lhIdx === 0 ? 0.62 : (lhIdx === 4 ? 0.52 : 0.42);
+        const lhDur = lhIdx === 0 ? stepDur * 14.5 : stepDur * 8.5;
+        lofiPlaySampledPiano(lofiCtx, midi, time + rubato, lhDur, lhVel, false);
       }
     }
-    const octLift = (lofiLoopCount % 2 === 1 && barIdx >= 4) ? 12 : 0;
+    const octLift = (lofiLoopCount % 2 === 1 && barIdx >= 8) ? 12 : 0;
     bar.rh.forEach(ev => {
       if (ev[0] !== beatStep) return;
       const notes = ev[1];
-      const baseVel = ev[2] * (octLift ? 0.86 : 1.0);
+      const baseVel = ev[2] * (octLift ? 0.88 : 1.0);
       const dur = stepDur * ev[3];
       notes.forEach((n, idx) => {
-        const roll = idx * 0.022 + (Math.random() - 0.5) * 0.008;
-        lofiPlayAcousticPiano(lofiCtx, n + (idx === 0 ? octLift : 0), Math.max(lofiCtx.currentTime, time + roll), dur, baseVel * (idx === 0 ? 1 : 0.78), false);
+        const roll = idx * 0.024 + (Math.random() - 0.5) * 0.01;
+        lofiPlaySampledPiano(lofiCtx, n + (idx === 0 ? octLift : 0), time + roll, dur, baseVel * (idx === 0 ? 1 : 0.78), false);
       });
     });
     return;
   }
 
   if (preset.mode === 'night') {
-    // 深夜爵士三重奏：四拍行走低音提琴 + 三連音搖擺 Ride 銅鈸 + 刷鼓 + 爵士鋼琴和弦 + 鐵琴點綴
+    // 深夜爵士三重奏：真實行走低音提琴 + 真實 Steinway 爵士伴奏 + 真實鐵琴抒情完整樂句 + 搖擺刷鼓
     if (beatStep % 4 === 0) {
       const beatNum = beatStep / 4;
       const walkMidi = bar.walk[beatNum];
       if (walkMidi !== undefined) {
-        lofiPlayUprightBass(lofiCtx, walkMidi, time, beatDur * 0.94, beatNum === 0 ? 0.88 : 0.72);
+        lofiPlaySampledBass(lofiCtx, walkMidi, time, beatDur * 0.96, beatNum === 0 ? 0.82 : 0.68, true);
       }
-      // 經典爵士搖擺銅鈸節奏：ding — ding-ga — ding — ding-ga
       lofiPlayJazzRide(lofiCtx, time, beatNum === 0 || beatNum === 2);
       if (beatNum === 1 || beatNum === 3) {
         lofiPlayJazzRide(lofiCtx, time + beatDur * 0.66, false);
         lofiPlayJazzBrush(lofiCtx, time);
       }
     }
-    // 爵士鋼琴柔和切分伴奏（第一拍 + 第二拍搖擺反拍）
     if (beatStep === 0) {
       bar.comp.forEach((m, idx) => {
-        lofiPlayAcousticPiano(lofiCtx, m, time + idx * 0.028, beatDur * 2.1, 0.52, true);
+        lofiPlaySampledPiano(lofiCtx, m, time + idx * 0.03, beatDur * 2.2, 0.5, true);
       });
     } else if (beatStep === 4 && (barIdx % 2 === 0 || lofiLoopCount % 2 === 1)) {
       const compTime = time + beatDur * 0.66;
       bar.comp.forEach((m, idx) => {
-        lofiPlayAcousticPiano(lofiCtx, m, compTime + idx * 0.018, beatDur * 1.4, 0.42, true);
+        lofiPlaySampledPiano(lofiCtx, m, compTime + idx * 0.02, beatDur * 1.45, 0.4, true);
       });
     }
-    // 深夜煙燻鐵琴慢板即興點綴
-    if (beatStep === 2 && Math.random() < 0.72) {
-      const n = bar.vibes[(lofiLoopCount + barIdx) % bar.vibes.length];
-      lofiPlayVibes(lofiCtx, n, time + stepDur * 0.22, beatDur * 1.8, 0.58, 0.22);
-    } else if (beatStep === 10 && Math.random() < 0.78) {
-      const n = bar.vibes[(lofiLoopCount + barIdx + 1) % bar.vibes.length];
-      lofiPlayVibes(lofiCtx, n, time + stepDur * 0.18, beatDur * 1.6, 0.52, -0.18);
-    } else if (beatStep === 14 && Math.random() < 0.48) {
-      const n = bar.vibes[(lofiLoopCount + barIdx + 2) % bar.vibes.length];
-      lofiPlayVibes(lofiCtx, n, time + stepDur * 0.12, beatDur * 1.3, 0.44, 0.26);
+    if (bar.mel) {
+      bar.mel.forEach(ev => {
+        if (ev[0] !== beatStep) return;
+        const swingOff = (beatStep % 4 === 2) ? stepDur * 0.24 : 0;
+        lofiPlaySampledVibes(lofiCtx, ev[1], time + swingOff, stepDur * ev[3] * 1.15, ev[2], 0.2);
+      });
     }
     return;
   }
 
-  // 暖陽 Lo-Fi：84 BPM 明快電鋼琴 + 彈跳感低音 + 柔和 Boom-Bap 鼓組 + 陽光五聲點綴
+  // 暖陽 Lo-Fi：真實取樣 Fender Rhodes + 原聲溫暖低音 + 8 小節日系咖啡廳完整編曲 + 柔和 Boom-Bap
   if (beatStep === 0) {
-    const chordDur = bar.notes2 ? stepDur * 7.5 : stepDur * 13.5;
+    const chordDur = bar.notes2 ? stepDur * 7.8 : stepDur * 14.2;
     bar.notes.forEach((m, idx) => {
       const pan = -0.22 + idx * 0.11;
-      lofiPlayRhodes(lofiCtx, m, time + idx * 0.024, chordDur, 0.052, pan, false);
+      lofiPlaySampledRhodes(lofiCtx, m, time + idx * 0.026, chordDur, 0.5, pan, false);
     });
-    lofiPlayWarmBass(lofiCtx, bar.bass, time, stepDur * 6.5, 0.21);
+    lofiPlaySampledBass(lofiCtx, bar.bass, time, stepDur * 6.8, 0.72, false);
   } else if (beatStep === 7) {
-    lofiPlayWarmBass(lofiCtx, bar.bass2 || bar.bass, time + 0.01, stepDur * 3.0, 0.15);
+    lofiPlaySampledBass(lofiCtx, bar.bass2 || bar.bass, time + 0.01, stepDur * 3.0, 0.54, false);
   } else if (beatStep === 8 && bar.notes2) {
     bar.notes2.forEach((m, idx) => {
       const pan = -0.18 + idx * 0.12;
-      lofiPlayRhodes(lofiCtx, m, time + idx * 0.022, stepDur * 7.2, 0.05, pan, false);
+      lofiPlaySampledRhodes(lofiCtx, m, time + idx * 0.024, stepDur * 7.5, 0.48, pan, false);
     });
   } else if (beatStep === 10) {
-    lofiPlayWarmBass(lofiCtx, bar.bass2 || bar.bass, time, stepDur * 5.2, 0.19);
-    if (!bar.notes2 && Math.random() < 0.55) {
-      bar.notes.slice(1, 4).forEach((m, idx) => {
-        lofiPlayRhodes(lofiCtx, m, time + idx * 0.018, stepDur * 4.2, 0.032, 0.12, true);
-      });
-    }
+    lofiPlaySampledBass(lofiCtx, bar.bass2 || bar.bass, time, stepDur * 5.4, 0.66, false);
   }
 
-  // 明快陽光電鋼琴小旋律
-  if (beatStep === 2 || beatStep === 6 || beatStep === 11 || beatStep === 14) {
-    const prob = (beatStep === 6 || beatStep === 14) ? 0.68 : 0.4;
-    if (Math.random() < prob) {
-      const idx = (barIdx + lofiLoopCount + (beatStep === 14 ? 2 : (beatStep === 6 ? 1 : 0))) % bar.lead.length;
-      lofiPlayRhodes(lofiCtx, bar.lead[idx], time, stepDur * 4.5, 0.038, (beatStep === 6 ? 0.24 : -0.2), true);
-    }
+  if (bar.mel) {
+    bar.mel.forEach(ev => {
+      if (ev[0] !== beatStep) return;
+      const swingOff = (beatStep % 4 === 2) ? 0.016 : 0;
+      lofiPlaySampledRhodes(lofiCtx, ev[1], time + swingOff, stepDur * ev[3], ev[2], 0.18, true);
+    });
   }
 
-  // 輕快 Boom-Bap 鼓組
-  if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time, 1.0);
-  if (beatStep === 7 && (barIdx % 2 === 1)) lofiPlayKick(lofiCtx, time + 0.01, 0.58);
-  if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time, 0.95);
+  // 溫柔不刺耳的 Lo-Fi 節拍
+  if (beatStep === 0 || beatStep === 10) lofiPlayKick(lofiCtx, time, 0.78);
+  if (beatStep === 7 && (barIdx % 2 === 1)) lofiPlayKick(lofiCtx, time + 0.01, 0.45);
+  if (beatStep === 4 || beatStep === 12) lofiPlaySnare(lofiCtx, time, 0.72);
   if (beatStep % 2 === 0) {
     const swing = (beatStep % 4 === 2) ? 0.016 : 0;
     const isOpen = beatStep === 14 && barIdx % 2 === 1;
-    lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0, isOpen, 0.92);
+    lofiPlayHat(lofiCtx, time + swing, beatStep % 4 === 0, isOpen, 0.68);
   }
 }
 
@@ -8189,14 +8324,23 @@ async function startLofiEngine() {
       await lofiCtx.resume();
     }
 
+    const gen = ++lofiSwitchGen;
     lofiPlaying = true;
+    stopAllSmplrVoices();
     applyLofiPresetNodes();
-
     lofiMasterGain.gain.setTargetAtTime(lofiTargetGain(), lofiCtx.currentTime, 0.08);
+    if (lofiTimerId) {
+      clearInterval(lofiTimerId);
+      lofiTimerId = null;
+    }
+
+    // 優先載入真實取樣樂器（首次下載並寫入本機 CacheStorage，後續秒開；離線則自動降級內建合成器）
+    await ensureSmplrForPreset(lofiPreset, gen);
+    if (!lofiPlaying || gen !== lofiSwitchGen) return false;
+
     lofiStepIndex = 0;
     lofiLoopCount = 0;
-    lofiNextStepTime = lofiCtx.currentTime + 0.05;
-    if (lofiTimerId) clearInterval(lofiTimerId);
+    lofiNextStepTime = lofiCtx.currentTime + 0.06;
     lofiSchedulerTick();
     lofiTimerId = setInterval(lofiSchedulerTick, 75);
     return true;
@@ -8207,11 +8351,14 @@ async function startLofiEngine() {
 }
 
 function stopLofiEngine() {
+  lofiSwitchGen += 1;
   lofiPlaying = false;
+  lofiSmplrLoading = false;
   if (lofiTimerId) {
     clearInterval(lofiTimerId);
     lofiTimerId = null;
   }
+  stopAllSmplrVoices();
   stopLofiAmbientLayers();
   if (lofiCtx && lofiMasterGain) {
     try {
@@ -8252,11 +8399,21 @@ async function selectLofiPreset(presetId) {
 
   if (lofiPlaying && lofiCtx) {
     if (changed) {
+      const gen = ++lofiSwitchGen;
+      if (lofiTimerId) {
+        clearInterval(lofiTimerId);
+        lofiTimerId = null;
+      }
+      stopAllSmplrVoices();
       applyLofiPresetNodes();
+      updateLofiUi();
+      await ensureSmplrForPreset(presetId, gen);
+      if (!lofiPlaying || gen !== lofiSwitchGen) return;
       lofiStepIndex = 0;
       lofiLoopCount = 0;
-      lofiNextStepTime = lofiCtx.currentTime + 0.05;
+      lofiNextStepTime = lofiCtx.currentTime + 0.06;
       lofiSchedulerTick();
+      lofiTimerId = setInterval(lofiSchedulerTick, 75);
     }
   } else {
     await startLofiEngine();
