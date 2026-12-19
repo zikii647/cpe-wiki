@@ -1137,9 +1137,7 @@ function stopDrillTimerOnly() {
     timerRunning = false;
   }
   if (wsDraftMode === 'drill' && wsTimerRunning) {
-    clearInterval(wsTimerHandle);
-    wsTimerRunning = false;
-    wsUpdateTimerUi();
+    wsStopTimer(false);
   }
   if (typeof stopFlashCountdown === 'function') stopFlashCountdown();
 }
@@ -2304,6 +2302,7 @@ let wsCustomInOpen = false;
 let wsTimerSec = 0;
 let wsTimerRunning = false;
 let wsTimerHandle = null;
+let wsTimerManualPaused = false;
 let cheatDrawerQuery = '';
 
 const CPP_STARTER_TEMPLATE = `#include <bits/stdc++.h>
@@ -2971,6 +2970,7 @@ function wsReplaceRange(ed, start, end, text, newSelStart, newSelEnd) {
     ed.value = ed.value.slice(0, start) + text + ed.value.slice(end);
   }
   ed.setSelectionRange(newSelStart, newSelEnd);
+  if (ed.id === 'wsCodeEditor') wsAutoStartTimer();
 }
 
 function wsInsertSym(sym) {
@@ -3001,23 +3001,46 @@ function wsUpdateTimerUi() {
   if (el) el.textContent = formatTimer(wsTimerSec);
   if (btn) btn.textContent = wsTimerRunning ? '暫停' : '計時';
 }
+function wsStartTimer() {
+  if (wsTimerRunning) return;
+  clearInterval(wsTimerHandle);
+  wsTimerRunning = true;
+  wsTimerManualPaused = false;
+  wsTimerHandle = setInterval(() => {
+    wsTimerSec++;
+    const el = document.getElementById('wsTimerVal');
+    if (el) el.textContent = formatTimer(wsTimerSec);
+  }, 1000);
+  wsUpdateTimerUi();
+}
+function wsStopTimer(manual = false) {
+  if (manual) wsTimerManualPaused = true;
+  if (!wsTimerRunning) {
+    wsUpdateTimerUi();
+    return;
+  }
+  clearInterval(wsTimerHandle);
+  wsTimerHandle = null;
+  wsTimerRunning = false;
+  wsUpdateTimerUi();
+}
+function wsAutoStartTimer() {
+  if (wsTimerRunning || wsTimerManualPaused || wsJudgeRunning) return;
+  if (!wsCurrentCode) return;
+  wsStartTimer();
+}
 function wsToggleTimer() {
   if (wsTimerRunning) {
-    clearInterval(wsTimerHandle);
-    wsTimerRunning = false;
+    wsStopTimer(true);
   } else {
-    wsTimerRunning = true;
-    wsTimerHandle = setInterval(() => {
-      wsTimerSec++;
-      const el = document.getElementById('wsTimerVal');
-      if (el) el.textContent = formatTimer(wsTimerSec);
-    }, 1000);
+    wsStartTimer();
   }
-  wsUpdateTimerUi();
 }
 function wsResetTimer() {
   clearInterval(wsTimerHandle);
+  wsTimerHandle = null;
   wsTimerRunning = false;
+  wsTimerManualPaused = false;
   wsTimerSec = 0;
   wsUpdateTimerUi();
 }
@@ -3174,7 +3197,7 @@ function formatAttemptTimeShort(isoStr) {
 }
 
 function computeWorkspaceDurationSec() {
-  if (wsTimerRunning) return Math.max(0, Math.round(wsTimerSec));
+  if (wsTimerRunning || wsTimerSec > 0) return Math.max(0, Math.round(wsTimerSec));
   if (wsEnteredAt > 0) return Math.max(0, Math.round((Date.now() - wsEnteredAt) / 1000));
   return 0;
 }
@@ -3369,9 +3392,7 @@ function renderJudgeResult(res, c56, attempt) {
   if (allAc && c56) {
     const usedTimeSec = wsTimerSec;
     if (wsTimerRunning) {
-      clearInterval(wsTimerHandle);
-      wsTimerRunning = false;
-      wsUpdateTimerUi();
+      wsStopTimer(false);
     }
     setLocalCpe56Ac(c56.code, true, { usedHint: wsUsedHint, timeSec: usedTimeSec });
     const srsRec = recordSrsReview(c56.code, wsUsedHint ? 'hard' : 'good');
@@ -3478,6 +3499,9 @@ async function runWorkspaceJudge(mode) {
   if (!ed || !c56 || !box) return;
   const source = ed.value;
   wsSaveDraft(c56.code, source);
+  if (mode === 'judge') {
+    wsStopTimer(false);
+  }
 
   const judgeBtn = document.getElementById('wsJudgeBtn');
   const runBtn = document.getElementById('wsRunCustomBtn');
@@ -3746,7 +3770,7 @@ function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
           <span class="${initPillCls}" id="judgeStatusPill"><span class="status-dot" aria-hidden="true"></span><span>${initPillText}</span></span>
           <span class="ws-line-count" id="wsLineCount">1 行</span>
         </div>
-        <div class="timer-bar">
+        <div class="timer-bar" title="開始寫程式碼自動計時，按編譯並 Judge 自動停止">
           ${UI_ICONS.clock}
           <span id="wsTimerVal">00:00</span>
           <button class="btn btn-ghost btn-sm" id="wsTimerBtn" onclick="wsToggleTimer()">計時</button>
@@ -3813,6 +3837,7 @@ function bindWorkspaceEditorEvents(c56) {
   if (ed) {
     wsSyncHighlight();
     ed.addEventListener('input', () => {
+      wsAutoStartTimer();
       wsSaveDraft(code, ed.value);
       wsSyncHighlight();
       wsScheduleCaretMargin(ed, true);
