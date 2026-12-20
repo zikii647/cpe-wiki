@@ -49,6 +49,16 @@
       <span class="top-stat">
         <strong id="acPill">0/56</strong><span class="stat-bar" aria-hidden="true"><span class="stat-bar-fill" id="progMiniFill" style="width:0%"></span></span>
       </span>
+      <div class="top-clock-wrap" id="topClockWrap">
+        <button type="button" class="top-clock-btn" id="topClockBtn" onclick="toggleTopClockPop(event)" aria-expanded="false" aria-controls="topClockPop" aria-label="查看目前時間與日期" title="查看目前時間與日期">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span class="top-clock-time" id="topClockTime">--:--</span>
+        </button>
+        <div class="top-clock-pop" id="topClockPop" role="dialog" aria-label="目前時間與日期" hidden>
+          <div class="top-clock-pop-time" id="topClockPopTime">--:--:--</div>
+          <div class="top-clock-pop-date" id="topClockPopDate">載入中...</div>
+        </div>
+      </div>
       <button class="auth-btn" id="authBtn" hidden onclick="cloudAuthClick()" aria-label="Google 登入">Google 登入</button>
       <div class="settings-wrap" id="settingsWrap">
         <button type="button" class="settings-btn" id="settingsBtn" onclick="toggleSettingsMenu(event)" aria-expanded="false" aria-controls="settingsMenu" aria-label="開啟設定選單" title="設定">
@@ -98,6 +108,18 @@
               <div class="settings-lbl">Ahbi 陪讀動畫</div>
               <button type="button" class="settings-toggle-btn" id="petQuietBtn" onclick="togglePetQuietMode()" aria-pressed="false" aria-label="切換 Ahbi 陪讀動畫">
                 <span id="petQuietStateText">已開啟</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row">
+              <div>
+                <div class="settings-lbl">頂部列時鐘</div>
+                <div class="settings-sub">桌機全螢幕時方便看時間</div>
+              </div>
+              <button type="button" class="settings-toggle-btn" id="topClockToggleBtn" onclick="toggleTopClockEnabled()" aria-pressed="true" aria-label="切換頂部列時鐘">
+                <span id="topClockToggleText">已開啟</span>
               </button>
             </div>
           </div>

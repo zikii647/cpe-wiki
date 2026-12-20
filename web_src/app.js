@@ -1088,6 +1088,7 @@ function setSettingsMenuOpen(open) {
 }
 function toggleSettingsMenu(e) {
   if (e && e.stopPropagation) e.stopPropagation();
+  if (typeof setTopClockPopOpen === 'function') setTopClockPopOpen(false);
   const menu = document.getElementById('settingsMenu');
   if (!menu) return;
   setSettingsMenuOpen(menu.hidden);
@@ -1121,6 +1122,13 @@ document.addEventListener('keydown', e => {
   const pwa = document.getElementById('pwaModal');
   if (isModalOpen(pwa) && typeof closePwaGuideModal === 'function') {
     closePwaGuideModal();
+    return;
+  }
+  const clockPop = document.getElementById('topClockPop');
+  if (clockPop && !clockPop.hidden && typeof setTopClockPopOpen === 'function') {
+    setTopClockPopOpen(false);
+    const btn = document.getElementById('topClockBtn');
+    if (btn && typeof btn.focus === 'function') btn.focus();
     return;
   }
   const menu = document.getElementById('settingsMenu');
@@ -8543,6 +8551,138 @@ document.addEventListener('click', e => {
 // 僅還原狀態與 UI，不自動播放音樂
 loadLofiState();
 updateLofiUi();
+
+// ===== 頂部列即時時鐘（桌機全螢幕方便看時間；hover/點擊顯示日期與星期） =====
+const TOP_CLOCK_STORAGE_KEY = 'cpe_top_clock_v1';
+const TOP_CLOCK_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+let topClockEnabled = true;
+let topClockTickHandle = null;
+
+function loadTopClockPref() {
+  try {
+    const raw = localStorage.getItem(TOP_CLOCK_STORAGE_KEY);
+    if (raw === '0' || raw === 'false') topClockEnabled = false;
+    else topClockEnabled = true;
+  } catch (e) {
+    topClockEnabled = true;
+  }
+}
+
+function saveTopClockPref() {
+  try {
+    localStorage.setItem(TOP_CLOCK_STORAGE_KEY, topClockEnabled ? '1' : '0');
+  } catch (e) {}
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function renderTopClockNow() {
+  const now = new Date();
+  const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+  const hhmmss = `${hhmm}:${pad2(now.getSeconds())}`;
+  const wk = TOP_CLOCK_WEEKDAYS[now.getDay()];
+  const fullDate = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · 星期${wk}`;
+  const tipDate = `${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())}（${wk}）${hhmm}`;
+
+  const timeEl = document.getElementById('topClockTime');
+  if (timeEl && timeEl.textContent !== hhmm) timeEl.textContent = hhmm;
+
+  const btnEl = document.getElementById('topClockBtn');
+  if (btnEl && btnEl.title !== tipDate) btnEl.title = tipDate;
+
+  const popEl = document.getElementById('topClockPop');
+  if (popEl && !popEl.hidden) {
+    const popTime = document.getElementById('topClockPopTime');
+    const popDate = document.getElementById('topClockPopDate');
+    if (popTime) popTime.textContent = hhmmss;
+    if (popDate) popDate.textContent = fullDate;
+  }
+}
+
+function scheduleTopClockTick() {
+  if (topClockTickHandle) {
+    clearTimeout(topClockTickHandle);
+    topClockTickHandle = null;
+  }
+  if (!topClockEnabled) return;
+  const popEl = document.getElementById('topClockPop');
+  const popOpen = !!(popEl && !popEl.hidden);
+  const now = new Date();
+  const delay = popOpen
+    ? (1000 - now.getMilliseconds()) + 20
+    : ((60 - now.getSeconds()) * 1000 - now.getMilliseconds()) + 50;
+  topClockTickHandle = setTimeout(() => {
+    renderTopClockNow();
+    scheduleTopClockTick();
+  }, Math.max(250, delay));
+}
+
+function setTopClockPopOpen(open) {
+  const pop = document.getElementById('topClockPop');
+  const btn = document.getElementById('topClockBtn');
+  if (!pop || !btn) return;
+  pop.hidden = !open;
+  btn.classList.toggle('is-open', !!open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) renderTopClockNow();
+  scheduleTopClockTick();
+}
+
+function toggleTopClockPop(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const pop = document.getElementById('topClockPop');
+  if (!pop) return;
+  if (pop.hidden && typeof setSettingsMenuOpen === 'function') {
+    setSettingsMenuOpen(false);
+  }
+  setTopClockPopOpen(pop.hidden);
+}
+
+function updateTopClockUi() {
+  const wrap = document.getElementById('topClockWrap');
+  if (wrap) wrap.hidden = !topClockEnabled;
+  const toggleBtn = document.getElementById('topClockToggleBtn');
+  const toggleTxt = document.getElementById('topClockToggleText');
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-pressed', topClockEnabled ? 'true' : 'false');
+    toggleBtn.classList.toggle('is-off', !topClockEnabled);
+  }
+  if (toggleTxt) toggleTxt.textContent = topClockEnabled ? '已開啟' : '已關閉';
+  if (!topClockEnabled) {
+    setTopClockPopOpen(false);
+  } else {
+    renderTopClockNow();
+    scheduleTopClockTick();
+  }
+}
+
+function toggleTopClockEnabled() {
+  topClockEnabled = !topClockEnabled;
+  saveTopClockPref();
+  updateTopClockUi();
+  showToast(topClockEnabled ? '已開啟頂部列時鐘' : '已隱藏頂部列時鐘');
+}
+
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('topClockWrap');
+  const pop = document.getElementById('topClockPop');
+  if (!wrap || !pop || pop.hidden) return;
+  if (!wrap.contains(e.target)) {
+    setTopClockPopOpen(false);
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && topClockEnabled) {
+    renderTopClockNow();
+    scheduleTopClockTick();
+  }
+});
+
+loadTopClockPref();
+updateTopClockUi();
 
 document.addEventListener('keydown', e => {
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;

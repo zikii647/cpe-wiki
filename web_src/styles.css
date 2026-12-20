@@ -4283,7 +4283,64 @@
     backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }
 
+  /* ===== 頂部列即時時鐘（桌機全螢幕查看時間／hover 與點擊檢視日期） ===== */
+  .top-clock-wrap { position: relative; display: inline-flex; align-items: center; }
+  .top-clock-wrap[hidden] { display: none; }
+  .top-clock-btn {
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted);
+    border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    line-height: 1.25; white-space: nowrap;
+    transition: border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .top-clock-btn:hover, .top-clock-btn.is-open {
+    border-color: var(--accent); background: var(--surface-hover); color: var(--text);
+  }
+  .top-clock-btn svg { flex-shrink: 0; opacity: 0.78; }
+  .top-clock-pop {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 68;
+    min-width: 192px; padding: 11px 14px; border-radius: 13px;
+    background: var(--surface); border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow); color: var(--text);
+    text-align: center; white-space: nowrap;
+  }
+  .top-clock-pop[hidden] { display: none; }
+  .top-clock-pop-time {
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    font-size: 20px; font-weight: 700; letter-spacing: 0.03em; color: var(--text);
+    line-height: 1.2;
+  }
+  .top-clock-pop-date {
+    margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--muted);
+  }
+  [data-theme="cream"] .top-clock-btn {
+    background: rgba(255, 255, 255, 0.68); border-color: rgba(82, 63, 41, 0.14);
+  }
+  [data-theme="cream"] .top-clock-btn:hover,
+  [data-theme="cream"] .top-clock-btn.is-open {
+    background: rgba(255, 255, 255, 0.95); border-color: rgba(79, 91, 213, 0.48); color: var(--accent);
+  }
+  [data-theme="cream"] .top-clock-pop {
+    background: rgba(255, 252, 246, 0.97);
+    border-color: rgba(120, 96, 68, 0.18);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  [data-theme="glass"] .top-clock-btn {
+    background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.11);
+  }
+  [data-theme="glass"] .top-clock-btn:hover,
+  [data-theme="glass"] .top-clock-btn.is-open {
+    background: rgba(255, 255, 255, 0.10); border-color: rgba(129, 140, 248, 0.5); color: var(--text);
+  }
+  [data-theme="glass"] .top-clock-pop {
+    background: rgba(20, 20, 26, 0.95);
+    border-color: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+
   @media (max-width: 640px) {
+    .top-clock-wrap { display: none; }
     .settings-btn { padding: 5px 8px; }
     .settings-btn-label { display: none; }
     .settings-menu {
