@@ -341,7 +341,7 @@
         const acCodes = probs.filter(p => isCpe56Ac(p)).map(p => String(p.code));
         const greenCount = Object.values(mastery).filter(v => v && v.level === 'green').length;
         const st = getCpe56ProgressStats();
-        const nextDisplayName = String(currentUser.displayName || currentUser.email || '匿名戰友');
+        const nextDisplayName = String(currentUser.displayName || '匿名戰友');
         const nextPhotoUrl = String(currentUser.photoURL || '');
 
         await setDoc(doc(fb.db, 'leaderboard', uid), {

@@ -6876,7 +6876,6 @@ function closeSupportModal() {
   }
 }
 
-
 async function triggerPwaInstall() {
   if (isPwaStandalone()) {
     showToast('目前已處於 App 獨立視窗模式');

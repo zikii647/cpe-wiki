@@ -10,9 +10,18 @@ service cloud.firestore {
     }
 
     function validLeaderboardPayload() {
-      return request.resource.data.acCount is int
-        && request.resource.data.acCount >= 0
-        && request.resource.data.acCount <= 56;
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'displayName', 'photoURL', 'acCount', 'acCodes',
+          'greenCount', 'lastActive', 'hidden', 'customName'
+        ])
+        && d.acCount is int
+        && d.acCount >= 0
+        && d.acCount <= 56
+        && (!('greenCount' in d) || (d.greenCount is int && d.greenCount >= 0 && d.greenCount <= 200))
+        && (!('acCodes' in d) || (d.acCodes is list && d.acCodes.size() <= 56))
+        && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 80))
+        && (!('photoURL' in d) || (d.photoURL is string && d.photoURL.size() <= 1024));
     }
 
     match /users/{uid} {
