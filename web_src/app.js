@@ -711,6 +711,53 @@ function getPersonalNote(code) {
   const m = loadPersonalNotes();
   return String(m[String(code)] || '');
 }
+const DEFAULT_NOTE_CHIPS = ['要開 long long', 'cin.ignore 吃換行', '邊界 n=0 / 負數', '注意輸出空行', '讀到 EOF 結束'];
+
+function getNoteChipsForProblem(code) {
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === String(code || ''));
+  if (c56 && Array.isArray(c56.pitfalls) && c56.pitfalls.length) return c56.pitfalls;
+  return DEFAULT_NOTE_CHIPS;
+}
+
+function isNoteChipPresent(noteText, chipText) {
+  const cur = String(noteText || '');
+  const chip = String(chipText || '').trim();
+  return !!(chip && cur.includes(chip));
+}
+
+function renderPersonalNoteChipsHtml(code, noteText) {
+  const chips = getNoteChipsForProblem(code);
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === String(code || ''));
+  const hasCustom = !!(c56 && Array.isArray(c56.pitfalls) && c56.pitfalls.length);
+  const btns = chips.map((t, idx) => {
+    const added = isNoteChipPresent(noteText, t);
+    const title = added ? '已加入便利貼（再點一次可移除）' : '點擊加入便利貼';
+    return `<button type="button" class="note-quick-chip${added ? ' is-added' : ''}" data-note-code="${escapeHtml(code)}" data-chip-idx="${idx}" aria-pressed="${added ? 'true' : 'false'}" title="${title}" onclick="appendPersonalNoteChip('${escapeHtml(code)}', ${idx})">${added ? '✓' : '+'} ${escapeHtml(t)}</button>`;
+  }).join('');
+  return `
+    <div class="note-quick-chips" data-note-chips-for="${escapeHtml(code)}" aria-label="${hasCustom ? '本題易錯推薦標籤' : '快速插入常見地雷'}">
+      <span class="note-quick-label">${hasCustom ? '本題易錯' : '常見地雷'}</span>
+      ${btns}
+    </div>
+  `;
+}
+
+function syncPersonalNoteChipsUi(code, noteText) {
+  const wrap = document.querySelector(`.note-quick-chips[data-note-chips-for="${String(code || '')}"]`);
+  if (!wrap) return;
+  const chips = getNoteChipsForProblem(code);
+  wrap.querySelectorAll('.note-quick-chip[data-chip-idx]').forEach(btn => {
+    const idx = Number(btn.dataset.chipIdx);
+    const t = chips[idx];
+    if (t == null) return;
+    const added = isNoteChipPresent(noteText, t);
+    btn.classList.toggle('is-added', added);
+    btn.setAttribute('aria-pressed', added ? 'true' : 'false');
+    btn.title = added ? '已加入便利貼（再點一次可移除）' : '點擊加入便利貼';
+    btn.textContent = `${added ? '✓' : '+'} ${t}`;
+  });
+}
+
 function savePersonalNote(code, text) {
   const m = loadPersonalNotes();
   const key = String(code);
@@ -721,6 +768,7 @@ function savePersonalNote(code, text) {
   cloudNotifyChange();
   const st = document.getElementById('wsNoteSaved');
   if (st) st.textContent = val.trim() ? '已自動保存' : '尚未填寫';
+  syncPersonalNoteChipsUi(key, val);
 }
 
 // ===== 作答歷程（attempts）與錯誤原因標記 =====
@@ -4230,9 +4278,7 @@ function openCpe56Problem(code, opts = {}) {
           <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
           <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${personalNote.trim() ? '已自動保存' : '尚未填寫'}</span>
         </summary>
-        <div class="note-quick-chips" aria-label="快速插入常見地雷">
-          ${['要開 long long', 'cin.ignore 吃換行', '邊界 n=0 / 負數', '注意輸出空行', '讀到 EOF 結束'].map(t => `<button type="button" class="note-quick-chip" onclick="appendPersonalNoteChip('${escapeHtml(code)}','${escapeHtml(t)}')">+ ${escapeHtml(t)}</button>`).join('')}
-        </div>
+        ${renderPersonalNoteChipsHtml(code, personalNote)}
         <textarea class="personal-note-box" id="wsPersonalNote" placeholder="記下剛才錯哪裡、特別注意的邊界條件或輸入結束符號（自動存檔，會顯示在題庫卡片上並同步雲端）...">${escapeHtml(personalNote)}</textarea>
       </details>
 
@@ -4349,11 +4395,22 @@ function buildErrataIssueUrl(c56, prob) {
   return `https://github.com/zikii647/cpe-wiki/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
 }
 
-function appendPersonalNoteChip(code, chipText) {
+function appendPersonalNoteChip(code, chipIdxOrText) {
   const ta = document.getElementById('wsPersonalNote') || document.getElementById('probPersonalNote');
   if (!ta) return;
+  const chips = getNoteChipsForProblem(code);
+  const chipText = typeof chipIdxOrText === 'number'
+    ? String(chips[chipIdxOrText] || '')
+    : String(chipIdxOrText || '');
+  if (!chipText) return;
   const cur = ta.value.trim();
   if (cur.includes(chipText)) {
+    const parts = cur.split(/\s*[；;]\s*/).map(s => s.trim()).filter(Boolean);
+    const filtered = parts.filter(p => p !== chipText);
+    if (filtered.length !== parts.length) {
+      ta.value = filtered.join('；');
+      savePersonalNote(code, ta.value);
+    }
     ta.focus();
     return;
   }
@@ -4418,9 +4475,7 @@ function openProblem(slug, defaultMode) {
                 <span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.note} 我的易錯便利貼</span>
                 <span id="wsNoteSaved" style="font-size:11.5px;color:var(--muted);font-weight:500;">${pNote.trim() ? '已自動保存' : '尚未填寫'}</span>
               </summary>
-              <div class="note-quick-chips" aria-label="快速插入常見地雷">
-                ${['要開 long long', 'cin.ignore 吃換行', '邊界 n=0 / 負數', '注意輸出空行', '讀到 EOF 結束'].map(t => `<button type="button" class="note-quick-chip" onclick="appendPersonalNoteChip('${escapeHtml(c56.code)}','${escapeHtml(t)}')">+ ${escapeHtml(t)}</button>`).join('')}
-              </div>
+              ${renderPersonalNoteChipsHtml(c56.code, pNote)}
               <textarea class="personal-note-box" id="probPersonalNote" placeholder="記下這題的考場避坑提醒（自動存檔，會同步顯示於題庫卡片）...">${escapeHtml(pNote)}</textarea>
             </details>
           `;
@@ -6661,6 +6716,7 @@ window.refreshViewAfterCloudSync = function (isSignOut) {
         wsSyncHighlight();
         if (noteEl) noteEl.value = '';
         if (noteSaved) noteSaved.textContent = '尚未填寫';
+        syncPersonalNoteChipsUi(c56.code, '');
       } else {
         const syncedDraft = wsLoadDraft(c56.code);
         if (ed.value === CPP_STARTER_TEMPLATE && syncedDraft !== CPP_STARTER_TEMPLATE) {
@@ -6672,6 +6728,7 @@ window.refreshViewAfterCloudSync = function (isSignOut) {
           noteEl.value = syncedNote;
           if (noteSaved) noteSaved.textContent = '已自動保存';
         }
+        syncPersonalNoteChipsUi(c56.code, noteEl ? noteEl.value : syncedNote);
       }
       return;
     }

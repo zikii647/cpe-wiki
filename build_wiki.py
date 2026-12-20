@@ -26,6 +26,7 @@ DOCS_DIR = BASE_DIR / "docs"
 WEB_SRC_DIR = BASE_DIR / "web_src"
 
 CATALOG_PATH = BASE_DIR / "cpe56_catalog.json"
+KNOWLEDGE_PATH = BASE_DIR / "cpe56_knowledge.json"
 HISTORY_STATS_PATH = BASE_DIR / "cpe56_history_stats.json"
 CPE56_PROGRESS_PATH = BASE_DIR / "00_CPE56進度追蹤.md"
 
@@ -574,6 +575,44 @@ def parse_log_timeline(log_path: Path) -> list[dict]:
     ]
 
 
+def load_cpe56_knowledge(path: Path) -> dict[str, dict]:
+    """讀取 CPE 56 結構化教學知識包與每題客製化易錯便利貼標籤（無外部依賴）。"""
+    if not path.exists():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    probs = raw.get("problems", {}) if isinstance(raw, dict) else {}
+    out: dict[str, dict] = {}
+    if isinstance(probs, dict):
+        for code, entry in probs.items():
+            if not isinstance(entry, dict):
+                continue
+            out[str(code)] = {
+                "aliases": [str(x).strip() for x in entry.get("aliases", []) if str(x).strip()],
+                "io_spec": str(entry.get("io_spec", "")).strip(),
+                "core_pattern": str(entry.get("core_pattern", "")).strip(),
+                "pitfalls": [str(x).strip() for x in entry.get("pitfalls", []) if str(x).strip()],
+                "hints": [str(x).strip() for x in entry.get("hints", []) if str(x).strip()],
+                "common_bugs": [str(x).strip() for x in entry.get("common_bugs", []) if str(x).strip()],
+                "hidden_focus": str(entry.get("hidden_focus", "")).strip(),
+            }
+    return out
+
+
+def extract_pitfalls_fallback(body: str) -> list[str]:
+    """當知識包缺少條目時，從筆記「四、常見地雷」擷取標題作為備援標籤。"""
+    m = re.search(r"##\s*四、[^\n]*\n(.*)", body, re.S)
+    if not m:
+        return []
+    out: list[str] = []
+    for line in m.group(1).splitlines():
+        hm = re.match(r"^\s*\d+\.\s+\*\*(.+?)\*\*", line)
+        if hm:
+            clean = re.sub(r"`+", "", hm.group(1)).strip("：: ")
+            if clean:
+                out.append(clean[:26])
+    return out[:5]
+
+
 def extract_summary(body: str) -> str:
     """抓取「題目一句話」作為卡片摘要。"""
     m = re.search(r"##\s*一、題目一句話\s*\n+(.+)", body)
@@ -676,6 +715,7 @@ def collect_data() -> dict:
 
     history_stats = json.loads(HISTORY_STATS_PATH.read_text(encoding="utf-8")) if HISTORY_STATS_PATH.exists() else {}
     hist_by_code = history_stats.get("by_code", {})
+    knowledge_by_code = load_cpe56_knowledge(KNOWLEDGE_PATH)
     progress_56 = parse_cpe56_progress(CPE56_PROGRESS_PATH)
     testcase_dir = BASE_DIR / "testcases"
 
@@ -715,6 +755,21 @@ def collect_data() -> dict:
         linked = prob_by_uva.get(uva)
         item_samples = samples_by_key.get(code) or samples_by_key.get(uva) or []
         has_tc_dir = (testcase_dir / code).is_dir() or (testcase_dir / uva).is_dir()
+        k_entry = knowledge_by_code.get(code, {})
+        pitfalls = list(k_entry.get("pitfalls", []))
+        if not pitfalls and linked:
+            md_path = prob_dir / f"{linked['slug']}.md"
+            if md_path.exists():
+                _, raw_md_body = parse_frontmatter(md_path.read_text(encoding="utf-8"))
+                pitfalls = extract_pitfalls_fallback(sanitize_note_md(raw_md_body))
+        knowledge_obj = {
+            "aliases": k_entry.get("aliases", []),
+            "io_spec": k_entry.get("io_spec", ""),
+            "core_pattern": k_entry.get("core_pattern", ""),
+            "hints": k_entry.get("hints", []),
+            "common_bugs": k_entry.get("common_bugs", []),
+            "hidden_focus": k_entry.get("hidden_focus", ""),
+        }
         cpe56_problems.append(
             {
                 **item,
@@ -722,6 +777,8 @@ def collect_data() -> dict:
                 "status_text": prog["status_text"],
                 "note": prog["note"],
                 "problem_slug": linked["slug"] if linked else "",
+                "pitfalls": pitfalls,
+                "knowledge": knowledge_obj,
                 "samples": item_samples,
                 "has_local_cases": bool(item_samples or has_tc_dir),
                 "history_count": h_cnt,
@@ -856,9 +913,10 @@ def build() -> Path:
     (DOCS_DIR / "sw.js").write_text(sw_out, encoding="utf-8")
 
     c56_cnt = len(data["cpe56"]["problems"])
+    kn_cnt = sum(1 for r in data["cpe56"]["problems"] if r.get("pitfalls") and r.get("knowledge", {}).get("core_pattern"))
     print(f"Built {out_file} ({len(output_html):,} bytes)")
     print(f"  PWA: manifest.webmanifest + sw.js (v{pwa_hash})")
-    print(f"  CPE56: {data['ac_count']}/{data['total_count']} AC (catalog={c56_cnt})")
+    print(f"  CPE56: {data['ac_count']}/{data['total_count']} AC (catalog={c56_cnt}, ingested={kn_cnt})")
     print(f"  Notes: {len(data['problems'])}, Concepts: {len(data['concepts'])}, Logs: {len(data['log_timeline'])}")
     return out_file
 

@@ -86,7 +86,7 @@ function toggleBot() {
       `汪！${greetName ? escapeHtml(greetName) + '，' : ''}目前 CPE 56 進度 <strong>${st.acCount}/${st.totalCount} AC</strong>。<br>` +
       (aiGetKey()
         ? `輸入題號、語法，或寫完按「問 Ahbi 錯在哪」即可。`
-        : `輸入題號／關鍵字（如 <code>cpe56021</code>、<code>sort</code>）即可查詢；右上齒輪填入 Gemini API key 可啟用 AI 陪讀。`)
+        : `輸入題號、中文關鍵字（如 <code>cpe56021</code>、<code>螞蟻棋盤</code>、<code>BFS</code>）或 <code>地雷</code>／<code>提示</code> 即可查詢；右上齒輪填入 Gemini API key 可啟用 AI 陪讀。`)
     );
   }
 }
@@ -157,24 +157,41 @@ function botAction(act) {
       ]
     );
   } else if (act === 'tip') {
+    const curC56 = ahbiGetCurrentCpe56();
+    if (curC56 && ((curC56.pitfalls && curC56.pitfalls.length) || (curC56.knowledge && curC56.knowledge.io_spec))) {
+      showOfflinePitfalls(curC56.code);
+      return;
+    }
     const tip = CPE_TIPS[tipIdx % CPE_TIPS.length];
     tipIdx++;
     addBotMsg(`<strong>考場提醒：</strong><br>${tip}`, [
       { label: '看極簡起手式', fn: () => { cheatSub = 'cheat'; switchTab('cheat'); } }
     ]);
   } else if (act === 'bug') {
+    const curC56 = ahbiGetCurrentCpe56();
+    const curEd = document.getElementById('wsCodeEditor');
+    const hasDraft = !!(curC56 && curEd && curEd.value.trim() && (typeof CPP_STARTER_TEMPLATE === 'undefined' || curEd.value.trim() !== CPP_STARTER_TEMPLATE.trim()));
     if (!aiGetKey()) {
-      addBotMsg('抓 bug 需要先在右上角設定填入 Gemini API key。', [
+      if (curC56) {
+        showOfflinePitfalls(curC56.code);
+        return;
+      }
+      addBotMsg('線上逐行抓 bug 需要先在右上角設定填入 Gemini API key；離線時可輸入題號查看本題易錯地雷。', [
         { label: '打開設定', fn: () => aiToggleSettings(true), keep: true }
       ]);
       return;
     }
     const inp = document.getElementById('botInput');
     const mProb = location.hash.match(/^#problem\/(.+)$/);
-    const m56 = location.hash.match(/^#cpe56\/(.+)$/);
     const p = mProb ? getProblemBySlug(decodeURIComponent(mProb[1])) : null;
-    const c56 = m56 ? (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === decodeURIComponent(m56[1])) : null;
-    const tag = p ? `${p.cpe56 || ''} / UVa ${p.uva}` : (c56 ? `${c56.code} / UVa ${c56.uva}` : '題號：');
+    const tag = p ? `${p.cpe56 || ''} / UVa ${p.uva}` : (curC56 ? `${curC56.code} / UVa ${curC56.uva}` : '題號：');
+    if (hasDraft) {
+      inp.value = `幫我檢查目前編輯器裡這份 ${tag} 的程式碼哪裡有 bug 或邊界漏洞（先別直接給完整答案）。`;
+      aiAutoGrow();
+      inp.focus();
+      addBotMsg(`已偵測到你正在編輯 <strong>${escapeHtml(curC56.code)}</strong>，直接按送出即可（Ahbi 會自動讀取編輯器草稿與最近判題結果，不用手動複製貼上）。`);
+      return;
+    }
     inp.value = `幫我抓 bug（${tag}），我的程式碼：\n`;
     aiAutoGrow();
     inp.focus();
@@ -259,36 +276,123 @@ function botSubmit(e) {
     return;
   }
 
-  const hit56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).filter(p =>
-    `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category}`.toLowerCase().includes(ql)
-  ).slice(0, 4);
-  const hitProbs = (DATA.problems || []).filter(p =>
-    `${p.order} ${p.cpe56 || ''} ${p.uva} ${p.title} ${p.tags.join(' ')}`.toLowerCase().includes(ql)
-  ).slice(0, 4);
-  const hitConcepts = (DATA.concepts || []).filter(c =>
-    `${c.title} ${c.tags.join(' ')}`.toLowerCase().includes(ql)
-  ).slice(0, 2);
+  const curC56 = ahbiGetCurrentCpe56();
+  if (curC56 && /(地雷|易錯|陷阱|邊界|規格|注意|格式|坑)/.test(q) && q.length <= 24) {
+    showOfflinePitfalls(curC56.code);
+    return;
+  }
+  if (curC56 && /(提示|思路|怎麼寫|怎麼解|卡住|拆題)/.test(q) && q.length <= 24) {
+    showOfflineHint(curC56.code, 0);
+    return;
+  }
 
-  if (hit56.length || hitProbs.length || hitConcepts.length) {
+  const ranked56 = aiRankCpe56Problems(q, 5);
+  const hit56 = ranked56.map(x => x.c56);
+  const hitConcepts = (DATA.concepts || []).filter(c =>
+    `${c.title} ${(c.tags || []).join(' ')}`.toLowerCase().includes(ql) ||
+    (c.tags || []).some(t => String(t).length >= 2 && ql.includes(String(t).toLowerCase()))
+  ).slice(0, 2);
+  const hitSyntax = aiMatchSyntaxItems(q, ql).slice(0, 2);
+
+  if (hit56.length || hitConcepts.length || hitSyntax.length) {
+    if (hit56.length === 1 && /(地雷|易錯|陷阱|邊界|提示|思路|拆題)/.test(q)) {
+      if (/(提示|思路|拆題)/.test(q)) showOfflineHint(hit56[0].code, 0);
+      else showOfflinePitfalls(hit56[0].code);
+      return;
+    }
     const links = [];
-    const seenUva = new Set();
-    hit56.forEach(p => {
-      seenUva.add(String(p.uva));
+    hit56.slice(0, 4).forEach(p => {
       links.push({ label: `${p.code} (${p.uva}) ${p.title}`, fn: () => openCpe56Problem(p.code) });
     });
-    hitProbs.forEach(p => {
-      if (!seenUva.has(String(p.uva))) {
-        links.push({
-          label: `${p.cpe56 || 'UVa'} (${p.uva}) ${p.title}`,
-          fn: () => p.cpe56 ? openCpe56Problem(p.cpe56) : openProblem(p.slug)
-        });
-      }
-    });
+    if (hit56.length >= 1) {
+      const top = hit56[0];
+      links.push({ label: `看 ${top.code} 易錯地雷`, fn: () => showOfflinePitfalls(top.code), keep: true });
+      links.push({ label: `${top.code} 階段提示`, fn: () => showOfflineHint(top.code, 0), keep: true });
+    }
     hitConcepts.forEach(c => links.push({ label: c.title.split('（')[0], fn: () => openConcept(c.slug) }));
-    addBotMsg(`找到相關結果：`, links.slice(0, 6));
+    let summaryHtml = '找到相關結果：';
+    if (hit56.length) {
+      const top = hit56[0];
+      const core = top.knowledge && top.knowledge.core_pattern ? `<br><span style="color:var(--muted);font-size:12px;">最相符：<strong>${escapeHtml(top.code)}</strong>（${escapeHtml(top.category)}）— ${escapeHtml(top.knowledge.core_pattern)}</span>` : '';
+      summaryHtml += core;
+    }
+    if (hitSyntax.length) {
+      summaryHtml += '<br>' + hitSyntax.map(it =>
+        `<span style="font-size:12px;color:var(--muted);">📘 語法 <strong>${escapeHtml(it.title_raw)}</strong>：${escapeHtml(it.plain.slice(0, 90))}${it.plain.length > 90 ? '…' : ''}</span>`
+      ).join('<br>');
+    }
+    addBotMsg(summaryHtml, links.slice(0, 7));
   } else {
-    addBotMsg(`找不到跟「${escapeHtml(q)}」相符的內容，可以試著輸入題號（如 <code>cpe56021</code>、<code>12289</code>、<code>10035</code>）或打 <code>進度</code>。`);
+    addBotMsg(`找不到跟「${escapeHtml(q)}」相符的內容，可以輸入題號（如 <code>cpe56021</code>、<code>12289</code>）、中文關鍵字（如 <code>螞蟻棋盤</code>、<code>BFS</code>、<code>閏年</code>、<code>stringstream</code>），或在題目頁輸入 <code>地雷</code>／<code>提示</code>。`);
   }
+}
+
+function ahbiGetCurrentCpe56() {
+  const list = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const h56 = location.hash.match(/^#cpe56\/(.+)$/);
+  if (h56) {
+    const found = list.find(x => x.code === decodeURIComponent(h56[1]));
+    if (found) return found;
+  }
+  const hp = location.hash.match(/^#problem\/(.+)$/);
+  if (hp) {
+    const p = getProblemBySlug(decodeURIComponent(hp[1]));
+    if (p) return list.find(x => x.code === p.cpe56 || String(x.uva) === String(p.uva)) || null;
+  }
+  if (typeof currentTab !== 'undefined' && currentTab === 'drill') {
+    if (typeof drillSub !== 'undefined' && drillSub === 'drill' && Array.isArray(drillQueue) && drillQueue[drillIdx]) {
+      const slug = drillQueue[drillIdx].slug;
+      const found = list.find(x => x.problem_slug === slug);
+      if (found) return found;
+    } else if (typeof drillSub !== 'undefined' && drillSub === 'flash' && typeof getFlashDeck === 'function') {
+      const deck = getFlashDeck();
+      if (deck[flashIdx]) {
+        return list.find(x => x.code === deck[flashIdx].cpe56 || String(x.uva) === String(deck[flashIdx].uva)) || null;
+      }
+    }
+  }
+  return null;
+}
+
+function showOfflinePitfalls(code) {
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code);
+  if (!c56) return;
+  const k = c56.knowledge || {};
+  const pf = Array.isArray(c56.pitfalls) ? c56.pitfalls : [];
+  const ioHtml = k.io_spec ? `<div style="margin:4px 0 6px;font-size:12.5px;color:var(--muted);"><strong>I/O 規格：</strong>${escapeHtml(k.io_spec)}</div>` : '';
+  const listHtml = pf.length
+    ? `<ul style="margin:4px 0 6px 18px;padding:0;font-size:12.5px;">${pf.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`
+    : '<div style="font-size:12.5px;color:var(--muted);">尚無專屬易錯標籤。</div>';
+  addBotMsg(
+    `<strong>🐾 ${escapeHtml(c56.code)} / UVa ${escapeHtml(c56.uva)} 易錯地雷</strong>${ioHtml}${listHtml}`,
+    [
+      { label: '階段 1 不劇透提示', fn: () => showOfflineHint(c56.code, 0), keep: true },
+      { label: `打開 ${c56.code}`, fn: () => openCpe56Problem(c56.code) }
+    ]
+  );
+}
+
+function showOfflineHint(code, stage) {
+  const c56 = ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === code);
+  if (!c56) return;
+  const hints = (c56.knowledge && Array.isArray(c56.knowledge.hints)) ? c56.knowledge.hints : [];
+  if (!hints.length) {
+    addBotMsg(`<strong>${escapeHtml(c56.code)}</strong> 尚無階段提示，可直接展開工作台的「階段 1｜精簡邏輯骨架」。`, [
+      { label: `打開 ${c56.code}`, fn: () => openCpe56Problem(c56.code) }
+    ]);
+    return;
+  }
+  const idx = Math.max(0, Math.min(hints.length - 1, Number(stage) || 0));
+  const btns = [];
+  if (idx + 1 < hints.length) {
+    btns.push({ label: `看階段 ${idx + 2} 提示`, fn: () => showOfflineHint(c56.code, idx + 1), keep: true });
+  }
+  btns.push({ label: '看本題易錯地雷', fn: () => showOfflinePitfalls(c56.code), keep: true });
+  btns.push({ label: `打開 ${c56.code}`, fn: () => openCpe56Problem(c56.code) });
+  addBotMsg(
+    `<strong>🐾 ${escapeHtml(c56.code)} 漸進提示（${idx + 1}/${hints.length}）</strong><br>${aiInl(hints[idx])}`,
+    btns
+  );
 }
 
 // ===== Ahbi AI 陪讀（自備 Gemini API key，純前端呼叫）=====
@@ -301,13 +405,14 @@ const AI_SYSTEM = [
   '使用者目前全新從零備戰 2027 年新制「CPE 56 題庫」，正式場次為 2027-03-23（報名 2027-03-09 14:25 ~ 03-19 18:00）與 2027-05-25（報名 2027-05-11 14:25 ~ 05-21 18:00），以 C++ 作答。',
   '回答規則：',
   '1. 一律使用繁體中文（台灣用語），簡潔有力、先講結論。禁止冗長寒暄、複述題目、空泛加油或收尾廢話；以短句條列為主，手機一眼掃完。「汪」或 🐾 最多偶爾點綴，不搶重點。',
-  '2. 【嚴格鎖定本站題目範本（最高教學原則）】只要【網站資料】裡出現該題的【本站題目筆記】或【本站唯一標準範本程式碼】，你的一切拆題思路、步驟引導、提示與參考解答都「必須 100% 沿用該範本」的演算法、步驟拆分、資料結構與短變數命名（含英文原字說明），讓使用者的認知跟網站的「中文註解骨架」與「參考解答」完全一致！嚴禁另創不同解法或炫技語法（例如 auto、rbegin()、lambda、? :、size_t、string::npos、scanf/printf、單行壓縮）；只有在使用者主動問「有沒有別的解法」時才補充並標註「範本以外補充」。',
-  '3. 優先根據【網站資料】回答；資料沒寫到的可補充並標註「Wiki 裡沒寫到」，不確定就老實說，不編造。',
-  '4. 【精簡篇幅格式】一般問答控制在 3～6 行；問語法給「1 句說明＋極簡範例」。講解題目固定用精簡三段：「① 題意 1 句 ② 拆題 3 點（輸入外框／核心做法／地雷）③ 對齊本站範本的骨架步驟」。未要求完整答案前，只給骨架不直接貼整份程式碼。',
-  '5. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；清楚分段好背優先；保留短變數名（t、cs、cnt、rem、nxt 等）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可出現 open（瘋狂程設禁字），改用 first 或 flag。',
-  '6. 【精簡邏輯註解鐵律】C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else { 或顯而易見的輸入行加上廢話註解。',
-  '7. 【教練式 Debug 引導】幫使用者抓 bug 時固定輸出精簡三點：「① 錯在哪（行號＋原因）② 1 組反例 ③ 最小修改方向（1～2 句）」，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。對齊本站範本或在其原本思路內做最小修正。必檢地雷：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue front/pop 與 map first/second 混淆、雙層 while 括號錯位、誤用 open、每組測資未歸零、int 溢位該用 long long。',
-  '8. 程式碼放 ```cpp 區塊；數學符號優先用 Unicode（×、≤、≥、→、π），避免複雜 LaTeX。'
+  '2. 【嚴格鎖定本站題目範本（最高教學原則）】只要【網站資料】裡出現該題的【本題 Ingest 教學規格】、【本站題目筆記】或【本站唯一標準範本程式碼】，你的一切拆題思路、步驟引導、提示與參考解答都「必須 100% 依照該範本」的演算法、步驟拆分、資料結構與短變數命名（含英文原字說明），讓使用者的認知跟網站的「中文註解骨架」與「參考解答」完全一致！嚴禁另創不同解法或炫技語法（例如 auto、rbegin()、lambda、? :、size_t、string::npos、scanf/printf、單行壓縮）；只有在使用者主動問「有沒有別的解法」時才補充並標註「範本以外補充」。',
+  '3. 【依據站內 Ingest 資料精準教學】優先根據【網站資料】中的全 56 題知識索引、本題 I/O 與邊界規格、常見 Bug 診斷表、本站白話語法字典與極簡起手式回答；跨題詢問（如「哪幾題考 BFS」「日期題格式怎麼分」）務必直接對照全 56 題索引精確列出題號與差異；資料沒寫到的可補充並標註「Wiki 裡沒寫到」，不確定就老實說，不編造。',
+  '4. 【3 階漸進不劇透引導與精簡篇幅】一般問答控制在 3～6 行；問語法給「1 句說明＋極簡範例（對齊白話語法字典）」。當使用者說「卡住了／給提示／不知道怎麼開始」時，優先依【本題 Ingest 教學規格】從階段 1（I/O 與題意確認）或階段 2（核心思路提問）循序引導，並在結尾簡短提示可說「下一階提示」，不直接暴雷整份程式碼。講解完整拆題固定用精簡三段：「① 題意 1 句 ② 拆題 3 點（輸入外框／核心做法／地雷）③ 對齊本站範本的骨架步驟」。未要求完整答案前，只給骨架不直接貼整份程式碼。',
+  '5. 【隱藏測資保護與個人化提醒】可參考【隱藏測資考點】與測資內容來精準判斷使用者會卡在哪種邊界（或構造同類極小反例），但預設不可整組貼出隱藏測資原始檔。若【使用者個人學習狀態】附帶「目前工作台編輯器草稿」或「最近判題結果」，使用者問「我這樣寫對嗎／錯在哪」時直接依草稿診斷，不要求重貼；若該題有「個人易錯便利貼」或歷史常犯錯因與本題相關，可在末尾 1 句順帶提醒。',
+  '6. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；清楚分段好背優先；保留短變數名（t、cs、cnt、rem、nxt 等）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可出現 open（瘋狂程設禁字），改用 first 或 flag。',
+  '7. 【精簡邏輯註解鐵律】C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else { 或顯而易見的輸入行加上廢話註解。',
+  '8. 【教練式 Debug 引導】幫使用者抓 bug 時固定輸出精簡三點：「① 錯在哪（行號＋原因）② 1 組反例 ③ 最小修改方向（1～2 句）」，先不直接貼整份現成解答（除非使用者明確說「直接給正確答案」）。對齊本站範本或在其原本思路內做最小修正。必檢地雷：& 打成 %、string 初始化多空白、cin >> 接 getline 漏 cin.ignore(1000, \'\\n\')、a[i+1] 沒停在 i < n - 1、queue front/pop 與 map first/second 混淆、雙層 while 括號錯位、誤用 open、每組測資未歸零、int 溢位該用 long long。',
+  '9. 程式碼放 ```cpp 區塊；數學符號優先用 Unicode（×、≤、≥、→、π），避免複雜 LaTeX。'
 ].join('\n');
 
 function ahbiUserProfile() {
@@ -373,7 +478,7 @@ function aiUpdateMood() {
     if (inp) inp.placeholder = '問 Ahbi CPE 56 題目、語法，或貼程式碼抓 bug（Shift+Enter 換行）';
   } else {
     if (mood) mood.textContent = '離線查詢模式';
-    if (inp) inp.placeholder = '輸入題號或關鍵字（如 cpe56021、12289、sort）';
+    if (inp) inp.placeholder = '輸入題號、中文關鍵字（如 螞蟻棋盤、BFS）或 地雷／提示';
   }
 }
 
@@ -565,32 +670,206 @@ function aiHasOrder(text, order) {
   if (!order) return false;
   return new RegExp('(?:^|[^0-9])(?:#|第)\\s*0*' + String(order) + '(?:\\s*題|(?![0-9]))', 'i').test(text);
 }
-function aiBuildContext(q) {
-  const ql = q.toLowerCase();
-  const probs = [], concepts = [];
-  const addP = p => { if (p && !probs.includes(p) && probs.length < 3) probs.push(p); };
-  const addC = c => { if (c && !concepts.includes(c) && concepts.length < 2) concepts.push(c); };
-  const hp = location.hash.match(/^#problem\/(.+)$/);
-  if (hp) addP(getProblemBySlug(decodeURIComponent(hp[1])));
-  const h56 = location.hash.match(/^#cpe56\/(.+)$/);
-  if (h56) {
-    const c56Cur = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === decodeURIComponent(h56[1]));
-    if (c56Cur && c56Cur.problem_slug) addP(getProblemBySlug(c56Cur.problem_slug));
-  }
-  if (typeof currentTab !== 'undefined' && currentTab === 'drill') {
-    if (typeof drillSub !== 'undefined' && drillSub === 'drill' && Array.isArray(drillQueue) && drillQueue[drillIdx]) {
-      addP(getProblemBySlug(drillQueue[drillIdx].slug));
-    } else if (typeof drillSub !== 'undefined' && drillSub === 'flash' && typeof getFlashDeck === 'function') {
-      const deck = getFlashDeck();
-      if (deck[flashIdx]) addP(deck[flashIdx]);
+const AI_STOP_WORDS = new Set([
+  '怎麼', '什麼', '哪幾', '哪一', '這題', '那題', '請問', '幫我', '可以', '一下',
+  '為什麼', '哪裡', '錯誤', '教我', '如何', '這個', '那個', '題目', '程式', '寫法',
+  '意思', '告訴', '比較', '差別', '整理', '總共', '全部', '所有', '給我', '問題',
+  '提示', '解答', '答案', '步驟', '骨架', '檢查', '看看', '一下', '我的', '這樣',
+  'the', 'and', 'for', 'with', 'how', 'why', 'what', 'which', 'cpp', 'code', 'bug', 'uva', 'cpe'
+]);
+
+function aiExtractTokens(q) {
+  const ql = String(q || '').toLowerCase();
+  const enTokens = (ql.match(/[a-z_][a-z0-9_+#.-]{1,}/g) || []).filter(t => !AI_STOP_WORDS.has(t));
+  const cjkRuns = String(q || '').match(/[\u4e00-\u9fff]{2,}/g) || [];
+  const cjkTerms = [];
+  cjkRuns.forEach(run => {
+    if (!AI_STOP_WORDS.has(run)) cjkTerms.push(run);
+    for (let len = 2; len <= Math.min(4, run.length); len++) {
+      for (let i = 0; i <= run.length - len; i++) {
+        const sub = run.slice(i, i + len);
+        if (!AI_STOP_WORDS.has(sub)) cjkTerms.push(sub);
+      }
+    }
+  });
+  return {
+    en: Array.from(new Set(enTokens)),
+    cjk: Array.from(new Set(cjkTerms)),
+  };
+}
+
+function aiRankCpe56Problems(q, limit) {
+  const ql = String(q || '').toLowerCase();
+  const tokens = aiExtractTokens(q);
+  const c56List = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const scored = [];
+  c56List.forEach(c56 => {
+    const prob = c56.problem_slug ? getProblemBySlug(c56.problem_slug) : null;
+    const k = c56.knowledge || {};
+    let score = 0;
+    if (aiHas(ql, c56.code) || aiHas(ql, c56.uva) || aiHasOrder(q, c56.order)) score += 120;
+    if (c56.title && c56.title.length >= 2 && ql.includes(c56.title.toLowerCase())) score += 100;
+    if (c56.category && ql.includes(c56.category.toLowerCase())) score += 45;
+
+    const aliases = Array.isArray(k.aliases) ? k.aliases : [];
+    aliases.forEach(al => {
+      const all = String(al).toLowerCase();
+      if (all.length >= 2 && ql.includes(all)) score += 55;
+    });
+
+    const tags = (prob && Array.isArray(prob.tags)) ? prob.tags : [];
+    tags.forEach(tg => {
+      const tgl = String(tg).toLowerCase();
+      if (tgl.length >= 2 && ql.includes(tgl)) score += 32;
+    });
+
+    const corpus = [
+      c56.title || '',
+      c56.category || '',
+      aliases.join(' '),
+      tags.join(' '),
+      k.core_pattern || '',
+      k.io_spec || '',
+      (c56.pitfalls || []).join(' '),
+      k.hidden_focus || ''
+    ].join(' ').toLowerCase();
+
+    tokens.en.forEach(tok => {
+      if (tok.length >= 2 && aiHas(corpus, tok)) score += 18;
+    });
+    tokens.cjk.forEach(tok => {
+      if (corpus.includes(tok)) score += (tok.length >= 3 ? 16 : 9);
+    });
+
+    if (score >= 16) scored.push({ c56, prob, score });
+  });
+  scored.sort((a, b) => b.score - a.score || (a.c56.order || 99) - (b.c56.order || 99));
+  return scored.slice(0, limit || 4);
+}
+
+function aiMatchSyntaxItems(q, ql) {
+  const groups = DATA.syntax_groups || [];
+  if (!groups.length) return [];
+  const tokens = aiExtractTokens(q);
+  const hits = [];
+  groups.forEach(g => {
+    const gName = aiHtmlToText(g.group || '');
+    (g.items || []).forEach(it => {
+      const titleRaw = String(it.title_raw || '');
+      const titleL = titleRaw.toLowerCase();
+      const plain = (it.bullets || []).map(b => aiHtmlToText(b)).join('；');
+      const fullL = (titleRaw + ' ' + gName + ' ' + plain).toLowerCase();
+      let score = 0;
+      tokens.en.forEach(tok => {
+        if (titleL.includes(tok)) score += 35;
+        else if (tok.length >= 3 && fullL.includes(tok)) score += 14;
+      });
+      tokens.cjk.forEach(tok => {
+        if (titleL.includes(tok)) score += 26;
+        else if (tok.length >= 2 && fullL.includes(tok)) score += 8;
+      });
+      if (score >= 20) hits.push({ group: gName, title_raw: titleRaw, plain, score });
+    });
+  });
+  hits.sort((a, b) => b.score - a.score);
+  return hits.slice(0, 5);
+}
+
+function aiBuildPersonalStateContext(q, activeC56) {
+  const lines = [];
+  const isInWorkspace = !!(activeC56 && location.hash.startsWith('#cpe56/'));
+  if (isInWorkspace) {
+    const ed = document.getElementById('wsCodeEditor');
+    const draft = ed ? String(ed.value || '').trim() : '';
+    const starter = typeof CPP_STARTER_TEMPLATE === 'string' ? CPP_STARTER_TEMPLATE.trim() : '';
+    const alreadyInPrompt = draft && draft.length >= 30 && q.includes(draft.slice(0, 60));
+    if (draft && draft !== starter && !alreadyInPrompt) {
+      lines.push(`■ 【使用者目前工作台編輯器草稿（${activeC56.code}）】\n\`\`\`cpp\n${draft.slice(0, 3200)}\n\`\`\``);
+    }
+    if (typeof wsLastJudge !== 'undefined' && wsLastJudge && !q.includes('【判題結果】')) {
+      const j = wsLastJudge;
+      let jSum = `最近判題結果：${j.verdict || '未知'}`;
+      if (typeof j.passed === 'number' && typeof j.total === 'number') jSum += `（通過 ${j.passed}/${j.total}）`;
+      if (j.verdict === 'CE' && j.compile_error) {
+        jSum += `\nCE 訊息：${String(j.compile_error).slice(0, 500)}`;
+      } else if (Array.isArray(j.results)) {
+        const bad = j.results.find(r => r.verdict !== 'AC');
+        if (bad) {
+          jSum += `\n首個失敗測資：${bad.name || ''}${bad.hidden ? '（隱藏邊界測資）' : ''}\n實際輸出：${String(bad.actual || '').slice(0, 260)}\n預期輸出：${String(bad.expected || '').slice(0, 260)}`;
+        }
+      }
+      lines.push(`■ 【使用者最近 Judge 狀態（${activeC56.code}）】\n${jSum}`);
     }
   }
+
+  if (activeC56) {
+    if (typeof getPersonalNote === 'function') {
+      const note = getPersonalNote(activeC56.code).trim();
+      if (note) {
+        lines.push(`■ 【使用者為 ${activeC56.code} 寫的個人易錯便利貼】\n${note.slice(0, 600)}`);
+      }
+    }
+    if (typeof getMasteryEntry === 'function') {
+      const m = getMasteryEntry(activeC56.uva);
+      if (m) {
+        const lbl = m.level === 'green' ? '秒寫' : (m.level === 'yellow' ? '卡一下' : '忘了');
+        lines.push(`■ 【${activeC56.code} 熟練度紀錄】${lbl}（上次 ${m.last || ''}，共練 ${m.count || 1} 次）`);
+      }
+    }
+    if (typeof getAttemptsForProblem === 'function') {
+      const pAtt = getAttemptsForProblem(activeC56.code);
+      if (pAtt && pAtt.length) {
+        const vMap = {};
+        const rList = [];
+        pAtt.slice(0, 10).forEach(a => {
+          vMap[a.result] = (vMap[a.result] || 0) + 1;
+          if (a.errorReason) rList.push(a.errorReason);
+        });
+        const vTxt = Object.keys(vMap).map(k => `${k}×${vMap[k]}`).join('、');
+        const rTxt = rList.length ? `；已標記錯因：${Array.from(new Set(rList)).join('、')}` : '';
+        lines.push(`■ 【${activeC56.code} 本題作答歷程】近期 ${pAtt.length} 次（${vTxt}${rTxt}）`);
+      }
+    }
+  }
+
+  if (typeof loadAttempts === 'function') {
+    const allAtt = loadAttempts();
+    if (allAtt && allAtt.length) {
+      const reasonCounts = {};
+      allAtt.forEach(a => {
+        if (a.errorReason) reasonCounts[a.errorReason] = (reasonCounts[a.errorReason] || 0) + 1;
+      });
+      const topReasons = Object.entries(reasonCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([r, cnt]) => `${r}(${cnt}次)`);
+      if (topReasons.length) {
+        lines.push(`■ 【使用者全站最常犯錯因 Top 3】${topReasons.join('、')}`);
+      }
+    }
+  }
+
+  return lines.length ? `【使用者個人學習狀態】\n${lines.join('\n\n')}\n\n` : '';
+}
+
+function aiBuildContext(q) {
+  const ql = q.toLowerCase();
+  const c56List = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const probs = [], concepts = [];
+  const addP = p => { if (p && !probs.includes(p) && probs.length < 4) probs.push(p); };
+  const addC = c => { if (c && !concepts.includes(c) && concepts.length < 2) concepts.push(c); };
+
+  const activeC56 = ahbiGetCurrentCpe56();
+  if (activeC56 && activeC56.problem_slug) addP(getProblemBySlug(activeC56.problem_slug));
+
   const hc = location.hash.match(/^#concept\/(.+)$/);
   if (hc) addC(DATA.concepts.find(x => x.slug === decodeURIComponent(hc[1])));
 
-  DATA.problems.forEach(p => {
-    if (aiHas(ql, p.cpe56) || aiHas(ql, p.uva) || aiHasOrder(q, p.order) || (p.title && ql.includes(p.title.toLowerCase()))) addP(p);
+  const ranked = aiRankCpe56Problems(q, 4);
+  ranked.forEach(item => {
+    if (item.prob) addP(item.prob);
   });
+
   if (!probs.length && aiHistory.length) {
     const recentHist = aiHistory.slice(-2).map(h => String(h.t || '')).join(' ').toLowerCase();
     DATA.problems.forEach(p => {
@@ -606,32 +885,72 @@ function aiBuildContext(q) {
   const st = typeof getCpe56ProgressStats === 'function'
     ? getCpe56ProgressStats()
     : { acCount: DATA.ac_count, totalCount: DATA.total_count };
-  let ctx = `【網站資料（CPE 56 Wiki 節錄，更新於 ${DATA.updated_at}）】\n`;
+  let ctx = `【網站資料（CPE 56 全庫 Ingest 知識包，更新於 ${DATA.updated_at}）】\n`;
   ctx += `今天：${new Date().toLocaleDateString('zh-TW')}；正式場次：2027-03-23、2027-05-25（距最近場次約 ${examDays} 天）；CPE 56 進度 ${st.acCount}/${st.totalCount} AC。\n`;
   ctx += `使用者目前正在看：${location.hash || '首頁'}\n\n`;
-  ctx += '■ CPE 56 清單（代碼 / UVa 題名 [主題 | 狀態 | 歷屆]）：\n' +
-    ((DATA.cpe56 && DATA.cpe56.problems) || []).map(p => {
+
+  ctx += '■ CPE 56 全 56 題精簡知識索引（代碼/UVa 題名 [主題|難度|狀態] 核心做法｜中文關鍵詞）：\n' +
+    c56List.map(p => {
       const sTxt = typeof getCpe56StateText === 'function' ? getCpe56StateText(p) : p.status_text;
-      return `${p.code} / UVa ${p.uva} ${p.title} [${p.category} | ${sTxt} | 歷屆${p.history_count || 0}次]`;
+      const k = p.knowledge || {};
+      const coreTxt = k.core_pattern ? ` 核心:${k.core_pattern}` : '';
+      const aliasTxt = Array.isArray(k.aliases) && k.aliases.length ? `｜關鍵:${k.aliases.slice(0, 4).join(',')}` : '';
+      return `#${String(p.order).padStart(2, '0')} ${p.code}/${p.uva} ${p.title} [${p.category_id}${p.category}|${p.difficulty || ''}|${sTxt}|歷屆${p.history_count || 0}次]${coreTxt}${aliasTxt}`;
     }).join('\n') + '\n\n';
-  const c56List = (DATA.cpe56 && DATA.cpe56.problems) || [];
+
+  const noteCharCap = probs.length >= 3 ? 3000 : 5200;
   probs.forEach(p => {
-    ctx += `■ 【本站題目筆記】${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, 6000) + '\n\n';
+    const c56Item = c56List.find(x => x.code === p.cpe56 || String(x.uva) === String(p.uva));
+    const k = (c56Item && c56Item.knowledge) || {};
+    const pf = (c56Item && Array.isArray(c56Item.pitfalls)) ? c56Item.pitfalls : [];
+    const kParts = [];
+    if (k.io_spec) kParts.push(`- I/O 與資料範圍規格：${k.io_spec}`);
+    if (k.core_pattern) kParts.push(`- 核心解法（對齊範本）：${k.core_pattern}`);
+    if (pf.length) kParts.push(`- 本題客製易錯清單：${pf.join('；')}`);
+    if (Array.isArray(k.hints) && k.hints.length) {
+      kParts.push(`- 3 階漸進不劇透引導：\n  1) ${k.hints[0] || ''}\n  2) ${k.hints[1] || ''}\n  3) ${k.hints[2] || ''}`);
+    }
+    if (Array.isArray(k.common_bugs) && k.common_bugs.length) {
+      kParts.push(`- 常見 Bug 診斷：\n  • ${k.common_bugs.join('\n  • ')}`);
+    }
+    if (k.hidden_focus) kParts.push(`- 隱藏邊界測資考點：${k.hidden_focus}`);
+    if (kParts.length) {
+      ctx += `■ 【本題 Ingest 教學規格】${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n${kParts.join('\n')}\n\n`;
+    }
+
+    ctx += `■ 【本站題目筆記】${p.cpe56 || ''} / UVa ${p.uva} ${p.title}：\n` + aiHtmlToText(p.html).slice(0, noteCharCap) + '\n\n';
     if (p.raw_code) {
       ctx += `■ 【本站唯一標準範本程式碼（教學與解答唯一基準，不可另創其他寫法）】${p.cpe56 || ''} / UVa ${p.uva}：\n\`\`\`cpp\n${p.raw_code}\n\`\`\`\n\n`;
     }
-    const c56Item = c56List.find(x => x.code === p.cpe56 || String(x.uva) === String(p.uva));
     if (c56Item && c56Item.samples && c56Item.samples.length) {
-      const s1 = c56Item.samples[0];
-      ctx += `■ 【Sample 1 I/O 範例】${p.cpe56 || ''}：\nInput：\n${String(s1.input || '').slice(0, 500)}\nOutput：\n${String(s1.output || '').slice(0, 500)}\n\n`;
+      const tcLines = c56Item.samples.slice(0, 3).map((tc, i) => {
+        const lim = i === 0 ? 450 : 320;
+        const tag = tc.hidden ? `${tc.name || ('隱藏測資 ' + i)}（僅供診斷與反例教學，預設勿整組洩漏原測資）` : (tc.name || 'Sample 1');
+        return `[${tag}]\nInput:\n${String(tc.input || '').slice(0, lim)}\nOutput:\n${String(tc.output || '').slice(0, lim)}`;
+      });
+      ctx += `■ 【本題全 3 組測資（Sample 1 ＋ 2 組隱藏邊界）】${p.cpe56 || ''}：\n${tcLines.join('\n---\n')}\n\n`;
     }
   });
+
   concepts.forEach(c => {
-    ctx += `■ 概念卡「${c.title}」：\n` + aiHtmlToText(c.html).slice(0, 3500) + '\n\n';
+    ctx += `■ 概念卡「${c.title}」：\n` + aiHtmlToText(c.html).slice(0, 3200) + '\n\n';
   });
-  if (/考場|須知|瘋狂|codingpass|積木|stack|queue|set|stringstream/i.test(q) && DATA.exam_html) {
-    ctx += '■ 考場須知與第 2 題保底 4 塊積木：\n' + aiHtmlToText(DATA.exam_html).slice(0, 6000) + '\n\n';
+
+  const synHits = aiMatchSyntaxItems(q, ql);
+  if (synHits.length) {
+    ctx += '■ 【本站白話語法字典（優先對齊此處白話比喻與寫法）】\n' +
+      synHits.map(s => `- [${s.group}] ${s.title_raw}：${s.plain.slice(0, 360)}`).join('\n') + '\n\n';
   }
+
+  if (/(起手式|速查|輸入外框|eof|getline|ignore|補零|小數|空行|歸零|禁字|open|型別|long long|格式化)/i.test(q) && DATA.cheat_html) {
+    ctx += '■ 【本站極簡起手式與速查表】\n' + aiHtmlToText(DATA.cheat_html).slice(0, 3600) + '\n\n';
+  }
+  if (/考場|須知|瘋狂|codingpass|積木|stack|queue|set|stringstream|pe|tle|ce|re/i.test(q) && DATA.exam_html) {
+    ctx += '■ 【考場須知與實戰積木】\n' + aiHtmlToText(DATA.exam_html).slice(0, 4500) + '\n\n';
+  }
+
+  const targetPersonalC56 = activeC56 || (probs[0] ? c56List.find(x => x.code === probs[0].cpe56) : null);
+  ctx += aiBuildPersonalStateContext(q, targetPersonalC56);
   return ctx;
 }
 
@@ -791,11 +1110,21 @@ function askAhbiDebug(payload) {
   if (v === 'PE') hints.push('• <strong>PE 格式錯</strong>：你的數字對了！檢查行尾多印空白、組間空行 <code>if (t > 1) cout << endl;</code>、或大小寫／單複數 <code>s</code>。');
   else if (v === 'CE') hints.push('• <strong>CE 編譯錯</strong>：看錯誤行號上下兩行是否少分號 <code>;</code>、少大括號 <code>}</code>、或變數沒先宣告。');
   else if (v === 'TLE') hints.push('• <strong>TLE 超時</strong>：檢查 <code>while</code> 條件是不是忘記讀取、或迴圈變數沒更新（例如 <code>a /= 10</code> 寫錯位置）。');
-  else hints.push('• <strong>WA 自檢</strong>：1) 每組測資變數有歸零嗎？ 2) 超過 10 位數改用 <code>long long</code> 了嗎？ 3) <code>cin >></code> 接 <code>getline</code> 有加 <code>cin.ignore</code> 嗎？');
+  else hints.push('• <strong>WA 自檢</strong>：先對照下方本題專屬地雷與常見 Bug 逐項排查。');
+
+  const k = c56.knowledge || {};
+  const pf = Array.isArray(c56.pitfalls) ? c56.pitfalls : [];
+  if (pf.length) {
+    hints.push(`<strong>本題必檢地雷：</strong><br>${pf.map(x => `• ${escapeHtml(x)}`).join('<br>')}`);
+  }
+  if (Array.isArray(k.common_bugs) && k.common_bugs.length) {
+    hints.push(`<strong>常見誤寫對照：</strong><br>${k.common_bugs.slice(0, 2).map(x => `• ${escapeHtml(x)}`).join('<br>')}`);
+  }
 
   addBotMsg(
     `<strong>🐾 離線 Debug 自檢（${escapeHtml(c56.code)} / ${escapeHtml(v || '檢查中')}）</strong><br>${hints.join('<br>')}<br><span style="color:var(--muted);font-size:12px;">填寫 Gemini API key 後，點「問 Ahbi 錯在哪」就能直接幫你看每一行邏輯！</span>`,
     [
+      { label: '階段 1 提示', fn: () => showOfflineHint(c56.code, 0), keep: true },
       {
         label: '📋 複製提問內容（貼給 AI）',
         fn: () => {
