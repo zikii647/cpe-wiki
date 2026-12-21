@@ -2267,7 +2267,7 @@
 
   .ai-settings { display: none; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12.5px; max-height: 62vh; overflow-y: auto; }
   .ai-settings.show { display: block; }
-  .ai-settings select.bot-input { width: 100%; max-width: 100%; }
+  .ai-settings select.bot-input, .ai-settings #aiBaseInput { width: 100%; max-width: 100%; }
   .ai-set-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
   .ai-set-label { display: block; font-weight: 600; margin: 8px 0 4px; color: var(--muted); }
   .ai-set-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }

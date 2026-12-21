@@ -167,7 +167,7 @@
         <ul>
           <li><strong>未登入使用（純本機模式）</strong>：刷題狀態、熟練度、複習排程、作答歷程（含錯誤原因標籤）、個人筆記與程式碼草稿皆僅保存於您裝置瀏覽器的 <code>localStorage</code>，不會上傳至任何遠端伺服器。</li>
           <li><strong>登入 Google 帳號（Firebase Authentication &amp; Cloud Firestore）</strong>：當您主動點擊「Google 登入」啟用雲端同步時，系統會取得 Google 帳號基本識別資訊（UID、顯示名稱、頭像網址與 Email），並儲存您所記錄的 CPE 56 刷題進度、熟練度、複習排程、作答歷程、個人筆記與程式碼草稿。其中作答歷程、錯誤原因標籤、個人筆記與草稿僅您本人可讀寫；排行榜僅對其他已登入使用者顯示您的顯示名稱、頭像、AC 題數／題號、綠燈數與最後活躍時間。</li>
-          <li><strong>選填 Gemini API Key（Ahbi 陪讀）</strong>：若您於設定面板填入自己的 Gemini API Key，該金鑰只會保存在您裝置瀏覽器的 <code>localStorage</code>，並在對話時直接由瀏覽器傳送至 Google Gemini API，不經由本站伺服器中繼或保存。</li>
+          <li><strong>選填 AI API Key（Ahbi 陪讀：Gemini／Claude／GPT）</strong>：若您於設定面板填入自己的 API Key，該金鑰只會保存在您裝置瀏覽器的 <code>localStorage</code>，並在對話時直接由瀏覽器傳送至您所選取的 AI 服務端點（Google Gemini、Anthropic Claude，或 OpenRouter／自訂 OpenAI 相容端點），不經由本站伺服器中繼或保存。</li>
           <li><strong>雲端程式碼判題</strong>：當您使用線上編譯測試功能時，會將當下的程式碼與測資傳送至第三方線上編譯服務以回傳執行結果，本站不另外保存送測紀錄。</li>
         </ul>
       </section>

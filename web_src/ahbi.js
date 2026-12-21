@@ -86,7 +86,7 @@ function toggleBot() {
       `汪！${greetName ? escapeHtml(greetName) + '，' : ''}目前 CPE 56 進度 <strong>${st.acCount}/${st.totalCount} AC</strong>。<br>` +
       (aiGetKey()
         ? `輸入題號、語法，或寫完按「問 Ahbi 錯在哪」即可。`
-        : `輸入題號、中文關鍵字（如 <code>cpe56021</code>、<code>螞蟻棋盤</code>、<code>BFS</code>）或 <code>地雷</code>／<code>提示</code> 即可查詢；右上齒輪填入 Gemini API key 可啟用 AI 陪讀。`)
+        : `輸入題號、中文關鍵字（如 <code>cpe56021</code>、<code>螞蟻棋盤</code>、<code>BFS</code>）或 <code>地雷</code>／<code>提示</code> 即可查詢；右上齒輪填入 AI API key（支援 Gemini／Claude／GPT）可啟用陪讀。`)
     );
   }
 }
@@ -176,7 +176,7 @@ function botAction(act) {
         showOfflinePitfalls(curC56.code);
         return;
       }
-      addBotMsg('線上逐行抓 bug 需要先在右上角設定填入 Gemini API key；離線時可輸入題號查看本題易錯地雷。', [
+      addBotMsg('線上逐行抓 bug 需要先在右上角設定填入 AI API key（Gemini／Claude／GPT）；離線時可輸入題號查看本題易錯地雷。', [
         { label: '打開設定', fn: () => aiToggleSettings(true), keep: true }
       ]);
       return;
@@ -395,20 +395,78 @@ function showOfflineHint(code, stage) {
   );
 }
 
-// ===== Ahbi AI 陪讀（自備 Gemini API key，純前端呼叫）=====
+// ===== Ahbi AI 陪讀（自備 API key，純前端呼叫：Gemini / Claude / GPT）=====
+const AI_PROVIDER_STORE = 'ahbi_ai_provider_v1';
 const AI_KEY_STORE = 'ahbi_ai_key_v1';
 const AI_MODEL_STORE = 'ahbi_ai_model_v1';
 const AI_THINK_STORE = 'ahbi_ai_think_v1';
+const AI_OPENAI_BASE_STORE = 'ahbi_ai_openai_base_v1';
 const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
-const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const AI_DEFAULT_MODEL = 'gemini-helium';
+const AI_DEFAULT_PROVIDER = 'gemini';
 const AI_DEFAULT_THINK = 'medium';
-const AI_MODEL_META = {
-  'gemini-helium':         { levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'high' },
-  'gemini-3.5-flash-lite': { levels: ['minimal', 'low', 'medium', 'high'],          def: 'minimal' },
-  'gemini-4-hydrogen':     { levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
-  'gemini-4-neon':         { levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+const AI_OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
+
+const AI_PROVIDERS = {
+  gemini: {
+    name: 'Google Gemini',
+    shortName: 'Google',
+    keyStore: AI_KEY_STORE,
+    modelStore: AI_MODEL_STORE,
+    keyPlaceholder: '貼上 AIza... 開頭的 Gemini key',
+    defaultModel: 'gemini-helium',
+    signupUrl: 'https://aistudio.google.com/apikey',
+    signupText: 'aistudio.google.com/apikey',
+    noteHtml: '申請：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><br>key 只儲存在這台裝置的瀏覽器（localStorage），僅傳送給 Google。未填寫時會自動維持離線查詢模式。',
+    models: [
+      { id: 'gemini-helium',         label: 'gemini-helium（推薦主力・免費層）',         levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'high' },
+      { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（最快省額度・免費層）', levels: ['minimal', 'low', 'medium', 'high'],          def: 'minimal' },
+      { id: 'gemini-4-hydrogen',     label: 'gemini-4-hydrogen（舊版基準・免費層）',      levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+      { id: 'gemini-4-neon',         label: 'gemini-4-neon（高階推理・僅付費 API）',      levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+    ],
+  },
+  claude: {
+    name: 'Anthropic Claude',
+    shortName: 'Anthropic',
+    keyStore: 'ahbi_ai_key_claude_v1',
+    modelStore: 'ahbi_ai_model_claude_v1',
+    keyPlaceholder: '貼上 sk-ant-... 開頭的 Anthropic key',
+    defaultModel: 'claude-sonnet-5-5',
+    signupUrl: 'https://console.anthropic.com/settings/keys',
+    signupText: 'console.anthropic.com/settings/keys',
+    noteHtml: '申請：<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys</a><br>支援瀏覽器官方直連（BYOK）；key 只儲存在這台裝置的瀏覽器（localStorage），僅傳送給 Anthropic（需儲值付費額度）。',
+    models: [
+      { id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5（推薦主力・除錯細膩）', levels: ['low', 'medium', 'high', 'xhigh'], def: 'high' },
+      { id: 'claude-haiku-5-5',  label: 'claude-haiku-5-5（最快省額度・抽考口訣）', levels: ['low', 'medium', 'high', 'xhigh'], def: 'medium' },
+      { id: 'claude-opus-5-5',   label: 'claude-opus-5-5（深度推理・複雜邊界）',   levels: ['low', 'medium', 'high', 'xhigh'], def: 'medium' },
+    ],
+  },
+  openai: {
+    name: 'OpenAI GPT',
+    shortName: 'OpenRouter / OpenAI',
+    keyStore: 'ahbi_ai_key_openai_v1',
+    modelStore: 'ahbi_ai_model_openai_v1',
+    keyPlaceholder: '貼上 sk-or-v1-...（OpenRouter）或自架代理 key',
+    defaultModel: 'openai/gpt-6.2-sol',
+    signupUrl: 'https://openrouter.ai/keys',
+    signupText: 'openrouter.ai/keys',
+    noteHtml: '申請：<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>（預設經 OpenRouter 瀏覽器直連 GPT-6）<br>OpenAI 官方端點預設阻擋瀏覽器跨域（CORS），若自行架設 OpenAI 相容代理（如 Cloudflare Worker）可改填上方 Base URL；key 只存於本機 localStorage。',
+    models: [
+      { id: 'openai/gpt-6.2-sol',   label: 'GPT-6.2 Sol（推薦主力・均衡省錢）',  levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'medium' },
+      { id: 'openai/gpt-6-luna',    label: 'GPT-6 Luna（最快最省・抽考口訣）',   levels: ['minimal', 'low', 'medium', 'high'],          def: 'low' },
+      { id: 'openai/gpt-6.3-astra', label: 'GPT-6.3 Astra（旗艦深度推理）',     levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+    ],
+  },
 };
+
+const AI_MODEL_META = (() => {
+  const map = {};
+  Object.keys(AI_PROVIDERS).forEach(pid => {
+    AI_PROVIDERS[pid].models.forEach(m => {
+      map[m.id] = { provider: pid, levels: m.levels, def: m.def, label: m.label };
+    });
+  });
+  return map;
+})();
 const AI_THINK_LABELS = {
   auto: '自動',
   minimal: '極簡',
@@ -465,14 +523,32 @@ let aiHistory = (() => { try { return JSON.parse(localStorage.getItem(AI_CHAT_ST
 let aiBusy = false;
 let aiCtrl = null;
 
-function aiGetKey() { return (localStorage.getItem(AI_KEY_STORE) || '').trim(); }
-function aiGetModel() {
-  const raw = (localStorage.getItem(AI_MODEL_STORE) || '').trim();
-  if (raw === 'gemini-4-argon') {
-    try { localStorage.setItem(AI_MODEL_STORE, 'gemini-4-neon'); } catch (e) {}
+function aiGetProvider() {
+  const raw = (localStorage.getItem(AI_PROVIDER_STORE) || '').trim();
+  return AI_PROVIDERS[raw] ? raw : AI_DEFAULT_PROVIDER;
+}
+function aiGetProviderCfg(provider) {
+  return AI_PROVIDERS[provider || aiGetProvider()] || AI_PROVIDERS[AI_DEFAULT_PROVIDER];
+}
+function aiGetKey(provider) {
+  const cfg = aiGetProviderCfg(provider);
+  return (localStorage.getItem(cfg.keyStore) || '').trim();
+}
+function aiGetOpenAIBase() {
+  return (localStorage.getItem(AI_OPENAI_BASE_STORE) || '').trim();
+}
+function aiGetModel(provider) {
+  const p = provider || aiGetProvider();
+  const cfg = aiGetProviderCfg(p);
+  const raw = (localStorage.getItem(cfg.modelStore) || '').trim();
+  if (p === 'gemini' && raw === 'gemini-4-argon') {
+    try { localStorage.setItem(cfg.modelStore, 'gemini-4-neon'); } catch (e) {}
     return 'gemini-4-neon';
   }
-  return AI_MODEL_META[raw] ? raw : AI_DEFAULT_MODEL;
+  return cfg.models.some(m => m.id === raw) ? raw : cfg.defaultModel;
+}
+function aiDisplayModel(model) {
+  return String(model || '').replace(/^openai\//, '');
 }
 function aiGetThink() {
   const raw = (localStorage.getItem(AI_THINK_STORE) || '').trim();
@@ -481,7 +557,7 @@ function aiGetThink() {
 function aiResolveThink(model, think) {
   const t = think || aiGetThink();
   if (t === 'auto') return 'auto';
-  const meta = AI_MODEL_META[model] || AI_MODEL_META[AI_DEFAULT_MODEL];
+  const meta = AI_MODEL_META[model] || AI_MODEL_META[AI_PROVIDERS[AI_DEFAULT_PROVIDER].defaultModel];
   if (meta.levels.includes(t)) return t;
   if (t === 'minimal') return meta.levels[0];
   if (t === 'xhigh') return meta.levels[meta.levels.length - 1];
@@ -490,7 +566,7 @@ function aiResolveThink(model, think) {
 function aiThinkShortLabel(model, think) {
   const r = aiResolveThink(model, think);
   if (r === 'auto') {
-    const def = (AI_MODEL_META[model] || AI_MODEL_META[AI_DEFAULT_MODEL]).def;
+    const def = (AI_MODEL_META[model] || AI_MODEL_META[AI_PROVIDERS[AI_DEFAULT_PROVIDER].defaultModel]).def;
     return `自動(${AI_THINK_LABELS[def] || def})`;
   }
   return `${AI_THINK_LABELS[r] || r} ${r}`;
@@ -499,8 +575,9 @@ function aiSyncThinkOptions(preferredThink) {
   const mSel = document.getElementById('aiModelSel');
   const tSel = document.getElementById('aiThinkSel');
   if (!mSel || !tSel) return;
-  const model = AI_MODEL_META[mSel.value] ? mSel.value : AI_DEFAULT_MODEL;
-  const meta = AI_MODEL_META[model];
+  const fallback = aiGetProviderCfg().defaultModel;
+  const model = AI_MODEL_META[mSel.value] ? mSel.value : fallback;
+  const meta = AI_MODEL_META[model] || AI_MODEL_META[fallback];
   Array.from(tSel.options).forEach(opt => {
     if (opt.value === 'auto') {
       opt.disabled = false;
@@ -511,6 +588,39 @@ function aiSyncThinkOptions(preferredThink) {
   });
   const cur = preferredThink !== undefined ? preferredThink : tSel.value;
   tSel.value = aiResolveThink(model, cur);
+}
+function aiSyncProviderUI(provider, preferredModel, preferredThink) {
+  const p = AI_PROVIDERS[provider] ? provider : aiGetProvider();
+  const cfg = AI_PROVIDERS[p];
+  const pSel = document.getElementById('aiProviderSel');
+  const kInp = document.getElementById('aiKeyInput');
+  const bWrap = document.getElementById('aiBaseWrap');
+  const bInp = document.getElementById('aiBaseInput');
+  const mSel = document.getElementById('aiModelSel');
+  const note = document.getElementById('aiSetNote');
+  if (pSel) pSel.value = p;
+  if (kInp) {
+    kInp.placeholder = cfg.keyPlaceholder;
+    kInp.value = aiGetKey(p);
+  }
+  if (bWrap) bWrap.hidden = p !== 'openai';
+  if (bInp && p === 'openai') bInp.value = aiGetOpenAIBase();
+  if (mSel) {
+    mSel.innerHTML = cfg.models
+      .map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`)
+      .join('');
+    const targetModel = preferredModel && cfg.models.some(m => m.id === preferredModel)
+      ? preferredModel
+      : aiGetModel(p);
+    mSel.value = targetModel;
+  }
+  if (note) note.innerHTML = cfg.noteHtml;
+  aiSyncThinkOptions(preferredThink);
+}
+function aiOnProviderChange() {
+  const pSel = document.getElementById('aiProviderSel');
+  const tSel = document.getElementById('aiThinkSel');
+  aiSyncProviderUI(pSel ? pSel.value : aiGetProvider(), undefined, tSel ? tSel.value : aiGetThink());
 }
 function aiSaveHistory() {
   aiHistory = aiHistory.slice(-40);
@@ -539,7 +649,7 @@ function aiUpdateMood() {
     const m = aiGetModel();
     const t = aiResolveThink(m, aiGetThink());
     const tTag = t === 'auto' ? '' : ` · 思考:${AI_THINK_LABELS[t] || t}`;
-    if (mood) mood.textContent = m + tTag;
+    if (mood) mood.textContent = aiDisplayModel(m) + tTag;
     if (inp) inp.placeholder = '問 Ahbi CPE 56 題目、語法，或貼程式碼抓 bug（Shift+Enter 換行）';
   } else {
     if (mood) mood.textContent = '離線查詢模式';
@@ -552,9 +662,7 @@ function aiToggleSettings(forceShow) {
   const show = forceShow === true ? true : !box.classList.contains('show');
   box.classList.toggle('show', show);
   if (show) {
-    document.getElementById('aiKeyInput').value = aiGetKey();
-    document.getElementById('aiModelSel').value = aiGetModel();
-    aiSyncThinkOptions(aiGetThink());
+    aiSyncProviderUI(aiGetProvider(), aiGetModel(), aiGetThink());
   }
 }
 function aiToggleKeyVisible() {
@@ -562,25 +670,38 @@ function aiToggleKeyVisible() {
   k.type = k.type === 'password' ? 'text' : 'password';
 }
 function aiSaveSettings() {
+  const pSel = document.getElementById('aiProviderSel');
+  const provider = pSel && AI_PROVIDERS[pSel.value] ? pSel.value : aiGetProvider();
+  const cfg = AI_PROVIDERS[provider];
   const key = document.getElementById('aiKeyInput').value.trim();
   const model = document.getElementById('aiModelSel').value;
   const tSel = document.getElementById('aiThinkSel');
   const think = aiResolveThink(model, tSel ? tSel.value : aiGetThink());
-  localStorage.setItem(AI_MODEL_STORE, model);
+  localStorage.setItem(AI_PROVIDER_STORE, provider);
+  localStorage.setItem(cfg.modelStore, model);
   localStorage.setItem(AI_THINK_STORE, think);
-  if (key) localStorage.setItem(AI_KEY_STORE, key);
-  else localStorage.removeItem(AI_KEY_STORE);
+  if (provider === 'openai') {
+    const bInp = document.getElementById('aiBaseInput');
+    const base = bInp ? bInp.value.trim().replace(/\/+$/, '') : '';
+    if (base) localStorage.setItem(AI_OPENAI_BASE_STORE, base);
+    else localStorage.removeItem(AI_OPENAI_BASE_STORE);
+  }
+  if (key) localStorage.setItem(cfg.keyStore, key);
+  else localStorage.removeItem(cfg.keyStore);
   document.getElementById('aiSettings').classList.remove('show');
   aiUpdateMood();
   addBotMsg(key
-    ? `已啟用線上陪讀（${escapeHtml(model)}｜思考：${escapeHtml(aiThinkShortLabel(model, think))}），可以直接問題或貼程式碼抓 bug 🐾`
-    : '未填寫 key，維持離線查詢模式。');
+    ? `已啟用線上陪讀（${escapeHtml(cfg.name)} · ${escapeHtml(aiDisplayModel(model))}｜思考：${escapeHtml(aiThinkShortLabel(model, think))}），可以直接問題或貼程式碼抓 bug 🐾`
+    : `尚未填寫 ${escapeHtml(cfg.name)} key，維持離線查詢模式。`);
 }
 function aiClearKey() {
-  localStorage.removeItem(AI_KEY_STORE);
+  const pSel = document.getElementById('aiProviderSel');
+  const provider = pSel && AI_PROVIDERS[pSel.value] ? pSel.value : aiGetProvider();
+  const cfg = AI_PROVIDERS[provider];
+  localStorage.removeItem(cfg.keyStore);
   document.getElementById('aiKeyInput').value = '';
   aiUpdateMood();
-  showToast('已從這台裝置刪除 API key');
+  showToast(`已從這台裝置刪除 ${cfg.name} API key`);
 }
 function aiClearChat() {
   aiHistory = [];
@@ -703,7 +824,7 @@ function aiAddMsg(model, think) {
   const box = document.getElementById('botMessages');
   const div = document.createElement('div');
   div.className = 'bot-msg ai';
-  const m = model || aiGetModel();
+  const m = aiDisplayModel(model || aiGetModel());
   const tTag = think && think !== 'auto' ? ` · ${AI_THINK_LABELS[think] || think}` : '';
   div.innerHTML = `<div class="ai-tag">Ahbi · ${escapeHtml(m + tTag)}</div><div class="ai-body"></div>`;
   box.appendChild(div);
@@ -1025,14 +1146,115 @@ function aiBuildContext(q) {
   return ctx;
 }
 
-function aiErrText(status, msg) {
+function aiErrText(status, msg, provider) {
+  const cfg = aiGetProviderCfg(provider);
   const m = msg ? `（${msg}）` : '';
-  if (status === 400) return `API key 或請求格式有誤，請到設定檢查 key 是否完整 ${m}`;
-  if (status === 401 || status === 403) return `API key 無效或沒有權限，請重新到 aistudio 產生一把 ${m}`;
+  if (status === 400) return `API key 或請求格式有誤，請到設定檢查 key 與模型設定 ${m}`;
+  if (status === 401 || status === 403) return `${cfg.name} API key 無效或沒有權限（或未開通付費額度），請到 ${cfg.signupText} 確認 ${m}`;
   if (status === 404) return `找不到這個模型，請到設定換一個模型試試 ${m}`;
-  if (status === 429) return `額度用完或問太快了，等一分鐘再問，或調低思考程度／改用 flash-lite ${m}`;
-  if (status >= 500) return `Google 伺服器忙碌中，稍等一下再試 ${m}`;
+  if (status === 429) return `額度用完或問太快了，等一分鐘再問，或調低思考程度／改用較輕量模型 ${m}`;
+  if (status >= 500) return `${cfg.shortName} 伺服器忙碌中，稍等一下再試 ${m}`;
   return `發生錯誤 ${status} ${m}`;
+}
+
+function aiBuildRequest(provider, key, model, think, systemText, prompt) {
+  if (provider === 'claude') {
+    const reqBody = {
+      model,
+      max_tokens: 8192,
+      system: systemText,
+      messages: [{ role: 'user', content: prompt }],
+      stream: true
+    };
+    if (think && think !== 'auto') {
+      reqBody.thinking = { type: 'adaptive' };
+      reqBody.output_config = { effort: think };
+    }
+    return {
+      url: 'https://api.anthropic.com/v1/messages',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: reqBody,
+      parseEvent(ev) {
+        if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta' && ev.delta.text) {
+          return { text: ev.delta.text };
+        }
+        if (ev.type === 'error' || ev.error) {
+          return { error: (ev.error && ev.error.message) || '串流中斷' };
+        }
+        return null;
+      }
+    };
+  }
+
+  if (provider === 'openai') {
+    const rawBase = (aiGetOpenAIBase() || AI_OPENROUTER_BASE).replace(/\/+$/, '');
+    const url = /\/chat\/completions$/i.test(rawBase) ? rawBase : `${rawBase}/chat/completions`;
+    let isOpenRouter = false;
+    try { isOpenRouter = /(^|\.)openrouter\.ai$/i.test(new URL(url).hostname); } catch (e) {}
+    const reqModel = isOpenRouter ? model : model.replace(/^openai\//, '');
+    const reqBody = {
+      model: reqModel,
+      messages: [
+        { role: 'system', content: systemText },
+        { role: 'user', content: prompt }
+      ],
+      stream: true
+    };
+    if (think && think !== 'auto') {
+      if (isOpenRouter) {
+        reqBody.reasoning = { effort: think, exclude: true };
+      } else {
+        reqBody.reasoning_effort = think;
+      }
+    }
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${key}`
+    };
+    if (isOpenRouter) {
+      headers['HTTP-Referer'] = location.origin && location.origin !== 'null' ? location.origin : 'https://cpe56.github.io';
+      headers['X-Title'] = 'CPE 56 Study Notebook';
+    }
+    return {
+      url,
+      headers,
+      body: reqBody,
+      parseEvent(ev) {
+        if (ev.error) {
+          return { error: (ev.error && ev.error.message) || '串流中斷' };
+        }
+        const delta = ev.choices && ev.choices[0] && ev.choices[0].delta;
+        if (delta && typeof delta.content === 'string' && delta.content) {
+          return { text: delta.content };
+        }
+        return null;
+      }
+    };
+  }
+
+  const reqBody = { model, system_instruction: systemText, input: prompt, stream: true, store: false };
+  if (think && think !== 'auto') {
+    reqBody.generation_config = { thinking_level: think };
+  }
+  return {
+    url: 'https://generativelanguage.googleapis.com/v1beta/interactions',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: reqBody,
+    parseEvent(ev) {
+      if (ev.event_type === 'step.delta' && ev.delta && ev.delta.type === 'text' && ev.delta.text) {
+        return { text: ev.delta.text };
+      }
+      if (ev.event_type === 'error' || ev.error) {
+        return { error: (ev.error && ev.error.message) || '串流中斷' };
+      }
+      return null;
+    }
+  };
 }
 
 function aiSetBusy(b) {
@@ -1044,8 +1266,10 @@ function aiStop() { if (aiCtrl) aiCtrl.abort(); }
 
 async function aiAsk(q, opts) {
   opts = opts || {};
-  const key = aiGetKey();
-  const model = aiGetModel();
+  const provider = aiGetProvider();
+  const cfg = aiGetProviderCfg(provider);
+  const key = aiGetKey(provider);
+  const model = aiGetModel(provider);
   const think = aiResolveThink(model, aiGetThink());
   addBotMsg(escapeHtml(q), [], true);
   const histSlice = opts.fullHistory ? aiHistory : aiHistory.slice(-8);
@@ -1089,20 +1313,17 @@ async function aiAsk(q, opts) {
   }, 30);
 
   try {
-    const reqBody = { model, system_instruction: aiBuildSystem(), input: prompt, stream: true, store: false };
-    if (think && think !== 'auto') {
-      reqBody.generation_config = { thinking_level: think };
-    }
-    const res = await fetch(AI_ENDPOINT, {
+    const req = aiBuildRequest(provider, key, model, think, aiBuildSystem(), prompt);
+    const res = await fetch(req.url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(reqBody),
+      headers: req.headers,
+      body: JSON.stringify(req.body),
       signal: aiCtrl.signal
     });
     if (!res.ok) {
       let msg = '';
-      try { const j = await res.json(); msg = (j.error && j.error.message) || ''; } catch (e) {}
-      throw new Error(aiErrText(res.status, msg));
+      try { const j = await res.json(); msg = (j.error && j.error.message) || j.message || ''; } catch (e) {}
+      throw new Error(aiErrText(res.status, msg, provider));
     }
     const reader = res.body.getReader();
     const dec = new TextDecoder();
@@ -1120,20 +1341,20 @@ async function aiAsk(q, opts) {
         if (!payload || payload === '[DONE]') continue;
         let ev;
         try { ev = JSON.parse(payload); } catch (e) { continue; }
-        if (ev.event_type === 'step.delta' && ev.delta && ev.delta.type === 'text' && ev.delta.text) {
-          full += ev.delta.text;
-        } else if (ev.event_type === 'error' || ev.error) {
-          throw new Error((ev.error && ev.error.message) || '串流中斷');
-        }
+        const parsed = req.parseEvent(ev);
+        if (parsed && parsed.text) full += parsed.text;
+        else if (parsed && parsed.error) throw new Error(parsed.error);
       }
     }
-    if (!full) errMsg = '沒有收到回覆（可能被安全過濾），換個問法試試。';
+    if (!full) errMsg = '沒有收到回覆（可能被安全過濾或思考額度耗盡），換個問法或調低思考程度試試。';
   } catch (err) {
     if (err.name === 'AbortError') {
       if (full) full += '\n\n（已停止）';
       else errMsg = '已停止';
     } else if (err instanceof TypeError) {
-      errMsg = '連不上 Google，請檢查網路後再試一次。';
+      errMsg = provider === 'openai'
+        ? '連不上端點（若直接填 api.openai.com 會被瀏覽器 CORS 阻擋，建議留空改用預設 OpenRouter 或自架代理），請檢查網路與端點設定。'
+        : `連不上 ${cfg.shortName}，請檢查網路後再試一次。`;
     } else {
       errMsg = err.message;
     }
@@ -1198,7 +1419,7 @@ function askAhbiDebug(payload) {
   }
 
   addBotMsg(
-    `<strong>🐾 離線 Debug 自檢（${escapeHtml(c56.code)} / ${escapeHtml(v || '檢查中')}）</strong><br>${hints.join('<br>')}<br><span style="color:var(--muted);font-size:12px;">填寫 Gemini API key 後，點「問 Ahbi 錯在哪」就能直接幫你看每一行邏輯！</span>`,
+    `<strong>🐾 離線 Debug 自檢（${escapeHtml(c56.code)} / ${escapeHtml(v || '檢查中')}）</strong><br>${hints.join('<br>')}<br><span style="color:var(--muted);font-size:12px;">填寫 AI API key（Gemini／Claude／GPT）後，點「問 Ahbi 錯在哪」就能直接幫你看每一行邏輯！</span>`,
     [
       { label: '階段 1 提示', fn: () => showOfflineHint(c56.code, 0), keep: true },
       {
@@ -1234,7 +1455,7 @@ function askAhbiQuiz(code) {
     if (typeof aiAutoGrow === 'function') aiAutoGrow();
     inp.focus();
   }
-  addBotMsg('離線模式下未啟用 AI 出題，可以先看題庫裡的「常見地雷」自測，或在右上角設定填入 Gemini API key 讓我即時出題考你！', [
+  addBotMsg('離線模式下未啟用 AI 出題，可以先看題庫裡的「常見地雷」自測，或在右上角設定填入 AI API key（Gemini／Claude／GPT）讓我即時出題考你！', [
     { label: '填入 API key', fn: () => aiToggleSettings(true), keep: true }
   ]);
 }
