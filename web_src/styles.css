@@ -2282,88 +2282,25 @@
   }
   .bot-panel.dock-left.expanded { left: 14px; right: auto; }
   .bot-panel.dragged { transition: none; }
-  .bot-resize-handle { display: none; }
-  @media (min-width: 960px) {
-    body.bot-split-open .container,
-    body.bot-split-open .site-footer {
-      transition: margin .2s ease, max-width .2s ease;
-    }
-    body.bot-resizing .container,
-    body.bot-resizing .site-footer,
-    body.bot-resizing .bot-panel {
-      transition: none !important;
-    }
-    body.bot-resizing { user-select: none; cursor: ew-resize; }
-    body.bot-split-left .container,
-    body.bot-split-left .site-footer {
-      margin-left: max(var(--bot-dock-w, 400px), calc((100vw + var(--bot-dock-w, 400px) - 1040px) / 2));
-      margin-right: auto;
-      max-width: min(1040px, calc(100vw - var(--bot-dock-w, 400px)));
-    }
-    body.bot-split-left .container.wide {
-      margin-left: max(var(--bot-dock-w, 400px), calc((100vw + var(--bot-dock-w, 400px) - 1320px) / 2));
-      max-width: min(1320px, calc(100vw - var(--bot-dock-w, 400px)));
-    }
-    body.bot-split-right .container,
-    body.bot-split-right .site-footer {
-      margin-left: auto;
-      margin-right: max(var(--bot-dock-w, 400px), calc((100vw + var(--bot-dock-w, 400px) - 1040px) / 2));
-      max-width: min(1040px, calc(100vw - var(--bot-dock-w, 400px)));
-    }
-    body.bot-split-right .container.wide {
-      margin-right: max(var(--bot-dock-w, 400px), calc((100vw + var(--bot-dock-w, 400px) - 1320px) / 2));
-      max-width: min(1320px, calc(100vw - var(--bot-dock-w, 400px)));
-    }
-    body.bot-split-open .bot-panel.open:not(.dragged) {
-      top: var(--bot-dock-top, 58px);
-      bottom: 0;
-      height: calc(100dvh - var(--bot-dock-top, 58px));
-      max-height: calc(100dvh - var(--bot-dock-top, 58px));
-      width: var(--bot-dock-w, 400px);
-      border-radius: 0;
-      border-top: none;
-      border-bottom: none;
-      z-index: 55;
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.14);
-      animation: none;
-    }
-    body.bot-split-left .bot-panel.open:not(.dragged) {
-      left: 0;
-      right: auto;
-      border-left: none;
-    }
-    body.bot-split-right .bot-panel.open:not(.dragged) {
-      right: 0;
-      left: auto;
-      border-right: none;
-      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.14);
-    }
-    body.bot-split-open .bot-panel.open:not(.dragged) .bot-resize-handle {
+  .bot-panel.resizing { transition: none !important; }
+  body.bot-resizing { user-select: none; }
+  .bot-resize-edge { display: none; }
+  @media (min-width: 768px) {
+    .bot-panel.open .bot-resize-edge {
       display: block;
       position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 8px;
-      cursor: ew-resize;
-      z-index: 12;
+      z-index: 15;
       background: transparent;
       transition: background .15s ease;
     }
-    body.bot-split-left .bot-panel.open:not(.dragged) .bot-resize-handle { right: -3px; }
-    body.bot-split-right .bot-panel.open:not(.dragged) .bot-resize-handle { left: -3px; }
-    body.bot-split-open .bot-panel.open:not(.dragged) .bot-resize-handle:hover,
-    body.bot-resizing .bot-panel.open:not(.dragged) .bot-resize-handle {
-      background: color-mix(in srgb, var(--accent) 45%, transparent);
-    }
-  }
-  @media (min-width: 960px) and (max-width: 1519px) {
-    body.bot-split-open .ws-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    body.bot-split-open .ws-right {
-      position: static;
-      max-height: none;
-      overflow: visible;
+    .bot-resize-n { top: -3px; left: 12px; right: 12px; height: 7px; cursor: ns-resize; }
+    .bot-resize-w { left: -3px; top: 12px; bottom: 12px; width: 7px; cursor: ew-resize; }
+    .bot-resize-e { right: -3px; top: 12px; bottom: 12px; width: 7px; cursor: ew-resize; }
+    .bot-resize-nw { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; border-radius: 6px 0 0 0; }
+    .bot-resize-ne { top: -4px; right: -4px; width: 14px; height: 14px; cursor: nesw-resize; border-radius: 0 6px 0 0; }
+    .bot-panel.open .bot-resize-edge:hover,
+    .bot-panel.resizing .bot-resize-edge.is-active {
+      background: color-mix(in srgb, var(--accent) 42%, transparent);
     }
   }
   @media (min-width: 768px) {

@@ -15,53 +15,45 @@ let botInitialized = false;
 let tipIdx = Math.floor(Math.random() * CPE_TIPS.length);
 
 const BOT_SIDE_STORE = 'ahbi_bot_side_v1';
-const BOT_WIDTH_STORE = 'ahbi_bot_width_v1';
+const BOT_SIZE_STORE = 'ahbi_bot_size_v1';
 
 function botGetSidePref() {
   try { return localStorage.getItem(BOT_SIDE_STORE) || 'auto'; } catch (e) { return 'auto'; }
 }
 
-function botGetSavedWidth() {
+function botGetSavedSize() {
   try {
-    const v = parseInt(localStorage.getItem(BOT_WIDTH_STORE), 10);
-    if (Number.isFinite(v) && v >= 300 && v <= 720) return v;
+    const raw = JSON.parse(localStorage.getItem(BOT_SIZE_STORE) || 'null');
+    if (raw && Number.isFinite(raw.w) && Number.isFinite(raw.h)) {
+      return { w: raw.w, h: raw.h };
+    }
   } catch (e) {}
-  return 400;
+  return null;
 }
 
-function botComputeDockWidth(panel) {
-  const vw = window.innerWidth || 1280;
-  const maxW = Math.max(340, Math.min(620, Math.round(vw * 0.48)));
-  if (panel && panel.classList.contains('expanded')) {
-    return Math.min(maxW, Math.max(460, Math.round(vw * 0.42)));
+function botApplySavedSize(panel) {
+  if (!panel) return;
+  if (window.innerWidth < 768 || panel.classList.contains('expanded')) {
+    panel.style.width = '';
+    panel.style.height = '';
+    panel.style.maxHeight = '';
+    return;
   }
-  return Math.min(maxW, Math.max(300, botGetSavedWidth()));
-}
-
-function botSyncBodyLayout() {
-  const panel = document.getElementById('botPanel');
-  const topbar = document.querySelector('.topbar');
-  const topH = topbar ? Math.round(topbar.getBoundingClientRect().height) : 58;
-  document.documentElement.style.setProperty('--bot-dock-top', topH + 'px');
-
-  const isSplit = !!(
-    panel &&
-    panel.classList.contains('open') &&
-    !panel.classList.contains('dragged') &&
-    window.innerWidth >= 960
-  );
-  if (isSplit) {
-    const w = botComputeDockWidth(panel);
-    document.documentElement.style.setProperty('--bot-dock-w', w + 'px');
-    const isLeft = panel.classList.contains('dock-left');
-    document.body.classList.add('bot-split-open');
-    document.body.classList.toggle('bot-split-left', isLeft);
-    document.body.classList.toggle('bot-split-right', !isLeft);
-  } else {
-    document.body.classList.remove('bot-split-open', 'bot-split-left', 'bot-split-right');
+  const sz = botGetSavedSize();
+  if (!sz) {
+    panel.style.width = '';
+    panel.style.height = '';
+    panel.style.maxHeight = '';
+    return;
   }
+  const maxW = Math.max(320, window.innerWidth - 24);
+  const maxH = Math.max(320, window.innerHeight - 24);
+  const w = Math.round(Math.min(maxW, Math.max(320, sz.w)));
+  const h = Math.round(Math.min(maxH, Math.max(320, sz.h)));
+  panel.style.width = w + 'px';
+  panel.style.height = h + 'px';
+  panel.style.maxHeight = 'calc(100dvh - 24px)';
 }
-window.botSyncBodyLayout = botSyncBodyLayout;
 
 function botApplyDock(resetDrag) {
   const panel = document.getElementById('botPanel');
@@ -84,13 +76,13 @@ function botApplyDock(resetDrag) {
   if (!panel.classList.contains('dragged')) {
     panel.classList.toggle('dock-left', wantLeft);
   }
+  botApplySavedSize(panel);
   const sideBtn = document.getElementById('botSideBtn');
   if (sideBtn) {
-    const lbl = panel.classList.contains('dock-left') ? '改停靠右側（並排）' : '改停靠左側（並排不擋編輯器）';
+    const lbl = panel.classList.contains('dock-left') ? '改停靠右側' : '改停靠左側（不擋編輯器）';
     sideBtn.title = lbl;
     sideBtn.setAttribute('aria-label', lbl);
   }
-  botSyncBodyLayout();
 }
 
 function botToggleSide() {
@@ -115,7 +107,6 @@ function toggleBot() {
   if (bd) bd.classList.toggle('open', isOpen);
   if (isOpen && typeof closeCheatDrawer === 'function') closeCheatDrawer();
   if (isOpen) botApplyDock(false);
-  else botSyncBodyLayout();
   if (isOpen && !botInitialized) {
     botInitialized = true;
     aiUpdateMood();
@@ -765,7 +756,7 @@ function botToggleExpand() {
   panel.style.right = '';
   panel.style.bottom = '';
   const ex = panel.classList.toggle('expanded');
-  btn.title = ex ? '恢復標準並排寬度' : '切換寬版並排';
+  btn.title = ex ? '縮小對話框' : '展開對話框';
   btn.setAttribute('aria-label', btn.title);
   botApplyDock(false);
 }
@@ -2515,7 +2506,6 @@ function askAhbiQuiz(code) {
       panel.classList.add('dragged', 'dragging');
       panel.style.right = 'auto';
       panel.style.bottom = 'auto';
-      botSyncBodyLayout();
     }
     const maxL = Math.max(8, window.innerWidth - dragState.width - 8);
     const maxT = Math.max(8, window.innerHeight - dragState.height - 8);
@@ -2535,64 +2525,128 @@ function askAhbiQuiz(code) {
   head.addEventListener('pointercancel', endDrag);
   head.addEventListener('dblclick', e => {
     if (e.target && e.target.closest('button, .bot-icon-btn')) return;
+    try { localStorage.removeItem(BOT_SIZE_STORE); } catch (err) {}
+    panel.classList.remove('expanded');
     botApplyDock(true);
-    if (typeof showToast === 'function') showToast('已恢復 Ahbi 並排停靠');
+    if (typeof showToast === 'function') showToast('已重設 Ahbi 位置與大小');
   });
 })();
 
 (function initBotResize() {
   const panel = document.getElementById('botPanel');
-  const handle = document.getElementById('botResizeHandle');
-  if (!panel || !handle) return;
+  if (!panel) return;
+  const edges = panel.querySelectorAll('.bot-resize-edge');
+  if (!edges.length) return;
   let rs = null;
 
-  handle.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || window.innerWidth < 960) return;
-    if (!panel.classList.contains('open') || panel.classList.contains('dragged')) return;
-    e.preventDefault();
-    const isLeft = panel.classList.contains('dock-left');
-    rs = {
-      id: e.pointerId,
-      isLeft,
-      startX: e.clientX,
-      origW: panel.getBoundingClientRect().width
-    };
-    document.body.classList.add('bot-resizing');
-    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
-  });
+  edges.forEach(edge => {
+    edge.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || window.innerWidth < 768) return;
+      if (!panel.classList.contains('open')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const dir = edge.getAttribute('data-resize') || 'e';
+      const rect = panel.getBoundingClientRect();
+      if (panel.classList.contains('expanded')) {
+        panel.classList.remove('expanded');
+        const btn = document.getElementById('botExpandBtn');
+        if (btn) {
+          btn.title = '展開對話框';
+          btn.setAttribute('aria-label', '展開對話框');
+        }
+      }
+      // 固定當下實際座標，讓四個邊緣與角落拖曳都精準不跳動
+      panel.classList.add('dragged', 'resizing');
+      panel.style.left = Math.round(rect.left) + 'px';
+      panel.style.top = Math.round(rect.top) + 'px';
+      panel.style.right = 'auto';
+      panel.style.bottom = 'auto';
+      panel.style.width = Math.round(rect.width) + 'px';
+      panel.style.height = Math.round(rect.height) + 'px';
+      panel.style.maxHeight = 'calc(100dvh - 16px)';
+      edge.classList.add('is-active');
+      document.body.classList.add('bot-resizing');
 
-  handle.addEventListener('pointermove', e => {
-    if (!rs || e.pointerId !== rs.id) return;
-    const dx = e.clientX - rs.startX;
-    const rawW = rs.isLeft ? (rs.origW + dx) : (rs.origW - dx);
-    const maxW = Math.max(340, Math.min(620, Math.round(window.innerWidth * 0.5)));
-    const nextW = Math.round(Math.min(maxW, Math.max(300, rawW)));
-    panel.classList.remove('expanded');
-    document.documentElement.style.setProperty('--bot-dock-w', nextW + 'px');
-  });
+      rs = {
+        id: e.pointerId,
+        edge,
+        dir,
+        startX: e.clientX,
+        startY: e.clientY,
+        origLeft: rect.left,
+        origTop: rect.top,
+        origW: rect.width,
+        origH: rect.height
+      };
+      try { edge.setPointerCapture(e.pointerId); } catch (err) {}
+    });
 
-  function endResize(e) {
-    if (!rs || e.pointerId !== rs.id) return;
-    document.body.classList.remove('bot-resizing');
-    try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
-    const finalW = Math.round(panel.getBoundingClientRect().width);
-    if (finalW >= 300) {
-      try { localStorage.setItem(BOT_WIDTH_STORE, String(finalW)); } catch (err) {}
+    edge.addEventListener('pointermove', e => {
+      if (!rs || e.pointerId !== rs.id) return;
+      const dx = e.clientX - rs.startX;
+      const dy = e.clientY - rs.startY;
+      const minW = 320;
+      const minH = 300;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 8;
+
+      let left = rs.origLeft;
+      let top = rs.origTop;
+      let width = rs.origW;
+      let height = rs.origH;
+
+      if (rs.dir.includes('e')) {
+        width = Math.min(vw - left - pad, Math.max(minW, rs.origW + dx));
+      }
+      if (rs.dir.includes('w')) {
+        const rightEdge = rs.origLeft + rs.origW;
+        const nextLeft = Math.max(pad, Math.min(rightEdge - minW, rs.origLeft + dx));
+        left = nextLeft;
+        width = rightEdge - nextLeft;
+      }
+      if (rs.dir.includes('n')) {
+        const bottomEdge = rs.origTop + rs.origH;
+        const nextTop = Math.max(pad, Math.min(bottomEdge - minH, rs.origTop + dy));
+        top = nextTop;
+        height = bottomEdge - nextTop;
+      }
+
+      panel.style.left = Math.round(left) + 'px';
+      panel.style.top = Math.round(top) + 'px';
+      panel.style.width = Math.round(width) + 'px';
+      panel.style.height = Math.round(height) + 'px';
+    });
+
+    function endResize(e) {
+      if (!rs || e.pointerId !== rs.id) return;
+      rs.edge.classList.remove('is-active');
+      panel.classList.remove('resizing');
+      document.body.classList.remove('bot-resizing');
+      try { rs.edge.releasePointerCapture(e.pointerId); } catch (err) {}
+      const rect = panel.getBoundingClientRect();
+      try {
+        localStorage.setItem(BOT_SIZE_STORE, JSON.stringify({
+          w: Math.round(rect.width),
+          h: Math.round(rect.height)
+        }));
+      } catch (err) {}
+      rs = null;
     }
-    rs = null;
-  }
 
-  handle.addEventListener('pointerup', endResize);
-  handle.addEventListener('pointercancel', endResize);
-  handle.addEventListener('dblclick', () => {
-    panel.classList.remove('expanded');
-    try { localStorage.removeItem(BOT_WIDTH_STORE); } catch (err) {}
-    botSyncBodyLayout();
-    if (typeof showToast === 'function') showToast('已重設 Ahbi 對話框寬度');
+    edge.addEventListener('pointerup', endResize);
+    edge.addEventListener('pointercancel', endResize);
+    edge.addEventListener('dblclick', e => {
+      e.stopPropagation();
+      try { localStorage.removeItem(BOT_SIZE_STORE); } catch (err) {}
+      panel.classList.remove('expanded');
+      botApplyDock(true);
+      if (typeof showToast === 'function') showToast('已重設 Ahbi 對話框大小');
+    });
   });
 
   window.addEventListener('resize', () => {
-    botSyncBodyLayout();
+    botApplySavedSize(panel);
   });
 })();
 

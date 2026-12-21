@@ -4621,7 +4621,6 @@ function openCpe56Problem(code, opts = {}) {
       botPanel.classList.remove('open');
       const bd = document.getElementById('botBackdrop');
       if (bd) bd.classList.remove('open');
-      if (typeof window.botSyncBodyLayout === 'function') window.botSyncBodyLayout();
     }
     if (typeof closeCheatDrawer === 'function') closeCheatDrawer();
   }
