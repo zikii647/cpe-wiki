@@ -1209,6 +1209,11 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const isModalOpen = el => !!(el && (!el.hidden || el.classList.contains('open')));
+  const kbdM = document.getElementById('kbdModal');
+  if (isModalOpen(kbdM) && typeof closeKbdModal === 'function') {
+    closeKbdModal();
+    return;
+  }
   const supModal = document.getElementById('supportModal');
   if (isModalOpen(supModal) && typeof closeSupportModal === 'function') {
     closeSupportModal();
@@ -3423,6 +3428,100 @@ function wsSaveDraft(code, val) {
   try { localStorage.setItem(DRAFT_STORE_PREFIX + code, val); } catch (e) {}
   cloudNotifyChange();
 }
+function formatCppIndent(src) {
+  const lines = String(src || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  let depth = 0;
+  let inBlockCmt = false;
+  const out = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      out.push('');
+      continue;
+    }
+
+    // 計算開頭的 } 數量以及整行的淨 { / } 變化（忽略註解與字串）
+    let leadingClose = 0;
+    let countingLead = !inBlockCmt;
+    let netDelta = 0;
+    let inDq = false;
+    let inSq = false;
+    let j = 0;
+    while (j < trimmed.length) {
+      const ch = trimmed[j];
+      const nxt = trimmed[j + 1] || '';
+      if (inBlockCmt) {
+        if (ch === '*' && nxt === '/') {
+          inBlockCmt = false;
+          j += 2;
+          continue;
+        }
+        j++;
+        continue;
+      }
+      if (inDq) {
+        if (ch === '\\') { j += 2; continue; }
+        if (ch === '"') inDq = false;
+        j++;
+        continue;
+      }
+      if (inSq) {
+        if (ch === '\\') { j += 2; continue; }
+        if (ch === "'") inSq = false;
+        j++;
+        continue;
+      }
+      if (ch === '/' && nxt === '/') break;
+      if (ch === '/' && nxt === '*') {
+        inBlockCmt = true;
+        countingLead = false;
+        j += 2;
+        continue;
+      }
+      if (ch === '"') { inDq = true; countingLead = false; j++; continue; }
+      if (ch === "'") { inSq = true; countingLead = false; j++; continue; }
+      if (ch === '}' && countingLead) {
+        leadingClose++;
+      } else if (ch !== ' ' && ch !== '\t') {
+        countingLead = false;
+        if (ch === '{') netDelta++;
+        else if (ch === '}') netDelta--;
+      }
+      j++;
+    }
+
+    const lineDepth = Math.max(0, depth - leadingClose);
+    const isPreproc = trimmed.startsWith('#');
+    const isLabel = /^(?:case\b[^:]*:|default\s*:|(?:public|private|protected)\s*:)/.test(trimmed);
+    const finalDepth = isPreproc ? 0 : (isLabel ? Math.max(0, lineDepth - 1) : lineDepth);
+    out.push('\t'.repeat(finalDepth) + trimmed);
+    depth = Math.max(0, lineDepth + netDelta);
+  }
+  return out.join('\n');
+}
+
+function wsFormatCode() {
+  const ed = document.getElementById('wsCodeEditor');
+  if (!ed) return;
+  const orig = ed.value;
+  if (!orig.trim()) {
+    showToast('編輯區目前是空的');
+    return;
+  }
+  const formatted = formatCppIndent(orig);
+  if (formatted === orig.replace(/\r\n/g, '\n')) {
+    showToast('縮排已經很整齊囉');
+    return;
+  }
+  const prevCaret = Math.min(ed.selectionStart || 0, formatted.length);
+  wsReplaceRange(ed, 0, orig.length, formatted, prevCaret, prevCaret);
+  wsSaveDraft(wsCurrentCode, ed.value);
+  wsSyncHighlight();
+  showToast('已自動整理縮排（可按 Ctrl+Z 復原）');
+}
+
 function wsInsertTemplate() {
   const ed = document.getElementById('wsCodeEditor');
   if (!ed) return;
@@ -4177,12 +4276,13 @@ function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
       <div class="ide-toolbar">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
+          <button type="button" class="bot-qbtn" onclick="wsFormatCode()" title="依大括號層級自動對齊縮排（支援 Ctrl+Z 復原）">整理縮排</button>
           <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
           <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
           ${isMock ? '' : '<button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>'}
           <button type="button" class="bot-qbtn hide-mobile ${wsFocusCode ? 'active' : ''}" id="wsFocusBtn" onclick="toggleWsFocusCode()" aria-pressed="${wsFocusCode ? 'true' : 'false'}" title="展開全寬編輯器專注寫碼">${wsFocusCode ? '恢復雙欄' : '專注寫碼'}</button>
         </div>
-        <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排</span>
+        <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排 · <button type="button" class="footer-link" style="font-size:11.5px;" onclick="openKbdModal()">快捷鍵 (?)</button></span>
       </div>
 
       <div class="code-editor-shell">
@@ -7289,6 +7389,44 @@ function closePwaGuideModal() {
   }
 }
 
+function openKbdModal() {
+  if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
+  const backdrop = document.getElementById('kbdModalBackdrop');
+  const modal = document.getElementById('kbdModal');
+  if (!backdrop || !modal) return;
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+}
+
+function closeKbdModal() {
+  const backdrop = document.getElementById('kbdModalBackdrop');
+  const modal = document.getElementById('kbdModal');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
+let pwaWaitingWorker = null;
+function showPwaUpdateBanner(waitingWorker) {
+  if (waitingWorker) pwaWaitingWorker = waitingWorker;
+  const el = document.getElementById('pwaUpdateBanner');
+  if (el) el.hidden = false;
+}
+function dismissPwaUpdateBanner() {
+  const el = document.getElementById('pwaUpdateBanner');
+  if (el) el.hidden = true;
+}
+function applyPwaUpdate() {
+  dismissPwaUpdateBanner();
+  if (pwaWaitingWorker) {
+    try { pwaWaitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+  }
+  location.reload();
+}
+
 function openSupportModal() {
   if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
   const backdrop = document.getElementById('supportModalBackdrop');
@@ -7389,7 +7527,24 @@ window.addEventListener('load', () => {
   updatePwaInstallUi();
   const okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if ('serviceWorker' in navigator && okProto) {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) showPwaUpdateBanner(null);
+    });
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showPwaUpdateBanner(reg.waiting);
+      }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            showPwaUpdateBanner(nw);
+          }
+        });
+      });
+    }).catch(() => {});
   }
 });
 
@@ -7404,7 +7559,18 @@ window.addEventListener('online', () => {
 window.addEventListener('keydown', e => {
   const active = document.activeElement;
   const inEditable = !!(active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable));
-  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open');
+  const kbdModalEl = document.getElementById('kbdModal');
+  const kbdOpen = !!(kbdModalEl && (!kbdModalEl.hidden || kbdModalEl.classList.contains('open')));
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !inEditable) {
+    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open');
+    if (!otherOpen) {
+      e.preventDefault();
+      if (kbdOpen) closeKbdModal();
+      else openKbdModal();
+      return;
+    }
+  }
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open');
   if (modalsOpen) return;
 
   // 工作台 Alt+← / Alt+→ 快速切換上一題／下一題（模擬考模式不啟用）

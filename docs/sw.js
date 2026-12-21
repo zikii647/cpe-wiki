@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cpe56-pwa-e64d1a00c8';
+const CACHE_NAME = 'cpe56-pwa-a0a2d50e6a';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -31,6 +31,12 @@ self.addEventListener('install', event => {
       )
       .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', event => {
+  if (event && event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {

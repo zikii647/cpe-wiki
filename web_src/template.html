@@ -68,6 +68,13 @@
 <body>
 
 <div class="toast" id="toast"></div>
+<div class="pwa-update-banner print-hide" id="pwaUpdateBanner" role="status" aria-live="polite" hidden>
+  <span>發現新版 CPE 56 手帳，更新後立即生效</span>
+  <div class="pwa-update-actions">
+    <button type="button" class="btn btn-primary btn-sm" onclick="applyPwaUpdate()">立即更新</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="dismissPwaUpdateBanner()">稍後</button>
+  </div>
+</div>
 
 <!-- 黏性頂部列 -->
 <header class="topbar">
@@ -152,6 +159,7 @@
 
           <div class="settings-section settings-footer-actions">
             <button type="button" class="settings-action-btn" onclick="reopenWelcomeCard()">新手引導</button>
+            <button type="button" class="settings-action-btn" onclick="openKbdModal()">快捷鍵 (?)</button>
             <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">☕ 支持作者</button>
           </div>
         </div>
@@ -411,6 +419,38 @@
     </div>
   </div>
   <div class="pdf-modal-body" id="pdfModalBody"></div>
+</section>
+
+<!-- 鍵盤快捷鍵速查對話框 -->
+<div class="pwa-modal-backdrop" id="kbdModalBackdrop" onclick="closeKbdModal()"></div>
+<section class="pwa-modal kbd-modal" id="kbdModal" role="dialog" aria-modal="true" aria-labelledby="kbdModalTitle" hidden>
+  <div class="pwa-modal-head">
+    <h3 class="pwa-modal-title" id="kbdModalTitle">鍵盤快捷鍵一覽</h3>
+    <button type="button" class="bot-icon-btn" onclick="closeKbdModal()" aria-label="關閉">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="pwa-modal-body kbd-modal-body">
+    <div class="kbd-group">
+      <div class="kbd-group-title">全域導覽</div>
+      <div class="kbd-row"><span>聚焦題庫／語法搜尋框</span><span class="kbd-keys"><kbd>/</kbd></span></div>
+      <div class="kbd-row"><span>逐層關閉彈窗、設定或 Ahbi</span><span class="kbd-keys"><kbd>Esc</kbd></span></div>
+      <div class="kbd-row"><span>開啟／關閉本快捷鍵視窗</span><span class="kbd-keys"><kbd>?</kbd></span></div>
+    </div>
+    <div class="kbd-group">
+      <div class="kbd-group-title">C++ 工作台編輯器</div>
+      <div class="kbd-row"><span>編譯並 Judge 送出判題</span><span class="kbd-keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></div>
+      <div class="kbd-row"><span>單行／多行註解切換</span><span class="kbd-keys"><kbd>Ctrl</kbd>+<kbd>/</kbd></span></div>
+      <div class="kbd-row"><span>縮排／反縮排</span><span class="kbd-keys"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></span></div>
+      <div class="kbd-row"><span>切換上一題／下一題</span><span class="kbd-keys"><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></span></div>
+    </div>
+    <div class="kbd-group">
+      <div class="kbd-group-title">10 秒快刷閃卡</div>
+      <div class="kbd-row"><span>翻面看解法</span><span class="kbd-keys"><kbd>Space</kbd></span></div>
+      <div class="kbd-row"><span>翻面後打卡（秒寫／卡一下／忘了）</span><span class="kbd-keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span></div>
+      <div class="kbd-row"><span>上一張／下一張</span><span class="kbd-keys"><kbd>←</kbd> / <kbd>→</kbd></span></div>
+    </div>
+  </div>
 </section>
 
 <!-- 支持作者對話框 -->

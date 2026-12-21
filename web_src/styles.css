@@ -516,6 +516,41 @@
     .mock-lobby-card, .mock-summary-card, .mock-history-card, .mock-resume-banner { padding: 14px; }
   }
 
+  /* ===== 鍵盤快捷鍵一覽彈窗 & PWA 更新提示條 ===== */
+  .kbd-modal { max-width: 460px; max-height: 88dvh; overflow-y: auto; }
+  .kbd-modal-body { display: grid; gap: 14px; }
+  .kbd-group-title {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.03em; margin-bottom: 6px;
+  }
+  .kbd-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text);
+  }
+  .kbd-row:last-child { border-bottom: 0; }
+  .kbd-keys { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--muted); font-size: 12px; }
+  .kbd-keys kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; padding: 2px 6px; border-radius: 6px;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    box-shadow: 0 1px 0 var(--border-strong);
+  }
+  .pwa-update-banner {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 1080; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: calc(100vw - 28px); padding: 9px 14px; border-radius: 12px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+    box-shadow: var(--shadow-lg, 0 12px 28px rgba(0, 0, 0, 0.24));
+    font-size: 13px; font-weight: 500;
+  }
+  .pwa-update-banner[hidden] { display: none; }
+  .pwa-update-actions { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 767px) {
+    .pwa-update-banner { bottom: calc(var(--ahbi-bottom-nav-h, 64px) + 12px); }
+  }
+
   /* ===== 支持作者小視窗 ===== */
   .support-modal { max-width: 460px; max-height: 88dvh; overflow-y: auto; }
   .support-modal-body { display: grid; gap: 10px; }
@@ -4454,11 +4489,11 @@
     transform: translateX(18px);
   }
   .settings-footer-actions {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
   }
   .settings-footer-actions .settings-action-btn {
     width: 100%; justify-content: center; text-align: center;
-    padding: 6px 10px; border-radius: 9px;
+    padding: 6px 6px; border-radius: 9px; font-size: 11.5px;
   }
   .settings-seg {
     display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px;
@@ -5167,6 +5202,41 @@
   @media (max-width: 720px) {
     .mock-preset-grid { grid-template-columns: 1fr; }
     .mock-lobby-card, .mock-summary-card, .mock-history-card, .mock-resume-banner { padding: 14px; }
+  }
+
+  /* ===== 鍵盤快捷鍵一覽彈窗 & PWA 更新提示條 ===== */
+  .kbd-modal { max-width: 460px; max-height: 88dvh; overflow-y: auto; }
+  .kbd-modal-body { display: grid; gap: 14px; }
+  .kbd-group-title {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.03em; margin-bottom: 6px;
+  }
+  .kbd-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text);
+  }
+  .kbd-row:last-child { border-bottom: 0; }
+  .kbd-keys { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: var(--muted); font-size: 12px; }
+  .kbd-keys kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; padding: 2px 6px; border-radius: 6px;
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    box-shadow: 0 1px 0 var(--border-strong);
+  }
+  .pwa-update-banner {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 1080; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    max-width: calc(100vw - 28px); padding: 9px 14px; border-radius: 12px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+    box-shadow: var(--shadow-lg, 0 12px 28px rgba(0, 0, 0, 0.24));
+    font-size: 13px; font-weight: 500;
+  }
+  .pwa-update-banner[hidden] { display: none; }
+  .pwa-update-actions { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 767px) {
+    .pwa-update-banner { bottom: calc(var(--ahbi-bottom-nav-h, 64px) + 12px); }
   }
 
   /* ===== 支持作者小視窗 ===== */
