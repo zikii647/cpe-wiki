@@ -846,6 +846,8 @@ def build() -> Path:
         WEB_SRC_DIR / "manifest.webmanifest",
         WEB_SRC_DIR / "sw.js",
         WEB_SRC_DIR / "privacy.html",
+        WEB_SRC_DIR / "robots.txt",
+        WEB_SRC_DIR / "sitemap.xml",
         WEB_SRC_DIR / "assets" / "ahbi_run.png",
         WEB_SRC_DIR / "assets" / "ahbi_sit.png",
         WEB_SRC_DIR / "assets" / "ahbi_sleep.png",
@@ -903,6 +905,12 @@ def build() -> Path:
 
     privacy_src = (WEB_SRC_DIR / "privacy.html").read_text(encoding="utf-8")
     shutil.copyfile(WEB_SRC_DIR / "privacy.html", DOCS_DIR / "privacy.html")
+    shutil.copyfile(WEB_SRC_DIR / "robots.txt", DOCS_DIR / "robots.txt")
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    sitemap_src = (WEB_SRC_DIR / "sitemap.xml").read_text(encoding="utf-8")
+    (DOCS_DIR / "sitemap.xml").write_text(
+        sitemap_src.replace("__LASTMOD__", today_iso), encoding="utf-8"
+    )
 
     pwa_hash = hashlib.sha256((output_html + privacy_src).encode("utf-8")).hexdigest()[:10]
     shutil.copyfile(WEB_SRC_DIR / "manifest.webmanifest", DOCS_DIR / "manifest.webmanifest")

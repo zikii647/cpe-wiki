@@ -891,13 +891,17 @@
         </span>
         <span class="lb-admin-bar-right">
           ${hiddenRows.length > 0 ? `<button type="button" class="btn btn-ghost btn-sm" onclick="cloudAdminToggleShowHidden()">${lbShowHidden ? '預覽公開視角' : `顯示已隱藏 (${hiddenRows.length})`}</button>` : ''}
+          <button type="button" class="btn btn-ghost btn-sm" onclick="shareCpeSite('leaderboard')">邀請戰友</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="cloudRefreshLeaderboard()">重新整理</button>
         </span>
       </div>
     ` : `
       <div class="lb-meta-bar">
         <span>顯示前 ${LB_PUBLIC_DISPLAY_LIMIT} 名 · 更新於 ${escapeHtml(updatedHm)}</span>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="cloudRefreshLeaderboard()">重新整理</button>
+        <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="shareCpeSite('leaderboard')">邀請戰友</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="cloudRefreshLeaderboard()">重新整理</button>
+        </span>
       </div>
     `;
 

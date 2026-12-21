@@ -6179,7 +6179,10 @@ function renderSampleFriendsLeaderboard(c56, cloudEnabled) {
       <ol class="lb-howto-list">
         <li class="lb-howto-item">
           <span class="lb-howto-num" aria-hidden="true">1</span>
-          <div><strong>分享邀請代碼或頁面連結</strong>把本頁連結或你的戰友代碼分享給同學與朋友，邀請大家一起加入 CPE 56 練功排行榜。</div>
+          <div>
+            <strong>分享邀請代碼或頁面連結</strong>把本頁連結分享給同學與朋友，邀請大家一起加入 CPE 56 練功排行榜。
+            <div style="margin-top:6px;"><button type="button" class="btn btn-ghost btn-sm" onclick="shareCpeSite('leaderboard')">一鍵分享給戰友 ↗</button></div>
+          </div>
         </li>
         <li class="lb-howto-item">
           <span class="lb-howto-num" aria-hidden="true">2</span>
@@ -6873,6 +6876,45 @@ function closeSupportModal() {
   if (modal) {
     modal.classList.remove('open');
     modal.hidden = true;
+  }
+}
+
+async function shareCpeSite(source) {
+  if (source === 'settings' && typeof setSettingsMenuOpen === 'function') {
+    setSettingsMenuOpen(false);
+  }
+  const url = 'https://zikii647.github.io/cpe-wiki/';
+  const title = 'CPE 56 隨身手帳｜免費開源 CPE 必考題刷題工具';
+  let acCount = 0;
+  let total = 56;
+  try {
+    if (typeof getCpe56ProgressStats === 'function') {
+      const st = getCpe56ProgressStats();
+      acCount = Number(st && st.acCount) || 0;
+      total = Number(st && st.total) || 56;
+    }
+  } catch (e) {}
+  const text = acCount > 0
+    ? `我在「CPE 56 隨身手帳」已刷過 ${acCount}/${total} 題！免費無廣告、支援盲寫抽考與線上 C++ 判題，一起來刷 CPE 必考 56 題：`
+    : '推一個免費無廣告的 CPE 必考 56 題刷題手帳，支援盲寫抽考、線上 C++ 判題與隱藏測資，一起來練：';
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  const payload = `${text}\n${url}`;
+  const ok = () => showToast('已複製分享文案與連結，快貼給戰友一起刷題！');
+  if (typeof copyText === 'function') {
+    copyText(payload).then(ok).catch(() => showToast(url));
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(payload).then(ok).catch(() => showToast(url));
+  } else {
+    showToast(url);
   }
 }
 

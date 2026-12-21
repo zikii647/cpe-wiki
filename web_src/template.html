@@ -31,6 +31,33 @@
 <meta name="twitter:title" content="CPE 56 隨身手帳｜大學程式能力檢定必考題 × Ahbi 陪讀">
 <meta name="twitter:description" content="免費開源、無廣告！CPE 必考 56 題隨身刷題手帳，支援盲寫抽考、線上 C++ 判題與隱藏測資、SRS 間隔重複與手機離線 PWA。">
 <meta name="twitter:image" content="https://zikii647.github.io/cpe-wiki/og-card.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CPE 56 隨身手帳｜大學程式能力檢定必考題 × Ahbi 陪讀",
+  "alternateName": ["CPE 56 隨身手帳", "CPE 必考 56 題", "CPE 一顆星 49 題升級版"],
+  "url": "https://zikii647.github.io/cpe-wiki/",
+  "image": "https://zikii647.github.io/cpe-wiki/og-card.png",
+  "description": "免費開源、完全無廣告的大學程式能力檢定（CPE）必考 56 題隨身刷題手帳，支援盲寫抽考、線上 C++ 編譯判題與隱藏測資、SRS 間隔重複熟練度、歷屆考頻統計、朋友排行榜與 Ahbi 陪讀，手機 PWA 離線可用。",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "All",
+  "inLanguage": "zh-Hant",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "TWD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "zikii647",
+    "url": "https://github.com/zikii647"
+  },
+  "codeRepository": "https://github.com/zikii647/cpe-wiki",
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
 <script>
 (function(){try{var s=localStorage.getItem('cpe_theme_v4');var h=new Date().getHours();var t=(s==='cream'||s==='glass')?s:(h>=6&&h<18?'cream':'glass');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
@@ -150,6 +177,16 @@
           <div class="settings-section">
             <div class="settings-row">
               <div>
+                <div class="settings-lbl">推薦給戰友</div>
+                <div class="settings-sub">分享給一起考 CPE 的同學</div>
+              </div>
+              <button type="button" class="settings-action-btn" onclick="shareCpeSite('settings')">分享連結</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-row">
+              <div>
                 <div class="settings-lbl">支持免費維護</div>
                 <div class="settings-sub">請作者與 Ahbi 喝杯咖啡</div>
               </div>
@@ -164,6 +201,13 @@
 </header>
 
 <main class="container" id="app"></main>
+<noscript>
+  <section class="container" style="max-width:760px;margin:24px auto;padding:20px;background:#fffdf9;border:1px solid rgba(82,63,41,0.14);border-radius:16px;color:#1f1b16;line-height:1.75;">
+    <h1 style="margin:0 0 8px;font-size:22px;">CPE 56 隨身手帳｜大學程式能力檢定必考題 × Ahbi 陪讀</h1>
+    <p style="margin:0 0 12px;">免費開源、無廣告的大學程式能力檢定（CPE）必考 56 題（經典一顆星 49 題升級版）隨身刷題工具：內含 56 題精簡解題筆記、盲寫抽考、線上 C++ 判題與隱藏測資、SRS 間隔重複熟練度、歷屆考頻分析與考場極簡速查表。</p>
+    <p style="margin:0;">請在瀏覽器啟用 JavaScript 以使用完整互動刷題功能，或前往 <a href="https://github.com/zikii647/cpe-wiki">GitHub 專案頁</a> 查看開源筆記。</p>
+  </section>
+</noscript>
 
 <footer class="site-footer">
   <div class="footer-meta">

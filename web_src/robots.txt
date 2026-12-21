@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zikii647.github.io/cpe-wiki/sitemap.xml
