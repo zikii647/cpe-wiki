@@ -113,6 +113,7 @@ const UI_ICONS = {
   flag: uiSvg('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>', 13),
   trophy: uiSvg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>', 14),
   sparkles: uiSvg('<path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m5.6 5.6 2.1 2.1"/><path d="m16.3 16.3 2.1 2.1"/><path d="m18.4 5.6-2.1 2.1"/><path d="m7.7 16.3-2.1 2.1"/>', 14),
+  printer: uiSvg('<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>', 13),
 };
 function mDot(level) {
   return `<span class="m-dot ${level}" aria-hidden="true"></span>`;
@@ -233,6 +234,74 @@ function getExamRegStatus(ex) {
   return '報名已截止';
 }
 
+function buildExamIcsContent(ex) {
+  if (!ex || !ex.date) return '';
+  const escIcs = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const ymd = String(ex.date).replace(/-/g, '');
+  const nextDayYmd = addDaysStr(ex.date, 1).replace(/-/g, '');
+  const nowUtc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//CPE 56 Study Notebook//ZH-HANT',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+  ];
+  const regStartM = String(ex.reg_start || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+  if (regStartM) {
+    const dtStart = `${regStartM[1]}${regStartM[2]}${regStartM[3]}T${regStartM[4]}${regStartM[5]}00`;
+    const startH = Number(regStartM[4]);
+    const endH = String(Math.min(23, startH + 1)).padStart(2, '0');
+    const dtEnd = `${regStartM[1]}${regStartM[2]}${regStartM[3]}T${endH}${regStartM[5]}00`;
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:cpe56-reg-${ymd}@cpe-wiki`,
+      `DTSTAMP:${nowUtc}`,
+      `DTSTART;TZID=Asia/Taipei:${dtStart}`,
+      `DTEND;TZID=Asia/Taipei:${dtEnd}`,
+      `SUMMARY:${escIcs(`CPE 開放報名：${ex.label || ex.date}`)}`,
+      `DESCRIPTION:${escIcs(`報名時段：${ex.reg_start} ~ ${ex.reg_end}\\n記得準時搶考場名額！\\nCPE 56 隨身手帳：https://zikii647.github.io/cpe-wiki/`)}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'TRIGGER:-PT30M',
+      `DESCRIPTION:${escIcs('30 分鐘後 CPE 開放報名')}`,
+      'END:VALARM',
+      'END:VEVENT'
+    );
+  }
+  lines.push(
+    'BEGIN:VEVENT',
+    `UID:cpe56-exam-${ymd}@cpe-wiki`,
+    `DTSTAMP:${nowUtc}`,
+    `DTSTART;VALUE=DATE:${ymd}`,
+    `DTEND;VALUE=DATE:${nextDayYmd}`,
+    `SUMMARY:${escIcs(`CPE 正式檢定：${ex.label || ex.date}`)}`,
+    `DESCRIPTION:${escIcs(`2027 新制 CPE 56 檢定場次（${ex.date}）。\\n記得攜帶證件、提早進場並檢查禁字 open 與歸零細節！\\nhttps://zikii647.github.io/cpe-wiki/`)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'TRIGGER:-P1D',
+    `DESCRIPTION:${escIcs('明天是 CPE 檢定日，早點休息！')}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  );
+  return lines.join('\r\n') + '\r\n';
+}
+
+function downloadExamIcs(dateStr) {
+  const ex = (DATA.exams || []).find(item => item && item.date === dateStr);
+  if (!ex) return;
+  const ics = buildExamIcsContent(ex);
+  if (!ics) return;
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cpe-${ex.date}.ics`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`已下載 ${ex.date} 行事曆檔（含報名開放與檢定日提醒）`);
+}
+
 function renderExamScheduleCards() {
   const exams = DATA.exams || [];
   if (!exams.length) return '';
@@ -251,6 +320,9 @@ function renderExamScheduleCards() {
               檢定日：<strong>${escapeHtml(ex.date)}（${escapeHtml(ex.weekday || '二')}）</strong><br>
               報名時段：<code>${escapeHtml(ex.reg_start)}</code> ~ <code>${escapeHtml(ex.reg_end)}</code><br>
               狀態：<span style="font-weight:600;color:var(--accent);">${escapeHtml(regHint)}</span>
+            </div>
+            <div class="print-hide" style="margin-top:8px;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="downloadExamIcs('${escapeHtml(ex.date)}')">${UI_ICONS.calendar} 加入行事曆 .ics（含報名提醒）</button>
             </div>
           </div>
         `;
@@ -2187,6 +2259,44 @@ function toggleDiffFilterPanel() {
   updateProblemsList();
 }
 
+function exportPersonalNotesMd() {
+  const notes = loadPersonalNotes();
+  const c56Probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const rows = c56Probs
+    .map(p => ({ p, text: String(notes[String(p.code)] || '').trim() }))
+    .filter(item => item.text);
+  if (!rows.length) {
+    showToast('目前還沒有填寫任何個人易錯便利貼');
+    return;
+  }
+  const lines = [
+    `# CPE 56 個人易錯便利貼總整理（共 ${rows.length} 題）`,
+    '',
+    `> 匯出日期：${todayStr()} ｜ 來源：CPE 56 隨身手帳`,
+    '',
+  ];
+  let lastCat = '';
+  rows.forEach(({ p, text }) => {
+    const catTitle = `${p.category_id} ${p.category}`;
+    if (catTitle !== lastCat) {
+      lines.push(`## ${catTitle}`, '');
+      lastCat = catTitle;
+    }
+    const status = isCpe56Ac(p) ? '已 AC' : '待練';
+    lines.push(`- **#${String(p.order).padStart(2, '0')} ${p.code} / UVa ${p.uva}（${p.title}）** [${status}]`);
+    text.split(/\r?\n/).forEach(ln => {
+      if (ln.trim()) lines.push(`  - ${ln.trim()}`);
+    });
+  });
+  const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cpe56-notes-${todayStr()}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`已匯出 ${rows.length} 題個人易錯便利貼（Markdown）`);
+}
+
 function resetAllProblemFilters() {
   searchQuery = '';
   probFilter = 'all';
@@ -2266,7 +2376,10 @@ function buildProblemsResultsHtml() {
   const activeFilterBar = hasActiveFilter ? `
     <div class="filter-active-bar">
       <span>篩選結果：<strong>${filtered.length}</strong> / ${c56Probs.length} 題</span>
-      <button type="button" class="filter-reset-btn" onclick="resetAllProblemFilters()">重設全部篩選</button>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${probFilter === 'noted' && notedCnt > 0 ? `<button type="button" class="filter-reset-btn" onclick="exportPersonalNotesMd()">${UI_ICONS.download} 匯出便利貼 .md</button>` : ''}
+        <button type="button" class="filter-reset-btn" onclick="resetAllProblemFilters()">重設全部篩選</button>
+      </span>
     </div>
   ` : '';
 
@@ -4581,11 +4694,12 @@ function openProblem(slug, defaultMode) {
   const mEntry = getMasteryEntry(p.uva);
 
   const extLinks = c56 ? `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;">
+    <div class="print-hide" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(c56.code)}')">進入工作台手寫 ↗</button>
       <span class="badge badge-hist">CPE 56｜${escapeHtml(c56.category_id)} ${escapeHtml(c56.category)} (${escapeHtml(c56.code)})</span>
       <button type="button" class="ext-link-pill" onclick="openPdfModal('${escapeHtml(c56.code)}')">原題 PDF</button>
       <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
+      <button type="button" class="ext-link-pill" onclick="window.print()">${UI_ICONS.printer} 列印筆記</button>
       ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
     </div>
   ` : '';
@@ -6163,7 +6277,10 @@ function renderCheat() {
       ${renderExamScheduleCards()}
       <article class="article">
         <div class="article-header">
-          <span class="card-id">2027 新制考場指南</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="card-id">2027 新制考場指南</span>
+            <button type="button" class="btn btn-ghost btn-sm print-hide" onclick="window.print()">${UI_ICONS.printer} 列印／存成 PDF</button>
+          </div>
           <h1>CPE 考場須知、瘋狂程設介面與實戰技巧</h1>
         </div>
         ${DATA.exam_html}
@@ -6200,7 +6317,10 @@ function renderCheat() {
     body = `
       <article class="article">
         <div class="article-header">
-          <span class="card-id">速查表</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span class="card-id">速查表</span>
+            <button type="button" class="btn btn-ghost btn-sm print-hide" onclick="window.print()">${UI_ICONS.printer} 列印考前小抄 / PDF</button>
+          </div>
           <h1>CPE C++ 極簡起手式與常用積木</h1>
         </div>
         ${DATA.cheat_html}
