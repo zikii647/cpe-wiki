@@ -15,10 +15,53 @@ let botInitialized = false;
 let tipIdx = Math.floor(Math.random() * CPE_TIPS.length);
 
 const BOT_SIDE_STORE = 'ahbi_bot_side_v1';
+const BOT_WIDTH_STORE = 'ahbi_bot_width_v1';
 
 function botGetSidePref() {
   try { return localStorage.getItem(BOT_SIDE_STORE) || 'auto'; } catch (e) { return 'auto'; }
 }
+
+function botGetSavedWidth() {
+  try {
+    const v = parseInt(localStorage.getItem(BOT_WIDTH_STORE), 10);
+    if (Number.isFinite(v) && v >= 300 && v <= 720) return v;
+  } catch (e) {}
+  return 400;
+}
+
+function botComputeDockWidth(panel) {
+  const vw = window.innerWidth || 1280;
+  const maxW = Math.max(340, Math.min(620, Math.round(vw * 0.48)));
+  if (panel && panel.classList.contains('expanded')) {
+    return Math.min(maxW, Math.max(460, Math.round(vw * 0.42)));
+  }
+  return Math.min(maxW, Math.max(300, botGetSavedWidth()));
+}
+
+function botSyncBodyLayout() {
+  const panel = document.getElementById('botPanel');
+  const topbar = document.querySelector('.topbar');
+  const topH = topbar ? Math.round(topbar.getBoundingClientRect().height) : 58;
+  document.documentElement.style.setProperty('--bot-dock-top', topH + 'px');
+
+  const isSplit = !!(
+    panel &&
+    panel.classList.contains('open') &&
+    !panel.classList.contains('dragged') &&
+    window.innerWidth >= 960
+  );
+  if (isSplit) {
+    const w = botComputeDockWidth(panel);
+    document.documentElement.style.setProperty('--bot-dock-w', w + 'px');
+    const isLeft = panel.classList.contains('dock-left');
+    document.body.classList.add('bot-split-open');
+    document.body.classList.toggle('bot-split-left', isLeft);
+    document.body.classList.toggle('bot-split-right', !isLeft);
+  } else {
+    document.body.classList.remove('bot-split-open', 'bot-split-left', 'bot-split-right');
+  }
+}
+window.botSyncBodyLayout = botSyncBodyLayout;
 
 function botApplyDock(resetDrag) {
   const panel = document.getElementById('botPanel');
@@ -43,10 +86,11 @@ function botApplyDock(resetDrag) {
   }
   const sideBtn = document.getElementById('botSideBtn');
   if (sideBtn) {
-    const lbl = panel.classList.contains('dock-left') ? '改停靠右側' : '改停靠左側（不擋編輯器）';
+    const lbl = panel.classList.contains('dock-left') ? '改停靠右側（並排）' : '改停靠左側（並排不擋編輯器）';
     sideBtn.title = lbl;
     sideBtn.setAttribute('aria-label', lbl);
   }
+  botSyncBodyLayout();
 }
 
 function botToggleSide() {
@@ -71,6 +115,7 @@ function toggleBot() {
   if (bd) bd.classList.toggle('open', isOpen);
   if (isOpen && typeof closeCheatDrawer === 'function') closeCheatDrawer();
   if (isOpen) botApplyDock(false);
+  else botSyncBodyLayout();
   if (isOpen && !botInitialized) {
     botInitialized = true;
     aiUpdateMood();
@@ -720,7 +765,7 @@ function botToggleExpand() {
   panel.style.right = '';
   panel.style.bottom = '';
   const ex = panel.classList.toggle('expanded');
-  btn.title = ex ? '縮小對話框' : '展開對話框';
+  btn.title = ex ? '恢復標準並排寬度' : '切換寬版並排';
   btn.setAttribute('aria-label', btn.title);
   botApplyDock(false);
 }
@@ -2470,6 +2515,7 @@ function askAhbiQuiz(code) {
       panel.classList.add('dragged', 'dragging');
       panel.style.right = 'auto';
       panel.style.bottom = 'auto';
+      botSyncBodyLayout();
     }
     const maxL = Math.max(8, window.innerWidth - dragState.width - 8);
     const maxT = Math.max(8, window.innerHeight - dragState.height - 8);
@@ -2490,7 +2536,63 @@ function askAhbiQuiz(code) {
   head.addEventListener('dblclick', e => {
     if (e.target && e.target.closest('button, .bot-icon-btn')) return;
     botApplyDock(true);
-    if (typeof showToast === 'function') showToast('已重置 Ahbi 停靠位置');
+    if (typeof showToast === 'function') showToast('已恢復 Ahbi 並排停靠');
+  });
+})();
+
+(function initBotResize() {
+  const panel = document.getElementById('botPanel');
+  const handle = document.getElementById('botResizeHandle');
+  if (!panel || !handle) return;
+  let rs = null;
+
+  handle.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || window.innerWidth < 960) return;
+    if (!panel.classList.contains('open') || panel.classList.contains('dragged')) return;
+    e.preventDefault();
+    const isLeft = panel.classList.contains('dock-left');
+    rs = {
+      id: e.pointerId,
+      isLeft,
+      startX: e.clientX,
+      origW: panel.getBoundingClientRect().width
+    };
+    document.body.classList.add('bot-resizing');
+    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  handle.addEventListener('pointermove', e => {
+    if (!rs || e.pointerId !== rs.id) return;
+    const dx = e.clientX - rs.startX;
+    const rawW = rs.isLeft ? (rs.origW + dx) : (rs.origW - dx);
+    const maxW = Math.max(340, Math.min(620, Math.round(window.innerWidth * 0.5)));
+    const nextW = Math.round(Math.min(maxW, Math.max(300, rawW)));
+    panel.classList.remove('expanded');
+    document.documentElement.style.setProperty('--bot-dock-w', nextW + 'px');
+  });
+
+  function endResize(e) {
+    if (!rs || e.pointerId !== rs.id) return;
+    document.body.classList.remove('bot-resizing');
+    try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+    const finalW = Math.round(panel.getBoundingClientRect().width);
+    if (finalW >= 300) {
+      try { localStorage.setItem(BOT_WIDTH_STORE, String(finalW)); } catch (err) {}
+    }
+    rs = null;
+  }
+
+  handle.addEventListener('pointerup', endResize);
+  handle.addEventListener('pointercancel', endResize);
+  handle.addEventListener('dblclick', () => {
+    panel.classList.remove('expanded');
+    try { localStorage.removeItem(BOT_WIDTH_STORE); } catch (err) {}
+    botSyncBodyLayout();
+    if (typeof showToast === 'function') showToast('已重設 Ahbi 對話框寬度');
+  });
+
+  window.addEventListener('resize', () => {
+    botSyncBodyLayout();
   });
 })();
 
