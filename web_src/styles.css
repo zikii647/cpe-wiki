@@ -551,6 +551,33 @@
     .pwa-update-banner { bottom: calc(var(--ahbi-bottom-nav-h, 64px) + 12px); }
   }
 
+  /* ===== 分享學習進度圖卡小視窗 ===== */
+  .share-modal { max-width: 560px; max-height: 90dvh; overflow-y: auto; }
+  .share-modal-body { display: grid; gap: 12px; }
+  .share-controls { display: grid; gap: 8px; }
+  .share-ctrl-group {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .share-ctrl-lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .share-name-row { display: flex; align-items: center; gap: 10px; }
+  .share-name-input {
+    flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px;
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text); font-size: 13px; font-family: inherit;
+  }
+  .share-name-input:focus { outline: none; border-color: var(--accent); }
+  .share-preview-wrap {
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  #shareCardCanvas {
+    max-width: 100%; max-height: 360px; width: auto; height: auto;
+    border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    display: block;
+  }
+  .share-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
   /* ===== 支持作者小視窗 ===== */
   .support-modal { max-width: 460px; max-height: 88dvh; overflow-y: auto; }
   .support-modal-body { display: grid; gap: 10px; }
@@ -4651,6 +4678,30 @@
     font-size: 13px; line-height: 1.55; color: var(--muted);
   }
   .welcome-list strong { color: var(--text); }
+  .welcome-steps {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin: 2px 0 11px;
+  }
+  .welcome-step {
+    padding: 10px 12px; border-radius: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .welcome-step-num {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.04em;
+  }
+  .welcome-step-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .welcome-step-desc { font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .welcome-tip {
+    font-size: 12px; line-height: 1.55; color: var(--muted);
+    padding: 8px 11px; border-radius: 10px; margin-bottom: 12px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  @media (max-width: 720px) {
+    .welcome-steps { grid-template-columns: 1fr; gap: 8px; }
+  }
   .welcome-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
   /* ===== 合併版今日任務卡（配速 + SRS） ===== */
@@ -5238,6 +5289,33 @@
   @media (max-width: 767px) {
     .pwa-update-banner { bottom: calc(var(--ahbi-bottom-nav-h, 64px) + 12px); }
   }
+
+  /* ===== 分享學習進度圖卡小視窗 ===== */
+  .share-modal { max-width: 560px; max-height: 90dvh; overflow-y: auto; }
+  .share-modal-body { display: grid; gap: 12px; }
+  .share-controls { display: grid; gap: 8px; }
+  .share-ctrl-group {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .share-ctrl-lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .share-name-row { display: flex; align-items: center; gap: 10px; }
+  .share-name-input {
+    flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px;
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text); font-size: 13px; font-family: inherit;
+  }
+  .share-name-input:focus { outline: none; border-color: var(--accent); }
+  .share-preview-wrap {
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  #shareCardCanvas {
+    max-width: 100%; max-height: 360px; width: auto; height: auto;
+    border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    display: block;
+  }
+  .share-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
   /* ===== 支持作者小視窗 ===== */
   .support-modal { max-width: 460px; max-height: 88dvh; overflow-y: auto; }

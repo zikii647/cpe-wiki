@@ -1209,6 +1209,11 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const isModalOpen = el => !!(el && (!el.hidden || el.classList.contains('open')));
+  const shareM = document.getElementById('shareCardModal');
+  if (isModalOpen(shareM) && typeof closeShareCardModal === 'function') {
+    closeShareCardModal();
+    return;
+  }
   const kbdM = document.getElementById('kbdModal');
   if (isModalOpen(kbdM) && typeof closeKbdModal === 'function') {
     closeKbdModal();
@@ -1933,23 +1938,44 @@ function reopenWelcomeCard() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function startFlashcardsFromWelcome() {
+  dismissWelcomeCard();
+  drillSub = 'flashcards';
+  switchTab('drill');
+}
+
 function renderWelcomeCardHtml() {
   if (!shouldShowWelcomeCard()) return '';
   return `
     <section class="welcome-card" aria-label="新手引導歡迎卡">
       <div class="welcome-head">
-        <div class="welcome-title">${UI_ICONS.sparkles} 歡迎來到 CPE 56 隨身手帳</div>
+        <div class="welcome-title">${UI_ICONS.sparkles} 歡迎來到 CPE 56 隨身手帳（3 步快速上手）</div>
         <button type="button" class="welcome-close-x" onclick="dismissWelcomeCard()" aria-label="關閉歡迎卡" title="關閉">×</button>
       </div>
-      <ul class="welcome-list">
-        <li>這是 2027 新制 CPE 56 題庫，14 個主題共 56 題，點「開始寫題」就能直接寫程式和線上判題。</li>
-        <li>寫過的題目會依記憶曲線自動排複習，不用自己記。</li>
-        <li>內建每週配速計畫與盲寫抽考，幫你穩穩安排考前進度。</li>
-        <li>登入 Google 可以跨裝置同步進度（不登入也能用）。</li>
-      </ul>
+      <div class="welcome-steps">
+        <div class="welcome-step">
+          <div class="welcome-step-num">STEP 01</div>
+          <div class="welcome-step-title">題庫看解題思路</div>
+          <div class="welcome-step-desc">精選 56 題一星必考題，每題皆附考點口訣、陷阱提醒與精簡 C++ 範例。</div>
+        </div>
+        <div class="welcome-step">
+          <div class="welcome-step-num">STEP 02</div>
+          <div class="welcome-step-title">瀏覽器直接寫程式判題</div>
+          <div class="welcome-step-desc">免安裝編譯器！點題目進工作台就能寫 C++ 並一鍵跑公開與隱藏測資。</div>
+        </div>
+        <div class="welcome-step">
+          <div class="welcome-step-num">STEP 03</div>
+          <div class="welcome-step-title">盲寫抽考＋10 秒閃卡</div>
+          <div class="welcome-step-desc">系統依記憶曲線（SRS）自動排複習，通勤時也能用手機快刷保溫。</div>
+        </div>
+      </div>
+      <div class="welcome-tip">
+        電腦適合在工作台實戰寫程式（按 <strong>?</strong> 看快捷鍵）；手機適合看筆記與刷閃卡。登入 Google 可跨裝置同步，不登入也能直接離線使用。
+      </div>
       <div class="welcome-actions">
-        <button type="button" class="btn btn-primary btn-sm" onclick="startPracticeFromWelcome()">${UI_ICONS.play} 開始練習</button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="dismissWelcomeCard()">關閉</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="startPracticeFromWelcome()">${UI_ICONS.play} 開始第一題練習</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="startFlashcardsFromWelcome()">試刷 10 秒閃卡</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="dismissWelcomeCard()">先自己逛逛</button>
       </div>
     </section>
   `;
@@ -2224,6 +2250,7 @@ function renderHero() {
             <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">${UI_ICONS.target} 盲寫抽考</button>
             <button class="btn btn-ghost" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
             <button class="btn btn-ghost hide-mobile" onclick="roadSub='cpe56_map';switchTab('roadmap')">${UI_ICONS.calendar} 報名與考期</button>
+            <button class="btn btn-ghost" onclick="openShareCardModal()">${UI_ICONS.sparkles} 分享進度卡</button>
           </div>
         </div>
         <div class="hero-stats" aria-label="目前學習統計">
@@ -4050,12 +4077,16 @@ async function runWorkspaceJudge(mode) {
       }
     } catch (err2) {
       if (isStale()) return;
+      const errMsg = String((err2 && err2.message) || '');
+      const isRateLimited = /\b429\b|rate|quota|too many/i.test(errMsg);
       box.innerHTML = `
         <div class="verdict-banner v-wa">
           <div>
-            <div class="verdict-title">${UI_ICONS.alert} 雲端 Online Judge 暫時無法連線</div>
+            <div class="verdict-title">${UI_ICONS.alert} ${isRateLimited ? '雲端編譯目前人潮較多（限流中）' : '雲端 Online Judge 暫時無法連線'}</div>
             <div style="font-size:12.5px;font-weight:500;margin-top:4px;">
-              請確認網路連線後重試；若雲端編譯服務忙碌，可稍候數秒再送出，或搭配官方 CodingPass 離線練習。
+              ${isRateLimited
+                ? '目前同時送出判題的使用者較多，請稍候 5–10 秒再按一次 Ctrl+Enter，或先改用本機編譯器／CodingPass 測試。'
+                : '請確認網路連線後重試；若雲端編譯服務忙碌，可稍候數秒再送出，或搭配官方 CodingPass 離線練習。'}
             </div>
           </div>
         </div>
@@ -7409,6 +7440,484 @@ function closeKbdModal() {
   }
 }
 
+let shareCardRatio = 'landscape';
+let shareCardTheme = 'cream';
+let shareCardAhbiImg = null;
+let shareCardAhbiLoaded = false;
+
+function ensureShareCardAhbiImage(onReady) {
+  if (shareCardAhbiImg && shareCardAhbiLoaded) {
+    if (typeof onReady === 'function') onReady(shareCardAhbiImg);
+    return;
+  }
+  if (!shareCardAhbiImg) {
+    shareCardAhbiImg = new Image();
+    shareCardAhbiImg.onload = () => {
+      shareCardAhbiLoaded = true;
+      renderShareCardCanvas();
+    };
+    shareCardAhbiImg.onerror = () => {
+      shareCardAhbiLoaded = false;
+    };
+    shareCardAhbiImg.src = 'ahbi.jpg';
+  }
+}
+
+function getShareCardQuote(acCount, totalCount, streakDays) {
+  if (acCount >= totalCount && totalCount > 0) return 'Ahbi：「56 題全制霸！考場上穩穩拿分吧！」';
+  if (acCount >= 40) return 'Ahbi：「最後衝刺階段，把紅黃燈題目刷成綠燈！」';
+  if (acCount >= 15) return 'Ahbi：「手感越來越順了，持續保持每天推進的節奏！」';
+  if (streakDays >= 3) return `Ahbi：「已經連續練習 ${streakDays} 天了，這個習慣超棒！」`;
+  if (acCount >= 1) return 'Ahbi：「踏出第一步最難，今天也一起穩穩推進！」';
+  return 'Ahbi：「從第一題開始，我陪你一起征服 CPE 56！」';
+}
+
+function shareRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function openShareCardModal() {
+  if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
+  const backdrop = document.getElementById('shareCardModalBackdrop');
+  const modal = document.getElementById('shareCardModal');
+  if (!backdrop || !modal) return;
+  const curTheme = document.documentElement.getAttribute('data-theme');
+  shareCardTheme = curTheme === 'glass' ? 'glass' : 'cream';
+  const nameInput = document.getElementById('shareCardNameInput');
+  if (nameInput && !nameInput.dataset.touched) {
+    const prof = (typeof window.cloudGetUserProfile === 'function') ? window.cloudGetUserProfile() : null;
+    nameInput.value = (prof && prof.name) ? prof.name.slice(0, 20) : '';
+  }
+  syncShareCardButtons();
+  const copyBtn = document.getElementById('shareCardCopyBtn');
+  if (copyBtn) {
+    copyBtn.textContent = (navigator.share && navigator.canShare) ? '分享／複製圖片' : '複製圖片';
+  }
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+  ensureShareCardAhbiImage();
+  renderShareCardCanvas();
+}
+
+function closeShareCardModal() {
+  const backdrop = document.getElementById('shareCardModalBackdrop');
+  const modal = document.getElementById('shareCardModal');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
+function syncShareCardButtons() {
+  const map = [
+    ['shareRatioLandscape', shareCardRatio === 'landscape'],
+    ['shareRatioPortrait', shareCardRatio === 'portrait'],
+    ['shareThemeCream', shareCardTheme === 'cream'],
+    ['shareThemeGlass', shareCardTheme === 'glass']
+  ];
+  map.forEach(([id, active]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function setShareCardRatio(ratio) {
+  shareCardRatio = ratio === 'portrait' ? 'portrait' : 'landscape';
+  syncShareCardButtons();
+  renderShareCardCanvas();
+}
+
+function setShareCardTheme(theme) {
+  shareCardTheme = theme === 'glass' ? 'glass' : 'cream';
+  syncShareCardButtons();
+  renderShareCardCanvas();
+}
+
+function renderShareCardCanvas() {
+  const canvas = document.getElementById('shareCardCanvas');
+  if (!canvas || !canvas.getContext) return;
+  const isPortrait = shareCardRatio === 'portrait';
+  const W = isPortrait ? 1080 : 1200;
+  const H = isPortrait ? 1350 : 630;
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+  const ctx = canvas.getContext('2d');
+  const dark = shareCardTheme === 'glass';
+
+  const st = getCpe56ProgressStats();
+  const streak = computeLearningStreak();
+  const nextEx = getTargetExam();
+  const diffDays = getExamDays(nextEx.date);
+  const shortMonth = getExamShortMonth(nextEx.date);
+  const c56 = (DATA.cpe56 && DATA.cpe56.problems) || [];
+  const mastery = loadMastery();
+  const greenCount = c56.filter(p => {
+    const e = mastery[String(p.uva)];
+    return e && e.level === 'green';
+  }).length;
+  const nameInput = document.getElementById('shareCardNameInput');
+  if (nameInput && nameInput.value.trim()) nameInput.dataset.touched = '1';
+  const displayName = (nameInput && nameInput.value.trim()) || 'CPE 56 挑戰者';
+  const todayStr = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const quote = getShareCardQuote(st.acCount, st.totalCount, streak.streakDays);
+
+  const pal = dark ? {
+    bg1: '#090b12', bg2: '#111626',
+    card: 'rgba(22, 26, 40, 0.94)', cardBorder: 'rgba(139, 148, 255, 0.24)',
+    tile: 'rgba(255, 255, 255, 0.05)', tileBorder: 'rgba(255, 255, 255, 0.1)',
+    pillBg: 'rgba(129, 140, 248, 0.16)', pillText: '#a5b4fc',
+    text: '#f4f4f8', muted: '#9ca3af', accent: '#818cf8', accent2: '#34d399',
+    track: 'rgba(255, 255, 255, 0.1)', dot: 'rgba(255, 255, 255, 0.05)'
+  } : {
+    bg1: '#f5efe4', bg2: '#ede4d3',
+    card: '#fffdf9', cardBorder: 'rgba(104, 83, 58, 0.16)',
+    tile: '#f7f1e7', tileBorder: 'rgba(104, 83, 58, 0.12)',
+    pillBg: 'rgba(67, 83, 218, 0.1)', pillText: '#3f51b5',
+    text: '#1f1b16', muted: '#6b6257', accent: '#4353da', accent2: '#1f8a5b',
+    track: 'rgba(104, 83, 58, 0.12)', dot: 'rgba(104, 83, 58, 0.08)'
+  };
+
+  // 背景漸層
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, pal.bg1);
+  bgGrad.addColorStop(1, pal.bg2);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 背景點點紙張／深色微光
+  if (dark) {
+    const g1 = ctx.createRadialGradient(W * 0.18, H * 0.15, 20, W * 0.18, H * 0.15, W * 0.45);
+    g1.addColorStop(0, 'rgba(99, 102, 241, 0.22)');
+    g1.addColorStop(1, 'rgba(99, 102, 241, 0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+    const g2 = ctx.createRadialGradient(W * 0.85, H * 0.85, 20, W * 0.85, H * 0.85, W * 0.42);
+    g2.addColorStop(0, 'rgba(52, 211, 153, 0.14)');
+    g2.addColorStop(1, 'rgba(52, 211, 153, 0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = pal.dot;
+    for (let x = 28; x < W; x += 34) {
+      for (let y = 28; y < H; y += 34) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 主卡片外框
+  const pad = isPortrait ? 58 : 44;
+  const cx = pad, cy = pad, cw = W - pad * 2, ch = H - pad * 2;
+  ctx.save();
+  ctx.shadowColor = dark ? 'rgba(0,0,0,0.45)' : 'rgba(65,50,30,0.12)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 12;
+  shareRoundRect(ctx, cx, cy, cw, ch, 34);
+  ctx.fillStyle = pal.card;
+  ctx.fill();
+  ctx.restore();
+  shareRoundRect(ctx, cx, cy, cw, ch, 34);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = pal.cardBorder;
+  ctx.stroke();
+
+  const fontSans = '"Noto Sans TC", "Inter", system-ui, -apple-system, sans-serif';
+  const fontMono = '"JetBrains Mono", ui-monospace, monospace';
+
+  const drawAhbiAvatar = (ax, ay, radius) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ax, ay, radius + 6, 0, Math.PI * 2);
+    ctx.fillStyle = pal.pillBg;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = pal.accent;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ax, ay, radius, 0, Math.PI * 2);
+    ctx.clip();
+    if (shareCardAhbiImg && shareCardAhbiLoaded) {
+      ctx.drawImage(shareCardAhbiImg, ax - radius, ay - radius, radius * 2, radius * 2);
+    } else {
+      ctx.fillStyle = pal.tile;
+      ctx.fillRect(ax - radius, ay - radius, radius * 2, radius * 2);
+      ctx.fillStyle = pal.accent;
+      ctx.font = `700 ${Math.round(radius * 0.55)}px ${fontSans}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Ahbi', ax, ay);
+    }
+    ctx.restore();
+  };
+
+  const drawStatTile = (tx, ty, tw, th, label, valText, accentColor) => {
+    shareRoundRect(ctx, tx, ty, tw, th, 20);
+    ctx.fillStyle = pal.tile;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = pal.tileBorder;
+    ctx.stroke();
+
+    ctx.fillStyle = accentColor || pal.text;
+    ctx.font = `700 ${isPortrait ? 44 : 36}px ${fontMono}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(valText, tx + 24, ty + (isPortrait ? 72 : 58));
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 ${isPortrait ? 22 : 18}px ${fontSans}`;
+    ctx.fillText(label, tx + 24, ty + th - (isPortrait ? 24 : 20));
+  };
+
+  const drawProgressBar = (bx, by, bw, bh, pct) => {
+    shareRoundRect(ctx, bx, by, bw, bh, bh / 2);
+    ctx.fillStyle = pal.track;
+    ctx.fill();
+    const fillW = Math.max(bh, Math.round((bw * Math.max(0, Math.min(100, pct))) / 100));
+    if (pct > 0) {
+      shareRoundRect(ctx, bx, by, fillW, bh, bh / 2);
+      const pGrad = ctx.createLinearGradient(bx, by, bx + bw, by);
+      pGrad.addColorStop(0, pal.accent);
+      pGrad.addColorStop(1, pal.accent2);
+      ctx.fillStyle = pGrad;
+      ctx.fill();
+    }
+  };
+
+  if (!isPortrait) {
+    // ===== 橫式 1200×630 =====
+    const ix = cx + 52, iy = cy + 46;
+    // 頂部膠囊標籤
+    shareRoundRect(ctx, ix, iy, 286, 40, 20);
+    ctx.fillStyle = pal.pillBg;
+    ctx.fill();
+    ctx.fillStyle = pal.pillText;
+    ctx.font = `700 18px ${fontSans}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CPE 56 隨身手帳 · 學習進度', ix + 20, iy + 21);
+
+    // 日期
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 18px ${fontMono}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(todayStr, cx + cw - 52, iy + 21);
+
+    // 署名與主標題
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = pal.text;
+    ctx.font = `700 40px ${fontSans}`;
+    ctx.fillText(displayName, ix, iy + 104);
+
+    // 大進度數字
+    ctx.fillStyle = pal.accent;
+    ctx.font = `700 76px ${fontMono}`;
+    const bigNum = `${st.acCount}`;
+    ctx.fillText(bigNum, ix, iy + 194);
+    const numW = ctx.measureText(bigNum).width;
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 32px ${fontMono}`;
+    ctx.fillText(` / ${st.totalCount} 題  (${st.pct}%)`, ix + numW + 6, iy + 190);
+
+    // 進度條
+    drawProgressBar(ix, iy + 216, 680, 18, st.pct);
+
+    // 三格統計卡
+    const tileY = iy + 260;
+    const tileW = 214, tileH = 104, tileGap = 19;
+    drawStatTile(ix, tileY, tileW, tileH, '連續練習天數', `${streak.streakDays} 天`, pal.text);
+    drawStatTile(ix + tileW + tileGap, tileY, tileW, tileH, '綠燈熟練題數', `${greenCount} 題`, pal.accent2);
+    drawStatTile(ix + (tileW + tileGap) * 2, tileY, tileW, tileH, `距離 ${shortMonth} 考期`, `${diffDays} 天`, pal.accent);
+
+    // 右側 Ahbi 頭像
+    drawAhbiAvatar(cx + cw - 178, cy + 225, 108);
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 18px ${fontSans}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Ahbi 陪讀中', cx + cw - 178, cy + 368);
+
+    // 底部語錄與網址
+    const footY = cy + ch - 46;
+    ctx.strokeStyle = pal.tileBorder;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ix, footY - 34);
+    ctx.lineTo(cx + cw - 52, footY - 34);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.text;
+    ctx.font = `600 19px ${fontSans}`;
+    ctx.fillText(quote, ix, footY);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 18px ${fontMono}`;
+    ctx.fillText('zikii647.github.io/cpe-wiki', cx + cw - 52, footY);
+  } else {
+    // ===== 直式 1080×1350（IG 限動／貼文） =====
+    const ix = cx + 56, iy = cy + 56;
+    const innerW = cw - 112;
+
+    // 頂部標籤＋日期
+    shareRoundRect(ctx, ix, iy, 336, 48, 24);
+    ctx.fillStyle = pal.pillBg;
+    ctx.fill();
+    ctx.fillStyle = pal.pillText;
+    ctx.font = `700 22px ${fontSans}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CPE 56 隨身手帳 · 學習進度', ix + 24, iy + 25);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 22px ${fontMono}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(todayStr, cx + cw - 56, iy + 25);
+
+    // 置中 Ahbi 頭像與署名
+    drawAhbiAvatar(W / 2, iy + 204, 114);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = pal.text;
+    ctx.font = `700 48px ${fontSans}`;
+    ctx.fillText(displayName, W / 2, iy + 394);
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 24px ${fontSans}`;
+    ctx.fillText('大學程式能力檢定 一星必考 56 題挑戰', W / 2, iy + 436);
+
+    // 大進度區塊
+    const heroY = iy + 480;
+    shareRoundRect(ctx, ix, heroY, innerW, 210, 26);
+    ctx.fillStyle = pal.tile;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = pal.tileBorder;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 24px ${fontSans}`;
+    ctx.fillText('目前累積完成', ix + 34, heroY + 48);
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = `700 84px ${fontMono}`;
+    const pNum = `${st.acCount}`;
+    ctx.fillText(pNum, ix + 34, heroY + 138);
+    const pNumW = ctx.measureText(pNum).width;
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 36px ${fontMono}`;
+    ctx.fillText(` / ${st.totalCount} 題`, ix + 42 + pNumW, heroY + 134);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = pal.accent2;
+    ctx.font = `700 44px ${fontMono}`;
+    ctx.fillText(`${st.pct}%`, ix + innerW - 34, heroY + 134);
+
+    drawProgressBar(ix + 34, heroY + 164, innerW - 68, 20, st.pct);
+
+    // 三格統計卡
+    const tileY = heroY + 242;
+    const tileGap = 20;
+    const tileW = Math.floor((innerW - tileGap * 2) / 3);
+    const tileH = 140;
+    drawStatTile(ix, tileY, tileW, tileH, '連續練習', `${streak.streakDays} 天`, pal.text);
+    drawStatTile(ix + tileW + tileGap, tileY, tileW, tileH, '綠燈熟練', `${greenCount} 題`, pal.accent2);
+    drawStatTile(ix + (tileW + tileGap) * 2, tileY, tileW, tileH, `距 ${shortMonth}`, `${diffDays} 天`, pal.accent);
+
+    // Ahbi 語錄氣泡
+    const qY = tileY + tileH + 34;
+    shareRoundRect(ctx, ix, qY, innerW, 96, 22);
+    ctx.fillStyle = pal.pillBg;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal.text;
+    ctx.font = `600 25px ${fontSans}`;
+    ctx.fillText(quote, W / 2, qY + 49);
+
+    // 底部網址
+    const footY = cy + ch - 52;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = pal.muted;
+    ctx.font = `600 24px ${fontMono}`;
+    ctx.fillText('zikii647.github.io/cpe-wiki', W / 2, footY - 14);
+    ctx.font = `500 20px ${fontSans}`;
+    ctx.fillText('免費開源 · 線上 C++ 判題 · 離線 PWA', W / 2, footY + 20);
+  }
+}
+
+function getShareCardBlob() {
+  return new Promise((resolve, reject) => {
+    const canvas = document.getElementById('shareCardCanvas');
+    if (!canvas) return reject(new Error('找不到圖卡畫布'));
+    renderShareCardCanvas();
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error('圖卡匯出失敗'));
+    }, 'image/png');
+  });
+}
+
+async function downloadShareCardPng() {
+  try {
+    const blob = await getShareCardBlob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateTag = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `cpe56-progress-${dateTag}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('已下載學習進度圖卡 PNG');
+  } catch (e) {
+    showToast('匯出失敗，請重試');
+  }
+}
+
+async function copyOrShareCardPng() {
+  try {
+    const blob = await getShareCardBlob();
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const file = new File([blob], `cpe56-progress-${dateTag}.png`, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: '我的 CPE 56 學習進度卡',
+        text: '一起刷 CPE 必考 56 題！ https://zikii647.github.io/cpe-wiki/',
+        files: [file]
+      });
+      return;
+    }
+    if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      showToast('已複製圖卡到剪貼簿，可直接貼到 LINE／Discord！');
+      return;
+    }
+    await downloadShareCardPng();
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    showToast('此瀏覽器不支援直接複製圖片，已改為下載 PNG');
+    await downloadShareCardPng();
+  }
+}
+
 let pwaWaitingWorker = null;
 function showPwaUpdateBanner(waitingWorker) {
   if (waitingWorker) pwaWaitingWorker = waitingWorker;
@@ -7562,7 +8071,7 @@ window.addEventListener('keydown', e => {
   const kbdModalEl = document.getElementById('kbdModal');
   const kbdOpen = !!(kbdModalEl && (!kbdModalEl.hidden || kbdModalEl.classList.contains('open')));
   if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !inEditable) {
-    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open');
+    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #shareCardModal.open');
     if (!otherOpen) {
       e.preventDefault();
       if (kbdOpen) closeKbdModal();
@@ -7570,7 +8079,7 @@ window.addEventListener('keydown', e => {
       return;
     }
   }
-  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open');
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open, #shareCardModal.open');
   if (modalsOpen) return;
 
   // 工作台 Alt+← / Alt+→ 快速切換上一題／下一題（模擬考模式不啟用）

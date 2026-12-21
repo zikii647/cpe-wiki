@@ -26,6 +26,7 @@
 <meta property="og:image" content="https://zikii647.github.io/cpe-wiki/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="CPE 56 隨身手帳｜免費開源大學程式能力檢定刷題工具與 Ahbi 陪讀">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CPE 56 隨身手帳｜大學程式能力檢定必考題 × Ahbi 陪讀">
@@ -160,6 +161,7 @@
           <div class="settings-section settings-footer-actions">
             <button type="button" class="settings-action-btn" onclick="reopenWelcomeCard()">新手引導</button>
             <button type="button" class="settings-action-btn" onclick="openKbdModal()">快捷鍵 (?)</button>
+            <button type="button" class="settings-action-btn" onclick="openShareCardModal()">分享進度卡</button>
             <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">☕ 支持作者</button>
           </div>
         </div>
@@ -184,6 +186,8 @@
     <span class="footer-sep" aria-hidden="true">·</span>
     <span class="footer-links-row">
       <a class="footer-link" href="privacy.html">隱私權與資料刪除</a>
+      <span aria-hidden="true">·</span>
+      <a class="footer-link" href="https://github.com/zikii647/cpe-wiki/issues/new" target="_blank" rel="noopener noreferrer">回報勘誤／許願</a>
       <span aria-hidden="true">·</span>
       <button type="button" class="footer-link footer-support-btn" onclick="openSupportModal()">☕ 請作者與 Ahbi 喝杯咖啡</button>
     </span>
@@ -449,6 +453,46 @@
       <div class="kbd-row"><span>翻面看解法</span><span class="kbd-keys"><kbd>Space</kbd></span></div>
       <div class="kbd-row"><span>翻面後打卡（秒寫／卡一下／忘了）</span><span class="kbd-keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span></div>
       <div class="kbd-row"><span>上一張／下一張</span><span class="kbd-keys"><kbd>←</kbd> / <kbd>→</kbd></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 分享學習進度圖卡對話框 -->
+<div class="pwa-modal-backdrop" id="shareCardModalBackdrop" onclick="closeShareCardModal()"></div>
+<section class="pwa-modal share-modal" id="shareCardModal" role="dialog" aria-modal="true" aria-labelledby="shareCardModalTitle" hidden>
+  <div class="pwa-modal-head">
+    <h3 class="pwa-modal-title" id="shareCardModalTitle">分享學習進度卡</h3>
+    <button type="button" class="bot-icon-btn" onclick="closeShareCardModal()" aria-label="關閉">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="pwa-modal-body share-modal-body">
+    <div class="share-controls">
+      <div class="share-ctrl-group">
+        <span class="share-ctrl-lbl">版型</span>
+        <div class="settings-seg" role="group" aria-label="圖卡比例">
+          <button type="button" class="settings-seg-btn active" id="shareRatioLandscape" onclick="setShareCardRatio('landscape')" aria-pressed="true">橫式（LINE／Dcard）</button>
+          <button type="button" class="settings-seg-btn" id="shareRatioPortrait" onclick="setShareCardRatio('portrait')" aria-pressed="false">直式（IG 限動）</button>
+        </div>
+      </div>
+      <div class="share-ctrl-group">
+        <span class="share-ctrl-lbl">風格</span>
+        <div class="settings-seg" role="group" aria-label="圖卡配色">
+          <button type="button" class="settings-seg-btn active" id="shareThemeCream" onclick="setShareCardTheme('cream')" aria-pressed="true">暖陽奶油</button>
+          <button type="button" class="settings-seg-btn" id="shareThemeGlass" onclick="setShareCardTheme('glass')" aria-pressed="false">深夜微光</button>
+        </div>
+      </div>
+      <div class="share-name-row">
+        <label class="share-ctrl-lbl" for="shareCardNameInput">署名</label>
+        <input type="text" id="shareCardNameInput" class="share-name-input" maxlength="20" placeholder="CPE 56 挑戰者" oninput="renderShareCardCanvas()">
+      </div>
+    </div>
+    <div class="share-preview-wrap">
+      <canvas id="shareCardCanvas" width="1200" height="630" aria-label="CPE 56 學習進度圖卡預覽"></canvas>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="btn btn-primary" onclick="downloadShareCardPng()">下載 PNG 圖卡</button>
+      <button type="button" class="btn btn-ghost" id="shareCardCopyBtn" onclick="copyOrShareCardPng()">複製圖片</button>
     </div>
   </div>
 </section>
