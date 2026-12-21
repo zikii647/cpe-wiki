@@ -128,70 +128,30 @@
             </div>
             <div class="music-pop-actions">
               <button type="button" class="music-pop-toggle" id="musicPopToggle" onclick="toggleLofiFromPopover()">開啟播放</button>
-              <button type="button" class="music-pop-off" id="musicPopOff" onclick="turnOffLofiMusic()" hidden>關閉開關</button>
+              <button type="button" class="music-pop-off" id="musicPopOff" onclick="turnOffLofiMusic()" hidden>關閉</button>
             </div>
-            <div class="music-pop-note" id="musicPopNote">無版權合成音效，離線可用、不會自動播放</div>
+            <div class="music-pop-note" id="musicPopNote">無版權合成音效，離線可用</div>
           </div>
 
-          <div class="settings-section">
-            <div class="settings-row">
-              <div>
-                <div class="settings-lbl">配色主題</div>
-                <div class="settings-sub">預設依時段自動切換</div>
-              </div>
+          <div class="settings-section settings-group">
+            <div class="settings-row" title="預設依時段自動切換，也可手動固定">
+              <div class="settings-lbl">配色主題</div>
               <div class="settings-seg" role="group" aria-label="配色主題">
                 <button type="button" class="settings-seg-btn" id="themeOptCream" onclick="selectThemeManual('cream')" aria-pressed="false">奶油</button>
                 <button type="button" class="settings-seg-btn" id="themeOptGlass" onclick="selectThemeManual('glass')" aria-pressed="false">深色</button>
               </div>
             </div>
-          </div>
-
-          <div class="settings-section">
             <div class="settings-row">
               <div class="settings-lbl">Ahbi 陪讀動畫</div>
-              <button type="button" class="settings-toggle-btn" id="petQuietBtn" onclick="togglePetQuietMode()" aria-pressed="false" aria-label="切換 Ahbi 陪讀動畫">
-                <span id="petQuietStateText">已開啟</span>
+              <button type="button" role="switch" class="settings-switch is-on" id="petQuietBtn" onclick="togglePetQuietMode()" aria-checked="true" aria-label="切換 Ahbi 陪讀動畫">
+                <span class="settings-switch-thumb" aria-hidden="true"></span>
               </button>
             </div>
           </div>
 
-          <div class="settings-section">
-            <div class="settings-row">
-              <div>
-                <div class="settings-lbl">頂部列時鐘</div>
-                <div class="settings-sub">桌機全螢幕時方便看時間</div>
-              </div>
-              <button type="button" class="settings-toggle-btn" id="topClockToggleBtn" onclick="toggleTopClockEnabled()" aria-pressed="true" aria-label="切換頂部列時鐘">
-                <span id="topClockToggleText">已開啟</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="settings-section">
-            <div class="settings-row">
-              <div class="settings-lbl">新手引導</div>
-              <button type="button" class="settings-action-btn" onclick="reopenWelcomeCard()">顯示歡迎卡</button>
-            </div>
-          </div>
-
-          <div class="settings-section">
-            <div class="settings-row">
-              <div>
-                <div class="settings-lbl">推薦給戰友</div>
-                <div class="settings-sub">分享給一起考 CPE 的同學</div>
-              </div>
-              <button type="button" class="settings-action-btn" onclick="shareCpeSite('settings')">分享連結</button>
-            </div>
-          </div>
-
-          <div class="settings-section">
-            <div class="settings-row">
-              <div>
-                <div class="settings-lbl">支持免費維護</div>
-                <div class="settings-sub">請作者與 Ahbi 喝杯咖啡</div>
-              </div>
-              <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">☕ 支持作者</button>
-            </div>
+          <div class="settings-section settings-footer-actions">
+            <button type="button" class="settings-action-btn" onclick="reopenWelcomeCard()">新手引導</button>
+            <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">☕ 支持作者</button>
           </div>
         </div>
       </div>

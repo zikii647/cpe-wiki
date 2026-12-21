@@ -1377,13 +1377,12 @@ function askAhbiQuiz(code) {
     pet.classList.toggle('force-motion', forced);
     if (quietBtn) {
       quietBtn.classList.toggle('is-quiet', q);
-      quietBtn.setAttribute('aria-pressed', q ? 'true' : 'false');
-      const stateText = document.getElementById('petQuietStateText');
-      if (stateText) stateText.textContent = q ? '安靜模式' : '已開啟';
+      quietBtn.classList.toggle('is-on', !q);
+      quietBtn.setAttribute('aria-checked', q ? 'false' : 'true');
       if (q && quietPref !== '1' && reduceMotionQuery.matches) {
         quietBtn.title = '目前依系統減少動態設定為安靜模式（點按可強制開啟 Ahbi 動畫）';
       } else {
-        quietBtn.title = q ? '安靜模式已開啟（點按恢復 Ahbi 動畫）' : 'Ahbi 動畫開關（安靜模式）';
+        quietBtn.title = q ? '安靜模式已開啟（點按恢復 Ahbi 動畫）' : 'Ahbi 動畫開關（點按切換安靜模式）';
       }
     }
     if (q) {

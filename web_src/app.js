@@ -7219,7 +7219,7 @@ function updateLofiUi() {
 
   if (stateEl) {
     stateEl.className = 'music-pop-state' + (lofiPlaying ? ' is-playing' : (isStandby ? ' is-standby' : ''));
-    stateEl.textContent = lofiSmplrLoading ? '載入真實音源...' : (lofiPlaying ? preset.name : (isStandby ? '待點擊播放' : '已關閉'));
+    stateEl.textContent = lofiSmplrLoading ? '載入真實音源...' : (lofiPlaying ? preset.name : (isStandby ? '待點擊' : '已關閉'));
   }
   if (toggleBtn) {
     toggleBtn.textContent = lofiPlaying ? '關閉背景音' : (isStandby ? '繼續播放' : '開啟播放');
@@ -7229,7 +7229,7 @@ function updateLofiUi() {
   }
   if (noteEl) {
     noteEl.textContent = isStandby
-      ? '已保留上次開啟狀態，依瀏覽器規範需點擊後才會出聲'
+      ? '點「繼續播放」即可恢復背景音'
       : preset.desc;
   }
 }
@@ -8593,27 +8593,9 @@ document.addEventListener('click', e => {
 loadLofiState();
 updateLofiUi();
 
-// ===== 頂部列即時時鐘（桌機全螢幕方便看時間；hover/點擊顯示日期與星期） =====
-const TOP_CLOCK_STORAGE_KEY = 'cpe_top_clock_v1';
+// ===== 頂部列即時時鐘（常駐顯示；hover/點擊顯示日期與星期） =====
 const TOP_CLOCK_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-let topClockEnabled = true;
 let topClockTickHandle = null;
-
-function loadTopClockPref() {
-  try {
-    const raw = localStorage.getItem(TOP_CLOCK_STORAGE_KEY);
-    if (raw === '0' || raw === 'false') topClockEnabled = false;
-    else topClockEnabled = true;
-  } catch (e) {
-    topClockEnabled = true;
-  }
-}
-
-function saveTopClockPref() {
-  try {
-    localStorage.setItem(TOP_CLOCK_STORAGE_KEY, topClockEnabled ? '1' : '0');
-  } catch (e) {}
-}
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -8647,7 +8629,6 @@ function scheduleTopClockTick() {
     clearTimeout(topClockTickHandle);
     topClockTickHandle = null;
   }
-  if (!topClockEnabled) return;
   const popEl = document.getElementById('topClockPop');
   const popOpen = !!(popEl && !popEl.hidden);
   const now = new Date();
@@ -8683,27 +8664,9 @@ function toggleTopClockPop(e) {
 
 function updateTopClockUi() {
   const wrap = document.getElementById('topClockWrap');
-  if (wrap) wrap.hidden = !topClockEnabled;
-  const toggleBtn = document.getElementById('topClockToggleBtn');
-  const toggleTxt = document.getElementById('topClockToggleText');
-  if (toggleBtn) {
-    toggleBtn.setAttribute('aria-pressed', topClockEnabled ? 'true' : 'false');
-    toggleBtn.classList.toggle('is-off', !topClockEnabled);
-  }
-  if (toggleTxt) toggleTxt.textContent = topClockEnabled ? '已開啟' : '已關閉';
-  if (!topClockEnabled) {
-    setTopClockPopOpen(false);
-  } else {
-    renderTopClockNow();
-    scheduleTopClockTick();
-  }
-}
-
-function toggleTopClockEnabled() {
-  topClockEnabled = !topClockEnabled;
-  saveTopClockPref();
-  updateTopClockUi();
-  showToast(topClockEnabled ? '已開啟頂部列時鐘' : '已隱藏頂部列時鐘');
+  if (wrap) wrap.hidden = false;
+  renderTopClockNow();
+  scheduleTopClockTick();
 }
 
 document.addEventListener('click', e => {
@@ -8716,13 +8679,13 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && topClockEnabled) {
+  if (!document.hidden) {
     renderTopClockNow();
     scheduleTopClockTick();
   }
 });
 
-loadTopClockPref();
+try { localStorage.removeItem('cpe_top_clock_v1'); } catch (e) {}
 updateTopClockUi();
 
 document.addEventListener('keydown', e => {
