@@ -950,7 +950,8 @@ function exportMasteryJson() {
     drafts: collectAllDrafts(),
     notes: loadPersonalNotes(),
     attempts: loadAttempts(),
-    pacing: loadPacingSettings()
+    pacing: loadPacingSettings(),
+    mockHistory: typeof loadMockHistory === 'function' ? loadMockHistory() : []
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -958,9 +959,10 @@ function exportMasteryJson() {
   a.download = `cpe56-backup-${todayStr()}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('已匯出完整備份（含 AC、熟練度、草稿、筆記、作答歷程與配速設定）');
+  showToast('已匯出完整備份（含 AC、熟練度、草稿、筆記、作答歷程、配速與模擬考紀錄）');
 }
 function triggerImportMastery() {
+  const isPlainObj = v => !!(v && typeof v === 'object' && !Array.isArray(v));
   const inp = document.createElement('input');
   inp.type = 'file';
   inp.accept = '.json,application/json';
@@ -971,26 +973,38 @@ function triggerImportMastery() {
     reader.onload = ev => {
       try {
         const obj = JSON.parse(String(ev.target.result || '{}'));
-        if (obj.mastery && typeof obj.mastery === 'object') {
+        if (isPlainObj(obj) && isPlainObj(obj.mastery)) {
           saveMastery(obj.mastery);
-          if (obj.localAc && typeof obj.localAc === 'object') saveLocalAc(obj.localAc);
-          if (obj.srs && typeof obj.srs === 'object') saveSrs(obj.srs);
-          if (obj.drafts && typeof obj.drafts === 'object') restoreAllDrafts(obj.drafts);
-          if (obj.notes && typeof obj.notes === 'object') {
+          if (isPlainObj(obj.localAc)) saveLocalAc(obj.localAc);
+          if (isPlainObj(obj.srs)) saveSrs(obj.srs);
+          if (isPlainObj(obj.drafts)) restoreAllDrafts(obj.drafts);
+          if (isPlainObj(obj.notes)) {
             try { localStorage.setItem(NOTES_STORE, JSON.stringify(obj.notes)); } catch (err) {}
             cloudNotifyChange();
           }
           if (Array.isArray(obj.attempts)) {
             saveAttempts(mergeAttemptsLists(loadAttempts(), obj.attempts));
           }
-          if (obj.pacing && typeof obj.pacing === 'object') {
+          if (isPlainObj(obj.pacing)) {
             savePacingSettings(obj.pacing);
           }
+          if (Array.isArray(obj.mockHistory) && typeof loadMockHistory === 'function' && typeof saveMockHistory === 'function') {
+            const mergedMap = new Map();
+            loadMockHistory().concat(obj.mockHistory).forEach(item => {
+              if (item && typeof item === 'object' && item.id) {
+                mergedMap.set(String(item.id), item);
+              }
+            });
+            const mergedMock = Array.from(mergedMap.values())
+              .sort((a, b) => (Number(b.finishedAt) || 0) - (Number(a.finishedAt) || 0))
+              .slice(0, 20);
+            saveMockHistory(mergedMock);
+          }
           updateHeaderProgress();
-          showToast('已成功還原完整學習紀錄（含草稿、筆記、作答歷程與配速設定）！');
+          showToast('已成功還原完整學習紀錄（含草稿、筆記、作答歷程、配速與模擬考）！');
           renderMain();
         } else {
-          showToast('JSON 格式不符，找不到 mastery 欄位');
+          showToast('JSON 格式不符，找不到有效的 mastery 物件');
         }
       } catch (err) {
         showToast('讀取 JSON 失敗，請確認檔案格式');
@@ -3320,12 +3334,21 @@ function translateCppCompileError(errText) {
     const lineNo = parseInt(m[1], 10);
     const body = m[2];
     let msg = '';
-    if (/expected ['`‘]?;['`’]?/.test(body)) msg = `第 ${lineNo} 行（或上一行結尾）可能少了分號 ;`;
+    if (/stray ['`‘]?\\/.test(body)) msg = `第 ${lineNo} 行混入了全形字元（例如中文分號；、全形空白或引號），請改成半形英文符號`;
+    else if (/expected ['`‘]?;['`’]?/.test(body)) msg = `第 ${lineNo} 行（或上一行結尾）可能少了分號 ;`;
     else if (/was not declared in this scope/.test(body)) msg = `第 ${lineNo} 行出現未宣告的變數或函式（檢查拼字、大小寫或宣告位置）`;
+    else if (/does not name a type/.test(body)) msg = `第 ${lineNo} 行型別拼寫錯誤（如 string/vector），或把執行語句寫在 main() 外面了`;
     else if (/expected ['`‘]?\}['`’]?/.test(body)) msg = `第 ${lineNo} 行附近可能少了右大括號 }`;
     else if (/expected ['`‘]?\)['`’]?/.test(body)) msg = `第 ${lineNo} 行可能少了右括號 )`;
+    else if (/expected ['`‘]?\][\x27`’]?/.test(body)) msg = `第 ${lineNo} 行陣列或索引可能少了右中括號 ]`;
+    else if (/missing terminating|unterminated/.test(body)) msg = `第 ${lineNo} 行的字串 " " 或字元 ' ' 少了收尾引號`;
     else if (/no match for ['`‘]?operator(<<|>>)['`’]?/.test(body)) msg = `第 ${lineNo} 行的 cin >> 或 cout << 型別不合，無法直接輸入／輸出整個物件`;
+    else if (/no matching function for call to/.test(body)) msg = `第 ${lineNo} 行呼叫函式的參數個數或型別不符（例如 min/max 兩邊型別不同，或 vector 需用 begin()/end()）`;
+    else if (/cannot convert|invalid conversion/.test(body)) msg = `第 ${lineNo} 行型別無法自動轉換（檢查 string、char、int 或陣列指標是否混用）`;
+    else if (/invalid operands of types/.test(body)) msg = `第 ${lineNo} 行運算子兩側型別不相容（例如對 double 取餘數 % 或字串直接加數字）`;
+    else if (/conflicting declaration/.test(body)) msg = `第 ${lineNo} 行的變數名稱與同一區塊既有變數型別衝突`;
     else if (/redeclaration of/.test(body)) msg = `第 ${lineNo} 行的變數在同一區塊被重複宣告了`;
+    else if (/lvalue required/.test(body)) msg = `第 ${lineNo} 行賦值符號 = 左邊不是可修改的變數（檢查是否把比較 == 誤打成 =）`;
     else if (/invalid types/.test(body)) msg = `第 ${lineNo} 行疑似拿非陣列變數當陣列用 [ ]（例如把 int 當陣列）`;
     else if (/expected primary-expression/.test(body)) msg = `第 ${lineNo} 行語法不完整（檢查是否多打符號、漏寫條件或括號不對稱）`;
     if (msg) {
@@ -6389,20 +6412,43 @@ function computeAttemptAnalytics(attempts) {
 
   const topicMap = new Map();
   const probFailMap = new Map();
+  const probDurMap = new Map();
   list.forEach(a => {
     const code = String(a.problemId || '');
     const meta = probCatMap.get(code) || { catId: '99', catName: '其他題目' };
     const key = meta.catId + '|' + meta.catName;
     if (!topicMap.has(key)) {
-      topicMap.set(key, { catId: meta.catId, catName: meta.catName, total: 0, wa: 0, ac: 0, failCodes: new Map() });
+      topicMap.set(key, { catId: meta.catId, catName: meta.catName, total: 0, wa: 0, ac: 0, durSum: 0, durCnt: 0, failCodes: new Map() });
     }
     const row = topicMap.get(key);
     row.total++;
+    const durSec = Number(a.durationSec);
+    const hasDur = Number.isFinite(durSec) && durSec > 0 && durSec <= 24 * 3600;
     if (a.result === 'WA') row.wa++;
-    if (a.result === 'AC') row.ac++;
-    else if (code) row.failCodes.set(code, (row.failCodes.get(code) || 0) + 1);
+    if (a.result === 'AC') {
+      row.ac++;
+      if (hasDur) {
+        row.durSum += durSec;
+        row.durCnt++;
+      }
+    } else if (code) {
+      row.failCodes.set(code, (row.failCodes.get(code) || 0) + 1);
+    }
 
     if (code) {
+      if (hasDur) {
+        if (!probDurMap.has(code)) {
+          probDurMap.set(code, { code, sum: 0, cnt: 0, maxSec: 0, acSum: 0, acCnt: 0 });
+        }
+        const pd = probDurMap.get(code);
+        pd.sum += durSec;
+        pd.cnt++;
+        if (durSec > pd.maxSec) pd.maxSec = durSec;
+        if (a.result === 'AC') {
+          pd.acSum += durSec;
+          pd.acCnt++;
+        }
+      }
       if (!probFailMap.has(code)) {
         probFailMap.set(code, { code, total: 0, fail: 0, lastAt: '', lastResult: '', reasons: new Map() });
       }
@@ -6421,6 +6467,7 @@ function computeAttemptAnalytics(attempts) {
     }
   });
 
+  const SLOW_THRESHOLD_SEC = 25 * 60;
   const topicStats = Array.from(topicMap.values())
     .map(row => {
       let weakCode = '';
@@ -6431,9 +6478,38 @@ function computeAttemptAnalytics(attempts) {
         const todo = catProbs.find(p => !isCpe56Ac(p)) || catProbs[0];
         if (todo) weakCode = String(todo.code);
       }
-      return { catId: row.catId, catName: row.catName, total: row.total, wa: row.wa, ac: row.ac, weakCode };
+      const avgDurSec = row.durCnt > 0 ? Math.round(row.durSum / row.durCnt) : null;
+      return {
+        catId: row.catId,
+        catName: row.catName,
+        total: row.total,
+        wa: row.wa,
+        ac: row.ac,
+        avgDurSec,
+        isSlow: avgDurSec !== null && avgDurSec >= SLOW_THRESHOLD_SEC,
+        weakCode,
+      };
     })
-    .sort((a, b) => b.wa - a.wa || b.total - a.total || a.catId.localeCompare(b.catId));
+    .sort((a, b) => b.wa - a.wa || (b.avgDurSec || 0) - (a.avgDurSec || 0) || b.total - a.total || a.catId.localeCompare(b.catId));
+
+  const slowProblems = Array.from(probDurMap.values())
+    .map(pd => {
+      const avgSec = pd.acCnt > 0 ? Math.round(pd.acSum / pd.acCnt) : Math.round(pd.sum / pd.cnt);
+      const meta = probMetaMap.get(pd.code) || {};
+      return {
+        code: pd.code,
+        uva: meta.uva || '',
+        title: meta.title || pd.code,
+        category: meta.category || '',
+        avgSec,
+        maxSec: pd.maxSec,
+        cnt: pd.cnt,
+        over25m: avgSec >= SLOW_THRESHOLD_SEC || pd.maxSec >= SLOW_THRESHOLD_SEC,
+      };
+    })
+    .filter(item => item.avgSec >= 15 * 60 || item.maxSec >= SLOW_THRESHOLD_SEC)
+    .sort((a, b) => Number(b.over25m) - Number(a.over25m) || b.avgSec - a.avgSec || b.maxSec - a.maxSec)
+    .slice(0, 5);
 
   const weakProblems = Array.from(probFailMap.values())
     .filter(pf => pf.fail > 0)
@@ -6470,6 +6546,7 @@ function computeAttemptAnalytics(attempts) {
     reasonProblems,
     topicStats,
     weakProblems,
+    slowProblems,
   };
 }
 
@@ -6549,12 +6626,14 @@ function renderErrorAnalyticsSection() {
   const topicListHtml = stats.topicStats.length
     ? stats.topicStats.map(t => {
         const w = Math.max(8, Math.round((t.total / maxTopic) * 100));
+        const durTag = t.avgDurSec !== null ? ` · 均 ${escapeHtml(formatDurationCompact(t.avgDurSec))}` : '';
+        const slowTag = t.isSlow ? ' <span class="badge badge-slow" title="該主題平均 AC 耗時達 25 分鐘以上">偏慢</span>' : '';
         return `
           <div class="analytics-bar-row">
             <div class="analytics-bar-head">
-              <span class="analytics-bar-label">${t.catId !== '99' ? `${escapeHtml(t.catId)} ` : ''}${escapeHtml(t.catName)}</span>
+              <span class="analytics-bar-label">${t.catId !== '99' ? `${escapeHtml(t.catId)} ` : ''}${escapeHtml(t.catName)}${slowTag}</span>
               <span class="analytics-bar-val">
-                判題 ${t.total} 次 · WA ${t.wa} 次
+                判題 ${t.total} 次 · WA ${t.wa} 次${durTag}
                 ${t.weakCode ? `<button type="button" class="analytics-inline-link" onclick="openWeakTopicProblem('${escapeHtml(t.catId)}')">重練弱題 →</button>` : ''}
               </span>
             </div>
@@ -6603,6 +6682,29 @@ function renderErrorAnalyticsSection() {
               <div class="analytics-weak-meta">非 AC ${wp.fail} 次 / 共判題 ${wp.total} 次</div>
             </div>
             <button type="button" class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(wp.code)}')">進工作台重練 →</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const slowListHtml = (stats.slowProblems && stats.slowProblems.length) ? `
+    <div class="analytics-weak-box">
+      <div class="analytics-panel-title">${UI_ICONS.clock} 耗時較長題目（考場配速加強 · ≥15 分鐘）</div>
+      <div class="analytics-weak-list">
+        ${stats.slowProblems.map(sp => `
+          <div class="analytics-weak-row">
+            <div class="analytics-weak-info">
+              <div class="analytics-weak-head">
+                <strong>${escapeHtml(sp.code)}</strong>
+                ${sp.uva ? `<span class="tag">UVa ${escapeHtml(sp.uva)}</span>` : ''}
+                ${sp.over25m ? '<span class="badge badge-slow">超過 25 分鐘</span>' : '<span class="badge badge-wip">偏慢</span>'}
+                ${sp.category ? `<span class="tag">${escapeHtml(sp.category)}</span>` : ''}
+              </div>
+              <div class="analytics-weak-title">${escapeHtml(sp.title)}</div>
+              <div class="analytics-weak-meta">平均用時 ${escapeHtml(formatDurationHuman(sp.avgSec))} · 最長 ${escapeHtml(formatDurationHuman(sp.maxSec))}（共 ${sp.cnt} 次計時）</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(sp.code)}')">刷快速度 →</button>
           </div>
         `).join('')}
       </div>
@@ -6658,6 +6760,7 @@ function renderErrorAnalyticsSection() {
         </div>
       </div>
       ${weakListHtml}
+      ${slowListHtml}
       <div class="analytics-foot-note">作答歷程與錯誤原因僅存於個人空間，不會出現在朋友排行榜或任何公開欄位。</div>
     </section>
   `;

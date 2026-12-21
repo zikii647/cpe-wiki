@@ -20,9 +20,18 @@
   let lastSyncAt = null;
   let isApplyingRemote = false;
   let lbShowHidden = true;
+  let lbSearchQuery = '';
   let lbRowsByUid = Object.create(null);
   let lbCache = null;
   let isDeletingAccount = false;
+
+  function renderAvatarHtml(photoURL, fallbackLabel, imgCls, fallbackCls) {
+    const ch = String(fallbackLabel || '?').trim().slice(0, 1) || '?';
+    if (!photoURL) {
+      return `<span class="${fallbackCls}">${escapeHtml(ch)}</span>`;
+    }
+    return `<img class="${imgCls}" src="${escapeHtml(photoURL)}" alt="" referrerpolicy="no-referrer" onerror="var s=document.createElement('span');s.className='${fallbackCls}';s.textContent=this.dataset.fb||'?';this.replaceWith(s);" data-fb="${escapeHtml(ch)}">`;
+  }
 
   async function sha256Hex(str) {
     try {
@@ -271,9 +280,7 @@
     btn.classList.add('signed-in');
     const rawName = String(currentUser.displayName || currentUser.email || '已登入').trim();
     const shortName = rawName.split(/\s+/)[0];
-    const avatar = currentUser.photoURL
-      ? `<img class="auth-avatar" src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">`
-      : `<span class="auth-avatar auth-avatar-fallback">${escapeHtml(shortName.slice(0, 1))}</span>`;
+    const avatar = renderAvatarHtml(currentUser.photoURL, shortName, 'auth-avatar', 'auth-avatar auth-avatar-fallback');
     btn.innerHTML = avatar;
     btn.setAttribute('aria-label', `${rawName}（帳號與雲端同步）`);
     if (lastSyncAt) {
@@ -573,9 +580,7 @@
     const prof = window.cloudGetUserProfile() || { name: '', email: '', isOwner: false };
     const nameStr = prof.name || prof.email || '已登入戰友';
     const emailStr = prof.email || '';
-    const avatarHtml = currentUser.photoURL
-      ? `<img class="acct-avatar" src="${escapeHtml(currentUser.photoURL)}" alt="" referrerpolicy="no-referrer">`
-      : `<span class="acct-avatar">${escapeHtml(nameStr.slice(0, 1))}</span>`;
+    const avatarHtml = renderAvatarHtml(currentUser.photoURL, nameStr, 'acct-avatar', 'acct-avatar');
     const st = typeof getCpe56ProgressStats === 'function'
       ? getCpe56ProgressStats()
       : { acCount: 0, totalCount: 56, pct: 0 };
@@ -742,9 +747,7 @@
     const isMe = currentUser && r.uid === currentUser.uid;
     const pct = total ? Math.round((r.acCount / total) * 100) : 0;
     const acSet = new Set(r.acCodes);
-    const avatar = r.photoURL
-      ? `<img class="lb-avatar" src="${escapeHtml(r.photoURL)}" alt="" referrerpolicy="no-referrer">`
-      : `<span class="lb-avatar lb-avatar-fallback">${escapeHtml(r.displayName.slice(0, 1))}</span>`;
+    const avatar = renderAvatarHtml(r.photoURL, r.displayName, 'lb-avatar', 'lb-avatar lb-avatar-fallback');
     const cellsHtml = probs.map(p => {
       const done = acSet.has(String(p.code));
       return `<span class="lb-cell ${done ? 'is-ac' : ''}" title="${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)} ${escapeHtml(p.title)}"></span>`;
@@ -785,6 +788,17 @@
       </div>
     `;
   }
+
+  window.cloudFilterLeaderboard = function (val) {
+    lbSearchQuery = String(val || '');
+    window.cloudRenderLeaderboard(false);
+    const inp = document.getElementById('lbSearchInput');
+    if (inp) {
+      inp.focus();
+      const len = inp.value.length;
+      try { inp.setSelectionRange(len, len); } catch (e) {}
+    }
+  };
 
   window.cloudRefreshLeaderboard = function () {
     if (lbCache && (Date.now() - lbCache.fetchedAt) < LB_REFRESH_COOLDOWN_MS) {
@@ -905,15 +919,33 @@
       </div>
     `;
 
-    let rowsHtml = renderRows.length
-      ? renderRows.map((r, idx) => {
-        const isPublic = !r.hidden;
-        const rankLabel = isPublic ? `#${idx + 1}` : '隱藏';
-        return renderLeaderboardRowHtml(r, rankLabel, isPublic && idx < 3, total, probs, isOwner);
-      }).join('')
-      : '<div class="empty">公開排行榜目前沒有顯示任何成員（已隱藏成員僅站長可見）。</div>';
+    const qStr = lbSearchQuery.trim().toLowerCase();
+    const rankMap = new Map();
+    visibleRows.forEach((r, idx) => { rankMap.set(r.uid, idx + 1); });
+    const matchesLbQuery = r => {
+      if (!qStr) return true;
+      return `${r.displayName} ${r.rawDisplayName || ''}`.toLowerCase().includes(qStr);
+    };
+    const filteredRenderRows = qStr ? renderRows.filter(matchesLbQuery) : renderRows;
+    const searchRowHtml = (renderRows.length >= 2 || qStr) ? `
+      <div class="lb-search-row">
+        <input class="lb-search-input" id="lbSearchInput" type="search" placeholder="依名稱搜尋朋友或自己（${renderRows.length} 人）..." value="${escapeHtml(lbSearchQuery)}" oninput="cloudFilterLeaderboard(this.value)" aria-label="搜尋排行榜成員">
+        ${qStr ? `<button type="button" class="btn btn-ghost btn-sm" onclick="cloudFilterLeaderboard('')">清除</button>` : ''}
+      </div>
+    ` : '';
 
-    if (!isOwner) {
+    let rowsHtml = filteredRenderRows.length
+      ? filteredRenderRows.map(r => {
+        const isPublic = !r.hidden;
+        const rankNum = rankMap.get(r.uid);
+        const rankLabel = isPublic && rankNum ? `#${rankNum}` : '隱藏';
+        return renderLeaderboardRowHtml(r, rankLabel, isPublic && rankNum && rankNum <= 3, total, probs, isOwner);
+      }).join('')
+      : (qStr
+        ? `<div class="empty">找不到名稱包含「${escapeHtml(lbSearchQuery.trim())}」的戰友。</div>`
+        : '<div class="empty">公開排行榜目前沒有顯示任何成員（已隱藏成員僅站長可見）。</div>');
+
+    if (!isOwner && !qStr) {
       const inTop = publicTopRows.some(r => r.uid === currentUser.uid);
       if (!inTop) {
         const selfRow = visibleRows.find(r => r.uid === currentUser.uid) || myOutsideVisible;
@@ -924,7 +956,7 @@
       }
     }
 
-    board.innerHTML = toolbarHtml + rowsHtml;
+    board.innerHTML = toolbarHtml + searchRowHtml + rowsHtml;
   };
 
   function getRowUidFromEl(el) {
