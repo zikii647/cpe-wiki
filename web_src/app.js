@@ -20,9 +20,6 @@ let drillQueue = [];
 let drillIdx = 0;
 let drillReveal = 0; // 0: 題意, 1: 註解骨架, 2: 完整解答
 let drillLastCat = '';
-let timerSec = 0;
-let timerRunning = false;
-let timerHandle = null;
 
 // 閃卡狀態與 10 秒倒數
 let flashMode = 'cpe56_notes'; // 'due' | 'cpe56_notes' | 'cpe56_ac' | 'weak'
@@ -586,10 +583,10 @@ function setMastery(uva, level, reRender) {
   if (reRender === 'drill') {
     if (drillScope === 'due') {
       if (wsCurrentCode) delete drillCodeDrafts[wsCurrentCode];
+      wsResetTimer();
       drillQueue = buildDrillPool();
       drillIdx = 0;
       drillReveal = 0;
-      resetDrillTimer();
       renderDrill();
     } else {
       updateDrillMasteryUi(key, wsCurrentCode);
@@ -1229,10 +1226,6 @@ function setWorkspaceWide(isWide) {
 }
 
 function stopDrillTimerOnly() {
-  if (timerRunning) {
-    clearInterval(timerHandle);
-    timerRunning = false;
-  }
   if (wsDraftMode === 'drill' && wsTimerRunning) {
     wsStopTimer(false);
   }
@@ -2220,7 +2213,10 @@ function buildProblemsResultsHtml() {
   const matchesSearch = p => {
     if (!q) return true;
     const pNote = getNoteText(p.code);
-    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.difficulty || ''} ${p.note || ''} ${pNote}`.toLowerCase().includes(q);
+    const k = p.knowledge || {};
+    const aliases = Array.isArray(k.aliases) ? k.aliases.join(' ') : '';
+    const pitfalls = Array.isArray(p.pitfalls) ? p.pitfalls.join(' ') : '';
+    return `${p.order} ${p.code} ${p.uva} ${p.title} ${p.category} ${p.difficulty || ''} ${p.note || ''} ${pNote} ${aliases} ${k.core_pattern || ''} ${pitfalls}`.toLowerCase().includes(q);
   };
   const matchesDiff = p => diffFilter === 'all' || p.difficulty === diffFilter;
 
@@ -2406,7 +2402,7 @@ function renderProblems() {
     <div class="search-row">
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、主題或關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、主題、別名或解法（如 螞蟻棋盤、BFS、閏年）" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
         <kbd class="search-kbd hide-mobile" aria-hidden="true">/</kbd>
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
@@ -4177,10 +4173,46 @@ function bindWorkspaceEditorEvents(c56) {
             wsScheduleCaretMargin(ed, true);
           }
         }
+      } else if ((e.key === '(' || e.key === '[' || e.key === '"' || e.key === "'") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const before = val.slice(0, s), after = val.slice(end);
+        const pairMap = { '(': ')', '[': ']', '"': '"', "'": "'" };
+        const closeCh = pairMap[e.key];
+        if (s === end && (e.key === '"' || e.key === "'") && after[0] === e.key && before.slice(-1) !== '\\') {
+          e.preventDefault();
+          ed.setSelectionRange(s + 1, s + 1);
+          wsSyncScroll();
+          wsScheduleCaretMargin(ed, true);
+        } else if (s === end && (after.length === 0 || /^[\s)\]}\;,:<]/.test(after[0])) && wsScanCppContext(before).inCode) {
+          e.preventDefault();
+          wsReplaceRange(ed, s, end, e.key + closeCh, s + 1, s + 1);
+          wsSaveDraft(code, ed.value);
+          wsSyncHighlight();
+          wsEnsureCaretMargin(ed, true);
+          wsScheduleCaretMargin(ed, true);
+        }
+      } else if ((e.key === ')' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const val = ed.value;
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        const before = val.slice(0, s), after = val.slice(end);
+        if (s === end && after[0] === e.key && wsScanCppContext(before).inCode) {
+          e.preventDefault();
+          ed.setSelectionRange(s + 1, s + 1);
+          wsSyncScroll();
+          wsScheduleCaretMargin(ed, true);
+        }
       } else if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
         const val = ed.value;
         const s = ed.selectionStart, end = ed.selectionEnd;
-        if (s === end && s > 0 && val[s - 1] === '{' && val[s] === '}') {
+        const pairMatch = s === end && s > 0 && (
+          (val[s - 1] === '{' && val[s] === '}') ||
+          (val[s - 1] === '(' && val[s] === ')') ||
+          (val[s - 1] === '[' && val[s] === ']') ||
+          (val[s - 1] === '"' && val[s] === '"') ||
+          (val[s - 1] === "'" && val[s] === "'")
+        );
+        if (pairMatch) {
           e.preventDefault();
           wsReplaceRange(ed, s - 1, s + 1, '', s - 1, s - 1);
           wsSaveDraft(code, ed.value);
@@ -4594,11 +4626,14 @@ function openProblem(slug, defaultMode) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-// ===== 程式碼 4 模式控制（含註解 / 註解骨架 / 純淨版 / 全遮） =====
+// ===== 程式碼 5 模式控制（含註解 / 關鍵填空 / 註解骨架 / 純淨版 / 全遮） =====
 function applyCodeWrapMode(wrap, mode) {
   if (!wrap) return;
-  wrap.classList.remove('mode-full', 'mode-skeleton', 'mode-clean', 'mode-mask', 'masked');
+  wrap.classList.remove('mode-full', 'mode-cloze', 'mode-skeleton', 'mode-clean', 'mode-mask', 'masked');
   wrap.classList.add('mode-' + mode);
+  if (mode === 'cloze') {
+    wrap.querySelectorAll('.code-line.is-cloze.is-revealed').forEach(ln => ln.classList.remove('is-revealed'));
+  }
   wrap.querySelectorAll('.code-btn[data-mode]').forEach(b => {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
@@ -4610,10 +4645,28 @@ function setCodeMode(btn, mode) {
   if (wrap.dataset.skeletonOnly === '1' && mode !== 'skeleton' && mode !== 'mask') {
     return;
   }
-  if (wsCurrentCode && (mode === 'full' || mode === 'clean')) {
+  if (wsCurrentCode && (mode === 'full' || mode === 'clean' || mode === 'cloze')) {
     wsMarkSolutionViewed('solution');
   }
   applyCodeWrapMode(wrap, mode);
+  if (mode === 'cloze') {
+    const cnt = wrap.querySelectorAll('.code-line.is-cloze').length;
+    if (cnt > 0 && typeof showToast === 'function') {
+      showToast(`關鍵填空模式：已遮蔽 ${cnt} 行核心邏輯，點擊虛線框逐行揭曉`);
+    }
+  }
+}
+
+function toggleClozeLine(lineEl) {
+  if (!lineEl) return;
+  const wrap = lineEl.closest('.code-wrap');
+  if (!wrap || !wrap.classList.contains('mode-cloze')) return;
+  lineEl.classList.toggle('is-revealed');
+  const all = wrap.querySelectorAll('.code-line.is-cloze');
+  const revealed = wrap.querySelectorAll('.code-line.is-cloze.is-revealed');
+  if (all.length > 0 && revealed.length === all.length && typeof showToast === 'function') {
+    showToast(`已揭曉全部 ${all.length} 行關鍵填空！`);
+  }
 }
 
 function toggleSkeletonMask(btn) {
@@ -4746,7 +4799,6 @@ function setDrillScope(scope) {
   drillQueue = buildDrillPool();
   drillIdx = 0;
   drillReveal = 0;
-  resetDrillTimer();
   renderDrill();
 }
 
@@ -4759,7 +4811,6 @@ function selectDrillDueProblem(code) {
   const idx = drillQueue.findIndex(x => x.code === code);
   drillIdx = idx >= 0 ? idx : 0;
   drillReveal = 0;
-  resetDrillTimer();
   renderDrill();
 }
 
@@ -4767,30 +4818,6 @@ function formatTimer(sec) {
   const m = String(Math.floor(sec / 60)).padStart(2, '0');
   const s = String(sec % 60).padStart(2, '0');
   return `${m}:${s}`;
-}
-function toggleDrillTimer() {
-  if (timerRunning) {
-    clearInterval(timerHandle);
-    timerRunning = false;
-  } else {
-    timerRunning = true;
-    timerHandle = setInterval(() => {
-      timerSec++;
-      const el = document.getElementById('drillTimerVal');
-      if (el) el.textContent = formatTimer(timerSec);
-    }, 1000);
-  }
-  const btn = document.getElementById('drillTimerBtn');
-  if (btn) btn.textContent = timerRunning ? '暫停' : '開始計時';
-}
-function resetDrillTimer() {
-  clearInterval(timerHandle);
-  timerRunning = false;
-  timerSec = 0;
-  const el = document.getElementById('drillTimerVal');
-  if (el) el.textContent = '00:00';
-  const btn = document.getElementById('drillTimerBtn');
-  if (btn) btn.textContent = '開始計時';
 }
 
 function nextDrillCard() {
@@ -4816,7 +4843,6 @@ function nextDrillCard() {
     drillIdx = 0;
   }
   drillReveal = 0;
-  resetDrillTimer();
   renderDrill();
 }
 

@@ -200,18 +200,76 @@ def split_cpp_comment(line: str) -> tuple[str, str]:
     return line, ""
 
 
-def render_cpp_lines(raw_code: str, *, skeleton_only: bool = False) -> tuple[str, bool]:
-    """將 C++ 程式碼渲染為逐行 <span class="code-line">，並偵測是否具備 // 註解骨架。"""
+CLOZE_SKIP_RE = re.compile(
+    r"^(?:#\s*include\b|using\s+namespace\b|int\s+main\s*\(|return\b|[{}();]+$|else\s*\{?$)"
+)
+CLOZE_LOGIC_RE = re.compile(
+    r"\b(?:while|for|if|else\s+if|sort|reverse|__gcd|push|pop|push_back|getline|ignore|stringstream|setprecision|setw|fabs|sqrt|pow|next_permutation|map|set|queue|stack|priority_queue|swap|min|max)\b|==|!=|<=|>=|\+=|-=|\*=|/=|%|&&|\|\|"
+)
+
+
+def select_cloze_lines(parsed_lines: list[tuple[int, str, str]]) -> set[int]:
+    """從 C++ 程式碼中智慧挑選 3～5 行核心邏輯行供「關鍵填空（Cloze）」練習。"""
+    scored: list[tuple[int, int]] = []
+    for idx, code_part, cmt_part in parsed_lines:
+        s = code_part.strip()
+        if len(s) < 8 or CLOZE_SKIP_RE.match(s):
+            continue
+        score = 10
+        if cmt_part.strip():
+            score += 28
+        if CLOZE_LOGIC_RE.search(s):
+            score += 22
+        if re.match(r"^cin\s*>>", s) and "while" not in s:
+            score -= 12
+        if re.match(r"^(?:int|long\s+long|double|char|string|bool)\s+[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*\s*;$", s):
+            score -= 14
+        if score >= 20:
+            scored.append((score, idx))
+
+    if len(scored) < 2:
+        return set()
+
+    target = max(2, min(5, round(len(scored) * 0.45)))
+    if len(scored) >= 6:
+        target = max(3, target)
+
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    chosen: list[int] = []
+    # 先挑彼此不緊鄰的高分關鍵行，讓上下文更容易推導
+    for _, ln in scored:
+        if len(chosen) >= target:
+            break
+        if all(abs(ln - c) >= 2 for c in chosen):
+            chosen.append(ln)
+    # 若不夠目標數量再補齊其餘高分行
+    if len(chosen) < target:
+        for _, ln in scored:
+            if len(chosen) >= target:
+                break
+            if ln not in chosen:
+                chosen.append(ln)
+    return set(chosen)
+
+
+def render_cpp_lines(raw_code: str, *, skeleton_only: bool = False) -> tuple[str, bool, bool]:
+    """將 C++ 程式碼渲染為逐行 <span class="code-line">，並偵測註解骨架與關鍵填空行。"""
     lines = raw_code.replace("\r\n", "\n").split("\n")
-    rendered_lines: list[str] = []
-    cmt_count = 0
+    parsed_lines: list[tuple[int, str, str]] = []
     for idx, line in enumerate(lines, 1):
         code_part, cmt_part = split_cpp_comment(line)
+        parsed_lines.append((idx, code_part, cmt_part))
+
+    cloze_set = set() if skeleton_only else select_cloze_lines(parsed_lines)
+    rendered_lines: list[str] = []
+    cmt_count = 0
+    for idx, code_part, cmt_part in parsed_lines:
         has_line_cmt = bool(cmt_part.strip())
         if has_line_cmt:
             cmt_count += 1
         if skeleton_only and not has_line_cmt:
             continue
+        is_cloze = idx in cloze_set
         ln_html = f'<span class="ln">{idx:02d}</span>'
         if skeleton_only:
             if code_part:
@@ -234,8 +292,12 @@ def render_cpp_lines(raw_code: str, *, skeleton_only: bool = False) -> tuple[str
         else:
             body_html = '<span class="code-part"> </span>'
         line_cls = "code-line has-cmt" if has_line_cmt else "code-line no-cmt"
-        rendered_lines.append(f'<span class="{line_cls}">{ln_html}{body_html}</span>')
-    return "".join(rendered_lines), cmt_count > 0
+        cloze_attrs = ""
+        if is_cloze:
+            line_cls += " is-cloze"
+            cloze_attrs = ' data-cloze="1" onclick="toggleClozeLine(this)" title="關鍵填空：點擊揭曉或隱藏這一行"'
+        rendered_lines.append(f'<span class="{line_cls}"{cloze_attrs}>{ln_html}{body_html}</span>')
+    return "".join(rendered_lines), cmt_count > 0, len(cloze_set) > 0
 
 
 def render_code_block(
@@ -248,14 +310,15 @@ def render_code_block(
     label: str | None = None,
     skeleton_only: bool = False,
 ) -> tuple[str, bool]:
-    """產生支援 4 段切換（含註解 / 註解骨架 / 純淨版 / 全遮）或純骨架模式的程式碼區塊。"""
+    """產生支援 5 段切換（含註解 / 關鍵填空 / 註解骨架 / 純淨版 / 全遮）或純骨架模式的程式碼區塊。"""
     is_cpp = lang in ("cpp", "c++", "c")
     use_skeleton_only = bool(skeleton_only and is_cpp)
     if is_cpp:
-        rendered, has_comments = render_cpp_lines(raw_code, skeleton_only=use_skeleton_only)
+        rendered, has_comments, has_cloze = render_cpp_lines(raw_code, skeleton_only=use_skeleton_only)
     else:
         rendered = html.escape(raw_code)
         has_comments = False
+        has_cloze = False
 
     mode_cls = " mode-skeleton is-skeleton-only" if use_skeleton_only else (f" mode-{default_mode}" if is_cpp else "")
     btns: list[str] = []
@@ -269,6 +332,8 @@ def render_code_block(
                 return f'<button class="code-btn{act}" data-mode="{mode}" onclick="setCodeMode(this,\'{mode}\')">{text}</button>'
 
             btns.append(btn("full", "含註解"))
+            if has_cloze:
+                btns.append(btn("cloze", "關鍵填空"))
             if has_comments:
                 btns.append(btn("skeleton", "註解骨架"))
                 btns.append(btn("clean", "純淨版"))

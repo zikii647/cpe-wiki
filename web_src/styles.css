@@ -1703,6 +1703,28 @@
   }
   .code-wrap.mode-skeleton .code-part span { color: transparent !important; }
   .code-wrap.mode-skeleton .cmt-part { color: #fde68a; font-style: normal; font-weight: 500; }
+  .code-wrap.mode-cloze .code-line.is-cloze { cursor: pointer; }
+  .code-wrap.mode-cloze .code-line.is-cloze:not(.is-revealed) .code-part {
+    color: transparent !important;
+    background: rgba(129, 140, 248, 0.18);
+    border: 1px dashed rgba(129, 140, 248, 0.58);
+    border-radius: 4px;
+    padding: 0 3px;
+    user-select: none;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .code-wrap.mode-cloze .code-line.is-cloze:not(.is-revealed) .code-part span { color: transparent !important; }
+  .code-wrap.mode-cloze .code-line.is-cloze:not(.is-revealed):hover .code-part {
+    background: rgba(129, 140, 248, 0.28);
+    border-color: rgba(165, 180, 252, 0.85);
+  }
+  .code-wrap.mode-cloze .code-line.is-cloze.is-revealed .code-part {
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    border-radius: 4px;
+    padding: 0 3px;
+  }
+  .code-wrap.mode-cloze .code-line.is-cloze .cmt-part { color: #fde68a; font-style: normal; }
   .code-wrap.mode-mask .code-pre, .code-wrap.masked .code-pre { filter: blur(9px); opacity: 0.28; user-select: none; cursor: pointer; }
   .code-raw { display: none; }
   .tok-kw { color: #93c5fd; font-weight: 600; }
