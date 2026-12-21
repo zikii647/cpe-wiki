@@ -416,12 +416,12 @@ const AI_PROVIDERS = {
     defaultModel: 'gemini-helium',
     signupUrl: 'https://aistudio.google.com/apikey',
     signupText: 'aistudio.google.com/apikey',
-    noteHtml: '申請：<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><br>key 只儲存在這台裝置的瀏覽器（localStorage），僅傳送給 Google。未填寫時會自動維持離線查詢模式。',
+    noteHtml: '僅存本機瀏覽器 localStorage，僅傳送給 Google；留空維持離線查詢模式。',
     models: [
-      { id: 'gemini-helium',         label: 'gemini-helium（推薦主力・免費層）',         levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'high' },
-      { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（最快省額度・免費層）', levels: ['minimal', 'low', 'medium', 'high'],          def: 'minimal' },
-      { id: 'gemini-4-hydrogen',     label: 'gemini-4-hydrogen（舊版基準・免費層）',      levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
-      { id: 'gemini-4-neon',         label: 'gemini-4-neon（高階推理・僅付費 API）',      levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+      { id: 'gemini-helium',         label: 'gemini-helium · 推薦主力',       tier: '免費層', tierKind: 'free', levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'high' },
+      { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite · 最快最省', tier: '免費層', tierKind: 'free', levels: ['minimal', 'low', 'medium', 'high'],          def: 'minimal' },
+      { id: 'gemini-4-hydrogen',     label: 'gemini-4-hydrogen · 舊版基準',   tier: '免費層', tierKind: 'free', levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+      { id: 'gemini-4-neon',         label: 'gemini-4-neon · 高階推理',       tier: '付費 API', tierKind: 'paid', levels: ['low', 'medium', 'high', 'xhigh'],          def: 'high' },
     ],
   },
   claude: {
@@ -433,11 +433,11 @@ const AI_PROVIDERS = {
     defaultModel: 'claude-sonnet-5-5',
     signupUrl: 'https://console.anthropic.com/settings/keys',
     signupText: 'console.anthropic.com/settings/keys',
-    noteHtml: '申請：<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com/settings/keys</a><br>支援瀏覽器官方直連（BYOK）；key 只儲存在這台裝置的瀏覽器（localStorage），僅傳送給 Anthropic（需儲值付費額度）。',
+    noteHtml: '支援官方瀏覽器直連（需儲值額度）；key 僅存本機瀏覽器，僅傳送給 Anthropic。',
     models: [
-      { id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5（推薦主力・除錯細膩）', levels: ['low', 'medium', 'high', 'xhigh'], def: 'high' },
-      { id: 'claude-haiku-5-5',  label: 'claude-haiku-5-5（最快省額度・抽考口訣）', levels: ['low', 'medium', 'high', 'xhigh'], def: 'medium' },
-      { id: 'claude-opus-5-5',   label: 'claude-opus-5-5（深度推理・複雜邊界）',   levels: ['low', 'medium', 'high', 'xhigh'], def: 'medium' },
+      { id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5 · 推薦主力', tier: '付費 API', tierKind: 'paid', levels: ['low', 'medium', 'high', 'xhigh'], def: 'high' },
+      { id: 'claude-haiku-5-5',  label: 'claude-haiku-5-5 · 最快省額度', tier: '付費 API', tierKind: 'paid', levels: ['low', 'medium', 'high', 'xhigh'], def: 'medium' },
+      { id: 'claude-opus-5-5',   label: 'claude-opus-5-5 · 深度推理',   tier: '付費 API', tierKind: 'paid', levels: ['low', 'medium', 'high', 'xhigh'], def: 'medium' },
     ],
   },
   openai: {
@@ -445,15 +445,15 @@ const AI_PROVIDERS = {
     shortName: 'OpenRouter / OpenAI',
     keyStore: 'ahbi_ai_key_openai_v1',
     modelStore: 'ahbi_ai_model_openai_v1',
-    keyPlaceholder: '貼上 sk-or-v1-...（OpenRouter）或自架代理 key',
+    keyPlaceholder: '貼上 sk-or-v1-...（OpenRouter）或代理 key',
     defaultModel: 'openai/gpt-6.2-sol',
     signupUrl: 'https://openrouter.ai/keys',
     signupText: 'openrouter.ai/keys',
-    noteHtml: '申請：<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>（預設經 OpenRouter 瀏覽器直連 GPT-6）<br>OpenAI 官方端點預設阻擋瀏覽器跨域（CORS），若自行架設 OpenAI 相容代理（如 Cloudflare Worker）可改填上方 Base URL；key 只存於本機 localStorage。',
+    noteHtml: '預設經 OpenRouter 瀏覽器直連 GPT-6（或展開上方填自架代理）；key 僅存本機。',
     models: [
-      { id: 'openai/gpt-6.2-sol',   label: 'GPT-6.2 Sol（推薦主力・均衡省錢）',  levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'medium' },
-      { id: 'openai/gpt-6-luna',    label: 'GPT-6 Luna（最快最省・抽考口訣）',   levels: ['minimal', 'low', 'medium', 'high'],          def: 'low' },
-      { id: 'openai/gpt-6.3-astra', label: 'GPT-6.3 Astra（旗艦深度推理）',     levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+      { id: 'openai/gpt-6.2-sol',   label: 'GPT-6.2 Sol · 推薦主力', tier: 'OpenRouter', tierKind: 'paid', levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'medium' },
+      { id: 'openai/gpt-6-luna',    label: 'GPT-6 Luna · 最快最省',  tier: 'OpenRouter', tierKind: 'paid', levels: ['minimal', 'low', 'medium', 'high'],          def: 'low' },
+      { id: 'openai/gpt-6.3-astra', label: 'GPT-6.3 Astra · 旗艦推理', tier: 'OpenRouter', tierKind: 'paid', levels: ['low', 'medium', 'high', 'xhigh'],          def: 'high' },
     ],
   },
 };
@@ -462,7 +462,7 @@ const AI_MODEL_META = (() => {
   const map = {};
   Object.keys(AI_PROVIDERS).forEach(pid => {
     AI_PROVIDERS[pid].models.forEach(m => {
-      map[m.id] = { provider: pid, levels: m.levels, def: m.def, label: m.label };
+      map[m.id] = { provider: pid, levels: m.levels, def: m.def, label: m.label, tier: m.tier || '', tierKind: m.tierKind || '' };
     });
   });
   return map;
@@ -474,6 +474,13 @@ const AI_THINK_LABELS = {
   medium: '中',
   high: '高',
   xhigh: '極高',
+};
+const AI_THINK_HINTS = {
+  minimal: '最快省額度（不適合長推導）',
+  low: '快速抽考／語法問答',
+  medium: '日常拆題／抓 bug 推薦',
+  high: '深度推理／複雜邊界',
+  xhigh: '最深推理（耗時較久）',
 };
 const AI_SYSTEM = [
   '你是「Ahbi」，黑銀色迷你雪納瑞，使用者的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
@@ -571,40 +578,104 @@ function aiThinkShortLabel(model, think) {
   }
   return `${AI_THINK_LABELS[r] || r} ${r}`;
 }
+function aiUpdateStatusPill() {
+  const pill = document.getElementById('aiSetStatus');
+  const kInp = document.getElementById('aiKeyInput');
+  const clearBtn = document.getElementById('aiClearKeyBtn');
+  const pSel = document.getElementById('aiProviderSel');
+  const provider = pSel && AI_PROVIDERS[pSel.value] ? pSel.value : aiGetProvider();
+  const curVal = kInp ? kInp.value.trim() : '';
+  const savedVal = aiGetKey(provider);
+  const isDirty = curVal !== savedVal;
+  if (pill) {
+    pill.classList.toggle('is-ready', !!curVal && !isDirty);
+    const span = pill.querySelector('span:last-child');
+    if (span) span.textContent = curVal ? (isDirty ? '尚未儲存' : '已連線') : '離線模式';
+  }
+  if (clearBtn) clearBtn.disabled = !savedVal;
+}
 function aiSyncThinkOptions(preferredThink) {
   const mSel = document.getElementById('aiModelSel');
   const tSel = document.getElementById('aiThinkSel');
+  const tSeg = document.getElementById('aiThinkSeg');
+  const hint = document.getElementById('aiThinkHint');
+  const tier = document.getElementById('aiModelTier');
   if (!mSel || !tSel) return;
-  const fallback = aiGetProviderCfg().defaultModel;
+  const pSel = document.getElementById('aiProviderSel');
+  const provider = pSel && AI_PROVIDERS[pSel.value] ? pSel.value : aiGetProvider();
+  const fallback = aiGetProviderCfg(provider).defaultModel;
   const model = AI_MODEL_META[mSel.value] ? mSel.value : fallback;
   const meta = AI_MODEL_META[model] || AI_MODEL_META[fallback];
-  Array.from(tSel.options).forEach(opt => {
-    if (opt.value === 'auto') {
-      opt.disabled = false;
-      opt.textContent = `自動（跟隨模型預設：${meta.def}）`;
-    } else {
-      opt.disabled = !meta.levels.includes(opt.value);
-    }
-  });
+  if (tier) {
+    tier.textContent = meta.tier || '';
+    tier.className = 'ai-field-badge' + (meta.tierKind === 'free' ? ' is-free' : meta.tierKind === 'paid' ? ' is-paid' : '');
+  }
   const cur = preferredThink !== undefined ? preferredThink : tSel.value;
-  tSel.value = aiResolveThink(model, cur);
+  const resolved = aiResolveThink(model, cur);
+  tSel.value = resolved;
+  if (tSeg) {
+    tSeg.querySelectorAll('.ai-think-btn').forEach(btn => {
+      const lv = btn.dataset.think;
+      const supported = lv === 'auto' || meta.levels.includes(lv);
+      btn.disabled = !supported;
+      btn.classList.toggle('active', lv === resolved);
+      btn.setAttribute('aria-checked', lv === resolved ? 'true' : 'false');
+      btn.title = supported
+        ? (lv === 'auto' ? `跟隨模型預設：${meta.def}` : `${AI_THINK_LABELS[lv]} (${lv})`)
+        : '此模型不支援此檔位';
+    });
+  }
+  if (hint) {
+    hint.textContent = resolved === 'auto'
+      ? `跟隨模型預設（${AI_THINK_LABELS[meta.def] || meta.def}）`
+      : (AI_THINK_HINTS[resolved] || '');
+  }
+}
+function aiSelectThink(level) {
+  const tSel = document.getElementById('aiThinkSel');
+  if (tSel) tSel.value = level;
+  aiSyncThinkOptions(level);
 }
 function aiSyncProviderUI(provider, preferredModel, preferredThink) {
   const p = AI_PROVIDERS[provider] ? provider : aiGetProvider();
   const cfg = AI_PROVIDERS[p];
   const pSel = document.getElementById('aiProviderSel');
+  const pSeg = document.getElementById('aiProviderSeg');
   const kInp = document.getElementById('aiKeyInput');
+  const kVis = document.getElementById('aiKeyVisBtn');
   const bWrap = document.getElementById('aiBaseWrap');
   const bInp = document.getElementById('aiBaseInput');
   const mSel = document.getElementById('aiModelSel');
   const note = document.getElementById('aiSetNote');
+  const link = document.getElementById('aiSignupLink');
   if (pSel) pSel.value = p;
+  if (pSeg) {
+    pSeg.querySelectorAll('.ai-provider-btn').forEach(btn => {
+      const pid = btn.dataset.provider;
+      const isActive = pid === p;
+      btn.classList.toggle('active', isActive);
+      btn.classList.toggle('has-key', !!aiGetKey(pid));
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
   if (kInp) {
+    kInp.type = 'password';
     kInp.placeholder = cfg.keyPlaceholder;
     kInp.value = aiGetKey(p);
   }
-  if (bWrap) bWrap.hidden = p !== 'openai';
-  if (bInp && p === 'openai') bInp.value = aiGetOpenAIBase();
+  if (kVis) aiRenderKeyVisIcon(false);
+  if (link) {
+    link.href = cfg.signupUrl;
+    link.title = cfg.signupText;
+  }
+  if (bWrap) {
+    bWrap.hidden = p !== 'openai';
+    if (p === 'openai') {
+      const savedBase = aiGetOpenAIBase();
+      if (bInp) bInp.value = savedBase;
+      bWrap.open = !!savedBase;
+    }
+  }
   if (mSel) {
     mSel.innerHTML = cfg.models
       .map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`)
@@ -616,11 +687,23 @@ function aiSyncProviderUI(provider, preferredModel, preferredThink) {
   }
   if (note) note.innerHTML = cfg.noteHtml;
   aiSyncThinkOptions(preferredThink);
+  aiUpdateStatusPill();
+}
+function aiSelectProvider(provider) {
+  const tSel = document.getElementById('aiThinkSel');
+  aiSyncProviderUI(provider, undefined, tSel ? tSel.value : aiGetThink());
 }
 function aiOnProviderChange() {
   const pSel = document.getElementById('aiProviderSel');
-  const tSel = document.getElementById('aiThinkSel');
-  aiSyncProviderUI(pSel ? pSel.value : aiGetProvider(), undefined, tSel ? tSel.value : aiGetThink());
+  aiSelectProvider(pSel ? pSel.value : aiGetProvider());
+}
+function aiRenderKeyVisIcon(visible) {
+  const btn = document.getElementById('aiKeyVisBtn');
+  if (!btn) return;
+  btn.title = visible ? '隱藏 API key' : '顯示 API key';
+  btn.innerHTML = visible
+    ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>'
+    : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
 }
 function aiSaveHistory() {
   aiHistory = aiHistory.slice(-40);
@@ -659,7 +742,7 @@ function aiUpdateMood() {
 
 function aiToggleSettings(forceShow) {
   const box = document.getElementById('aiSettings');
-  const show = forceShow === true ? true : !box.classList.contains('show');
+  const show = typeof forceShow === 'boolean' ? forceShow : !box.classList.contains('show');
   box.classList.toggle('show', show);
   if (show) {
     aiSyncProviderUI(aiGetProvider(), aiGetModel(), aiGetThink());
@@ -667,7 +750,10 @@ function aiToggleSettings(forceShow) {
 }
 function aiToggleKeyVisible() {
   const k = document.getElementById('aiKeyInput');
-  k.type = k.type === 'password' ? 'text' : 'password';
+  if (!k) return;
+  const visible = k.type === 'password';
+  k.type = visible ? 'text' : 'password';
+  aiRenderKeyVisIcon(visible);
 }
 function aiSaveSettings() {
   const pSel = document.getElementById('aiProviderSel');
@@ -700,6 +786,7 @@ function aiClearKey() {
   const cfg = AI_PROVIDERS[provider];
   localStorage.removeItem(cfg.keyStore);
   document.getElementById('aiKeyInput').value = '';
+  aiSyncProviderUI(provider);
   aiUpdateMood();
   showToast(`已從這台裝置刪除 ${cfg.name} API key`);
 }
