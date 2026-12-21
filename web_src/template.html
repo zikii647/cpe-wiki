@@ -59,7 +59,7 @@
 }
 </script>
 <script>
-(function(){try{var s=localStorage.getItem('cpe_theme_v4');var h=new Date().getHours();var t=(s==='cream'||s==='glass')?s:(h>=6&&h<18?'cream':'glass');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+(function(){try{var s=localStorage.getItem('cpe_theme_v4');var h=new Date().getHours();var t=(s==='cream'||s==='glass')?s:(h>=6&&h<18?'cream':'glass');document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='glass'?'#09090b':'#f6f1e7');var a=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(a)a.setAttribute('content',t==='glass'?'black-translucent':'default');}catch(e){}})();
 </script>
 <style>
 /*__WIKI_CSS__*/
@@ -137,6 +137,7 @@
             <div class="settings-row" title="預設依時段自動切換，也可手動固定">
               <div class="settings-lbl">配色主題</div>
               <div class="settings-seg" role="group" aria-label="配色主題">
+                <button type="button" class="settings-seg-btn" id="themeOptAuto" onclick="selectThemeAuto()" aria-pressed="false" title="06:00–17:59 奶油、夜間深色">自動</button>
                 <button type="button" class="settings-seg-btn" id="themeOptCream" onclick="selectThemeManual('cream')" aria-pressed="false">奶油</button>
                 <button type="button" class="settings-seg-btn" id="themeOptGlass" onclick="selectThemeManual('glass')" aria-pressed="false">深色</button>
               </div>
@@ -308,7 +309,7 @@
           <a class="ai-signup-link" id="aiSignupLink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">申請 Key ↗</a>
         </div>
         <div class="ai-key-box">
-          <input id="aiKeyInput" type="password" autocomplete="off" placeholder="貼上 AIza... 開頭的 Gemini key" oninput="aiUpdateStatusPill()">
+          <input id="aiKeyInput" type="password" autocomplete="off" placeholder="貼上 AIza... 開頭的 Gemini key" oninput="aiUpdateStatusPill()" onkeydown="if(event.key==='Enter'){event.preventDefault();aiSaveSettings();}">
           <button class="ai-key-vis" id="aiKeyVisBtn" type="button" onclick="aiToggleKeyVisible()" aria-label="顯示或隱藏 API key" title="顯示 API key">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>

@@ -67,7 +67,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
             caches.open(CACHE_NAME).then(c => c.put('./privacy.html', copy));
           }
@@ -76,7 +76,7 @@ self.addEventListener('fetch', event => {
         .catch(() =>
           caches
             .match('./privacy.html')
-            .then(r => r || caches.match(req))
+            .then(r => r || caches.match(req, { ignoreSearch: true }))
         )
     );
     return;
@@ -86,7 +86,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
             caches.open(CACHE_NAME).then(c => c.put('./index.html', copy));
           }
@@ -94,8 +94,9 @@ self.addEventListener('fetch', event => {
         })
         .catch(() =>
           caches
-            .match(req)
-            .then(r => r || caches.match('./index.html') || caches.match('./'))
+            .match(req, { ignoreSearch: true })
+            .then(r => r || caches.match('./index.html'))
+            .then(r => r || caches.match('./'))
         )
     );
     return;
@@ -107,7 +108,7 @@ self.addEventListener('fetch', event => {
         cache.match(req).then(cached => {
           const net = fetch(req)
             .then(res => {
-              if (res && res.ok) cache.put(req, res.clone());
+              if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
               return res;
             })
             .catch(() => cached);

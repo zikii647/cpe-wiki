@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 CPE 56 題 LLM Wiki 靜態網頁產生器（暖陽手帳 2.0 × Ahbi 陪讀版）
-讀取 CPE_Practice/web_src/ 前端模組與 CPE_Wiki/ Markdown 筆記、cpe56_catalog.json、
+讀取 web_src/ 前端模組與 CPE_Wiki/ Markdown 筆記、cpe56_catalog.json、
 cpe56_history_stats.json，產出零依賴、手機／桌機雙適配的單頁網頁：
-    CPE_Practice/docs/index.html
+    docs/index.html
 
 每次 Ingest 新題目或更新筆記後，執行：
-    python CPE_Practice/build_wiki.py
+    python build_wiki.py
 即可瞬間重建網頁至最新進度。
 """
 
@@ -333,7 +333,9 @@ def render_inline(text: str, valid_cpe56_codes: set[str] | None = None) -> str:
             return f'<a href="#problem/{slug}" class="wiki-link" onclick="openProblem(\'{slug}\');return false;">{label}</a>'
         if target.endswith(".md"):
             return f'<span class="wiki-ref">{label}</span>'
-        return f'<a href="{target}" target="_blank" rel="noopener">{label}</a>'
+        if not re.match(r"^(?:https?://|mailto:|#|/)", target, re.I):
+            return f'<span class="wiki-ref">{label}</span>'
+        return f'<a href="{target}" target="_blank" rel="noopener noreferrer">{label}</a>'
 
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link_repl, text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
@@ -912,11 +914,12 @@ def build() -> Path:
         sitemap_src.replace("__LASTMOD__", today_iso), encoding="utf-8"
     )
 
-    pwa_hash = hashlib.sha256((output_html + privacy_src).encode("utf-8")).hexdigest()[:10]
+    manifest_src = (WEB_SRC_DIR / "manifest.webmanifest").read_text(encoding="utf-8")
     shutil.copyfile(WEB_SRC_DIR / "manifest.webmanifest", DOCS_DIR / "manifest.webmanifest")
     sw_src = (WEB_SRC_DIR / "sw.js").read_text(encoding="utf-8")
     if "__PWA_CACHE_VERSION__" not in sw_src:
         raise RuntimeError("sw.js 缺少 __PWA_CACHE_VERSION__ 標記")
+    pwa_hash = hashlib.sha256((output_html + privacy_src + manifest_src + sw_src).encode("utf-8")).hexdigest()[:10]
     sw_out = sw_src.replace("__PWA_CACHE_VERSION__", pwa_hash)
     (DOCS_DIR / "sw.js").write_text(sw_out, encoding="utf-8")
 

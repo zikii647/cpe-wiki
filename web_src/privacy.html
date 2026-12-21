@@ -18,6 +18,8 @@
     var h = new Date().getHours();
     var t = (s === 'cream' || s === 'glass') ? s : (h >= 6 && h < 18 ? 'cream' : 'glass');
     document.documentElement.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'glass' ? '#09090b' : '#f6f1e7');
   } catch (e) {}
 })();
 </script>

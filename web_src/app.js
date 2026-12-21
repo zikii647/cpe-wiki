@@ -1030,24 +1030,37 @@ function getAutoThemeByTime() {
   const h = new Date().getHours();
   return (h >= 6 && h < 18) ? 'cream' : 'glass';
 }
+function isThemeManualSaved() {
+  try {
+    const s = localStorage.getItem(THEME_STORE_KEY);
+    return s === 'cream' || s === 'glass';
+  } catch (e) {
+    return false;
+  }
+}
 function applyTheme(id, persist = true) {
   const fallbackId = getAutoThemeByTime();
   const t = THEMES.find(x => x.id === id) || THEMES.find(x => x.id === fallbackId) || THEMES[0];
   document.documentElement.setAttribute('data-theme', t.id);
-  const btn = document.getElementById('themeBtn');
-  if (btn) {
-    btn.textContent = t.label;
-    btn.title = t.id === 'cream' ? '切換為深色玻璃（夜間）' : '切換為奶油玻璃（日間）';
+  if (persist) {
+    try { localStorage.setItem(THEME_STORE_KEY, t.id); } catch (e) {}
   }
+  const manual = isThemeManualSaved();
+  const optAuto = document.getElementById('themeOptAuto');
   const optCream = document.getElementById('themeOptCream');
   const optGlass = document.getElementById('themeOptGlass');
+  if (optAuto) {
+    const isAuto = !manual;
+    optAuto.classList.toggle('active', isAuto);
+    optAuto.setAttribute('aria-pressed', isAuto ? 'true' : 'false');
+  }
   if (optCream) {
-    const isCream = t.id === 'cream';
+    const isCream = manual && t.id === 'cream';
     optCream.classList.toggle('active', isCream);
     optCream.setAttribute('aria-pressed', isCream ? 'true' : 'false');
   }
   if (optGlass) {
-    const isGlass = t.id === 'glass';
+    const isGlass = manual && t.id === 'glass';
     optGlass.classList.toggle('active', isGlass);
     optGlass.setAttribute('aria-pressed', isGlass ? 'true' : 'false');
   }
@@ -1055,19 +1068,24 @@ function applyTheme(id, persist = true) {
   if (meta) meta.setAttribute('content', t.meta);
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (appleMeta) appleMeta.setAttribute('content', t.id === 'glass' ? 'black-translucent' : 'default');
-  if (persist) {
-    try { localStorage.setItem(THEME_STORE_KEY, t.id); } catch (e) {}
-  }
   // 通知 Ahbi 寵物重新評估跑道狀態
   try { window.dispatchEvent(new Event('resize')); } catch (e) {}
 }
+function selectThemeAuto() {
+  try { localStorage.removeItem(THEME_STORE_KEY); } catch (e) {}
+  const autoId = getAutoThemeByTime();
+  applyTheme(autoId, false);
+  const t = THEMES.find(x => x.id === autoId) || THEMES[0];
+  showToast(`已恢復日夜自動切換（目前：${t.fullLabel}）`);
+}
 function selectThemeManual(id) {
   const cur = document.documentElement.getAttribute('data-theme') || getAutoThemeByTime();
+  const wasManual = isThemeManualSaved();
   const t = THEMES.find(x => x.id === id);
   if (!t) return;
   applyTheme(t.id, true);
-  if (cur !== t.id) {
-    showToast(`已切換為「${t.fullLabel}」主題`);
+  if (cur !== t.id || !wasManual) {
+    showToast(`已固定為「${t.fullLabel}」主題`);
   }
 }
 function cycleTheme() {
@@ -1144,8 +1162,15 @@ document.addEventListener('keydown', e => {
     return;
   }
   const bp = document.getElementById('botPanel');
-  if (bp && bp.classList.contains('open') && typeof toggleBot === 'function') {
-    toggleBot();
+  if (bp && bp.classList.contains('open')) {
+    const aiSet = document.getElementById('aiSettings');
+    if (aiSet && aiSet.classList.contains('show') && typeof aiToggleSettings === 'function') {
+      aiToggleSettings(false);
+      return;
+    }
+    if (typeof toggleBot === 'function') {
+      toggleBot();
+    }
   }
 });
 (function initTheme() {
@@ -1159,22 +1184,11 @@ document.addEventListener('keydown', e => {
 function updateHeaderProgress() {
   const st = getCpe56ProgressStats();
   const fill = document.getElementById('progFill');
-  const pctEl = document.getElementById('progPct');
   const acEl = document.getElementById('acPill');
   const miniFill = document.getElementById('progMiniFill');
   if (miniFill) miniFill.style.width = st.pct + '%';
   if (fill) fill.style.width = st.pct + '%';
-  if (pctEl) pctEl.textContent = st.pct + '%';
   if (acEl) acEl.textContent = `${st.acCount}/${st.totalCount}`;
-  const targetEx = getTargetExam();
-  const diffDays = getExamDays(targetEx.date);
-  const shortMonth = getExamShortMonth(targetEx.date);
-  const examEl = document.getElementById('examPill');
-  if (examEl) {
-    const compactMonth = shortMonth.replace(/\s+/g, '');
-    examEl.textContent = diffDays > 0 ? `${compactMonth} ${diffDays}天` : `目標 ${compactMonth}`;
-    examEl.title = diffDays > 0 ? `距離 ${targetEx.date}（${shortMonth}）約 ${diffDays} 天` : `目標場次：${targetEx.date}`;
-  }
   const dueCnt = getDueSrsProblems().length;
   document.querySelectorAll('[data-due-badge]').forEach(el => {
     if (dueCnt > 0) {
@@ -1228,6 +1242,8 @@ function stopDrillTimerOnly() {
 function leaveWorkspace() {
   if (window.AhbiPet) window.AhbiPet.beforeAppRender();
   stopMockCountdownTicker();
+  wsJudgeRunToken++;
+  wsJudgeRunning = false;
   wsCurrentCode = '';
   wsUsedHint = false;
   wsMaxHintStage = 0;
@@ -2426,6 +2442,8 @@ let wsJudgeOnline = null; // null | true | false
 let wsJudgeBase = '';
 let wsLastJudge = null;
 let wsJudgeRunning = false;
+let wsJudgeRunToken = 0;
+let cloudJudgePreferGodboltUntil = 0;
 let wsCustomInOpen = false;
 let wsTimerSec = 0;
 let wsTimerRunning = false;
@@ -2823,14 +2841,26 @@ async function execViaGodbolt(source, stdin) {
 }
 
 async function execCloudCpp(source, stdin) {
+  const preferGodbolt = Date.now() < cloudJudgePreferGodboltUntil;
+  if (preferGodbolt) {
+    try {
+      return await execViaGodbolt(source, stdin);
+    } catch (e1) {
+      const res = await execViaJudge0(source, stdin);
+      cloudJudgePreferGodboltUntil = 0;
+      return res;
+    }
+  }
   try {
     return await execViaJudge0(source, stdin);
   } catch (e1) {
-    return await execViaGodbolt(source, stdin);
+    const res = await execViaGodbolt(source, stdin);
+    cloudJudgePreferGodboltUntil = Date.now() + 3 * 60 * 1000;
+    return res;
   }
 }
 
-async function runCloudJudge(c56, source, mode, customIn, onProgress) {
+async function runCloudJudge(c56, source, mode, customIn, onProgress, isCancelled) {
   const warnings = scanCodeWarningsClient(source);
   if (!source.trim()) {
     return { engine: '雲端 Judge', verdict: 'CE', compile_error: '程式碼是空的，請先輸入 C++ 程式碼。', warnings, results: [] };
@@ -2858,13 +2888,45 @@ async function runCloudJudge(c56, source, mode, customIn, onProgress) {
       results: []
     };
   }
-  const results = [];
-  let passed = 0, maxMs = 0, overall = 'AC', engineUsed = '雲端 Judge';
-  const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4, OTHER: 5 };
-  for (let i = 0; i < cases.length; i++) {
-    if (typeof onProgress === 'function') onProgress(i + 1, cases.length);
-    const c = cases[i];
+  const evalOneCase = async idx => {
+    const c = cases[idx];
     const r = await execCloudCpp(source, c.input || '');
+    return { idx, c, r };
+  };
+
+  if (typeof onProgress === 'function') onProgress(1, cases.length);
+  const first = await evalOneCase(0);
+  if (typeof isCancelled === 'function' && isCancelled()) return null;
+  let engineUsed = first.r.engine || '雲端 Judge';
+  if (first.r.status === 'CE') {
+    return { engine: engineUsed, verdict: 'CE', compile_error: first.r.ce, warnings, results: [] };
+  }
+
+  const rawRuns = new Array(cases.length);
+  rawRuns[0] = first;
+  if (cases.length > 1) {
+    let completed = 1;
+    if (typeof onProgress === 'function') onProgress(completed, cases.length);
+    const rest = await Promise.all(
+      cases.slice(1).map((_, offset) =>
+        evalOneCase(offset + 1).then(item => {
+          completed++;
+          if (!(typeof isCancelled === 'function' && isCancelled()) && typeof onProgress === 'function') {
+            onProgress(completed, cases.length);
+          }
+          return item;
+        })
+      )
+    );
+    if (typeof isCancelled === 'function' && isCancelled()) return null;
+    rest.forEach(item => { rawRuns[item.idx] = item; });
+  }
+
+  const results = [];
+  let passed = 0, maxMs = 0, overall = 'AC';
+  const prio = { AC: 0, PE: 1, WA: 2, RE: 3, TLE: 4, OTHER: 5 };
+  for (let i = 0; i < rawRuns.length; i++) {
+    const { c, r } = rawRuns[i];
     engineUsed = r.engine || engineUsed;
     if (r.status === 'CE') {
       return { engine: engineUsed, verdict: 'CE', compile_error: r.ce, warnings, results: [] };
@@ -3633,6 +3695,8 @@ async function runWorkspaceJudge(mode) {
 
   const judgeBtn = document.getElementById('wsJudgeBtn');
   const runBtn = document.getElementById('wsRunCustomBtn');
+  const runToken = ++wsJudgeRunToken;
+  const isStale = () => runToken !== wsJudgeRunToken || wsCurrentCode !== c56.code;
   if (judgeBtn) judgeBtn.disabled = true;
   if (runBtn) runBtn.disabled = true;
   wsJudgeRunning = true;
@@ -3655,7 +3719,9 @@ async function runWorkspaceJudge(mode) {
             custom_cases: c56.samples || []
           })
         });
+        if (isStale()) return;
         const data = await res.json();
+        if (isStale()) return;
         data.engine = '本機 g++';
         let attempt = null;
         if (mode === 'judge' && data.verdict !== 'NO_CASES' && data.verdict !== 'NO_COMPILER') {
@@ -3675,15 +3741,25 @@ async function runWorkspaceJudge(mode) {
         }
         return;
       } catch (err) {
+        if (isStale()) return;
         wsJudgeOnline = false;
       }
     }
 
     box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">雲端 Online Judge 編譯判題中（約 1–3 秒）...</span></div>`;
     try {
-      const data = await runCloudJudge(c56, source, mode, customIn, (cur, tot) => {
-        box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">雲端 Online Judge 編譯判題中（測資 ${cur}/${tot}）...</span></div>`;
-      });
+      const data = await runCloudJudge(
+        c56,
+        source,
+        mode,
+        customIn,
+        (cur, tot) => {
+          if (isStale()) return;
+          box.innerHTML = `<div class="verdict-banner v-info"><span class="verdict-title">雲端 Online Judge 編譯判題中（測資 ${cur}/${tot}）...</span></div>`;
+        },
+        isStale
+      );
+      if (!data || isStale()) return;
       const pill = document.getElementById('judgeStatusPill');
       if (pill) {
         pill.className = 'judge-status-pill cloud';
@@ -3706,6 +3782,7 @@ async function runWorkspaceJudge(mode) {
         recordMockJudgeOutcome(c56.code, data.verdict);
       }
     } catch (err2) {
+      if (isStale()) return;
       box.innerHTML = `
         <div class="verdict-banner v-wa">
           <div>
@@ -3718,9 +3795,11 @@ async function runWorkspaceJudge(mode) {
       `;
     }
   } finally {
-    wsJudgeRunning = false;
-    if (judgeBtn) judgeBtn.disabled = false;
-    if (runBtn) runBtn.disabled = false;
+    if (runToken === wsJudgeRunToken) {
+      wsJudgeRunning = false;
+      if (judgeBtn) judgeBtn.disabled = false;
+      if (runBtn) runBtn.disabled = false;
+    }
   }
 }
 
@@ -4181,6 +4260,8 @@ function openCpe56Problem(code, opts = {}) {
   }
 
   closePdfModal();
+  wsJudgeRunToken++;
+  wsJudgeRunning = false;
   wsDraftMode = isMock ? 'mock' : 'workspace';
   wsCurrentCode = code;
   wsUsedHint = false;
@@ -4713,6 +4794,8 @@ function resetDrillTimer() {
 }
 
 function nextDrillCard() {
+  wsJudgeRunToken++;
+  wsJudgeRunning = false;
   if (wsCurrentCode) delete drillCodeDrafts[wsCurrentCode];
   wsResetTimer();
   if (drillScope === 'due') {
@@ -6891,7 +6974,7 @@ async function shareCpeSite(source) {
     if (typeof getCpe56ProgressStats === 'function') {
       const st = getCpe56ProgressStats();
       acCount = Number(st && st.acCount) || 0;
-      total = Number(st && st.total) || 56;
+      total = Number(st && (st.totalCount || st.total)) || 56;
     }
   } catch (e) {}
   const text = acCount > 0
@@ -6909,8 +6992,8 @@ async function shareCpeSite(source) {
 
   const payload = `${text}\n${url}`;
   const ok = () => showToast('已複製分享文案與連結，快貼給戰友一起刷題！');
-  if (typeof copyText === 'function') {
-    copyText(payload).then(ok).catch(() => showToast(url));
+  if (typeof copyTextSafe === 'function') {
+    copyTextSafe(payload).then(ok).catch(() => showToast(url));
   } else if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(payload).then(ok).catch(() => showToast(url));
   } else {
@@ -6978,7 +7061,7 @@ window.addEventListener('keydown', e => {
   if (h.startsWith('#cpe56/') || h.startsWith('#problem/') || h.startsWith('#concept/')) return;
   const active = document.activeElement;
   if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) return;
-  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open');
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open');
   if (modalsOpen) return;
   if (!getFlashDeck().length) return;
   if (e.code === 'Space' || e.key === ' ') {
@@ -7167,9 +7250,6 @@ function lofiTargetGain() {
 
 function updateLofiUi() {
   const preset = getCurrentLofiPreset();
-  const pill = document.getElementById('musicPill');
-  const btn = document.getElementById('musicBtn');
-  const label = document.getElementById('musicLabel');
   const settingsBtn = document.getElementById('settingsBtn');
   const musicDot = document.getElementById('settingsMusicDot');
   const stateEl = document.getElementById('musicPopState');
@@ -7181,23 +7261,6 @@ function updateLofiUi() {
   const presetBtns = document.querySelectorAll('#musicPresetGrid .music-preset-btn');
 
   const isStandby = lofiEnabled && !lofiPlaying;
-  if (pill && btn) {
-    pill.classList.toggle('is-on', lofiEnabled);
-    pill.classList.toggle('is-playing', lofiPlaying);
-    pill.classList.toggle('is-standby', isStandby);
-    btn.setAttribute('aria-pressed', lofiEnabled ? 'true' : 'false');
-
-    if (lofiPlaying) {
-      btn.title = '點擊關閉背景音（' + preset.name + '）';
-      if (label) label.textContent = '播放中';
-    } else if (isStandby) {
-      btn.title = '上次已開啟背景音，點擊開始播放（不自動播放）';
-      if (label) label.textContent = '點此播放';
-    } else {
-      btn.title = '開啟專注背景音';
-      if (label) label.textContent = '背景音';
-    }
-  }
   if (settingsBtn) {
     settingsBtn.classList.toggle('has-music', lofiPlaying);
   }
@@ -8481,21 +8544,6 @@ function stopLofiEngine() {
   }
 }
 
-function setLofiPopoverOpen(open) {
-  const pop = document.getElementById('musicPop');
-  const volBtn = document.getElementById('musicVolBtn');
-  if (!pop || !volBtn) return;
-  pop.hidden = !open;
-  volBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-
-function toggleLofiPopover(e) {
-  if (e && e.stopPropagation) e.stopPropagation();
-  const pop = document.getElementById('musicPop');
-  if (!pop) return;
-  setLofiPopoverOpen(pop.hidden);
-}
-
 async function selectLofiPreset(presetId) {
   if (!LOFI_PRESETS[presetId]) return;
   const changed = lofiPreset !== presetId;
@@ -8568,7 +8616,6 @@ function turnOffLofiMusic() {
   stopLofiEngine();
   saveLofiState();
   updateLofiUi();
-  setLofiPopoverOpen(false);
 }
 
 function setLofiVolume(val) {
@@ -8579,15 +8626,6 @@ function setLofiVolume(val) {
   }
   updateLofiUi();
 }
-
-document.addEventListener('click', e => {
-  const wrap = document.getElementById('musicWrap');
-  const pop = document.getElementById('musicPop');
-  if (!wrap || !pop || pop.hidden) return;
-  if (!wrap.contains(e.target)) {
-    setLofiPopoverOpen(false);
-  }
-});
 
 // 僅還原狀態與 UI，不自動播放音樂
 loadLofiState();

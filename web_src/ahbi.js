@@ -763,17 +763,19 @@ function aiSaveSettings() {
   const model = document.getElementById('aiModelSel').value;
   const tSel = document.getElementById('aiThinkSel');
   const think = aiResolveThink(model, tSel ? tSel.value : aiGetThink());
-  localStorage.setItem(AI_PROVIDER_STORE, provider);
-  localStorage.setItem(cfg.modelStore, model);
-  localStorage.setItem(AI_THINK_STORE, think);
-  if (provider === 'openai') {
-    const bInp = document.getElementById('aiBaseInput');
-    const base = bInp ? bInp.value.trim().replace(/\/+$/, '') : '';
-    if (base) localStorage.setItem(AI_OPENAI_BASE_STORE, base);
-    else localStorage.removeItem(AI_OPENAI_BASE_STORE);
-  }
-  if (key) localStorage.setItem(cfg.keyStore, key);
-  else localStorage.removeItem(cfg.keyStore);
+  try {
+    localStorage.setItem(AI_PROVIDER_STORE, provider);
+    localStorage.setItem(cfg.modelStore, model);
+    localStorage.setItem(AI_THINK_STORE, think);
+    if (provider === 'openai') {
+      const bInp = document.getElementById('aiBaseInput');
+      const base = bInp ? bInp.value.trim().replace(/\/+$/, '') : '';
+      if (base) localStorage.setItem(AI_OPENAI_BASE_STORE, base);
+      else localStorage.removeItem(AI_OPENAI_BASE_STORE);
+    }
+    if (key) localStorage.setItem(cfg.keyStore, key);
+    else localStorage.removeItem(cfg.keyStore);
+  } catch (e) {}
   document.getElementById('aiSettings').classList.remove('show');
   aiUpdateMood();
   addBotMsg(key
@@ -784,7 +786,7 @@ function aiClearKey() {
   const pSel = document.getElementById('aiProviderSel');
   const provider = pSel && AI_PROVIDERS[pSel.value] ? pSel.value : aiGetProvider();
   const cfg = AI_PROVIDERS[provider];
-  localStorage.removeItem(cfg.keyStore);
+  try { localStorage.removeItem(cfg.keyStore); } catch (e) {}
   document.getElementById('aiKeyInput').value = '';
   aiSyncProviderUI(provider);
   aiUpdateMood();
@@ -870,22 +872,59 @@ function aiInl(s) {
   t = escapeHtml(t)
     .replace(/\$\$([^$\n]+)\$\$/g, (_, m) => aiRenderMath(m))
     .replace(/\$([^$\n]+)\$/g, (_, m) => aiRenderMath(m))
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s](?:[^*]*?[^*\s])?)\*(?!\*)/g, '$1<em>$2</em>');
   codes.forEach((c, i) => { t = t.replace('\u0000CODE' + i + '\u0000', c); });
   return t;
+}
+function aiSplitTableRow(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
 }
 function aiMdText(seg) {
   const lines = seg.split('\n');
   let html = '', list = null;
   const close = () => { if (list) { html += '</' + list + '>'; list = null; } };
-  lines.forEach(line => {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
     let m;
+    if (/^(?:-{3,}|\*{3,})$/.test(trimmed)) {
+      close();
+      html += '<hr class="ai-hr">';
+      continue;
+    }
+    if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:\-|]+\|?$/.test(lines[i + 1].trim()) && lines[i + 1].includes('-')) {
+      close();
+      const headCells = aiSplitTableRow(trimmed);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+        bodyRows.push(aiSplitTableRow(lines[i]));
+        i++;
+      }
+      i--;
+      const ths = headCells.map(c => '<th>' + aiInl(c) + '</th>').join('');
+      const trs = bodyRows.map(r => '<tr>' + r.map(c => '<td>' + aiInl(c) + '</td>').join('') + '</tr>').join('');
+      html += '<div class="ai-table-wrap"><table class="ai-table"><thead><tr>' + ths + '</tr></thead><tbody>' + trs + '</tbody></table></div>';
+      continue;
+    }
+    if (/^\s*>\s?/.test(line)) {
+      close();
+      const qLines = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+        qLines.push(aiInl(lines[i].replace(/^\s*>\s?/, '')));
+        i++;
+      }
+      i--;
+      html += '<blockquote class="ai-quote">' + qLines.join('<br>') + '</blockquote>';
+      continue;
+    }
     if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) { close(); html += '<h4>' + aiInl(m[1]) + '</h4>'; }
     else if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += '<li>' + aiInl(m[1]) + '</li>'; }
     else if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += '<li>' + aiInl(m[1]) + '</li>'; }
-    else if (line.trim() === '') { close(); if (html && !html.endsWith('<i class="ai-gap"></i>')) html += '<i class="ai-gap"></i>'; }
+    else if (trimmed === '') { close(); if (html && !html.endsWith('<i class="ai-gap"></i>')) html += '<i class="ai-gap"></i>'; }
     else { close(); html += aiInl(line) + '<br>'; }
-  });
+  }
   close();
   return html;
 }
@@ -1386,6 +1425,7 @@ async function aiAsk(q, opts) {
       if (nearBottom) box.scrollTop = box.scrollHeight;
     } else if (finished) {
       clearInterval(timer);
+      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
       body.classList.remove('ai-cursor');
       if (errMsg && !full) {
         body.innerHTML = `<span class="ai-err">${escapeHtml(errMsg)}</span>`;
@@ -1394,7 +1434,7 @@ async function aiAsk(q, opts) {
         aiHistory.push({ r: 'a', t: full, m: model, th: think });
         aiSaveHistory();
       }
-      box.scrollTop = box.scrollHeight;
+      if (nearBottom) box.scrollTop = box.scrollHeight;
       aiSetBusy(false);
     }
   }, 30);
@@ -1738,12 +1778,18 @@ function askAhbiQuiz(code) {
     }, SLEEP_AFTER_MS);
   }
 
+  let lastWakeActivityAt = 0;
   function wake(fromActivity) {
     if (dragPhase !== 'idle') return;
     if (isQuiet()) {
       setState('sit');
       return;
     }
+    const now = Date.now();
+    if (fromActivity && currentState === 'run' && (now - lastWakeActivityAt) < 800) {
+      return;
+    }
+    lastWakeActivityAt = now;
     if (fromActivity && (currentState === 'celebrate' || currentState === 'tilt')) {
       scheduleIdleTimers();
       return;

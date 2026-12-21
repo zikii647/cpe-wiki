@@ -9,8 +9,8 @@ CPE 56 本機練習伺服器與 C++ 自動 Judge 引擎（單一職責腳本）
 
 依賴說明：僅使用 Python 標準函式庫 + 本機 g++ 編譯器（無需 pip 安裝任何套件）。
 執行指令：
-    python CPE_Practice/local_judge.py
-    python CPE_Practice/local_judge.py --port 8765 --no-open
+    python local_judge.py
+    python local_judge.py --port 8765 --no-open
 """
 
 from __future__ import annotations
@@ -280,6 +280,7 @@ def run_binary(exe_file: Path, gpp: str, stdin_text: str) -> tuple[str, str, str
     try:
         res = subprocess.run(
             [str(exe_file)],
+            cwd=str(exe_file.parent),
             input=stdin_text.encode("utf-8"),
             capture_output=True,
             timeout=RUN_TIMEOUT,
@@ -422,10 +423,31 @@ class JudgeHandler(SimpleHTTPRequestHandler):
         if args and "/api/" in str(args[0]):
             super().log_message(format, *args)
 
+    def _allowed_origins(self) -> set[str]:
+        port = getattr(self.server, "server_port", 8765)
+        origins = {
+            f"http://127.0.0.1:{port}",
+            f"http://localhost:{port}",
+        }
+        if port == 80:
+            origins.update({"http://127.0.0.1", "http://localhost"})
+        return origins
+
+    def _get_origin(self) -> str:
+        return (self.headers.get("Origin") or "").strip()
+
+    def _is_origin_allowed(self, origin: str) -> bool:
+        if not origin:
+            return True
+        return origin in self._allowed_origins()
+
     def _send_cors_headers(self) -> None:
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        origin = self._get_origin()
+        if origin and self._is_origin_allowed(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
 
     def _send_json(self, data: dict, status: int = 200) -> None:
         raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -452,6 +474,11 @@ class JudgeHandler(SimpleHTTPRequestHandler):
             return None
 
     def do_OPTIONS(self) -> None:
+        origin = self._get_origin()
+        if not self._is_origin_allowed(origin):
+            self.send_response(HTTPStatus.FORBIDDEN)
+            self.end_headers()
+            return
         self.send_response(HTTPStatus.NO_CONTENT)
         self._send_cors_headers()
         self.end_headers()
@@ -483,6 +510,10 @@ class JudgeHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self) -> None:
+        origin = self._get_origin()
+        if not self._is_origin_allowed(origin):
+            self._send_json({"error": "拒絕非本機來源的跨域請求"}, status=403)
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         payload = self._read_json_body()
@@ -504,7 +535,10 @@ class JudgeHandler(SimpleHTTPRequestHandler):
                 return
             SAVE_DIR.mkdir(parents=True, exist_ok=True)
             fname = f"{code}_UVA{uva}.cpp" if uva else f"{code}.cpp"
-            target = SAVE_DIR / fname
+            target = (SAVE_DIR / fname).resolve()
+            if target.parent != SAVE_DIR.resolve():
+                self._send_json({"ok": False, "error": "無效的存檔路徑"}, status=400)
+                return
             target.write_text(source, encoding="utf-8")
             self._send_json({"ok": True, "path": str(target)})
             return
@@ -525,7 +559,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not DOCS_DIR.exists():
-        raise FileNotFoundError(f"找不到 docs 目錄：{DOCS_DIR}，請先執行 python CPE_Practice/build_wiki.py")
+        raise FileNotFoundError(f"找不到 docs 目錄：{DOCS_DIR}，請先執行 python build_wiki.py")
 
     gpp, ver, std_flag = find_gpp()
     JudgeHandler.gpp_path = gpp
