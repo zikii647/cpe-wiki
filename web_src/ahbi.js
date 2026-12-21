@@ -398,8 +398,25 @@ function showOfflineHint(code, stage) {
 // ===== Ahbi AI 陪讀（自備 Gemini API key，純前端呼叫）=====
 const AI_KEY_STORE = 'ahbi_ai_key_v1';
 const AI_MODEL_STORE = 'ahbi_ai_model_v1';
+const AI_THINK_STORE = 'ahbi_ai_think_v1';
 const AI_CHAT_STORE = 'ahbi_ai_chat_v1';
 const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const AI_DEFAULT_MODEL = 'gemini-helium';
+const AI_DEFAULT_THINK = 'medium';
+const AI_MODEL_META = {
+  'gemini-helium':         { levels: ['minimal', 'low', 'medium', 'high', 'xhigh'], def: 'high' },
+  'gemini-3.5-flash-lite': { levels: ['minimal', 'low', 'medium', 'high'],          def: 'minimal' },
+  'gemini-4-hydrogen':     { levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+  'gemini-4-neon':         { levels: ['low', 'medium', 'high', 'xhigh'],            def: 'high' },
+};
+const AI_THINK_LABELS = {
+  auto: '自動',
+  minimal: '極簡',
+  low: '低',
+  medium: '中',
+  high: '高',
+  xhigh: '極高',
+};
 const AI_SYSTEM = [
   '你是「Ahbi」，黑銀色迷你雪納瑞，使用者的 CPE 陪讀管家。自稱一律叫「Ahbi」，不要叫「智能 Ahbi」。',
   '使用者目前全新從零備戰 2027 年新制「CPE 56 題庫」，正式場次為 2027-03-23（報名 2027-03-09 14:25 ~ 03-19 18:00）與 2027-05-25（報名 2027-05-11 14:25 ~ 05-21 18:00），以 C++ 作答。',
@@ -449,7 +466,52 @@ let aiBusy = false;
 let aiCtrl = null;
 
 function aiGetKey() { return (localStorage.getItem(AI_KEY_STORE) || '').trim(); }
-function aiGetModel() { return localStorage.getItem(AI_MODEL_STORE) || 'gemini-4-hydrogen'; }
+function aiGetModel() {
+  const raw = (localStorage.getItem(AI_MODEL_STORE) || '').trim();
+  if (raw === 'gemini-4-argon') {
+    try { localStorage.setItem(AI_MODEL_STORE, 'gemini-4-neon'); } catch (e) {}
+    return 'gemini-4-neon';
+  }
+  return AI_MODEL_META[raw] ? raw : AI_DEFAULT_MODEL;
+}
+function aiGetThink() {
+  const raw = (localStorage.getItem(AI_THINK_STORE) || '').trim();
+  return Object.prototype.hasOwnProperty.call(AI_THINK_LABELS, raw) ? raw : AI_DEFAULT_THINK;
+}
+function aiResolveThink(model, think) {
+  const t = think || aiGetThink();
+  if (t === 'auto') return 'auto';
+  const meta = AI_MODEL_META[model] || AI_MODEL_META[AI_DEFAULT_MODEL];
+  if (meta.levels.includes(t)) return t;
+  if (t === 'minimal') return meta.levels[0];
+  if (t === 'xhigh') return meta.levels[meta.levels.length - 1];
+  return meta.levels.includes('medium') ? 'medium' : meta.def;
+}
+function aiThinkShortLabel(model, think) {
+  const r = aiResolveThink(model, think);
+  if (r === 'auto') {
+    const def = (AI_MODEL_META[model] || AI_MODEL_META[AI_DEFAULT_MODEL]).def;
+    return `自動(${AI_THINK_LABELS[def] || def})`;
+  }
+  return `${AI_THINK_LABELS[r] || r} ${r}`;
+}
+function aiSyncThinkOptions(preferredThink) {
+  const mSel = document.getElementById('aiModelSel');
+  const tSel = document.getElementById('aiThinkSel');
+  if (!mSel || !tSel) return;
+  const model = AI_MODEL_META[mSel.value] ? mSel.value : AI_DEFAULT_MODEL;
+  const meta = AI_MODEL_META[model];
+  Array.from(tSel.options).forEach(opt => {
+    if (opt.value === 'auto') {
+      opt.disabled = false;
+      opt.textContent = `自動（跟隨模型預設：${meta.def}）`;
+    } else {
+      opt.disabled = !meta.levels.includes(opt.value);
+    }
+  });
+  const cur = preferredThink !== undefined ? preferredThink : tSel.value;
+  tSel.value = aiResolveThink(model, cur);
+}
 function aiSaveHistory() {
   aiHistory = aiHistory.slice(-40);
   try { localStorage.setItem(AI_CHAT_STORE, JSON.stringify(aiHistory)); } catch (e) {}
@@ -474,7 +536,10 @@ function aiUpdateMood() {
   const mood = document.getElementById('botMood');
   const inp = document.getElementById('botInput');
   if (aiGetKey()) {
-    if (mood) mood.textContent = aiGetModel();
+    const m = aiGetModel();
+    const t = aiResolveThink(m, aiGetThink());
+    const tTag = t === 'auto' ? '' : ` · 思考:${AI_THINK_LABELS[t] || t}`;
+    if (mood) mood.textContent = m + tTag;
     if (inp) inp.placeholder = '問 Ahbi CPE 56 題目、語法，或貼程式碼抓 bug（Shift+Enter 換行）';
   } else {
     if (mood) mood.textContent = '離線查詢模式';
@@ -489,6 +554,7 @@ function aiToggleSettings(forceShow) {
   if (show) {
     document.getElementById('aiKeyInput').value = aiGetKey();
     document.getElementById('aiModelSel').value = aiGetModel();
+    aiSyncThinkOptions(aiGetThink());
   }
 }
 function aiToggleKeyVisible() {
@@ -498,13 +564,16 @@ function aiToggleKeyVisible() {
 function aiSaveSettings() {
   const key = document.getElementById('aiKeyInput').value.trim();
   const model = document.getElementById('aiModelSel').value;
+  const tSel = document.getElementById('aiThinkSel');
+  const think = aiResolveThink(model, tSel ? tSel.value : aiGetThink());
   localStorage.setItem(AI_MODEL_STORE, model);
+  localStorage.setItem(AI_THINK_STORE, think);
   if (key) localStorage.setItem(AI_KEY_STORE, key);
   else localStorage.removeItem(AI_KEY_STORE);
   document.getElementById('aiSettings').classList.remove('show');
   aiUpdateMood();
   addBotMsg(key
-    ? `已啟用線上陪讀（${escapeHtml(model)}），可以直接問題或貼程式碼抓 bug 🐾`
+    ? `已啟用線上陪讀（${escapeHtml(model)}｜思考：${escapeHtml(aiThinkShortLabel(model, think))}），可以直接問題或貼程式碼抓 bug 🐾`
     : '未填寫 key，維持離線查詢模式。');
 }
 function aiClearKey() {
@@ -630,11 +699,13 @@ function aiCopy(btn) {
   });
 }
 
-function aiAddMsg(model) {
+function aiAddMsg(model, think) {
   const box = document.getElementById('botMessages');
   const div = document.createElement('div');
   div.className = 'bot-msg ai';
-  div.innerHTML = `<div class="ai-tag">Ahbi · ${escapeHtml(model || aiGetModel())}</div><div class="ai-body"></div>`;
+  const m = model || aiGetModel();
+  const tTag = think && think !== 'auto' ? ` · ${AI_THINK_LABELS[think] || think}` : '';
+  div.innerHTML = `<div class="ai-tag">Ahbi · ${escapeHtml(m + tTag)}</div><div class="ai-body"></div>`;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
   return div.querySelector('.ai-body');
@@ -642,7 +713,7 @@ function aiAddMsg(model) {
 function aiRenderHistory() {
   aiHistory.forEach(h => {
     if (h.r === 'u') addBotMsg(escapeHtml(h.t), [], true);
-    else aiAddMsg(h.m).innerHTML = aiMd(h.t);
+    else aiAddMsg(h.m, h.th).innerHTML = aiMd(h.t);
   });
   addBotMsg('以上是上次的對話紀錄，可以繼續問。（可在右上角設定中清除）');
 }
@@ -959,7 +1030,7 @@ function aiErrText(status, msg) {
   if (status === 400) return `API key 或請求格式有誤，請到設定檢查 key 是否完整 ${m}`;
   if (status === 401 || status === 403) return `API key 無效或沒有權限，請重新到 aistudio 產生一把 ${m}`;
   if (status === 404) return `找不到這個模型，請到設定換一個模型試試 ${m}`;
-  if (status === 429) return `額度用完或問太快了，等一分鐘再問，或改用 flash-lite ${m}`;
+  if (status === 429) return `額度用完或問太快了，等一分鐘再問，或調低思考程度／改用 flash-lite ${m}`;
   if (status >= 500) return `Google 伺服器忙碌中，稍等一下再試 ${m}`;
   return `發生錯誤 ${status} ${m}`;
 }
@@ -975,6 +1046,7 @@ async function aiAsk(q, opts) {
   opts = opts || {};
   const key = aiGetKey();
   const model = aiGetModel();
+  const think = aiResolveThink(model, aiGetThink());
   addBotMsg(escapeHtml(q), [], true);
   const histSlice = opts.fullHistory ? aiHistory : aiHistory.slice(-8);
   const perLimit = opts.fullHistory ? 1800 : 2500;
@@ -987,7 +1059,7 @@ async function aiAsk(q, opts) {
     (recent ? `${histTitle}\n${recent}\n\n` : '') +
     `【這次的問題】\n${q}`;
 
-  const body = aiAddMsg(model);
+  const body = aiAddMsg(model, think);
   body.classList.add('ai-cursor');
   const box = document.getElementById('botMessages');
   let full = '', shown = 0, finished = false, errMsg = '';
@@ -1008,7 +1080,7 @@ async function aiAsk(q, opts) {
         body.innerHTML = `<span class="ai-err">${escapeHtml(errMsg)}</span>`;
       } else {
         if (errMsg) body.innerHTML = aiMd(full) + `<div class="ai-err">${escapeHtml(errMsg)}</div>`;
-        aiHistory.push({ r: 'a', t: full, m: model });
+        aiHistory.push({ r: 'a', t: full, m: model, th: think });
         aiSaveHistory();
       }
       box.scrollTop = box.scrollHeight;
@@ -1017,10 +1089,14 @@ async function aiAsk(q, opts) {
   }, 30);
 
   try {
+    const reqBody = { model, system_instruction: aiBuildSystem(), input: prompt, stream: true, store: false };
+    if (think && think !== 'auto') {
+      reqBody.generation_config = { thinking_level: think };
+    }
     const res = await fetch(AI_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ model, system_instruction: aiBuildSystem(), input: prompt, stream: true, store: false }),
+      body: JSON.stringify(reqBody),
       signal: aiCtrl.signal
     });
     if (!res.ok) {

@@ -258,11 +258,20 @@
       <button class="bot-qbtn" type="button" onclick="aiToggleKeyVisible()">顯示</button>
     </div>
     <label class="ai-set-label" for="aiModelSel">模型</label>
-    <select class="bot-input" id="aiModelSel">
-      <option value="gemini-4-hydrogen">gemini-4-hydrogen（推薦）</option>
-      <option value="gemini-helium">gemini-helium（最新主力）</option>
-      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（較快）</option>
-      <option value="gemini-4-argon">gemini-4-argon（推理較強）</option>
+    <select class="bot-input" id="aiModelSel" onchange="aiSyncThinkOptions()">
+      <option value="gemini-helium">gemini-helium（推薦主力・免費層）</option>
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最快省額度・免費層）</option>
+      <option value="gemini-4-hydrogen">gemini-4-hydrogen（舊版基準・免費層）</option>
+      <option value="gemini-4-neon">gemini-4-neon（高階推理・僅付費 API）</option>
+    </select>
+    <label class="ai-set-label" for="aiThinkSel">思考程度（Thinking）</label>
+    <select class="bot-input" id="aiThinkSel">
+      <option value="auto">自動（跟隨模型預設）</option>
+      <option value="minimal">極簡 minimal（最快省額度）</option>
+      <option value="low">低 low（快速抽考／語法問答）</option>
+      <option value="medium">中 medium（日常拆題／抓 bug 推薦）</option>
+      <option value="high">高 high（深度推理／複雜邊界）</option>
+      <option value="xhigh">極高 xhigh（最深最慢）</option>
     </select>
     <div class="ai-set-row">
       <button class="bot-send" type="button" onclick="aiSaveSettings()">儲存</button>
