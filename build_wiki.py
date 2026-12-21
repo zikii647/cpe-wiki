@@ -334,6 +334,7 @@ def render_code_block(
             btns.append(btn("full", "含註解"))
             if has_cloze:
                 btns.append(btn("cloze", "關鍵填空"))
+                btns.append('<button type="button" class="code-btn cloze-toggle-all" onclick="toggleAllClozeLines(this)">全部揭曉</button>')
             if has_comments:
                 btns.append(btn("skeleton", "註解骨架"))
                 btns.append(btn("clean", "純淨版"))

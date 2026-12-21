@@ -10,6 +10,10 @@ let diffFilter = 'all';  // 'all' | '入門' | '進階' | '挑戰'
 let catOpenIds = new Set();
 let catMobileInited = false;
 let wsMobilePane = 'problem'; // 'problem' | 'code'
+let wsMobileScrollPos = { problem: 0, code: 0 };
+let wsFocusCode = false;
+let lastProblemsScrollY = 0;
+let lastVisitedProblemCode = '';
 
 // 盲寫與閃卡狀態
 let drillSub = 'drill'; // 'drill' | 'flash'
@@ -1323,6 +1327,7 @@ function leaveWorkspace() {
   stopMockCountdownTicker();
   wsJudgeRunToken++;
   wsJudgeRunning = false;
+  wsFocusCode = false;
   wsCurrentCode = '';
   wsUsedHint = false;
   wsMaxHintStage = 0;
@@ -1335,7 +1340,12 @@ function leaveWorkspace() {
   closePdfModal();
 }
 
-function switchTab(tab) {
+function backToProblems() {
+  switchTab('problems', { restoreScroll: true });
+}
+
+function switchTab(tab, opts) {
+  const restoreScroll = !!(opts && opts.restoreScroll && tab === 'problems');
   leaveWorkspace();
   if (tab !== 'drill') stopDrillTimerOnly();
   currentTab = tab;
@@ -1348,7 +1358,24 @@ function switchTab(tab) {
     void appEl.offsetWidth;
     appEl.classList.add('page-enter');
   }
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (restoreScroll && lastProblemsScrollY > 0) {
+    const targetY = lastProblemsScrollY;
+    const visitCode = lastVisitedProblemCode;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+      if (visitCode) {
+        const el = document.querySelector(`[data-prob-code="${CSS.escape ? CSS.escape(visitCode) : visitCode}"]`);
+        if (el) {
+          el.classList.remove('just-visited');
+          void el.offsetWidth;
+          el.classList.add('just-visited');
+          setTimeout(() => el.classList.remove('just-visited'), 1600);
+        }
+      }
+    });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 }
 
 function renderMain() {
@@ -2436,7 +2463,7 @@ function buildProblemsResultsHtml() {
               const pNote = getNoteText(p.code);
               const pNoteLine = pNote ? pNote.replace(/\s+/g, ' ') : '';
               return `
-                <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''} ${isRec ? 'is-recommended' : ''}" onclick="openCpe56Problem('${p.code}')">
+                <div class="cat-prob-row ${pState === 'ac' ? 'is-ac' : ''} ${isRec ? 'is-recommended' : ''}" data-prob-code="${escapeHtml(p.code)}" onclick="openCpe56Problem('${p.code}')">
                   <div class="cat-prob-main">
                     <div class="cat-prob-code-row">
                       <span class="cat-prob-code">${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
@@ -2477,7 +2504,7 @@ function buildProblemsResultsHtml() {
     const pNote = getNoteText(p.code);
     const pNoteLine = pNote ? pNote.replace(/\s+/g, ' ') : '';
     return `
-      <div class="card ${isRec ? 'is-recommended' : ''}" onclick="openCpe56Problem('${p.code}')">
+      <div class="card ${isRec ? 'is-recommended' : ''}" data-prob-code="${escapeHtml(p.code)}" onclick="openCpe56Problem('${p.code}')">
         <div class="card-top">
           <span class="card-id">#${String(p.order).padStart(2,'0')} · ${escapeHtml(p.code)} · UVa ${escapeHtml(p.uva)}</span>
           <div class="card-badges">
@@ -3196,6 +3223,16 @@ if (typeof window !== 'undefined' && window.visualViewport && !window.__wsVvBoun
   });
 }
 
+function wsUpdateCaretLineUi(ed) {
+  const editor = ed || document.getElementById('wsCodeEditor');
+  const lcEl = document.getElementById('wsLineCount');
+  if (!editor || !lcEl) return;
+  const val = String(editor.value || '').replace(/\r\n/g, '\n');
+  const total = Math.max(1, val.split('\n').length);
+  const cur = wsGetCaretLineIndex(editor) + 1;
+  lcEl.textContent = `第 ${cur} 行 · 共 ${total} 行`;
+}
+
 function wsSyncHighlight() {
   const ed = document.getElementById('wsCodeEditor');
   const inner = document.getElementById('wsCodeHighlightInner');
@@ -3211,9 +3248,8 @@ function wsSyncHighlight() {
     const nums = [];
     for (let i = 1; i <= count; i++) nums.push(i);
     gut.textContent = nums.join('\n');
-    const lcEl = document.getElementById('wsLineCount');
-    if (lcEl) lcEl.textContent = `${count} 行`;
   }
+  wsUpdateCaretLineUi(ed);
   wsSyncScroll();
 }
 
@@ -4051,16 +4087,37 @@ function closeCheatDrawer() {
 }
 
 // ===== 打開 CPE 56 雙欄練習工作台（不先劇透，56 題統一入口） =====
+function toggleWsFocusCode() {
+  wsFocusCode = !wsFocusCode;
+  const grid = document.getElementById('wsGrid');
+  if (grid) grid.classList.toggle('is-code-focus', wsFocusCode);
+  const btn = document.getElementById('wsFocusBtn');
+  if (btn) {
+    btn.textContent = wsFocusCode ? '恢復雙欄' : '專注寫碼';
+    btn.setAttribute('aria-pressed', wsFocusCode ? 'true' : 'false');
+    btn.classList.toggle('active', wsFocusCode);
+  }
+  if (typeof showToast === 'function') {
+    showToast(wsFocusCode ? '已展開全寬專注寫碼（點「恢復雙欄」可返回對照）' : '已恢復題目與編輯器雙欄對照');
+  }
+}
+
 function setWsMobilePane(pane) {
-  wsMobilePane = pane === 'code' ? 'code' : 'problem';
+  const nextPane = pane === 'code' ? 'code' : 'problem';
+  if (nextPane !== wsMobilePane) {
+    wsMobileScrollPos[wsMobilePane] = window.scrollY || 0;
+  }
+  wsMobilePane = nextPane;
   const grid = document.getElementById('wsGrid');
   if (grid) grid.setAttribute('data-mobile-pane', wsMobilePane);
   document.querySelectorAll('#wsPaneSwitch .ws-pane-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.pane === wsMobilePane);
   });
-  if (wsMobilePane === 'code') {
-    requestAnimationFrame(() => wsSyncHighlight());
-  }
+  requestAnimationFrame(() => {
+    if (wsMobilePane === 'code') wsSyncHighlight();
+    const savedY = wsMobileScrollPos[wsMobilePane] || 0;
+    window.scrollTo({ top: savedY, behavior: 'instant' });
+  });
   if (window.AhbiPet) window.AhbiPet.setMobilePane(wsMobilePane);
 }
 
@@ -4123,6 +4180,7 @@ function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
           <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
           <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
           ${isMock ? '' : '<button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>'}
+          <button type="button" class="bot-qbtn hide-mobile ${wsFocusCode ? 'active' : ''}" id="wsFocusBtn" onclick="toggleWsFocusCode()" aria-pressed="${wsFocusCode ? 'true' : 'false'}" title="展開全寬編輯器專注寫碼">${wsFocusCode ? '恢復雙欄' : '專注寫碼'}</button>
         </div>
         <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排</span>
       </div>
@@ -4186,11 +4244,16 @@ function bindWorkspaceEditorEvents(c56) {
       wsScheduleCaretMargin(ed, true);
     });
     ed.addEventListener('mouseup', () => {
+      wsUpdateCaretLineUi(ed);
       if (ed.selectionStart === ed.selectionEnd) {
         wsScheduleCaretMargin(ed, true);
       }
     });
+    ed.addEventListener('keyup', () => {
+      wsUpdateCaretLineUi(ed);
+    });
     ed.addEventListener('focus', () => {
+      wsUpdateCaretLineUi(ed);
       wsScheduleCaretMargin(ed, true);
       if (window.AhbiPet) window.AhbiPet.onEditorFocusChange();
     });
@@ -4406,6 +4469,10 @@ function bindWorkspaceEditorEvents(c56) {
 function openCpe56Problem(code, opts = {}) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!c56) return;
+  if (!wsCurrentCode && currentTab === 'problems') {
+    lastProblemsScrollY = window.scrollY || 0;
+  }
+  lastVisitedProblemCode = String(c56.code);
   if (window.AhbiPet) window.AhbiPet.beforeAppRender();
   stopDrillTimerOnly();
   stopMockCountdownTicker();
@@ -4443,6 +4510,8 @@ function openCpe56Problem(code, opts = {}) {
   wsShowYt = false;
   wsLastJudge = null;
   wsMobilePane = 'problem';
+  wsMobileScrollPos = { problem: 0, code: 0 };
+  wsFocusCode = false;
   wsResetTimer();
 
   const prob = c56.problem_slug ? getProblemBySlug(c56.problem_slug) : null;
@@ -4501,13 +4570,13 @@ function openCpe56Problem(code, opts = {}) {
     : `
       <div class="ws-topbar">
         <div class="ws-topbar-left">
-          <button class="back-btn" style="margin:0;" onclick="switchTab('problems')">← 回題庫</button>
+          <button class="back-btn" style="margin:0;" onclick="backToProblems()">← 回題庫</button>
           <span class="ws-breadcrumb hide-mobile">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)} · #${String(c56.order).padStart(2,'0')}/56</span>
         </div>
         <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
         <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')">← ${escapeHtml(prev.code)}</button>` : ''}
-          ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')">${escapeHtml(next.code)} →</button>` : ''}
+          ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')" title="上一題：${escapeHtml(prev.title)}（Alt+←）">← ${escapeHtml(prev.code)}</button>` : ''}
+          ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')" title="下一題：${escapeHtml(next.title)}（Alt+→）">${escapeHtml(next.code)} →</button>` : ''}
         </div>
       </div>
     `;
@@ -4679,6 +4748,11 @@ function appendPersonalNoteChip(code, chipIdxOrText) {
 function openProblem(slug, defaultMode) {
   const p = getProblemBySlug(slug);
   if (!p) return;
+  if (!wsCurrentCode && currentTab === 'problems') {
+    lastProblemsScrollY = window.scrollY || 0;
+  }
+  const c56ForVisit = findCpe56ByUva(p.uva);
+  if (c56ForVisit) lastVisitedProblemCode = String(c56ForVisit.code);
   leaveWorkspace();
   stopDrillTimerOnly();
   setNavActive('problems');
@@ -4705,7 +4779,7 @@ function openProblem(slug, defaultMode) {
   ` : '';
 
   document.getElementById('app').innerHTML = `
-    <button class="back-btn" onclick="switchTab('problems')">← 回題庫</button>
+    <button class="back-btn" onclick="backToProblems()">← 回題庫</button>
     <article class="article">
       <div class="article-header">
         <div class="card-top">
@@ -4764,12 +4838,25 @@ function openProblem(slug, defaultMode) {
 }
 
 // ===== 程式碼 5 模式控制（含註解 / 關鍵填空 / 註解骨架 / 純淨版 / 全遮） =====
+function syncClozeToggleBtn(wrap) {
+  if (!wrap) return;
+  const btn = wrap.querySelector('.cloze-toggle-all');
+  if (!btn) return;
+  const all = wrap.querySelectorAll('.code-line.is-cloze');
+  const rev = wrap.querySelectorAll('.code-line.is-cloze.is-revealed');
+  if (!all.length) return;
+  btn.textContent = rev.length === all.length
+    ? `重新遮蔽 (${rev.length}/${all.length})`
+    : `全部揭曉 (${rev.length}/${all.length})`;
+}
+
 function applyCodeWrapMode(wrap, mode) {
   if (!wrap) return;
   wrap.classList.remove('mode-full', 'mode-cloze', 'mode-skeleton', 'mode-clean', 'mode-mask', 'masked');
   wrap.classList.add('mode-' + mode);
   if (mode === 'cloze') {
     wrap.querySelectorAll('.code-line.is-cloze.is-revealed').forEach(ln => ln.classList.remove('is-revealed'));
+    syncClozeToggleBtn(wrap);
   }
   wrap.querySelectorAll('.code-btn[data-mode]').forEach(b => {
     b.classList.toggle('active', b.dataset.mode === mode);
@@ -4799,11 +4886,22 @@ function toggleClozeLine(lineEl) {
   const wrap = lineEl.closest('.code-wrap');
   if (!wrap || !wrap.classList.contains('mode-cloze')) return;
   lineEl.classList.toggle('is-revealed');
+  syncClozeToggleBtn(wrap);
   const all = wrap.querySelectorAll('.code-line.is-cloze');
   const revealed = wrap.querySelectorAll('.code-line.is-cloze.is-revealed');
   if (all.length > 0 && revealed.length === all.length && typeof showToast === 'function') {
     showToast(`已揭曉全部 ${all.length} 行關鍵填空！`);
   }
+}
+
+function toggleAllClozeLines(btn) {
+  const wrap = btn && btn.closest('.code-wrap');
+  if (!wrap || !wrap.classList.contains('mode-cloze')) return;
+  const all = wrap.querySelectorAll('.code-line.is-cloze');
+  if (!all.length) return;
+  const allRevealed = Array.from(all).every(ln => ln.classList.contains('is-revealed'));
+  all.forEach(ln => ln.classList.toggle('is-revealed', !allRevealed));
+  syncClozeToggleBtn(wrap);
 }
 
 function toggleSkeletonMask(btn) {
@@ -6087,7 +6185,7 @@ function renderFlashContent(subBar) {
       ${filterRowHtml}
       <div class="flash-meta">
         <span>第 ${flashIdx + 1} / ${deck.length} 張</span>
-        <span><span class="hide-mobile">空白鍵翻面 · ←/→ 換張 · </span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面或等 10s 自動翻卡'}</span>
+        <span><span class="hide-mobile">空白鍵翻面 · 1/2/3 打卡 · ←/→ 換張 · </span>${flashFlipped ? '點下方切換下一張' : '點擊卡片翻面或等 10s 自動翻卡'}</span>
       </div>
       ${countdownBarHtml}
       <div class="flash-card ${flashFlipped ? 'flipped' : ''}" onclick="if(!flashFlipped){flipFlashCard(false);}">
@@ -7304,15 +7402,36 @@ window.addEventListener('online', () => {
 });
 
 window.addEventListener('keydown', e => {
+  const active = document.activeElement;
+  const inEditable = !!(active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable));
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open');
+  if (modalsOpen) return;
+
+  // 工作台 Alt+← / Alt+→ 快速切換上一題／下一題（模擬考模式不啟用）
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !inEditable && wsCurrentCode && wsDraftMode === 'workspace') {
+    const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
+    const idx = probs.findIndex(x => x.code === wsCurrentCode);
+    if (idx >= 0) {
+      if (e.key === 'ArrowLeft' && idx > 0) {
+        e.preventDefault();
+        openCpe56Problem(probs[idx - 1].code);
+        return;
+      }
+      if (e.key === 'ArrowRight' && idx < probs.length - 1) {
+        e.preventDefault();
+        openCpe56Problem(probs[idx + 1].code);
+        return;
+      }
+    }
+  }
+
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (currentTab !== 'drill' || drillSub !== 'flash') return;
   const h = location.hash || '';
   if (h.startsWith('#cpe56/') || h.startsWith('#problem/') || h.startsWith('#concept/')) return;
-  const active = document.activeElement;
-  if (active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable)) return;
-  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open');
-  if (modalsOpen) return;
-  if (!getFlashDeck().length) return;
+  if (inEditable) return;
+  const deck = getFlashDeck();
+  if (!deck.length) return;
   if (e.code === 'Space' || e.key === ' ') {
     e.preventDefault();
     if (!flashFlipped) {
@@ -7324,6 +7443,13 @@ window.addEventListener('keydown', e => {
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
     stepFlash(-1);
+  } else if (flashFlipped && (e.key === '1' || e.key === '2' || e.key === '3')) {
+    const p = deck[flashIdx];
+    if (p) {
+      e.preventDefault();
+      const lv = e.key === '1' ? 'green' : (e.key === '2' ? 'yellow' : 'red');
+      setMastery(p.uva, lv, 'flash');
+    }
   }
 });
 

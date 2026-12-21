@@ -1725,6 +1725,16 @@
     padding: 0 3px;
   }
   .code-wrap.mode-cloze .code-line.is-cloze .cmt-part { color: #fde68a; font-style: normal; }
+  .code-wrap .cloze-toggle-all { display: none; }
+  .code-wrap.mode-cloze .cloze-toggle-all {
+    display: inline-flex; align-items: center;
+    border-color: rgba(129, 140, 248, 0.45);
+    color: #c7d2fe;
+  }
+  .code-wrap.mode-cloze .cloze-toggle-all:hover {
+    background: rgba(129, 140, 248, 0.22);
+    color: #ffffff;
+  }
   .code-wrap.mode-mask .code-pre, .code-wrap.masked .code-pre { filter: blur(9px); opacity: 0.28; user-select: none; cursor: pointer; }
   .code-raw { display: none; }
   .tok-kw { color: #93c5fd; font-weight: 600; }
@@ -2271,6 +2281,7 @@
     transition: border-color .15s ease, color .15s ease, background .15s ease;
   }
   .bot-qbtn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); }
+  .bot-qbtn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
   .bot-input-row {
     display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border); background: var(--surface);
   }
@@ -2543,7 +2554,16 @@
   @media (min-width: 980px) {
     .ws-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
     .ws-right { position: sticky; top: 118px; max-height: calc(100dvh - 134px); overflow-y: auto; }
+    .ws-grid.is-code-focus { grid-template-columns: minmax(0, 1fr); max-width: 980px; margin: 0 auto; }
+    .ws-grid.is-code-focus .ws-left { display: none; }
+    .ws-grid.is-code-focus .ws-right { position: static; max-height: none; overflow: visible; }
   }
+  @keyframes justVisitedFlash {
+    0% { box-shadow: 0 0 0 0 var(--accent-soft); background: var(--accent-soft); }
+    45% { box-shadow: 0 0 0 3px var(--accent-soft); background: var(--accent-soft); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  .just-visited { animation: justVisitedFlash 1.5s ease-out; }
   .ws-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; padding: 20px 20px; box-shadow: var(--shadow);
