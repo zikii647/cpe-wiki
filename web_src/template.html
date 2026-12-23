@@ -173,6 +173,7 @@
             <button type="button" class="settings-action-btn" onclick="reopenWelcomeCard()">新手引導</button>
             <button type="button" class="settings-action-btn" onclick="openKbdModal()">快捷鍵 (?)</button>
             <button type="button" class="settings-action-btn" onclick="openShareCardModal()">分享進度卡</button>
+            <button type="button" class="settings-action-btn" onclick="openFeedbackModal()">💬 給站長回饋</button>
             <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">☕ 支持作者</button>
           </div>
         </div>
@@ -198,7 +199,9 @@
     <span class="footer-links-row">
       <a class="footer-link" href="privacy.html">隱私權與資料刪除</a>
       <span aria-hidden="true">·</span>
-      <a class="footer-link" href="https://github.com/zikii647/cpe-wiki/issues/new" target="_blank" rel="noopener noreferrer">回報勘誤／許願</a>
+      <button type="button" class="footer-link" onclick="openFeedbackModal()">給站長回饋</button>
+      <span aria-hidden="true">·</span>
+      <a class="footer-link" href="https://github.com/zikii647/cpe-wiki/issues/new" target="_blank" rel="noopener noreferrer">回報勘誤</a>
       <span aria-hidden="true">·</span>
       <button type="button" class="footer-link footer-support-btn" onclick="openSupportModal()">☕ 請作者與 Ahbi 喝杯咖啡</button>
     </span>
@@ -558,6 +561,96 @@
     </div>
   </div>
 </section>
+
+<!-- 給站長回饋對話框 -->
+<div class="pwa-modal-backdrop" id="feedbackModalBackdrop" onclick="closeFeedbackModal()"></div>
+<section class="pwa-modal feedback-modal" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle" hidden>
+  <div class="pwa-modal-head">
+    <h3 class="pwa-modal-title" id="feedbackModalTitle">💬 給站長回饋</h3>
+    <div class="feedback-head-right">
+      <div class="settings-seg feedback-owner-tabs" id="feedbackOwnerTabs" hidden role="tablist" aria-label="回饋檢視模式">
+        <button type="button" class="settings-seg-btn active" id="fbTabForm" onclick="switchFeedbackTab('form')" role="tab" aria-selected="true">表單</button>
+        <button type="button" class="settings-seg-btn" id="fbTabInbox" onclick="switchFeedbackTab('inbox')" role="tab" aria-selected="false">收件匣</button>
+      </div>
+      <button type="button" class="bot-icon-btn" onclick="closeFeedbackModal()" aria-label="關閉">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pwa-modal-body feedback-modal-body">
+    <form id="feedbackForm" onsubmit="submitFeedbackForm(event)" novalidate>
+      <p class="feedback-intro">完全匿名，30 秒就能填完！你的建議會直接幫助 CPE 56 隨身手帳變得更好用 🐾</p>
+
+      <div class="fb-field">
+        <label class="fb-label">1. 你是怎麼找到這個網站的？<span class="fb-req">*</span></label>
+        <div class="fb-chips" id="fbSourceChips" role="radiogroup" aria-label="你是怎麼找到這個網站的？">
+          <button type="button" class="fb-chip" data-source="同學或朋友分享" onclick="selectFeedbackSource(this)" aria-pressed="false">同學或朋友分享</button>
+          <button type="button" class="fb-chip" data-source="GitHub" onclick="selectFeedbackSource(this)" aria-pressed="false">GitHub</button>
+          <button type="button" class="fb-chip" data-source="Dcard" onclick="selectFeedbackSource(this)" aria-pressed="false">Dcard</button>
+          <button type="button" class="fb-chip" data-source="Google" onclick="selectFeedbackSource(this)" aria-pressed="false">Google</button>
+          <button type="button" class="fb-chip" data-source="其他" onclick="selectFeedbackSource(this)" aria-pressed="false">其他</button>
+        </div>
+        <input type="text" id="fbSourceOther" class="fb-input" maxlength="100" placeholder="歡迎告訴站長是在哪裡看到的（選填）" hidden>
+      </div>
+
+      <div class="fb-field">
+        <label class="fb-label">2. 目前覺得哪個功能最有幫助？<span class="fb-req">*</span><span class="fb-hint">（可複選）</span></label>
+        <div class="fb-chips" id="fbFeatureChips" role="group" aria-label="最有幫助的功能">
+          <button type="button" class="fb-chip" data-feature="CPE 56 題庫與筆記" onclick="toggleFeedbackFeature(this)" aria-pressed="false">CPE 56 題庫與筆記</button>
+          <button type="button" class="fb-chip" data-feature="線上編譯 Judge" onclick="toggleFeedbackFeature(this)" aria-pressed="false">線上編譯 Judge</button>
+          <button type="button" class="fb-chip" data-feature="盲寫抽考／閃卡" onclick="toggleFeedbackFeature(this)" aria-pressed="false">盲寫抽考／閃卡</button>
+          <button type="button" class="fb-chip" data-feature="Ahbi 陪讀抓 bug" onclick="toggleFeedbackFeature(this)" aria-pressed="false">Ahbi 陪讀抓 bug</button>
+          <button type="button" class="fb-chip" data-feature="剛進來先逛逛" onclick="toggleFeedbackFeature(this)" aria-pressed="false">剛進來先逛逛</button>
+        </div>
+      </div>
+
+      <div class="fb-field">
+        <label class="fb-label" for="fbComment">3. 哪裡用起來最卡，或想許願什麼功能？<span class="fb-hint">（選填）</span></label>
+        <textarea id="fbComment" class="fb-textarea" rows="3" maxlength="1000" placeholder="例如：某題測資怪怪的、想要什麼新功能、或是給站長一句鼓勵都可以～"></textarea>
+      </div>
+
+      <div class="fb-field">
+        <label class="fb-label" for="fbContact">4. 想收到回覆或許願成真通知嗎？<span class="fb-hint">（選填，完全匿名可留空）</span></label>
+        <input type="text" id="fbContact" class="fb-input" maxlength="120" placeholder="可留 Email 或 IG／Threads 帳號">
+      </div>
+
+      <div class="fb-err" id="fbErr" role="alert" hidden></div>
+
+      <div class="fb-actions">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeFeedbackModal()">先取消</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="fbSubmitBtn">送出回饋</button>
+      </div>
+    </form>
+
+    <div class="fb-thanks" id="fbThanks" hidden>
+      <div class="fb-thanks-ico" aria-hidden="true">🐾</div>
+      <div class="fb-thanks-title">收到你的回饋了！</div>
+      <p class="fb-thanks-sub">謝謝你花時間分享，站長與 Ahbi 會認真看每一則留言。</p>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeFeedbackModal()">完成</button>
+    </div>
+
+    <div class="fb-inbox" id="fbInbox" hidden>
+      <div class="fb-inbox-bar">
+        <span class="fb-inbox-meta" id="fbInboxMeta">載入中...</span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="loadFeedbackInbox(true)">重新整理</button>
+      </div>
+      <div class="fb-inbox-stats" id="fbInboxStats"></div>
+      <div class="fb-inbox-list" id="fbInboxList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 單次溫和回饋邀請小卡（每人最多顯示一次） -->
+<aside class="feedback-nudge print-hide" id="feedbackNudge" role="dialog" aria-label="使用心得邀請" hidden>
+  <div class="feedback-nudge-text">
+    <strong>汪！用得還順手嗎？</strong>
+    <span>花 30 秒告訴站長你是怎麼找到這裡的 🐾</span>
+  </div>
+  <div class="feedback-nudge-actions">
+    <button type="button" class="btn btn-primary btn-sm" onclick="acceptFeedbackNudge()">30 秒填寫</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="dismissFeedbackNudge()">先不用</button>
+  </div>
+</aside>
 
 <script id="wiki-data" type="application/json">__WIKI_JSON__</script>
 <script>

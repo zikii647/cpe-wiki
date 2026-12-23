@@ -44,5 +44,35 @@ service cloud.firestore {
       );
       allow delete: if isOwner() || (request.auth != null && request.auth.uid == uid);
     }
+
+    function validFeedbackPayload() {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'source', 'sourceOther', 'features', 'comment', 'contact',
+          'device', 'signedIn', 'uid', 'createdAt'
+        ])
+        && d.source is string
+        && d.source.size() >= 1
+        && d.source.size() <= 40
+        && (!('sourceOther' in d) || (d.sourceOther is string && d.sourceOther.size() <= 120))
+        && d.features is list
+        && d.features.size() >= 1
+        && d.features.size() <= 8
+        && (!('comment' in d) || (d.comment is string && d.comment.size() <= 1000))
+        && (!('contact' in d) || (d.contact is string && d.contact.size() <= 120))
+        && (!('device' in d) || (d.device is string && d.device.size() <= 20))
+        && (!('signedIn' in d) || d.signedIn is bool)
+        && (!('uid' in d) || (
+          d.uid is string
+          && (d.uid == '' || (request.auth != null && d.uid == request.auth.uid))
+        ))
+        && d.createdAt == request.time;
+    }
+
+    match /feedback/{docId} {
+      allow create: if validFeedbackPayload();
+      allow read, delete: if isOwner();
+      allow update: if false;
+    }
   }
 }

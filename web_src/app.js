@@ -431,6 +431,9 @@ function setLocalCpe56Ac(code, flag, meta) {
   saveLocalAc(lac);
   updateHeaderProgress();
   if (typeof updatePacingUi === 'function') updatePacingUi();
+  if (flag && typeof maybeShowFeedbackNudge === 'function') {
+    setTimeout(() => maybeShowFeedbackNudge('ac'), 1200);
+  }
 }
 function getCpe56ProgressStats() {
   const probs = (DATA.cpe56 && DATA.cpe56.problems) || [];
@@ -1232,6 +1235,11 @@ document.addEventListener('keydown', e => {
   const supModal = document.getElementById('supportModal');
   if (isModalOpen(supModal) && typeof closeSupportModal === 'function') {
     closeSupportModal();
+    return;
+  }
+  const fbModal = document.getElementById('feedbackModal');
+  if (isModalOpen(fbModal) && typeof closeFeedbackModal === 'function') {
+    closeFeedbackModal();
     return;
   }
   const pdfM = document.getElementById('pdfModal');
@@ -8409,6 +8417,302 @@ function closeSupportModal() {
   }
 }
 
+const FEEDBACK_STATE_STORE = 'cpe56_feedback_state_v1';
+const FEEDBACK_LAST_SENT_STORE = 'cpe56_feedback_last_sent_v1';
+const FEEDBACK_VISIT_STORE = 'cpe56_visit_count_v1';
+let fbSelectedSource = '';
+let fbSelectedFeatures = new Set();
+let fbSubmitting = false;
+
+function getFeedbackState() {
+  try { return localStorage.getItem(FEEDBACK_STATE_STORE) || ''; } catch (e) { return ''; }
+}
+
+function setFeedbackState(val) {
+  try { localStorage.setItem(FEEDBACK_STATE_STORE, val); } catch (e) {}
+}
+
+function resetFeedbackForm() {
+  fbSelectedSource = '';
+  fbSelectedFeatures.clear();
+  document.querySelectorAll('#fbSourceChips .fb-chip').forEach(btn => {
+    btn.classList.remove('active');
+    btn.setAttribute('aria-pressed', 'false');
+  });
+  document.querySelectorAll('#fbFeatureChips .fb-chip').forEach(btn => {
+    btn.classList.remove('active');
+    btn.setAttribute('aria-pressed', 'false');
+  });
+  const otherEl = document.getElementById('fbSourceOther');
+  if (otherEl) { otherEl.value = ''; otherEl.hidden = true; }
+  const cmtEl = document.getElementById('fbComment');
+  if (cmtEl) cmtEl.value = '';
+  const contactEl = document.getElementById('fbContact');
+  if (contactEl) contactEl.value = '';
+  const errEl = document.getElementById('fbErr');
+  if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
+}
+
+function showFeedbackError(msg) {
+  const errEl = document.getElementById('fbErr');
+  if (!errEl) return;
+  if (!msg) {
+    errEl.textContent = '';
+    errEl.hidden = true;
+  } else {
+    errEl.textContent = msg;
+    errEl.hidden = false;
+  }
+}
+
+function openFeedbackModal(initialTab) {
+  if (typeof setSettingsMenuOpen === 'function') setSettingsMenuOpen(false);
+  const nudge = document.getElementById('feedbackNudge');
+  if (nudge) nudge.hidden = true;
+  const backdrop = document.getElementById('feedbackModalBackdrop');
+  const modal = document.getElementById('feedbackModal');
+  if (!backdrop || !modal) return;
+  const isOwner = typeof window.cloudIsOwner === 'function' && window.cloudIsOwner();
+  const ownerTabs = document.getElementById('feedbackOwnerTabs');
+  if (ownerTabs) ownerTabs.hidden = !isOwner;
+  resetFeedbackForm();
+  const formEl = document.getElementById('feedbackForm');
+  const thanksEl = document.getElementById('fbThanks');
+  const inboxEl = document.getElementById('fbInbox');
+  if (formEl) formEl.hidden = false;
+  if (thanksEl) thanksEl.hidden = true;
+  if (inboxEl) inboxEl.hidden = true;
+  modal.hidden = false;
+  backdrop.classList.add('open');
+  modal.classList.add('open');
+  if (isOwner && initialTab === 'inbox') {
+    switchFeedbackTab('inbox');
+  } else {
+    switchFeedbackTab('form');
+  }
+}
+
+function closeFeedbackModal() {
+  const backdrop = document.getElementById('feedbackModalBackdrop');
+  const modal = document.getElementById('feedbackModal');
+  if (backdrop) backdrop.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
+function selectFeedbackSource(btn) {
+  if (!btn) return;
+  const val = btn.getAttribute('data-source') || '';
+  fbSelectedSource = val;
+  document.querySelectorAll('#fbSourceChips .fb-chip').forEach(b => {
+    const on = b === btn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const otherEl = document.getElementById('fbSourceOther');
+  if (otherEl) {
+    otherEl.hidden = val !== '其他';
+    if (val === '其他') otherEl.focus();
+  }
+  showFeedbackError('');
+}
+
+function toggleFeedbackFeature(btn) {
+  if (!btn) return;
+  const val = btn.getAttribute('data-feature') || '';
+  if (!val) return;
+  if (fbSelectedFeatures.has(val)) {
+    fbSelectedFeatures.delete(val);
+    btn.classList.remove('active');
+    btn.setAttribute('aria-pressed', 'false');
+  } else {
+    fbSelectedFeatures.add(val);
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+  }
+  showFeedbackError('');
+}
+
+async function submitFeedbackForm(e) {
+  if (e) e.preventDefault();
+  if (fbSubmitting) return;
+  if (!fbSelectedSource) {
+    showFeedbackError('請先選擇第 1 題：你是怎麼找到這個網站的？');
+    return;
+  }
+  if (!fbSelectedFeatures.size) {
+    showFeedbackError('請至少勾選 1 項第 2 題的功能喔！');
+    return;
+  }
+  try {
+    const lastSent = Number(localStorage.getItem(FEEDBACK_LAST_SENT_STORE) || '0');
+    if (lastSent && Date.now() - lastSent < 60 * 1000) {
+      showFeedbackError('剛剛已送出過回饋，請稍候 1 分鐘再送出。');
+      return;
+    }
+  } catch (err) {}
+  if (typeof window.cloudSubmitFeedback !== 'function') {
+    showFeedbackError('目前為離線模式或雲端服務尚未啟用，請稍後再試。');
+    return;
+  }
+
+  const submitBtn = document.getElementById('fbSubmitBtn');
+  fbSubmitting = true;
+  showFeedbackError('');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = '送出中...';
+  }
+  try {
+    const otherEl = document.getElementById('fbSourceOther');
+    const cmtEl = document.getElementById('fbComment');
+    const contactEl = document.getElementById('fbContact');
+    await window.cloudSubmitFeedback({
+      source: fbSelectedSource,
+      sourceOther: fbSelectedSource === '其他' && otherEl ? otherEl.value : '',
+      features: Array.from(fbSelectedFeatures),
+      comment: cmtEl ? cmtEl.value : '',
+      contact: contactEl ? contactEl.value : '',
+    });
+    try { localStorage.setItem(FEEDBACK_LAST_SENT_STORE, String(Date.now())); } catch (err) {}
+    setFeedbackState('submitted');
+    const formEl = document.getElementById('feedbackForm');
+    const thanksEl = document.getElementById('fbThanks');
+    if (formEl) formEl.hidden = true;
+    if (thanksEl) thanksEl.hidden = false;
+    if (typeof showToast === 'function') showToast('已收到你的回饋，謝謝你 🐾');
+  } catch (err) {
+    console.warn('Feedback submit failed:', err);
+    const code = err && err.code ? err.code : '';
+    if (code === 'permission-denied') {
+      showFeedbackError('送出權限尚未開通，請稍後再試或改至 GitHub 回報。');
+    } else {
+      showFeedbackError('送出失敗，請確認網路連線後再試一次。');
+    }
+  } finally {
+    fbSubmitting = false;
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '送出回饋';
+    }
+  }
+}
+
+function switchFeedbackTab(tab) {
+  const formEl = document.getElementById('feedbackForm');
+  const thanksEl = document.getElementById('fbThanks');
+  const inboxEl = document.getElementById('fbInbox');
+  const tForm = document.getElementById('fbTabForm');
+  const tInbox = document.getElementById('fbTabInbox');
+  const isInbox = tab === 'inbox' && typeof window.cloudIsOwner === 'function' && window.cloudIsOwner();
+  if (tForm) { tForm.classList.toggle('active', !isInbox); tForm.setAttribute('aria-selected', !isInbox ? 'true' : 'false'); }
+  if (tInbox) { tInbox.classList.toggle('active', isInbox); tInbox.setAttribute('aria-selected', isInbox ? 'true' : 'false'); }
+  if (isInbox) {
+    if (formEl) formEl.hidden = true;
+    if (thanksEl) thanksEl.hidden = true;
+    if (inboxEl) inboxEl.hidden = false;
+    loadFeedbackInbox(false);
+  } else {
+    if (inboxEl) inboxEl.hidden = true;
+    if (thanksEl) thanksEl.hidden = true;
+    if (formEl) formEl.hidden = false;
+  }
+}
+
+async function loadFeedbackInbox() {
+  const metaEl = document.getElementById('fbInboxMeta');
+  const statsEl = document.getElementById('fbInboxStats');
+  const listEl = document.getElementById('fbInboxList');
+  if (!listEl) return;
+  if (metaEl) metaEl.textContent = '讀取中...';
+  listEl.innerHTML = '';
+  if (statsEl) statsEl.innerHTML = '';
+  try {
+    const rows = await window.cloudFetchFeedbacks(60);
+    if (metaEl) metaEl.textContent = `共 ${rows.length} 則回饋`;
+    const srcCounts = Object.create(null);
+    rows.forEach(r => {
+      const k = r.source || '未填';
+      srcCounts[k] = (srcCounts[k] || 0) + 1;
+    });
+    if (statsEl) {
+      const statKeys = Object.keys(srcCounts).sort((a, b) => srcCounts[b] - srcCounts[a]);
+      statsEl.innerHTML = statKeys.map(k => `<span class="fb-stat-pill">${escapeHtml(k)}：${srcCounts[k]}</span>`).join('');
+    }
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="fb-item"><div class="fb-item-comment" style="color:var(--muted);">目前還沒有回饋留言 🐾</div></div>';
+      return;
+    }
+    listEl.innerHTML = rows.map(r => {
+      const srcLabel = r.source === '其他' && r.sourceOther ? `其他（${r.sourceOther}）` : r.source;
+      const featTags = (r.features || []).map(f => `<span class="fb-item-tag">${escapeHtml(f)}</span>`).join('');
+      const commentHtml = r.comment
+        ? `<div class="fb-item-comment">${escapeHtml(r.comment)}</div>`
+        : '<div class="fb-item-comment" style="color:var(--muted);">（未填寫文字建議）</div>';
+      const contactText = r.contact ? `聯絡：${escapeHtml(r.contact)}` : '匿名';
+      const devText = r.device === 'mobile' ? '手機' : '桌機';
+      const loginText = r.signedIn ? '已登入' : '未登入';
+      return `<div class="fb-item" data-fb-id="${escapeHtml(r.id)}">` +
+        `<div class="fb-item-head"><div class="fb-item-tags"><span class="fb-item-src">${escapeHtml(srcLabel)}</span>${featTags}</div><span class="fb-item-date">${escapeHtml(r.createdAtStr)}</span></div>` +
+        commentHtml +
+        `<div class="fb-item-foot"><span>${contactText} · ${devText} · ${loginText}</span><button type="button" class="fb-item-del" onclick="deleteFeedbackItem('${escapeHtml(r.id)}')">刪除</button></div>` +
+        `</div>`;
+    }).join('');
+  } catch (err) {
+    console.warn('Load feedback inbox failed:', err);
+    if (metaEl) metaEl.textContent = '讀取失敗（請確認已發布 Firestore 規則）';
+  }
+}
+
+async function deleteFeedbackItem(docId) {
+  if (!docId || typeof window.cloudDeleteFeedback !== 'function') return;
+  if (!window.confirm('確定要刪除這則回饋嗎？')) return;
+  try {
+    await window.cloudDeleteFeedback(docId);
+    if (typeof showToast === 'function') showToast('已刪除該則回饋');
+    loadFeedbackInbox(true);
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('刪除失敗，請稍後再試');
+  }
+}
+
+function maybeShowFeedbackNudge() {
+  if (getFeedbackState()) return;
+  if (typeof window.cloudIsEnabled === 'function' && !window.cloudIsEnabled()) return;
+  if (typeof window.cloudIsOwner === 'function' && window.cloudIsOwner()) return;
+  if (typeof window.isMockExamRunning === 'function' && window.isMockExamRunning()) return;
+  if (typeof window.isWsPureModeActive === 'function' && window.isWsPureModeActive()) return;
+  const otherOpen = document.querySelector('#botPanel.open, #feedbackModal.open, #pwaModal.open, #accountModal.open, #supportModal.open');
+  if (otherOpen) return;
+  const nudge = document.getElementById('feedbackNudge');
+  if (nudge) nudge.hidden = false;
+}
+
+function acceptFeedbackNudge() {
+  setFeedbackState('dismissed');
+  const nudge = document.getElementById('feedbackNudge');
+  if (nudge) nudge.hidden = true;
+  openFeedbackModal('form');
+}
+
+function dismissFeedbackNudge() {
+  setFeedbackState('dismissed');
+  const nudge = document.getElementById('feedbackNudge');
+  if (nudge) nudge.hidden = true;
+}
+
+(function initFeedbackVisitNudge() {
+  try {
+    const cnt = (Number(localStorage.getItem(FEEDBACK_VISIT_STORE) || '0') || 0) + 1;
+    localStorage.setItem(FEEDBACK_VISIT_STORE, String(cnt));
+    if (cnt >= 2 && !getFeedbackState()) {
+      setTimeout(() => maybeShowFeedbackNudge('revisit'), 6000);
+    }
+  } catch (e) {}
+})();
+
 async function shareCpeSite(source) {
   if (source === 'settings' && typeof setSettingsMenuOpen === 'function') {
     setSettingsMenuOpen(false);
@@ -8524,7 +8828,7 @@ window.addEventListener('keydown', e => {
   const kbdModalEl = document.getElementById('kbdModal');
   const kbdOpen = !!(kbdModalEl && (!kbdModalEl.hidden || kbdModalEl.classList.contains('open')));
   if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !inEditable) {
-    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #shareCardModal.open, #examDocsModal.open');
+    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #feedbackModal.open, #shareCardModal.open, #examDocsModal.open');
     if (!otherOpen) {
       e.preventDefault();
       if (kbdOpen) closeKbdModal();
@@ -8534,14 +8838,14 @@ window.addEventListener('keydown', e => {
   }
   // 工作台 Alt+D 開啟／關閉考場文件（cppreference），編輯器內亦可用
   if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyD' || String(e.key || '').toLowerCase() === 'd') && wsCurrentCode) {
-    const otherBlocking = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open, #shareCardModal.open');
+    const otherBlocking = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #feedbackModal.open, #kbdModal.open, #shareCardModal.open');
     if (!otherBlocking) {
       e.preventDefault();
       toggleExamDocsModal();
       return;
     }
   }
-  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open, #shareCardModal.open, #examDocsModal.open');
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #feedbackModal.open, #kbdModal.open, #shareCardModal.open, #examDocsModal.open');
   if (modalsOpen) return;
 
   // 工作台 Alt+← / Alt+→ 快速切換上一題／下一題（模擬考模式不啟用）

@@ -1042,6 +1042,71 @@
     }
   };
 
+  window.cloudSubmitFeedback = async function (payload) {
+    if (!cloudEnabled) {
+      throw new Error('cloud-disabled');
+    }
+    const ctx = await loadFirebase();
+    const { collection, addDoc, serverTimestamp } = ctx.fsMod;
+    const p = payload && typeof payload === 'object' ? payload : {};
+    const docData = {
+      source: String(p.source || '').trim().slice(0, 40),
+      sourceOther: String(p.sourceOther || '').trim().slice(0, 120),
+      features: Array.isArray(p.features)
+        ? p.features.map(x => String(x || '').trim().slice(0, 40)).filter(Boolean).slice(0, 8)
+        : [],
+      comment: String(p.comment || '').trim().slice(0, 1000),
+      contact: String(p.contact || '').trim().slice(0, 120),
+      device: window.innerWidth < 768 ? 'mobile' : 'desktop',
+      signedIn: !!currentUser,
+      uid: currentUser ? String(currentUser.uid || '') : '',
+      createdAt: serverTimestamp(),
+    };
+    await addDoc(collection(ctx.db, 'feedback'), docData);
+    return true;
+  };
+
+  window.cloudFetchFeedbacks = async function (maxCount) {
+    if (!cloudEnabled || !currentUser || !currentUserIsOwner) {
+      throw new Error('owner-only');
+    }
+    const ctx = await loadFirebase();
+    const { collection, query, orderBy, limit, getDocs } = ctx.fsMod;
+    const q = query(
+      collection(ctx.db, 'feedback'),
+      orderBy('createdAt', 'desc'),
+      limit(Math.min(100, Math.max(10, Number(maxCount) || 50)))
+    );
+    const snap = await getDocs(q);
+    const rows = [];
+    snap.forEach(d => {
+      const data = d.data() || {};
+      rows.push({
+        id: d.id,
+        source: String(data.source || ''),
+        sourceOther: String(data.sourceOther || ''),
+        features: Array.isArray(data.features) ? data.features : [],
+        comment: String(data.comment || ''),
+        contact: String(data.contact || ''),
+        device: String(data.device || ''),
+        signedIn: !!data.signedIn,
+        createdAtMs: tsToMs(data.createdAt),
+        createdAtStr: fmtDateStr(data.createdAt),
+      });
+    });
+    return rows;
+  };
+
+  window.cloudDeleteFeedback = async function (docId) {
+    if (!cloudEnabled || !currentUser || !currentUserIsOwner || !docId) {
+      throw new Error('owner-only');
+    }
+    const ctx = await loadFirebase();
+    const { doc, deleteDoc } = ctx.fsMod;
+    await deleteDoc(doc(ctx.db, 'feedback', String(docId)));
+    return true;
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       flushPush();
