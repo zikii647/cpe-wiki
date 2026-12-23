@@ -324,6 +324,7 @@ def render_code_block(
     btns: list[str] = []
     if use_skeleton_only:
         btns.append('<span class="code-lock-pill">純骨架模式 · 不含程式碼</span>')
+        btns.append('<button type="button" class="code-btn code-wrap-btn" onclick="toggleCodeWrap()" title="切換長行自動換行或橫向捲動">換行</button>')
         btns.append('<button type="button" class="code-btn" data-skeleton-mask="1" onclick="toggleSkeletonMask(this)">全遮</button>')
     else:
         if allow_modes and is_cpp:
@@ -339,6 +340,7 @@ def render_code_block(
                 btns.append(btn("skeleton", "註解骨架"))
                 btns.append(btn("clean", "純淨版"))
             btns.append(btn("mask", "全遮"))
+        btns.append('<button type="button" class="code-btn code-wrap-btn" onclick="toggleCodeWrap()" title="切換長行自動換行或橫向捲動">換行</button>')
         btns.append('<button class="code-btn copy-btn" onclick="copyCode(this)">複製</button>')
 
     id_attr = f' id="{code_id}"' if code_id else ""
@@ -605,7 +607,21 @@ def parse_syntax_glossary(path: Path, valid_cpe56_codes: set[str] | None = None)
             if cur_item:
                 cur_group["items"].append(cur_item)
             raw_title = s[4:].strip()
-            cur_item = {"title_raw": raw_title, "title": render_inline(raw_title, valid_cpe56_codes), "bullets": []}
+            cur_item = {
+                "title_raw": raw_title,
+                "title": render_inline(raw_title, valid_cpe56_codes),
+                "bullets": [],
+                "cppref_path": "",
+                "cppref_url": "",
+            }
+        elif cur_item is not None and s.startswith("> cppref:"):
+            raw_ref = s[len("> cppref:") :].strip()
+            if "|" in raw_ref:
+                ref_path, ref_url = [x.strip() for x in raw_ref.split("|", 1)]
+            else:
+                ref_path, ref_url = raw_ref, ""
+            cur_item["cppref_path"] = ref_path
+            cur_item["cppref_url"] = ref_url
         elif cur_item is not None and re.match(r"^(?:[-*]|\d+\.)\s+", s):
             cur_item["bullets"].append(render_inline(re.sub(r"^(?:[-*]|\d+\.)\s+", "", s), valid_cpe56_codes))
     if cur_item and cur_group:

@@ -12,6 +12,11 @@ let catMobileInited = false;
 let wsMobilePane = 'problem'; // 'problem' | 'code'
 let wsMobileScrollPos = { problem: 0, code: 0 };
 let wsFocusCode = false;
+const WS_PURE_MODE_STORE = 'cpe56_ws_pure_v1';
+let wsPureMode = (() => { try { return localStorage.getItem(WS_PURE_MODE_STORE) === '1'; } catch (e) { return false; } })();
+const CODE_WRAP_STORE = 'cpe_code_wrap_v1';
+let codeWrapEnabled = (() => { try { return localStorage.getItem(CODE_WRAP_STORE) !== '0'; } catch (e) { return true; } })();
+document.body.classList.toggle('code-wrap-on', codeWrapEnabled);
 let lastProblemsScrollY = 0;
 let lastVisitedProblemCode = '';
 
@@ -1219,6 +1224,11 @@ document.addEventListener('keydown', e => {
     closeKbdModal();
     return;
   }
+  const examDocsM = document.getElementById('examDocsModal');
+  if (isModalOpen(examDocsM) && typeof closeExamDocsModal === 'function') {
+    closeExamDocsModal();
+    return;
+  }
   const supModal = document.getElementById('supportModal');
   if (isModalOpen(supModal) && typeof closeSupportModal === 'function') {
     closeSupportModal();
@@ -1347,7 +1357,9 @@ function leaveWorkspace() {
   wsCurrentAttemptId = '';
   wsResetTimer();
   setWorkspaceWide(false);
+  document.body.classList.remove('ws-pure-mode');
   closePdfModal();
+  if (typeof closeExamDocsModal === 'function') closeExamDocsModal();
 }
 
 function backToProblems() {
@@ -2249,7 +2261,6 @@ function renderHero() {
           <div class="hero-actions">
             <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">${UI_ICONS.target} 盲寫抽考</button>
             <button class="btn btn-ghost" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
-            <button class="btn btn-ghost hide-mobile" onclick="roadSub='cpe56_map';switchTab('roadmap')">${UI_ICONS.calendar} 報名與考期</button>
             <button class="btn btn-ghost" onclick="openShareCardModal()">${UI_ICONS.sparkles} 分享進度卡</button>
           </div>
         </div>
@@ -2645,42 +2656,58 @@ const CPE_SNIPPETS = [
   {
     title: '極簡起手式模板',
     tags: 'main 標頭 起手式 template',
-    code: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\t\n}`
+    code: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\t\n}`,
+    cpprefPath: 'Input/output > iostream',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/header/iostream'
   },
   {
     title: '三大輸入外框（EOF / T組 / 0結束）',
     tags: 'while cin eof 輸入 框架',
-    code: `// 1. 讀到檔尾 EOF\nint n;\nwhile (cin >> n) {\n}\n\n// 2. 先給 T 組\nint t; cin >> t;\nwhile (t--) {\n}\n\n// 3. 讀到 0 0 結束\nlong long a, b;\nwhile (cin >> a >> b && (a || b)) {\n}`
+    code: `// 1. 讀到檔尾 EOF\nint n;\nwhile (cin >> n) {\n}\n\n// 2. 先給 T 組\nint t; cin >> t;\nwhile (t--) {\n}\n\n// 3. 讀到 0 0 結束\nlong long a, b;\nwhile (cin >> a >> b && (a || b)) {\n}`,
+    cpprefPath: 'Input/output > basic_istream > operator>>',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/basic_istream/operator_gtgt'
   },
   {
     title: '整行讀取 getline + 吃掉殘留換行',
     tags: 'getline cin.ignore 字串 空白',
-    code: `int t;\ncin >> t;\ncin.ignore(1000, '\\n'); // 吃掉數字後面的換行符\nwhile (t--) {\n\tstring s;\n\tgetline(cin, s);\n}`
+    code: `int t;\ncin >> t;\ncin.ignore(1000, '\\n'); // 吃掉數字後面的換行符\nwhile (t--) {\n\tstring s;\n\tgetline(cin, s);\n}`,
+    cpprefPath: 'Strings > basic_string > getline',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/string/basic_string/getline'
   },
   {
     title: 'stringstream 用空白切單字／數字',
     tags: 'stringstream sstream split 切字串',
-    code: `string line, word;\nwhile (getline(cin, line)) {\n\tstringstream ss(line);\n\twhile (ss >> word) {\n\t\t// 逐一處理每個 word\n\t}\n}`
+    code: `string line, word;\nwhile (getline(cin, line)) {\n\tstringstream ss(line);\n\twhile (ss >> word) {\n\t\t// 逐一處理每個 word\n\t}\n}`,
+    cpprefPath: 'Input/output > basic_stringstream',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/basic_stringstream'
   },
   {
     title: 'vector 排序（升序 / 降序 / 自訂）',
     tags: 'vector sort greater 自訂比較',
-    code: `vector<int> a(n);\nsort(a.begin(), a.end()); // 由小到大\nsort(a.begin(), a.end(), greater<int>()); // 由大到小`
+    code: `vector<int> a(n);\nsort(a.begin(), a.end()); // 由小到大\nsort(a.begin(), a.end(), greater<int>()); // 由大到小`,
+    cpprefPath: 'Algorithms > Sorting > sort',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/algorithm/sort'
   },
   {
     title: 'map 次數統計 + 巡覽',
     tags: 'map 計數 count 字典 查表 iterator',
-    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (map<string, int>::iterator it = mp.begin(); it != mp.end(); it++) {\n\tcout << it->first << " " << it->second << endl;\n}`
+    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (map<string, int>::iterator it = mp.begin(); it != mp.end(); it++) {\n\tcout << it->first << " " << it->second << endl;\n}`,
+    cpprefPath: 'Containers > map',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/container/map'
   },
   {
     title: 'queue / stack 佇列與堆疊',
     tags: 'queue stack front top pop push',
-    code: `queue<int> q;\nq.push(x); q.front(); q.pop();\n\nstack<char> st;\nst.push(c); st.top(); st.pop();`
+    code: `queue<int> q;\nq.push(x); q.front(); q.pop();\n\nstack<char> st;\nst.push(c); st.top(); st.pop();`,
+    cpprefPath: 'Containers > queue',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/container/queue'
   },
   {
     title: '小數位數 fixed + setprecision 與 __gcd',
     tags: 'double fixed setprecision gcd 數學',
-    code: `cout << fixed << setprecision(3) << ans << endl;\nint g = __gcd(a, b);`
+    code: `cout << fixed << setprecision(3) << ans << endl;\nint g = __gcd(a, b);`,
+    cpprefPath: 'Input/output > Manipulators > setprecision',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/manip/setprecision'
   }
 ];
 
@@ -2739,7 +2766,7 @@ function toggleYtPlayer(code) {
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => x.code === code);
   if (!slot || !c56) return;
   slot.innerHTML = wsShowYt ? renderYtEmbedHtml(c56.video_url, code) : '';
-  if (btn) btn.innerHTML = wsShowYt ? '收起解答影片' : `${UI_ICONS.video} 站內解答影片`;
+  if (btn) btn.innerHTML = wsShowYt ? '收起影片' : `${UI_ICONS.video} 解答影片`;
 }
 
 function isMobilePdfBrowser() {
@@ -3981,7 +4008,7 @@ function renderJudgeResult(res, c56, attempt) {
       ${warnsHtml}
       <div class="verdict-banner v-ce">
         <span class="verdict-title">${UI_ICONS.x} Compilation Error（編譯錯誤）</span>
-        <button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi 錯在哪</button>
+        <button class="btn btn-ghost btn-sm ws-ahbi-btn" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi 錯在哪</button>
       </div>
       ${ceTipsHtml}
       <pre class="ce-pre">${escapeHtml(res.compile_error || '未知編譯錯誤')}</pre>
@@ -3999,7 +4026,7 @@ function renderJudgeResult(res, c56, attempt) {
       ${warnsHtml}
       <div class="verdict-banner ${cls}">
         <span class="verdict-title">${title}</span>
-        ${v !== 'RUN_OK' ? `<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi</button>` : ''}
+        ${v !== 'RUN_OK' ? `<button class="btn btn-ghost btn-sm ws-ahbi-btn" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi</button>` : ''}
       </div>
       <div class="case-res">
         <div class="case-res-head"><span>程式標準輸出 (stdout)</span></div>
@@ -4035,7 +4062,7 @@ function renderJudgeResult(res, c56, attempt) {
         已標記本題 AC${timeNote}（${wsUsedHint ? '看過提示 → SRS ' + srsRec.days + ' 天後再不看提示重寫一次' : '獨立無提示完成 → SRS ' + srsRec.days + ' 天後複習'}）
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
           ${nextBtnHtml}
-          <button class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 出 1 題觀念小測驗</button>
+          <button class="btn btn-ghost btn-sm ws-ahbi-btn" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 出 1 題觀念小測驗</button>
         </div>
       </div>
     `;
@@ -4088,7 +4115,7 @@ function renderJudgeResult(res, c56, attempt) {
         <div class="verdict-title">${titleMap[v] || escapeHtml(v)}</div>
         ${acExtra}
       </div>
-      ${!allAc ? `<button class="btn btn-ghost btn-sm" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi 錯在哪（不劇透）</button>` : ''}
+      ${!allAc ? `<button class="btn btn-ghost btn-sm ws-ahbi-btn" onclick="triggerDebugFromWorkspace()">${UI_ICONS.sparkles} 問 Ahbi 錯在哪（不劇透）</button>` : ''}
     </div>
     ${casesHtml}
   `;
@@ -4287,7 +4314,7 @@ function resetLocalAcForCurrent() {
 // ===== 語法小抄滑出抽屜 =====
 function renderCheatDrawerBody() {
   const q = cheatDrawerQuery.trim().toLowerCase();
-  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
+  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code} ${it.cpprefPath || ''}`.toLowerCase().includes(q));
   const itemsHtml = list.length ? list.map((it, idx) => `
     <div class="snippet-card">
       <div class="snippet-top">
@@ -4298,6 +4325,12 @@ function renderCheatDrawerBody() {
         </div>
       </div>
       <pre class="snippet-pre">${escapeHtml(it.code)}</pre>
+      ${it.cpprefPath ? `
+        <div class="syn-cppref-row">
+          <span class="syn-cppref-path">離線查表：<code>${escapeHtml(it.cpprefPath)}</code></span>
+          ${it.cpprefUrl ? `<a class="syn-cppref-link" href="${escapeHtml(it.cpprefUrl)}" target="_blank" rel="noopener noreferrer">cppreference ↗</a>` : ''}
+        </div>
+      ` : ''}
     </div>
   `).join('') : '<div class="empty">找不到符合的語法積木</div>';
 
@@ -4306,14 +4339,14 @@ function renderCheatDrawerBody() {
 }
 function copySnippet(idx) {
   const q = cheatDrawerQuery.trim().toLowerCase();
-  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
+  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code} ${it.cpprefPath || ''}`.toLowerCase().includes(q));
   const item = list[idx];
   if (!item) return;
   copyTextSafe(item.code).then(() => showToast(`已複製：${item.title}`));
 }
 function insertSnippet(idx) {
   const q = cheatDrawerQuery.trim().toLowerCase();
-  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code}`.toLowerCase().includes(q));
+  const list = CPE_SNIPPETS.filter(it => !q || `${it.title} ${it.tags} ${it.code} ${it.cpprefPath || ''}`.toLowerCase().includes(q));
   const item = list[idx];
   const ed = document.getElementById('wsCodeEditor');
   if (!item || !ed) return;
@@ -4328,6 +4361,10 @@ function insertSnippet(idx) {
   showToast(`已插入：${item.title}`);
 }
 function openCheatDrawer() {
+  if (isWsPureModeActive()) {
+    showToast('純淨模式進行中，已隱藏語法小抄');
+    return;
+  }
   const bp = document.getElementById('botPanel');
   if (bp && bp.classList.contains('open') && window.innerWidth < 768 && typeof toggleBot === 'function') {
     toggleBot();
@@ -4356,6 +4393,189 @@ function closeCheatDrawer() {
   if (dr) dr.classList.remove('open');
 }
 
+// ===== 工作台考場工具：主題對應 cppreference 文件（Alt+D）＆ 純淨模式 =====
+const EXAM_DOCS_BY_CATEGORY = {
+  '01': [
+    { name: 'std::getline', path: 'Strings > basic_string > getline', url: 'https://en.cppreference.com/w/cpp/string/basic_string/getline', note: '整行含空白讀取，搭配 cin.ignore 清殘留換行' },
+    { name: 'istream::ignore / get', path: 'Input/output > basic_istream > ignore', url: 'https://en.cppreference.com/w/cpp/io/basic_istream/ignore', note: '略過殘留換行或逐字元讀取（cin.get）' },
+    { name: 'std::stringstream', path: 'Input/output > basic_stringstream', url: 'https://en.cppreference.com/w/cpp/io/basic_stringstream', note: '一行內不固定欄位的拆詞／拆數字工具' }
+  ],
+  '02': [
+    { name: 'std::string::substr', path: 'Strings > basic_string > substr', url: 'https://en.cppreference.com/w/cpp/string/basic_string/substr', note: '切片取子字串（起點 pos、長度 count）' },
+    { name: '<cctype>', path: 'Strings > Null-terminated byte strings > <cctype>', url: 'https://en.cppreference.com/w/cpp/header/cctype', note: 'tolower / toupper / isalpha / isdigit / isupper' },
+    { name: 'std::string::find', path: 'Strings > basic_string > find', url: 'https://en.cppreference.com/w/cpp/string/basic_string/find', note: '搜尋字元或子字串位置' }
+  ],
+  '03': [
+    { name: 'std::setw / setfill', path: 'Input/output > Manipulators > setw', url: 'https://en.cppreference.com/w/cpp/io/manip/setw', note: '日期與時鐘固定寬度補零（setw(2) << setfill(\'0\')）' },
+    { name: 'std::stoi', path: 'Strings > basic_string > stol / stoi', url: 'https://en.cppreference.com/w/cpp/string/basic_string/stol', note: '將日期片段字串轉成 int' },
+    { name: 'std::string::substr', path: 'Strings > basic_string > substr', url: 'https://en.cppreference.com/w/cpp/string/basic_string/substr', note: '切割年月日與時間欄位' }
+  ],
+  '04': [
+    { name: 'std::abs', path: 'Numerics > Common math > abs', url: 'https://en.cppreference.com/w/cpp/numeric/math/abs', note: '整數／浮點數絕對值計算' },
+    { name: 'std::min / std::max', path: 'Algorithms > Minimum/maximum > min', url: 'https://en.cppreference.com/w/cpp/algorithm/min', note: '快速取最小／最大值（如圓環最短距離）' },
+    { name: 'Fundamental types (long long)', path: 'C++ language > Basic concepts > Fundamental types', url: 'https://en.cppreference.com/w/cpp/language/types', note: '超過 10 位數或防溢位改用 64 位元 long long' }
+  ],
+  '05': [
+    { name: 'std::gcd', path: 'Numerics > gcd', url: 'https://en.cppreference.com/w/cpp/numeric/gcd', note: '最大公因數與互質判斷（GCC 亦可用 __gcd）' },
+    { name: 'std::sqrt', path: 'Numerics > Common math > sqrt', url: 'https://en.cppreference.com/w/cpp/numeric/math/sqrt', note: '試除法上界與浮點開根號' },
+    { name: 'std::setprecision', path: 'Input/output > Manipulators > setprecision', url: 'https://en.cppreference.com/w/cpp/io/manip/setprecision', note: '搭配 fixed 輸出固定小數位（如估算 π）' }
+  ],
+  '06': [
+    { name: 'std::bitset', path: 'Utilities > bitset', url: 'https://en.cppreference.com/w/cpp/utility/bitset', note: '固定位寬二進位轉換與補零輸出' },
+    { name: 'std::stoi (base)', path: 'Strings > basic_string > stol / stoi', url: 'https://en.cppreference.com/w/cpp/string/basic_string/stol', note: '指定進制（如 stoi(s, 0, 16)）安全轉十進位' },
+    { name: 'std::reverse', path: 'Algorithms > Modifying sequence > reverse', url: 'https://en.cppreference.com/w/cpp/algorithm/reverse', note: '短除法收集餘數後反轉輸出' }
+  ],
+  '07': [
+    { name: 'std::vector', path: 'Containers > vector', url: 'https://en.cppreference.com/w/cpp/container/vector', note: '二維網格常用 vector<string> g(m) 開圖' },
+    { name: 'std::string', path: 'Strings > basic_string', url: 'https://en.cppreference.com/w/cpp/string/basic_string', note: '逐列讀圖與字串初始化（string(len, ch)）' },
+    { name: '<cctype> (tolower)', path: 'Strings > Null-terminated byte strings > <cctype>', url: 'https://en.cppreference.com/w/cpp/header/cctype', note: '大小寫不敏感的網格單字比對' }
+  ],
+  '08': [
+    { name: 'std::vector', path: 'Containers > vector', url: 'https://en.cppreference.com/w/cpp/container/vector', note: '儲存物件狀態或 struct 陣列模擬' },
+    { name: 'std::sort', path: 'Algorithms > Sorting > sort', url: 'https://en.cppreference.com/w/cpp/algorithm/sort', note: '搭配自訂 bool cmp 排序計分板' },
+    { name: 'std::stringstream', path: 'Input/output > basic_stringstream', url: 'https://en.cppreference.com/w/cpp/io/basic_stringstream', note: '空行分段讀取後逐行拆欄位' }
+  ],
+  '09': [
+    { name: 'std::vector', path: 'Containers > vector', url: 'https://en.cppreference.com/w/cpp/container/vector', note: '批次初始化與建表（vector<int> ans(n, -1)）' },
+    { name: 'std::min / std::max', path: 'Algorithms > Minimum/maximum > min', url: 'https://en.cppreference.com/w/cpp/algorithm/min', note: '窮舉過程持續更新最佳解' },
+    { name: 'std::fabs / std::sqrt', path: 'Numerics > Common math > fabs', url: 'https://en.cppreference.com/w/cpp/numeric/math/fabs', note: '幾何點在圖形內與浮點距離判斷' }
+  ],
+  '10': [
+    { name: 'Fundamental types (long long)', path: 'C++ language > Basic concepts > Fundamental types', url: 'https://en.cppreference.com/w/cpp/language/types', note: '大座標、平方與等差級數避免 int 溢位' },
+    { name: 'std::sqrt', path: 'Numerics > Common math > sqrt', url: 'https://en.cppreference.com/w/cpp/numeric/math/sqrt', note: '螺旋／對角線定位所在層數' },
+    { name: 'std::swap', path: 'Algorithms > Modifying sequence > swap', url: 'https://en.cppreference.com/w/cpp/algorithm/swap', note: '依奇偶層交換座標 (x, y)' }
+  ],
+  '11': [
+    { name: 'std::next_permutation', path: 'Algorithms > Permutation > next_permutation', url: 'https://en.cppreference.com/w/cpp/algorithm/next_permutation', note: '先 sort 再配 do-while 產生不重複字典序排列' },
+    { name: 'std::sort', path: 'Algorithms > Sorting > sort', url: 'https://en.cppreference.com/w/cpp/algorithm/sort', note: '產生全排列前先排成最小起點' },
+    { name: 'std::vector', path: 'Containers > vector', url: 'https://en.cppreference.com/w/cpp/container/vector', note: 'DP 表格與組合數暫存' }
+  ],
+  '12': [
+    { name: 'std::sort', path: 'Algorithms > Sorting > sort', url: 'https://en.cppreference.com/w/cpp/algorithm/sort', note: '升冪、降冪或自訂 cmp 排序規則' },
+    { name: 'std::abs', path: 'Numerics > Common math > abs', url: 'https://en.cppreference.com/w/cpp/numeric/math/abs', note: '絕對值降冪或相鄰差值排序' },
+    { name: 'std::vector', path: 'Containers > vector', url: 'https://en.cppreference.com/w/cpp/container/vector', note: '收集待排序序列' }
+  ],
+  '13': [
+    { name: 'std::map', path: 'Containers > map', url: 'https://en.cppreference.com/w/cpp/container/map', note: '按鍵自動排序分組，查詢前先用 mp.count(k)' },
+    { name: 'std::set', path: 'Containers > set', url: 'https://en.cppreference.com/w/cpp/container/set', note: '自動去重與 O(log n) 查重／集合比對' },
+    { name: 'std::sort', path: 'Algorithms > Sorting > sort', url: 'https://en.cppreference.com/w/cpp/algorithm/sort', note: '字串排序作 anagram 簽章鍵值' }
+  ],
+  '14': [
+    { name: 'std::stack', path: 'Containers > stack', url: 'https://en.cppreference.com/w/cpp/container/stack', note: '後進先出括號配對，取 top 前先判 empty()' },
+    { name: 'std::queue', path: 'Containers > queue', url: 'https://en.cppreference.com/w/cpp/container/queue', note: '排隊模擬與二維網格 BFS 最短路徑' },
+    { name: 'std::priority_queue', path: 'Containers > priority_queue', url: 'https://en.cppreference.com/w/cpp/container/priority_queue', note: '最小堆排程（operator< 用 > 反轉順序）' }
+  ]
+};
+
+function getExamDocsForProblem(c56) {
+  const cid = c56 ? String(c56.category_id || '') : '';
+  return EXAM_DOCS_BY_CATEGORY[cid] || [
+    { name: 'std::vector', path: 'Containers > vector', url: 'https://en.cppreference.com/w/cpp/container/vector', note: '動態陣列與常用序列容器' },
+    { name: 'std::sort', path: 'Algorithms > Sorting > sort', url: 'https://en.cppreference.com/w/cpp/algorithm/sort', note: '排序與自訂比較函式' },
+    { name: 'std::string', path: 'Strings > basic_string', url: 'https://en.cppreference.com/w/cpp/string/basic_string', note: '字串操作與 getline' }
+  ];
+}
+
+function openExamDocsModal() {
+  const bd = document.getElementById('examDocsModalBackdrop');
+  const modal = document.getElementById('examDocsModal');
+  const titleEl = document.getElementById('examDocsModalTitle');
+  const bodyEl = document.getElementById('examDocsModalBody');
+  if (!bd || !modal || !bodyEl) return;
+  const c56 = wsCurrentCode
+    ? ((DATA.cpe56 && DATA.cpe56.problems) || []).find(x => x.code === wsCurrentCode)
+    : null;
+  const docs = getExamDocsForProblem(c56);
+  if (titleEl) {
+    titleEl.textContent = c56
+      ? `考場文件 · 主題 ${c56.category_id} ${c56.category}`
+      : '考場文件（cppreference）';
+  }
+  bodyEl.innerHTML = `
+    <p class="exam-docs-meta">${c56 ? `針對 <strong>${escapeHtml(c56.code)}</strong>（${escapeHtml(c56.category)}）精選 ${docs.length} 份常用 cppreference 條目，離線考場可依下方路徑查找：` : '常用 C++ cppreference 條目：'}</p>
+    <div class="exam-docs-list">
+      ${docs.map(d => `
+        <a class="exam-doc-item" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="exam-doc-info">
+            <span class="exam-doc-name">${escapeHtml(d.name)}</span>
+            <span class="exam-doc-path">${escapeHtml(d.path)}</span>
+            ${d.note ? `<span class="exam-doc-note">${escapeHtml(d.note)}</span>` : ''}
+          </div>
+          <span class="exam-doc-go">開啟 ↗</span>
+        </a>
+      `).join('')}
+    </div>
+    <div class="exam-docs-tip">
+      <strong>cppreference 3 步：</strong>① 跳過頂部 Template → ② 看 <code>Defined in header</code> → ③ <code>Ctrl+F</code> 搜 <code>Example</code> 直接抄。
+    </div>
+  `;
+  bd.classList.add('open');
+  modal.hidden = false;
+  modal.classList.add('open');
+}
+
+function closeExamDocsModal() {
+  const bd = document.getElementById('examDocsModalBackdrop');
+  const modal = document.getElementById('examDocsModal');
+  if (bd) bd.classList.remove('open');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.hidden = true;
+  }
+}
+
+function toggleExamDocsModal() {
+  const modal = document.getElementById('examDocsModal');
+  if (modal && (!modal.hidden || modal.classList.contains('open'))) {
+    closeExamDocsModal();
+  } else {
+    openExamDocsModal();
+  }
+}
+
+function isWsPureModeActive() {
+  return !!(wsCurrentCode && wsDraftMode === 'workspace' && wsPureMode);
+}
+window.isWsPureModeActive = isWsPureModeActive;
+
+function syncWsPureModeUi() {
+  const active = isWsPureModeActive();
+  document.querySelectorAll('[data-ws-pure-toggle]').forEach(btn => {
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+}
+
+function applyWsPureModeBody(isMock = false) {
+  const active = !isMock && isWsPureModeActive();
+  document.body.classList.toggle('ws-pure-mode', active);
+  if (active) {
+    const bp = document.getElementById('botPanel');
+    if (bp && bp.classList.contains('open')) {
+      bp.classList.remove('open');
+      const bbd = document.getElementById('botBackdrop');
+      if (bbd) bbd.classList.remove('open');
+    }
+    closeCheatDrawer();
+    if (wsShowYt) {
+      wsShowYt = false;
+      const ytSlot = document.getElementById('ytSlot');
+      if (ytSlot) ytSlot.innerHTML = '';
+      const ytBtn = document.getElementById('ytToggleBtn');
+      if (ytBtn) ytBtn.innerHTML = `${UI_ICONS.video} 解答影片`;
+    }
+  }
+  syncWsPureModeUi();
+}
+
+function toggleWsPureMode() {
+  if (!wsCurrentCode || wsDraftMode !== 'workspace') return;
+  wsPureMode = !wsPureMode;
+  try { localStorage.setItem(WS_PURE_MODE_STORE, wsPureMode ? '1' : '0'); } catch (e) {}
+  applyWsPureModeBody(false);
+  showToast(wsPureMode ? '已開啟純淨模式（隱藏口訣、範例、Ahbi 與速查入口）' : '已關閉純淨模式，恢復完整工作台');
+}
+
 // ===== 打開 CPE 56 雙欄練習工作台（不先劇透，56 題統一入口） =====
 function toggleWsFocusCode() {
   wsFocusCode = !wsFocusCode;
@@ -4363,12 +4583,12 @@ function toggleWsFocusCode() {
   if (grid) grid.classList.toggle('is-code-focus', wsFocusCode);
   const btn = document.getElementById('wsFocusBtn');
   if (btn) {
-    btn.textContent = wsFocusCode ? '恢復雙欄' : '專注寫碼';
+    btn.textContent = wsFocusCode ? '恢復雙欄' : '全寬寫碼';
     btn.setAttribute('aria-pressed', wsFocusCode ? 'true' : 'false');
     btn.classList.toggle('active', wsFocusCode);
   }
   if (typeof showToast === 'function') {
-    showToast(wsFocusCode ? '已展開全寬專注寫碼（點「恢復雙欄」可返回對照）' : '已恢復題目與編輯器雙欄對照');
+    showToast(wsFocusCode ? '已展開全寬編輯器（點「恢復雙欄」可返回對照）' : '已恢復題目與編輯器雙欄對照');
   }
 }
 
@@ -4429,7 +4649,10 @@ function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
     <section class="ws-card ws-right">
       <div class="ws-mobile-code-ctx">
         <span class="ws-mobile-ctx-title">${escapeHtml(c56.code)} · ${escapeHtml(c56.title)}</span>
-        <button type="button" class="bot-qbtn" onclick="setWsMobilePane('problem')">看題意 / Sample</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" class="bot-qbtn" onclick="toggleExamDocsModal()">考場文件</button>
+          <button type="button" class="bot-qbtn" onclick="setWsMobilePane('problem')">看題意</button>
+        </div>
       </div>
       <div class="ide-head">
         <div class="ide-head-left">
@@ -4444,16 +4667,21 @@ function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
         </div>
       </div>
 
-      <div class="ide-toolbar">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="bot-qbtn" onclick="wsInsertTemplate()">填入起手式</button>
-          <button type="button" class="bot-qbtn" onclick="wsFormatCode()" title="依大括號層級自動對齊縮排（支援 Ctrl+Z 復原）">整理縮排</button>
-          <button type="button" class="bot-qbtn" onclick="wsCopyCode()">複製程式碼</button>
-          <button type="button" class="bot-qbtn" onclick="wsClearEditor()">清空</button>
-          ${isMock ? '' : '<button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>'}
-          <button type="button" class="bot-qbtn hide-mobile ${wsFocusCode ? 'active' : ''}" id="wsFocusBtn" onclick="toggleWsFocusCode()" aria-pressed="${wsFocusCode ? 'true' : 'false'}" title="展開全寬編輯器專注寫碼">${wsFocusCode ? '恢復雙欄' : '專注寫碼'}</button>
+      <div class="ide-toolbar-bar">
+        <div class="ide-tool-group" role="toolbar" aria-label="程式碼編輯工具">
+          <button type="button" class="ide-tbtn ws-pure-hide" onclick="wsInsertTemplate()" title="填入 4 行極簡 C++ 起手式模板">起手式</button>
+          <button type="button" class="ide-tbtn" onclick="wsFormatCode()" title="依大括號層級自動對齊縮排（支援 Ctrl+Z 復原）">整理縮排</button>
+          <button type="button" class="ide-tbtn" onclick="wsCopyCode()" title="複製目前編輯器內全部程式碼">複製</button>
+          <button type="button" class="ide-tbtn is-danger" onclick="wsClearEditor()" title="清空編輯器內容">清空</button>
+          ${isMock ? '' : '<span class="ide-tool-sep ws-pure-hide" aria-hidden="true"></span><button type="button" class="ide-tbtn ws-pure-hide" onclick="openCheatDrawer()" title="開啟語法小抄並一鍵插入常用 C++ 片段">插入積木</button>'}
         </div>
-        <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab 補全／縮排 · <button type="button" class="footer-link" style="font-size:11.5px;" onclick="openKbdModal()">快捷鍵 (?)</button></span>
+        <div class="ide-tool-group ide-tool-right">
+          <button type="button" class="ide-tbtn ide-focus-doc-btn" onclick="toggleExamDocsModal()" title="依本題主題查看相關 cppreference（Alt+D）">考場文件</button>
+          <button type="button" class="ide-tbtn hide-mobile ${wsFocusCode ? 'active' : ''}" id="wsFocusBtn" onclick="toggleWsFocusCode()" aria-pressed="${wsFocusCode ? 'true' : 'false'}" title="隱藏左側題目，展開全寬編輯器專注寫碼">${wsFocusCode ? '恢復雙欄' : '全寬寫碼'}</button>
+        </div>
+      </div>
+      <div class="ide-kbd-row">
+        <span class="ide-kbd-hint">Ctrl+Enter 判題 · Alt+D 考場文件 · Ctrl+/ 註解 · <button type="button" class="footer-link" style="font-size:11.5px;" onclick="openKbdModal()">快捷鍵 (?)</button></span>
       </div>
 
       <div class="code-editor-shell">
@@ -4872,7 +5100,11 @@ function openCpe56Problem(code, opts = {}) {
           <span class="ws-breadcrumb hide-mobile">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)} · #${String(c56.order).padStart(2,'0')}/56</span>
         </div>
         <div class="ws-pet-slot" id="wsPetSlot" aria-hidden="true"></div>
-        <div class="ws-topbar-nav" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div class="ws-topbar-nav" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" role="switch" class="ws-pure-switch ${wsPureMode ? 'is-active' : ''}" data-ws-pure-toggle="1" onclick="toggleWsPureMode()" aria-checked="${wsPureMode ? 'true' : 'false'}" title="模擬考場環境：隱藏提示、解答、Ahbi 與速查入口，只留題目、編輯器、判題與考場文件">
+            <span class="ws-pure-switch-track" aria-hidden="true"><span class="ws-pure-switch-thumb"></span></span>
+            <span>純淨模式</span>
+          </button>
           ${prev ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(prev.code)}')" title="上一題：${escapeHtml(prev.title)}（Alt+←）">← ${escapeHtml(prev.code)}</button>` : ''}
           ${next ? `<button class="btn btn-ghost btn-sm" onclick="openCpe56Problem('${escapeHtml(next.code)}')" title="下一題：${escapeHtml(next.title)}（Alt+→）">${escapeHtml(next.code)} →</button>` : ''}
         </div>
@@ -4882,16 +5114,16 @@ function openCpe56Problem(code, opts = {}) {
     ? `
       <div class="ws-actions">
         <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleExamDocsModal()" title="依本題主題列出相關 cppreference（快捷鍵 Alt+D）">${UI_ICONS.book} 考場文件</button>
         <span class="tag">${UI_ICONS.lock} 考場防劇透鎖定中</span>
       </div>
     `
     : `
       <div class="ws-actions">
         <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
-        <button class="btn btn-ghost btn-sm" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')">${UI_ICONS.video} 站內解答影片</button>
-        <a class="btn btn-ghost btn-sm hide-mobile" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener" onclick="wsMarkSolutionViewed('video')">YT 原頁 ↗</a>
-        <button class="btn btn-ghost btn-sm" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
-        <button class="btn btn-ghost btn-sm" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 請 Ahbi 拆這題</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleExamDocsModal()" title="依本題主題列出相關 cppreference（快捷鍵 Alt+D）">${UI_ICONS.book} 考場文件</button>
+        <button type="button" class="btn btn-ghost btn-sm ws-pure-hide" id="ytToggleBtn" onclick="toggleYtPlayer('${escapeHtml(c56.code)}')" title="站內展開解答影片（內附 YouTube 原頁連結）">${UI_ICONS.video} 解答影片</button>
+        <button type="button" class="btn btn-ghost btn-sm ws-pure-hide" onclick="askAhbiAboutCpe56('${escapeHtml(c56.code)}')" title="請 Ahbi 依本站範本拆解思路（不劇透解答）">${UI_ICONS.sparkles} Ahbi 拆題</button>
       </div>
     `;
   const extraPanelsHtml = isMock
@@ -4930,6 +5162,13 @@ function openCpe56Problem(code, opts = {}) {
   document.getElementById('app').innerHTML = `
     ${topHeaderHtml}
 
+    ${isMock ? '' : `
+      <div class="ws-pure-banner" role="status">
+        <span>純淨模式開啟中：已隱藏口訣、範例、Ahbi 與速查入口，僅留題目、編輯器、判題與考場文件（Alt+D）。</span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleWsPureMode()">結束純淨模式</button>
+      </div>
+    `}
+
     <div class="ws-pane-switch" id="wsPaneSwitch">
       <button type="button" class="ws-pane-btn active" data-pane="problem" onclick="setWsMobilePane('problem')">${UI_ICONS.book} 題目與提示</button>
       <button type="button" class="ws-pane-btn" data-pane="code" onclick="setWsMobilePane('code')">${UI_ICONS.code} 寫程式 / Judge</button>
@@ -4948,23 +5187,25 @@ function openCpe56Problem(code, opts = {}) {
         <h1 class="ws-title">${escapeHtml(c56.title)}</h1>
         <div class="tag-row">
           <span class="tag">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)}</span>
-          ${c56.note ? `<span class="tag">${escapeHtml(c56.note)}</span>` : ''}
+          ${c56.note ? `<span class="tag ws-pure-hide">${escapeHtml(c56.note)}</span>` : ''}
         </div>
 
         ${wsActionsHtml}
 
         <div id="pdfSlot"></div>
-        <div id="ytSlot"></div>
+        <div id="ytSlot" class="ws-pure-hide"></div>
 
         ${statementHtml}
 
         <div class="ws-sec-title">Sample 測資預覽</div>
         <div id="sampleSlot">${renderSamplesHtml(c56.samples || [])}</div>
 
-        <div class="ws-sec-title">${isMock ? '考場鎖定狀態' : '分階段提示（預設隱藏，卡住再拆鎖）'}</div>
-        ${hintStageHtml}
+        <div class="${isMock ? '' : 'ws-pure-hide'}">
+          <div class="ws-sec-title">${isMock ? '考場鎖定狀態' : '分階段提示（預設隱藏，卡住再拆鎖）'}</div>
+          ${hintStageHtml}
+        </div>
 
-        ${extraPanelsHtml}
+        <div class="ws-pure-hide">${extraPanelsHtml}</div>
       </section>
 
       ${renderCodeEditorPanelHtml(c56, draftCode, isMock)}
@@ -4972,6 +5213,7 @@ function openCpe56Problem(code, opts = {}) {
   `;
 
   if (isMock) startMockCountdownTicker();
+  applyWsPureModeBody(isMock);
 
   const noteEl = document.getElementById('wsPersonalNote');
   if (noteEl) {
@@ -5066,13 +5308,11 @@ function openProblem(slug, defaultMode) {
   const mEntry = getMasteryEntry(p.uva);
 
   const extLinks = c56 ? `
-    <div class="print-hide" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;">
+    <div class="ws-actions print-hide" style="margin-top:10px;">
       <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(c56.code)}')">進入工作台手寫 ↗</button>
-      <span class="badge badge-hist">CPE 56｜${escapeHtml(c56.category_id)} ${escapeHtml(c56.category)} (${escapeHtml(c56.code)})</span>
-      <button type="button" class="ext-link-pill" onclick="openPdfModal('${escapeHtml(c56.code)}')">原題 PDF</button>
-      <a class="ext-link-pill" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">解答影片 ↗</a>
-      <button type="button" class="ext-link-pill" onclick="window.print()">${UI_ICONS.printer} 列印筆記</button>
-      ${c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openPdfModal('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
+      <a class="btn btn-ghost btn-sm" href="${escapeHtml(c56.video_url)}" target="_blank" rel="noopener">${UI_ICONS.video} 解答影片 ↗</a>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">${UI_ICONS.printer} 列印筆記</button>
     </div>
   ` : '';
 
@@ -5089,7 +5329,11 @@ function openProblem(slug, defaultMode) {
           </div>
         </div>
         <h1>${escapeHtml(p.title)}</h1>
-        <div class="tag-row">${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+        <div class="tag-row">
+          ${c56 ? `<span class="badge badge-hist">主題 ${escapeHtml(c56.category_id)}｜${escapeHtml(c56.category)}</span>` : ''}
+          ${c56 && c56.history_count ? `<span class="tag">歷屆考過 ${c56.history_count} 次</span>` : ''}
+          ${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+        </div>
         ${extLinks}
         <div class="mastery-bar" id="probMasteryBarSlot" style="margin-top:12px;padding-top:10px;">
           <span style="font-size:12.5px;color:var(--muted);">熟練度打卡${mEntry ? `（上次 ${escapeHtml(mEntry.last)}）` : ''}：</span>
@@ -5159,6 +5403,15 @@ function applyCodeWrapMode(wrap, mode) {
   wrap.querySelectorAll('.code-btn[data-mode]').forEach(b => {
     b.classList.toggle('active', b.dataset.mode === mode);
   });
+}
+
+function toggleCodeWrap() {
+  codeWrapEnabled = !codeWrapEnabled;
+  try { localStorage.setItem(CODE_WRAP_STORE, codeWrapEnabled ? '1' : '0'); } catch (e) {}
+  document.body.classList.toggle('code-wrap-on', codeWrapEnabled);
+  if (typeof showToast === 'function') {
+    showToast(codeWrapEnabled ? '已開啟程式碼自動換行' : '已切回橫向捲動（可用 Shift＋滾輪左右捲動）');
+  }
 }
 
 function setCodeMode(btn, mode) {
@@ -5649,10 +5902,12 @@ function renderDrill() {
             <div id="sampleSlot" style="padding:8px 10px;">${renderSamplesHtml(c56.samples || [])}</div>
           </details>
           <div class="drill-steps">
-            <button type="button" class="chip ${drillReveal === 0 ? 'active' : ''}" data-stage="0" onclick="setDrillReveal(0)">1. 只看題意</button>
-            ${prob ? `<button type="button" class="chip ${drillReveal === 1 ? 'active' : ''}" data-stage="1" onclick="setDrillReveal(1)">2. 註解骨架</button>` : ''}
-            ${prob ? `<button type="button" class="chip ${drillReveal === 2 ? 'active' : ''}" data-stage="2" onclick="setDrillReveal(2)">3. 參考解答</button>` : ''}
-            <button type="button" class="btn btn-primary btn-sm" onclick="openCpe56Problem('${escapeHtml(item.code)}')">查看題目詳情 ↗</button>
+            <div class="drill-steps-seg" role="group" aria-label="提示階段切換">
+              <button type="button" class="chip ${drillReveal === 0 ? 'active' : ''}" data-stage="0" onclick="setDrillReveal(0)">1. 題意</button>
+              ${prob ? `<button type="button" class="chip ${drillReveal === 1 ? 'active' : ''}" data-stage="1" onclick="setDrillReveal(1)">2. 骨架</button>` : ''}
+              ${prob ? `<button type="button" class="chip ${drillReveal === 2 ? 'active' : ''}" data-stage="2" onclick="setDrillReveal(2)">3. 解答</button>` : ''}
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm drill-detail-link" onclick="openCpe56Problem('${escapeHtml(item.code)}')">完整題頁 ↗</button>
           </div>
           <div id="drillRevealSlot">${revealArea}</div>
           <div class="mastery-bar">
@@ -6543,7 +6798,7 @@ function shuffleFlash() {
 function buildSyntaxResultsHtml() {
   const sq = syntaxQuery.trim().toLowerCase();
   const sections = (DATA.syntax_groups || []).map(g => {
-    const items = g.items.filter(it => !sq || (it.title_raw + ' ' + it.bullets.join(' ')).toLowerCase().includes(sq));
+    const items = g.items.filter(it => !sq || (it.title_raw + ' ' + it.bullets.join(' ') + ' ' + (it.cppref_path || '')).toLowerCase().includes(sq));
     if (!items.length) return '';
     return `
       <div class="sec-heading">${g.group}</div>
@@ -6558,6 +6813,12 @@ function buildSyntaxResultsHtml() {
                 return `<li class="syn-b ${kind}">${b}</li>`;
               }).join('')}
             </ul>
+            ${(it.cppref_path || it.cppref_url) ? `
+              <div class="syn-cppref-row">
+                <span class="syn-cppref-path" title="考場離線 cppreference 查表路徑">離線查表：<code>${escapeHtml(it.cppref_path || '')}</code></span>
+                ${it.cppref_url ? `<a class="syn-cppref-link" href="${escapeHtml(it.cppref_url)}" target="_blank" rel="noopener noreferrer">cppreference ↗</a>` : ''}
+              </div>
+            ` : ''}
           </div>
         `).join('')}
       </div>
@@ -6736,8 +6997,31 @@ function renderCheat() {
     `;
   }
 
+  const examToolsQuickHtml = `
+    <details class="exam-tools-quick">
+      <summary>
+        <span class="exam-tools-quick-head">
+          <span>${UI_ICONS.terminal} 考場工具速看</span>
+          <span class="exam-tools-quick-sub">cppreference 3 步 ＆ 考場真實環境</span>
+        </span>
+        <span class="exam-tools-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="exam-tools-grid">
+        <div class="exam-tools-box">
+          <div class="exam-tools-box-title">cppreference 3 步</div>
+          <div>① 跳過頂部 Template → ② 看 <code>Defined in header</code> → ③ <code>Ctrl+F</code> 搜 <code>Example</code> 直接抄。</div>
+        </div>
+        <div class="exam-tools-box">
+          <div class="exam-tools-box-title">考場真實環境</div>
+          <div>考場有內網英文字典、Linux 終端機可用 <code>diff</code> 比對輸出空白／換行、編輯器無 AI 自動補全、會發空白草稿紙。</div>
+        </div>
+      </div>
+    </details>
+  `;
+
   document.getElementById('app').innerHTML = `
     <h1 class="tab-page-title">CPE 速查</h1>
+    ${examToolsQuickHtml}
     ${renderSubTabsHtml('CPE 速查分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${cheatSub === k ? 'active' : ''}" onclick="cheatSub='${k}';renderCheat()">${lbl}</button>`).join(''))}
     ${body}
   `;
@@ -7345,9 +7629,11 @@ function renderRoadmap() {
     }).join('');
 
     body = `
-      ${renderExamScheduleCards()}
       <section class="plan-hero">
-        <div class="plan-hero-title">2027 新制 CPE 56 總進度儀表板</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="plan-hero-title">2027 新制 CPE 56 總進度儀表板</div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="cheatSub='exam';switchTab('cheat')">${UI_ICONS.calendar} 2027 考期與行事曆 .ics ↗</button>
+        </div>
         <div class="plan-hero-sub">
           <span>14 大主題 × 4 題 ＝ 56 題。綠底代表已 AC；圓點代表盲寫熟練度：</span>
           <span style="display:inline-flex;align-items:center;gap:4px;">${mDot('green')} 秒寫</span>
@@ -8238,7 +8524,7 @@ window.addEventListener('keydown', e => {
   const kbdModalEl = document.getElementById('kbdModal');
   const kbdOpen = !!(kbdModalEl && (!kbdModalEl.hidden || kbdModalEl.classList.contains('open')));
   if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !inEditable) {
-    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #shareCardModal.open');
+    const otherOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #shareCardModal.open, #examDocsModal.open');
     if (!otherOpen) {
       e.preventDefault();
       if (kbdOpen) closeKbdModal();
@@ -8246,7 +8532,16 @@ window.addEventListener('keydown', e => {
       return;
     }
   }
-  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open, #shareCardModal.open');
+  // 工作台 Alt+D 開啟／關閉考場文件（cppreference），編輯器內亦可用
+  if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyD' || String(e.key || '').toLowerCase() === 'd') && wsCurrentCode) {
+    const otherBlocking = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open, #shareCardModal.open');
+    if (!otherBlocking) {
+      e.preventDefault();
+      toggleExamDocsModal();
+      return;
+    }
+  }
+  const modalsOpen = document.querySelector('#botPanel.open, #cheatDrawer.open, #pwaModal.open, #accountModal.open, #pdfModal.open, #supportModal.open, #kbdModal.open, #shareCardModal.open, #examDocsModal.open');
   if (modalsOpen) return;
 
   // 工作台 Alt+← / Alt+→ 快速切換上一題／下一題（模擬考模式不啟用）

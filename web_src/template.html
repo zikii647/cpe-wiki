@@ -441,6 +441,18 @@
   <div class="pdf-modal-body" id="pdfModalBody"></div>
 </section>
 
+<!-- 考場文件（cppreference）對話框 -->
+<div class="pwa-modal-backdrop" id="examDocsModalBackdrop" onclick="closeExamDocsModal()"></div>
+<section class="pwa-modal exam-docs-modal" id="examDocsModal" role="dialog" aria-modal="true" aria-labelledby="examDocsModalTitle" hidden>
+  <div class="pwa-modal-head">
+    <h3 class="pwa-modal-title" id="examDocsModalTitle">考場文件（cppreference）</h3>
+    <button type="button" class="bot-icon-btn" onclick="closeExamDocsModal()" aria-label="關閉">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="pwa-modal-body exam-docs-body" id="examDocsModalBody"></div>
+</section>
+
 <!-- 鍵盤快捷鍵速查對話框 -->
 <div class="pwa-modal-backdrop" id="kbdModalBackdrop" onclick="closeKbdModal()"></div>
 <section class="pwa-modal kbd-modal" id="kbdModal" role="dialog" aria-modal="true" aria-labelledby="kbdModalTitle" hidden>
@@ -460,6 +472,7 @@
     <div class="kbd-group">
       <div class="kbd-group-title">C++ 工作台編輯器</div>
       <div class="kbd-row"><span>編譯並 Judge 送出判題</span><span class="kbd-keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></div>
+      <div class="kbd-row"><span>開啟／關閉考場文件（cppreference）</span><span class="kbd-keys"><kbd>Alt</kbd>+<kbd>D</kbd></span></div>
       <div class="kbd-row"><span>單行／多行註解切換</span><span class="kbd-keys"><kbd>Ctrl</kbd>+<kbd>/</kbd></span></div>
       <div class="kbd-row"><span>接受前文單詞自動補全／縮排／反縮排</span><span class="kbd-keys"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></span></div>
       <div class="kbd-row"><span>切換上一題／下一題</span><span class="kbd-keys"><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></span></div>

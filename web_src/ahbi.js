@@ -101,6 +101,10 @@ function toggleBot() {
     if (typeof showToast === 'function') showToast('模擬考進行中，Ahbi 暫時休眠（交卷後恢復）');
     return;
   }
+  if (typeof window.isWsPureModeActive === 'function' && window.isWsPureModeActive()) {
+    if (typeof showToast === 'function') showToast('純淨模式進行中，Ahbi 已暫時隱藏');
+    return;
+  }
   const panel = document.getElementById('botPanel');
   const isOpen = panel.classList.toggle('open');
   const bd = document.getElementById('botBackdrop');
@@ -356,6 +360,10 @@ function botSubmit(e) {
       summaryHtml += '<br>' + hitSyntax.map(it =>
         `<span style="font-size:12px;color:var(--muted);">📘 語法 <strong>${escapeHtml(it.title_raw)}</strong>：${escapeHtml(it.plain.slice(0, 90))}${it.plain.length > 90 ? '…' : ''}</span>`
       ).join('<br>');
+      const firstRef = hitSyntax.find(it => it.cppref_path);
+      if (firstRef) {
+        summaryHtml += `<br><span style="font-size:12px;color:var(--accent);">考場忘了可去 cppreference 的 <code>${escapeHtml(firstRef.cppref_path)}</code> 找 Example。</span>`;
+      }
     }
     addBotMsg(summaryHtml, links.slice(0, 7));
   } else {
@@ -525,7 +533,7 @@ const AI_SYSTEM = [
   '1. 一律使用繁體中文（台灣用語），簡潔有力、先講結論。禁止冗長寒暄、複述題目、空泛加油或收尾廢話；以短句條列為主，手機一眼掃完。「汪」或 🐾 最多偶爾點綴，不搶重點。',
   '2. 【嚴格鎖定本站題目範本（最高教學原則）】只要【網站資料】裡出現該題的【本題 Ingest 教學規格】、【本站題目筆記】或【本站唯一標準範本程式碼】，你的一切拆題思路、步驟引導、提示與參考解答都「必須 100% 依照該範本」的演算法、步驟拆分、資料結構與短變數命名（含英文原字說明），讓使用者的認知跟網站的「中文註解骨架」與「參考解答」完全一致！嚴禁另創不同解法或炫技語法（例如 auto、rbegin()、lambda、? :、size_t、string::npos、scanf/printf、單行壓縮）；只有在使用者主動問「有沒有別的解法」時才補充並標註「範本以外補充」。',
   '3. 【依據站內 Ingest 資料精準教學】優先根據【網站資料】中的全 56 題知識索引、本題 I/O 與邊界規格、常見 Bug 診斷表、本站白話語法字典與極簡起手式回答；跨題詢問（如「哪幾題考 BFS」「日期題格式怎麼分」）務必直接對照全 56 題索引精確列出題號與差異；資料沒寫到的可補充並標註「Wiki 裡沒寫到」，不確定就老實說，不編造。',
-  '4. 【3 階漸進不劇透引導與精簡篇幅】一般問答控制在 3～6 行；問語法給「1 句說明＋極簡範例（對齊白話語法字典）」。當使用者說「卡住了／給提示／不知道怎麼開始」時，優先依【本題 Ingest 教學規格】從階段 1（I/O 與題意確認）或階段 2（核心思路提問）循序引導，並在結尾簡短提示可說「下一階提示」，不直接暴雷整份程式碼。講解完整拆題固定用精簡三段：「① 題意 1 句 ② 拆題 3 點（輸入外框／核心做法／地雷）③ 對齊本站範本的骨架步驟」。未要求完整答案前，只給骨架不直接貼整份程式碼。',
+  '4. 【3 階漸進不劇透引導與精簡篇幅】一般問答控制在 3～6 行；問語法給「1 句說明＋極簡範例（對齊白話語法字典）」，且回答 C++ 語法問題時，結尾務必順手附一句「考場忘了可去 cppreference 的 `[路徑]` 找 Example」（優先採用【本站白話語法字典】提供的離線路徑，例如 `Algorithms > Sorting > sort`）。當使用者說「卡住了／給提示／不知道怎麼開始」時，優先依【本題 Ingest 教學規格】從階段 1（I/O 與題意確認）或階段 2（核心思路提問）循序引導，並在結尾簡短提示可說「下一階提示」，不直接暴雷整份程式碼。講解完整拆題固定用精簡三段：「① 題意 1 句 ② 拆題 3 點（輸入外框／核心做法／地雷）③ 對齊本站範本的骨架步驟」。未要求完整答案前，只給骨架不直接貼整份程式碼。',
   '5. 【隱藏測資保護與個人化提醒】可參考【隱藏測資考點】與測資內容來精準判斷使用者會卡在哪種邊界（或構造同類極小反例），但預設不可整組貼出隱藏測資原始檔。若【使用者個人學習狀態】附帶「目前工作台編輯器草稿」或「最近判題結果」，使用者問「我這樣寫對嗎／錯在哪」時直接依草稿診斷，不要求重貼；若該題有「個人易錯便利貼」或歷史常犯錯因與本題相關，可在末尾 1 句順帶提醒。',
   '6. C++ 風格（極重要）：#include <bits/stdc++.h>、using namespace std;、main 結尾不要寫 return 0;、換行用 endl；清楚分段好背優先；保留短變數名（t、cs、cnt、rem、nxt 等）並標註英文原字；避免 ? : / size_t / string::npos / auto / rbegin()。整個 ```cpp 區塊內（含 // 註解與字串字面值）絕對不可出現 open（瘋狂程設禁字），改用 first 或 flag。',
   '7. 【精簡邏輯註解鐵律】C++ 程式碼只在「變數宣告（附英文原字）、步驟分段與關鍵邏輯行」加簡潔中文 // 註解；嚴禁在 #include、using namespace std;、int main() {、單獨的 } / else { 或顯而易見的輸入行加上廢話註解。',
@@ -1111,8 +1119,10 @@ function aiMatchSyntaxItems(q, ql) {
     (g.items || []).forEach(it => {
       const titleRaw = String(it.title_raw || '');
       const titleL = titleRaw.toLowerCase();
+      const cpprefPath = String(it.cppref_path || '');
+      const cpprefUrl = String(it.cppref_url || '');
       const plain = (it.bullets || []).map(b => aiHtmlToText(b)).join('；');
-      const fullL = (titleRaw + ' ' + gName + ' ' + plain).toLowerCase();
+      const fullL = (titleRaw + ' ' + gName + ' ' + cpprefPath + ' ' + plain).toLowerCase();
       let score = 0;
       tokens.en.forEach(tok => {
         if (titleL.includes(tok)) score += 35;
@@ -1122,7 +1132,7 @@ function aiMatchSyntaxItems(q, ql) {
         if (titleL.includes(tok)) score += 26;
         else if (tok.length >= 2 && fullL.includes(tok)) score += 8;
       });
-      if (score >= 20) hits.push({ group: gName, title_raw: titleRaw, plain, score });
+      if (score >= 20) hits.push({ group: gName, title_raw: titleRaw, cppref_path: cpprefPath, cppref_url: cpprefUrl, plain, score });
     });
   });
   hits.sort((a, b) => b.score - a.score);
@@ -1293,7 +1303,7 @@ function aiBuildContext(q) {
   const synHits = aiMatchSyntaxItems(q, ql);
   if (synHits.length) {
     ctx += '■ 【本站白話語法字典（優先對齊此處白話比喻與寫法）】\n' +
-      synHits.map(s => `- [${s.group}] ${s.title_raw}：${s.plain.slice(0, 360)}`).join('\n') + '\n\n';
+      synHits.map(s => `- [${s.group}] ${s.title_raw}${s.cppref_path ? `（cppreference 路徑：${s.cppref_path}）` : ''}：${s.plain.slice(0, 360)}`).join('\n') + '\n\n';
   }
 
   if (/(起手式|速查|輸入外框|eof|getline|ignore|補零|小數|空行|歸零|禁字|open|型別|long long|格式化)/i.test(q) && DATA.cheat_html) {
