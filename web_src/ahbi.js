@@ -16,6 +16,9 @@ let tipIdx = Math.floor(Math.random() * CPE_TIPS.length);
 
 const BOT_SIDE_STORE = 'ahbi_bot_side_v1';
 const BOT_SIZE_STORE = 'ahbi_bot_size_v1';
+const BOT_VIEWPORT_PAD = 12;
+const BOT_DOCK_SIDE_GAP = 20;
+const BOT_DOCK_BOTTOM_GAP = 88;
 
 function botGetSidePref() {
   try { return localStorage.getItem(BOT_SIDE_STORE) || 'auto'; } catch (e) { return 'auto'; }
@@ -31,28 +34,103 @@ function botGetSavedSize() {
   return null;
 }
 
+function botClearInlineLayout(panel) {
+  if (!panel) return;
+  panel.classList.remove('dragged', 'dragging', 'resizing');
+  panel.style.left = '';
+  panel.style.top = '';
+  panel.style.right = '';
+  panel.style.bottom = '';
+  panel.style.width = '';
+  panel.style.height = '';
+  panel.style.maxWidth = '';
+  panel.style.maxHeight = '';
+}
+
+function botGetBounds(panel) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isDragged = !!(panel && panel.classList.contains('dragged'));
+  if (isDragged) {
+    return {
+      pad: BOT_VIEWPORT_PAD,
+      maxW: Math.max(280, vw - BOT_VIEWPORT_PAD * 2),
+      maxH: Math.max(240, vh - BOT_VIEWPORT_PAD * 2)
+    };
+  }
+  return {
+    pad: BOT_VIEWPORT_PAD,
+    maxW: Math.max(280, vw - BOT_DOCK_SIDE_GAP * 2),
+    maxH: Math.max(240, vh - BOT_DOCK_BOTTOM_GAP - BOT_VIEWPORT_PAD)
+  };
+}
+
+function botClampDraggedPosition(panel) {
+  if (!panel || !panel.classList.contains('dragged')) return;
+  if (window.innerWidth < 768 || panel.classList.contains('expanded')) return;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = BOT_VIEWPORT_PAD;
+  const maxW = Math.max(280, vw - pad * 2);
+  const maxH = Math.max(240, vh - pad * 2);
+
+  const rect = panel.getBoundingClientRect();
+  const curW = parseFloat(panel.style.width) || rect.width || 400;
+  const curH = parseFloat(panel.style.height) || rect.height || 480;
+  const w = Math.round(Math.min(maxW, Math.max(Math.min(320, maxW), curW)));
+  const h = Math.round(Math.min(maxH, Math.max(Math.min(300, maxH), curH)));
+
+  const curLeft = Number.isFinite(parseFloat(panel.style.left)) ? parseFloat(panel.style.left) : rect.left;
+  const curTop = Number.isFinite(parseFloat(panel.style.top)) ? parseFloat(panel.style.top) : rect.top;
+  const maxL = Math.max(pad, vw - w - pad);
+  const maxT = Math.max(pad, vh - h - pad);
+  const left = Math.round(Math.min(Math.max(pad, curLeft), maxL));
+  const top = Math.round(Math.min(Math.max(pad, curTop), maxT));
+
+  panel.style.right = 'auto';
+  panel.style.bottom = 'auto';
+  panel.style.width = w + 'px';
+  panel.style.height = h + 'px';
+  panel.style.maxWidth = maxW + 'px';
+  panel.style.maxHeight = maxH + 'px';
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+}
+
 function botApplySavedSize(panel) {
   if (!panel) return;
-  if (window.innerWidth < 768 || panel.classList.contains('expanded')) {
+  if (window.innerWidth < 768) {
+    botClearInlineLayout(panel);
+    return;
+  }
+  if (panel.classList.contains('expanded')) {
     panel.style.width = '';
     panel.style.height = '';
+    panel.style.maxWidth = '';
     panel.style.maxHeight = '';
     return;
   }
+  const { maxW, maxH } = botGetBounds(panel);
   const sz = botGetSavedSize();
   if (!sz) {
     panel.style.width = '';
     panel.style.height = '';
-    panel.style.maxHeight = '';
+    panel.style.maxWidth = maxW + 'px';
+    panel.style.maxHeight = maxH + 'px';
+    if (panel.classList.contains('dragged')) botClampDraggedPosition(panel);
     return;
   }
-  const maxW = Math.max(320, window.innerWidth - 24);
-  const maxH = Math.max(320, window.innerHeight - 24);
-  const w = Math.round(Math.min(maxW, Math.max(320, sz.w)));
-  const h = Math.round(Math.min(maxH, Math.max(320, sz.h)));
+  const minW = Math.min(320, maxW);
+  const minH = Math.min(300, maxH);
+  const w = Math.round(Math.min(maxW, Math.max(minW, sz.w)));
+  const h = Math.round(Math.min(maxH, Math.max(minH, sz.h)));
   panel.style.width = w + 'px';
   panel.style.height = h + 'px';
-  panel.style.maxHeight = 'calc(100dvh - 24px)';
+  panel.style.maxWidth = maxW + 'px';
+  panel.style.maxHeight = maxH + 'px';
+  if (panel.classList.contains('dragged')) {
+    botClampDraggedPosition(panel);
+  }
 }
 
 function botApplyDock(resetDrag) {
@@ -2517,12 +2595,13 @@ function askAhbiQuiz(code) {
       panel.style.right = 'auto';
       panel.style.bottom = 'auto';
     }
-    const maxL = Math.max(8, window.innerWidth - dragState.width - 8);
-    const maxT = Math.max(8, window.innerHeight - dragState.height - 8);
-    const left = Math.min(Math.max(8, dragState.origLeft + dx), maxL);
-    const top = Math.min(Math.max(8, dragState.origTop + dy), maxT);
-    panel.style.left = left + 'px';
-    panel.style.top = top + 'px';
+    const pad = BOT_VIEWPORT_PAD;
+    const maxL = Math.max(pad, window.innerWidth - dragState.width - pad);
+    const maxT = Math.max(pad, window.innerHeight - dragState.height - pad);
+    const left = Math.min(Math.max(pad, dragState.origLeft + dx), maxL);
+    const top = Math.min(Math.max(pad, dragState.origTop + dy), maxT);
+    panel.style.left = Math.round(left) + 'px';
+    panel.style.top = Math.round(top) + 'px';
   });
 
   function endDrag(e) {
@@ -2565,15 +2644,26 @@ function askAhbiQuiz(code) {
           btn.setAttribute('aria-label', '展開對話框');
         }
       }
-      // 固定當下實際座標，讓四個邊緣與角落拖曳都精準不跳動
+      // 固定當下實際座標（並先確保在可視範圍內），讓四個邊緣與角落拖曳都精準不跳動
+      const pad = BOT_VIEWPORT_PAD;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const maxW = Math.max(280, vw - pad * 2);
+      const maxH = Math.max(240, vh - pad * 2);
+      const initW = Math.round(Math.min(maxW, Math.max(Math.min(320, maxW), rect.width)));
+      const initH = Math.round(Math.min(maxH, Math.max(Math.min(300, maxH), rect.height)));
+      const initL = Math.round(Math.min(Math.max(pad, rect.left), Math.max(pad, vw - initW - pad)));
+      const initT = Math.round(Math.min(Math.max(pad, rect.top), Math.max(pad, vh - initH - pad)));
+
       panel.classList.add('dragged', 'resizing');
-      panel.style.left = Math.round(rect.left) + 'px';
-      panel.style.top = Math.round(rect.top) + 'px';
+      panel.style.left = initL + 'px';
+      panel.style.top = initT + 'px';
       panel.style.right = 'auto';
       panel.style.bottom = 'auto';
-      panel.style.width = Math.round(rect.width) + 'px';
-      panel.style.height = Math.round(rect.height) + 'px';
-      panel.style.maxHeight = 'calc(100dvh - 16px)';
+      panel.style.width = initW + 'px';
+      panel.style.height = initH + 'px';
+      panel.style.maxWidth = maxW + 'px';
+      panel.style.maxHeight = maxH + 'px';
       edge.classList.add('is-active');
       document.body.classList.add('bot-resizing');
 
@@ -2583,10 +2673,10 @@ function askAhbiQuiz(code) {
         dir,
         startX: e.clientX,
         startY: e.clientY,
-        origLeft: rect.left,
-        origTop: rect.top,
-        origW: rect.width,
-        origH: rect.height
+        origLeft: initL,
+        origTop: initT,
+        origW: initW,
+        origH: initH
       };
       try { edge.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -2595,11 +2685,11 @@ function askAhbiQuiz(code) {
       if (!rs || e.pointerId !== rs.id) return;
       const dx = e.clientX - rs.startX;
       const dy = e.clientY - rs.startY;
-      const minW = 320;
-      const minH = 300;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const pad = 8;
+      const pad = BOT_VIEWPORT_PAD;
+      const minW = Math.min(320, Math.max(280, vw - pad * 2));
+      const minH = Math.min(300, Math.max(240, vh - pad * 2));
 
       let left = rs.origLeft;
       let top = rs.origTop;
@@ -2621,6 +2711,9 @@ function askAhbiQuiz(code) {
         top = nextTop;
         height = bottomEdge - nextTop;
       }
+      if (rs.dir.includes('s')) {
+        height = Math.min(vh - top - pad, Math.max(minH, rs.origH + dy));
+      }
 
       panel.style.left = Math.round(left) + 'px';
       panel.style.top = Math.round(top) + 'px';
@@ -2634,6 +2727,7 @@ function askAhbiQuiz(code) {
       panel.classList.remove('resizing');
       document.body.classList.remove('bot-resizing');
       try { rs.edge.releasePointerCapture(e.pointerId); } catch (err) {}
+      botClampDraggedPosition(panel);
       const rect = panel.getBoundingClientRect();
       try {
         localStorage.setItem(BOT_SIZE_STORE, JSON.stringify({
@@ -2653,10 +2747,6 @@ function askAhbiQuiz(code) {
       botApplyDock(true);
       if (typeof showToast === 'function') showToast('已重設 Ahbi 對話框大小');
     });
-  });
-
-  window.addEventListener('resize', () => {
-    botApplySavedSize(panel);
   });
 })();
 

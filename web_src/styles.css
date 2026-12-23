@@ -2283,7 +2283,7 @@
   }
   .bot-panel {
     position: fixed; right: 20px; bottom: 88px;
-    width: min(400px, calc(100vw - 28px)); max-height: 72vh;
+    width: min(400px, calc(100vw - 40px)); max-height: min(72vh, calc(100dvh - 100px));
     background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px;
     box-shadow: var(--shadow-lg);
     z-index: 50; display: none; flex-direction: column; overflow: hidden;
@@ -2312,10 +2312,13 @@
       transition: background .15s ease;
     }
     .bot-resize-n { top: -3px; left: 12px; right: 12px; height: 7px; cursor: ns-resize; }
+    .bot-resize-s { bottom: -3px; left: 12px; right: 12px; height: 7px; cursor: ns-resize; }
     .bot-resize-w { left: -3px; top: 12px; bottom: 12px; width: 7px; cursor: ew-resize; }
     .bot-resize-e { right: -3px; top: 12px; bottom: 12px; width: 7px; cursor: ew-resize; }
     .bot-resize-nw { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; border-radius: 6px 0 0 0; }
     .bot-resize-ne { top: -4px; right: -4px; width: 14px; height: 14px; cursor: nesw-resize; border-radius: 0 6px 0 0; }
+    .bot-resize-sw { bottom: -4px; left: -4px; width: 14px; height: 14px; cursor: nesw-resize; border-radius: 0 0 0 6px; }
+    .bot-resize-se { bottom: -4px; right: -4px; width: 14px; height: 14px; cursor: nwse-resize; border-radius: 0 0 6px 0; }
     .bot-panel.open .bot-resize-edge:hover,
     .bot-panel.resizing .bot-resize-edge.is-active {
       background: color-mix(in srgb, var(--accent) 42%, transparent);
