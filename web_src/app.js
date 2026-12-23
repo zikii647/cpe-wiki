@@ -3144,14 +3144,28 @@ async function runCloudJudge(c56, source, mode, customIn, onProgress, isCancelle
   return { engine: engineUsed, verdict: overall, passed, total: cases.length, max_time_ms: maxMs, warnings, results };
 }
 
-function highlightCppEditor(code) {
+function highlightCppEditor(code, ghost) {
   const src = String(code || '').replace(/\r\n/g, '\n');
   const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|^([ \t]*#\s*include)([ \t]*)(<[^>\n]+>|"(?:\\.|[^"\\\n])*")|^([ \t]*#[a-zA-Z_]\w*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(open)\b|\b(using|namespace|return|if|else|for|while|do|switch|case|default|break|continue|struct|class|const|static|true|false|nullptr|sizeof|typedef|typename|template)\b|\b(int|long|double|float|char|bool|void|short|unsigned|signed|string|vector|map|set|unordered_map|unordered_set|queue|stack|deque|priority_queue|pair|auto)\b|\b(std|cin|cout|endl|getline|sort|reverse|min|max|abs|swap|push_back|pop_back|push|pop|front|top|empty|size|clear|begin|end|find|insert|erase|count|substr|stoi|stoll|to_string|printf|scanf|main)\b|\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?[uUlLfF]*)\b/gm;
+  const gPos = ghost && typeof ghost.pos === 'number' && ghost.pos >= 0 && ghost.pos <= src.length ? ghost.pos : -1;
+  const gHtml = gPos >= 0 ? String(ghost.html || '') : '';
+  let gInserted = gPos < 0;
+  const emitPlain = (from, to) => {
+    if (!gInserted && gPos >= from && gPos <= to) {
+      gInserted = true;
+      return escapeHtml(src.slice(from, gPos)) + gHtml + escapeHtml(src.slice(gPos, to));
+    }
+    return from < to ? escapeHtml(src.slice(from, to)) : '';
+  };
   let out = '';
   let last = 0;
   let m;
   while ((m = re.exec(src)) !== null) {
-    if (m.index > last) out += escapeHtml(src.slice(last, m.index));
+    if (m.index > last) out += emitPlain(last, m.index);
+    else if (!gInserted && gPos === m.index) {
+      gInserted = true;
+      out += gHtml;
+    }
     if (m[1] !== undefined) out += `<span class="ed-cmt">${escapeHtml(m[1])}</span>`;
     else if (m[2] !== undefined) out += `<span class="ed-pre">${escapeHtml(m[2])}</span>${escapeHtml(m[3])}<span class="ed-str">${escapeHtml(m[4])}</span>`;
     else if (m[5] !== undefined) out += `<span class="ed-pre">${escapeHtml(m[5])}</span>`;
@@ -3162,8 +3176,13 @@ function highlightCppEditor(code) {
     else if (m[10] !== undefined) out += `<span class="ed-fn">${escapeHtml(m[10])}</span>`;
     else if (m[11] !== undefined) out += `<span class="ed-num">${escapeHtml(m[11])}</span>`;
     last = re.lastIndex;
+    if (!gInserted && gPos === last) {
+      gInserted = true;
+      out += gHtml;
+    }
   }
-  if (last < src.length) out += escapeHtml(src.slice(last));
+  out += emitPlain(last, src.length);
+  if (!gInserted) out += gHtml;
   return out;
 }
 
@@ -3272,14 +3291,125 @@ function wsUpdateCaretLineUi(ed) {
   lcEl.textContent = `第 ${cur} 行 · 共 ${total} 行`;
 }
 
+const WS_CPP_TEMPLATE_WORDS = new Set([
+  'using', 'namespace', 'std', 'include', 'iostream', 'main', 'return',
+  'int', 'long', 'double', 'float', 'char', 'bool', 'void', 'short',
+  'unsigned', 'signed', 'const', 'static', 'auto', 'true', 'false', 'nullptr',
+  'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default',
+  'break', 'continue', 'struct', 'class', 'sizeof', 'typedef', 'typename', 'template',
+  'ios', 'sync_with_stdio', 'cin', 'tie', 'cout', 'endl'
+]);
+let wsGhostState = null;
+let wsGhostDismissedAt = null;
+
+function wsStripCppNonCodeKeepLen(src) {
+  return String(src || '').replace(
+    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|^[ \t]*#\s*include[ \t]*(?:<[^>\n]+>|"(?:\\.|[^"\\\n])*")|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gm,
+    m => m.replace(/[^\n]/g, ' ')
+  );
+}
+
+function wsComputeGhostSuggestion(ed) {
+  if (!ed || document.activeElement !== ed) return null;
+  if (ed.selectionStart !== ed.selectionEnd) return null;
+  const raw = String(ed.value || '');
+  const val = raw.replace(/\r\n/g, '\n');
+  const pos = ed.selectionStart || 0;
+  if (wsGhostDismissedAt && wsGhostDismissedAt.pos === pos && wsGhostDismissedAt.len === val.length) {
+    return null;
+  }
+  const nextCh = val[pos] || '';
+  if (/[A-Za-z0-9_]/.test(nextCh)) return null;
+  const before = val.slice(0, pos);
+  const m = before.match(/([A-Za-z_][A-Za-z0-9_]*)$/);
+  if (!m) return null;
+  const prefix = m[1];
+  if (prefix.length < 2) return null;
+  const prefixStart = pos - prefix.length;
+  if (prefixStart > 0 && val[prefixStart - 1] === '#') return null;
+  if (!wsScanCppContext(before).inCode) return null;
+
+  const cleaned = wsStripCppNonCodeKeepLen(val);
+  const wordRe = /\b[A-Za-z_][A-Za-z0-9_]{2,}\b/g;
+  const stats = new Map();
+  let wm;
+  while ((wm = wordRe.exec(cleaned)) !== null) {
+    const w = wm[0];
+    const start = wm.index;
+    const end = start + w.length;
+    if (start === prefixStart && end === pos) continue;
+    if (w.length <= prefix.length || !w.startsWith(prefix)) continue;
+    let info = stats.get(w);
+    if (!info) {
+      info = {
+        word: w,
+        count: 0,
+        lastBefore: -1,
+        nearestDist: Infinity,
+        isBuiltin: WS_CPP_TEMPLATE_WORDS.has(w)
+      };
+      stats.set(w, info);
+    }
+    info.count++;
+    if (end <= prefixStart && start > info.lastBefore) {
+      info.lastBefore = start;
+    }
+    const dist = end <= prefixStart ? (prefixStart - end) : (start - pos);
+    if (dist < info.nearestDist) info.nearestDist = dist;
+  }
+  if (!stats.size) return null;
+
+  let best = null;
+  for (const cand of stats.values()) {
+    if (!best) { best = cand; continue; }
+    const aBefore = cand.lastBefore >= 0;
+    const bBefore = best.lastBefore >= 0;
+    if (aBefore !== bBefore) { if (aBefore) best = cand; continue; }
+    if (cand.isBuiltin !== best.isBuiltin) { if (!cand.isBuiltin) best = cand; continue; }
+    if (aBefore && cand.lastBefore !== best.lastBefore) {
+      if (cand.lastBefore > best.lastBefore) best = cand;
+      continue;
+    }
+    if (!aBefore && cand.nearestDist !== best.nearestDist) {
+      if (cand.nearestDist < best.nearestDist) best = cand;
+      continue;
+    }
+    if (cand.count !== best.count) {
+      if (cand.count > best.count) best = cand;
+      continue;
+    }
+    if (cand.word.length < best.word.length) best = cand;
+  }
+  if (!best) return null;
+
+  const nlIdx = val.indexOf('\n', pos);
+  const restOfLine = nlIdx === -1 ? val.slice(pos) : val.slice(pos, nlIdx);
+  return {
+    prefix,
+    word: best.word,
+    suffix: best.word.slice(prefix.length),
+    pos,
+    inline: /^[ \t]*$/.test(restOfLine),
+    onFirstLine: before.indexOf('\n') === -1
+  };
+}
+
 function wsSyncHighlight() {
   const ed = document.getElementById('wsCodeEditor');
   const inner = document.getElementById('wsCodeHighlightInner');
   const gut = document.getElementById('wsEditorGutter');
   if (!ed) return;
   const val = String(ed.value || '').replace(/\r\n/g, '\n');
+  wsGhostState = wsComputeGhostSuggestion(ed);
   if (inner) {
-    const html = highlightCppEditor(val);
+    let ghost = null;
+    if (wsGhostState) {
+      const ghostHtml = wsGhostState.inline
+        ? `<span class="ed-ghost">${escapeHtml(wsGhostState.suffix)}</span>`
+        : `<span class="ed-ghost-anchor"><span class="ed-ghost-pill${wsGhostState.onFirstLine ? ' below' : ''}">${escapeHtml(wsGhostState.word)}<span class="ed-ghost-kbd">Tab</span></span></span>`;
+      ghost = { pos: wsGhostState.pos, html: ghostHtml };
+    }
+    const html = highlightCppEditor(val, ghost);
     inner.innerHTML = val.endsWith('\n') ? html + ' ' : (html || ' ');
   }
   if (gut) {
@@ -4323,7 +4453,7 @@ function renderCodeEditorPanelHtml(c56, draftCode, isMock = false) {
           ${isMock ? '' : '<button type="button" class="bot-qbtn" onclick="openCheatDrawer()">插入積木</button>'}
           <button type="button" class="bot-qbtn hide-mobile ${wsFocusCode ? 'active' : ''}" id="wsFocusBtn" onclick="toggleWsFocusCode()" aria-pressed="${wsFocusCode ? 'true' : 'false'}" title="展開全寬編輯器專注寫碼">${wsFocusCode ? '恢復雙欄' : '專注寫碼'}</button>
         </div>
-        <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab / Shift+Tab 縮排 · <button type="button" class="footer-link" style="font-size:11.5px;" onclick="openKbdModal()">快捷鍵 (?)</button></span>
+        <span class="ide-kbd-hint" style="font-size:11.5px;color:var(--muted);">Ctrl+Enter 判題 · Ctrl+/ 註解 · Tab 補全／縮排 · <button type="button" class="footer-link" style="font-size:11.5px;" onclick="openKbdModal()">快捷鍵 (?)</button></span>
       </div>
 
       <div class="code-editor-shell">
@@ -4373,8 +4503,11 @@ function bindWorkspaceEditorEvents(c56) {
   const code = c56.code;
   const ed = document.getElementById('wsCodeEditor');
   if (ed) {
+    wsGhostState = null;
+    wsGhostDismissedAt = null;
     wsSyncHighlight();
     ed.addEventListener('input', () => {
+      wsGhostDismissedAt = null;
       wsAutoStartTimer();
       wsSaveDraft(code, ed.value);
       wsSyncHighlight();
@@ -4382,28 +4515,41 @@ function bindWorkspaceEditorEvents(c56) {
       if (window.AhbiPet) window.AhbiPet.onTyping();
     });
     ed.addEventListener('paste', () => {
+      wsGhostDismissedAt = null;
       wsScheduleCaretMargin(ed, true);
     });
     ed.addEventListener('mouseup', () => {
-      wsUpdateCaretLineUi(ed);
+      wsSyncHighlight();
       if (ed.selectionStart === ed.selectionEnd) {
         wsScheduleCaretMargin(ed, true);
       }
     });
-    ed.addEventListener('keyup', () => {
-      wsUpdateCaretLineUi(ed);
+    ed.addEventListener('keyup', e => {
+      if (e.key === 'Escape') return;
+      wsSyncHighlight();
     });
     ed.addEventListener('focus', () => {
-      wsUpdateCaretLineUi(ed);
+      wsSyncHighlight();
       wsScheduleCaretMargin(ed, true);
       if (window.AhbiPet) window.AhbiPet.onEditorFocusChange();
     });
     ed.addEventListener('blur', () => {
+      wsGhostState = null;
+      wsGhostDismissedAt = null;
+      wsSyncHighlight();
       if (window.AhbiPet) window.AhbiPet.onEditorFocusChange();
     });
     ed.addEventListener('scroll', wsSyncScroll);
     ed.addEventListener('keydown', e => {
       if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape' && wsGhostState) {
+        e.preventDefault();
+        e.stopPropagation();
+        wsGhostDismissedAt = { pos: ed.selectionStart || 0, len: String(ed.value || '').replace(/\r\n/g, '\n').length };
+        wsGhostState = null;
+        wsSyncHighlight();
+        return;
+      }
       if (
         e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
         e.key === 'ArrowLeft' || e.key === 'ArrowRight' ||
@@ -4439,6 +4585,17 @@ function bindWorkspaceEditorEvents(c56) {
         e.preventDefault();
         const val = ed.value;
         const s = ed.selectionStart, end = ed.selectionEnd;
+        if (wsGhostState && s === end && s === wsGhostState.pos && wsGhostState.suffix) {
+          const suf = wsGhostState.suffix;
+          wsGhostState = null;
+          wsGhostDismissedAt = null;
+          wsReplaceRange(ed, s, s, suf, s + suf.length, s + suf.length);
+          wsSaveDraft(code, ed.value);
+          wsSyncHighlight();
+          wsEnsureCaretMargin(ed, true);
+          wsScheduleCaretMargin(ed, true);
+          return;
+        }
         if (s !== end && val.slice(s, end).includes('\n')) {
           const lineStart = val.lastIndexOf('\n', Math.max(0, s - 1)) + 1;
           let lineEnd = val.indexOf('\n', end);
