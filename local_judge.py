@@ -250,12 +250,24 @@ def compare_output(actual_raw: str, expected_raw: str) -> tuple[str, int]:
     return "WA", find_diff_line(actual_raw, expected_raw)
 
 
+ANSI_OSC_RE = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+ANSI_CSI_RE = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]")
+ANSI_ORPHAN_GCC_RE = re.compile(r"\[[0-9;]*m\[K(?!\])")
+
+
+def strip_ansi(text: str) -> str:
+    """移除 ANSI 終端機顏色／游標控制碼，保留原始行號、縮排與 ^ 指標對齊。"""
+    cleaned = ANSI_OSC_RE.sub("", text)
+    cleaned = ANSI_CSI_RE.sub("", cleaned)
+    return ANSI_ORPHAN_GCC_RE.sub("", cleaned)
+
+
 def compile_cpp(gpp: str, std_flag: str, source: str, work_dir: Path) -> tuple[Path | None, str]:
     """編譯 C++ 原始碼至暫存執行檔，回傳 (exe_path, compile_error)。"""
     src_file = work_dir / "main.cpp"
     exe_file = work_dir / ("main.exe" if os.name == "nt" else "main")
     src_file.write_text(source, encoding="utf-8")
-    cmd = [gpp, std_flag, "-O2", str(src_file), "-o", str(exe_file)]
+    cmd = [gpp, std_flag, "-O2", "-fdiagnostics-color=never", str(src_file), "-o", str(exe_file)]
     try:
         res = subprocess.run(
             cmd,
@@ -269,7 +281,7 @@ def compile_cpp(gpp: str, std_flag: str, source: str, work_dir: Path) -> tuple[P
 
     if res.returncode != 0 or not exe_file.exists():
         err = (res.stderr or res.stdout or b"").decode("utf-8", errors="replace")
-        err = err.replace(str(src_file), "main.cpp").strip()
+        err = strip_ansi(err).replace(str(src_file), "main.cpp").strip()
         return None, err or f"編譯失敗（exit code {res.returncode}）"
     return exe_file, ""
 

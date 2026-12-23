@@ -2953,6 +2953,13 @@ function compareOutputClient(actualRaw, expectedRaw) {
   return { verdict: 'WA', diff_line: findDiff() };
 }
 
+function stripAnsiCodes(text) {
+  return String(text || '')
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '')
+    .replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '')
+    .replace(/\[[0-9;]*m\[K(?!\])/g, '');
+}
+
 async function execViaJudge0(source, stdin) {
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), 15000);
@@ -2968,7 +2975,7 @@ async function execViaJudge0(source, stdin) {
     const j = await res.json();
     const sid = j.status && j.status.id;
     const ms = j.time ? Math.round(parseFloat(j.time) * 1000) : 0;
-    if (sid === 6) return { ok: true, engine: '雲端 Judge0', ce: j.compile_output || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: ms };
+    if (sid === 6) return { ok: true, engine: '雲端 Judge0', ce: stripAnsiCodes(j.compile_output) || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: ms };
     if (sid === 5) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'TLE', stdout: j.stdout || '', stderr: '執行逾時', time_ms: ms };
     if (sid >= 7 && sid <= 12) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'RE', stdout: j.stdout || '', stderr: j.stderr || j.message || (j.status && j.status.description) || 'Runtime Error', time_ms: ms };
     if (sid === 3 || sid === 4) return { ok: true, engine: '雲端 Judge0', ce: '', status: 'OK', stdout: j.stdout || '', stderr: j.stderr || '', time_ms: ms };
@@ -2990,7 +2997,7 @@ async function execViaGodbolt(source, stdin) {
         source,
         compiler: 'g142',
         options: {
-          userArguments: '-O2',
+          userArguments: '-O2 -fdiagnostics-color=never',
           compilerOptions: { executorRequest: true },
           executeParameters: { stdin: stdin || '' },
           filters: { execute: true }
@@ -3002,7 +3009,7 @@ async function execViaGodbolt(source, stdin) {
     if (!res.ok) throw new Error('Godbolt HTTP ' + res.status);
     const g = await res.json();
     const joinLines = arr => Array.isArray(arr) ? arr.map(x => x.text || '').join('\n') : '';
-    const buildErr = g.buildResult ? joinLines(g.buildResult.stderr) : '';
+    const buildErr = g.buildResult ? stripAnsiCodes(joinLines(g.buildResult.stderr)) : '';
     if (g.buildResult && g.buildResult.code !== 0) {
       return { ok: true, engine: '雲端 Godbolt', ce: buildErr || 'Compilation Error', status: 'CE', stdout: '', stderr: '', time_ms: g.execTime || 0 };
     }
@@ -3810,6 +3817,9 @@ function updateWorkspaceHistoryUi(code) {
 function renderJudgeResult(res, c56, attempt) {
   const box = document.getElementById('wsJudgeResult');
   if (!box) return;
+  if (res && typeof res.compile_error === 'string') {
+    res.compile_error = stripAnsiCodes(res.compile_error);
+  }
   wsLastJudge = res;
   const v = res.verdict || 'ERR';
   const warnsHtml = (res.warnings || []).map(w => `
