@@ -506,7 +506,8 @@ def md_to_html(
                 if re.match(r"^[-*]\s+", s):
                     indent = len(lines[i]) - len(lines[i].lstrip())
                     cls = ' class="sub-li"' if indent >= 2 else ""
-                    items.append(f"<li{cls}>{render_inline(re.sub(r'^[-*]\s+', '', s), valid_cpe56_codes)}</li>")
+                    item = re.sub(r'^[-*]\s+', '', s)
+                    items.append(f"<li{cls}>{render_inline(item, valid_cpe56_codes)}</li>")
                     i += 1
                 else:
                     break
@@ -518,10 +519,12 @@ def md_to_html(
             while i < len(lines):
                 s = lines[i].strip()
                 if re.match(r"^\d+\.\s+", s):
-                    items.append(f"<li>{render_inline(re.sub(r'^\d+\.\s+', '', s), valid_cpe56_codes)}</li>")
+                    item = re.sub(r'^\d+\.\s+', '', s)
+                    items.append(f"<li>{render_inline(item, valid_cpe56_codes)}</li>")
                     i += 1
                 elif re.match(r"^[-*]\s+", s) and (len(lines[i]) - len(lines[i].lstrip())) >= 2:
-                    items.append(f'<li class="sub-li">{render_inline(re.sub(r"^[-*]\s+", "", s), valid_cpe56_codes)}</li>')
+                    item = re.sub(r"^[-*]\s+", "", s)
+                    items.append(f'<li class="sub-li">{render_inline(item, valid_cpe56_codes)}</li>')
                     i += 1
                 else:
                     break
