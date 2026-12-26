@@ -99,11 +99,11 @@ tags: [CPE, 考場須知, 瘋狂程設, 評測訊息, 2027新制, set, stack, qu
 | 考場突然腦袋空白想不起來... | 去手冊點哪一頁？ | 裡面找哪個名字？ |
 | :--- | :--- | :--- |
 | 字串長度、搜尋字元、讀整行 | **`<string>` (`std::string`)** | `size`、`find`、`getline`（在頁面最下面） |
-| 整行拆單字／拆未知個數數字 | **`<sstream>` (`std::stringstream`)** | `stringstream ss(line); while (ss >> w)` |
-| 置物櫃加東西、量長度、清空 | **`<vector>` (`std::vector`)** | `push_back`、`size`、`clear` |
+| 整行拆單字／拆未知個數數字 | **`<sstream>` (`std::istringstream`)** | `istringstream sin(s); while (sin >> w)` |
+| 置物櫃加東西、量長度、清空 | **`<vector>` (`std::vector`)** | `push_back`、`size`、`back`、`pop_back` |
 | 排隊、翻轉字串、比大小 | **`<algorithm>`** | `sort`、`reverse`、`min`、`max` |
 | 轉大小寫、判是不是字母/數字 | **`<cctype>`** | `tolower`、`toupper`、`isalpha`、`isdigit` |
-| 固定印小數點幾位、靠右補空白 | **`<iomanip>`** | `setprecision`（搭 `fixed`）、`setw` |
+| 固定印小數點幾位、整數補零 | **`<cstdio>` (`printf`)** | `printf("%.3lf\n", ans)`、`printf("%02d", x)` |
 | 記帳本統計、點名簿判環去重 | **`<map>` / `<set>`** | `operator[]`、`insert`、`count` |
 | 括號配對疊盤子、排隊先進先出 | **`<stack>` / `<queue>`** | `push`、`pop`、`empty`、`top`（stack）/ `front`（queue） |
 
@@ -140,30 +140,29 @@ while (n != 1 && !seen.count(n)) {
 
 ---
 
-### 積木 2：`stack` 後進先出（疊盤子 ➔ 括號配對神器）
-* **白話記憶**：像自助餐疊盤子，**最後放上去的左括號 `(` `[`，必須最先被右括號 `)` `]` 拿走配對**！（已納入 CPE 56 `cpe56143` 堆疊佇列主題，必寫！）
+### 積木 2：`stack`（或用 `string` 當堆疊）後進先出（疊盤子 ➔ 括號配對神器）
+* **白話記憶**：像自助餐疊盤子，**最後放上去的左括號 `(` `[`，必須最先被右括號 `)` `]` 拿走配對**！本站 `cpe56143` 直接用 **`string p;` 搭 `push_back` / `back()` / `pop_back()`** 模擬堆疊，不用多背 `stack` 容器也能寫，兩者邏輯完全相同！
 * **近年真題**：`UVa 673 Parentheses Balance`（2025-09 Q3）。
 
 ```cpp
-// 括號配對模板（UVa 673 核心寫法，記得先 cin.ignore 再 getline 讀空行！）
-stack<char> st;
-bool ok = true;
-for (char c : s) {
+// 括號配對模板（UVa 673 核心寫法，cin >> T 後先多寫一次 getline 吃換行！）
+string p;                                  // 用 string 當 stack（也可用 stack<char>）
+int succ = 1;
+for (auto &c : s) {
     if (c == '(' || c == '[') {
-        st.push(c);                        // 左括號先疊上去
+        p.push_back(c);                    // 左括號先疊上去
     } else if (c == ')' || c == ']') {
-        if (st.empty()) { ok = false; break; }  // 盤子是空的卻來右括號 ➔ 錯！
-        char top = st.top();               // 偷看最上面那個
-        if ((c == ')' && top != '(') || (c == ']' && top != '[')) {
-            ok = false; break;
+        if (p.empty()) { succ = 0; break; } // 盤子是空的卻來右括號 ➔ 錯！
+        if ((c == ')' && p.back() != '(') || (c == ']' && p.back() != '[')) {
+            succ = 0; break;
         }
-        st.pop();                          // 配對成功，拿走最上面那片
+        p.pop_back();                      // 配對成功，拿走最上面那片
     }
 }
-if (ok && st.empty()) cout << "Yes" << endl;
+if (succ && p.empty()) cout << "Yes" << endl;
 else cout << "No" << endl;
 ```
-* **地雷提醒**：① 呼叫 `st.top()` 或 `st.pop()` **前一定要先寫 `if (st.empty())`**，空盤子硬抓會直接 `RUN-ERROR`！② 迴圈結束必須確認 **`ok && st.empty()`**（避免剩下一堆沒配對的左括號）！③ 空字串測資也算 `Yes`，必用 `getline(cin, s)` 讀。
+* **地雷提醒**：① 呼叫 `p.back()` 或 `p.pop_back()`（`stack` 則是 `top()` / `pop()`）**前一定要先寫 `if (p.empty())`**，空盤子硬抓會直接 `RUN-ERROR`！② 迴圈結束必須確認 **`succ && p.empty()`**（避免剩下一堆沒配對的左括號）！③ 空字串測資也算 `Yes`，必用 `getline(cin, s)` 讀。
 
 ---
 
@@ -189,30 +188,29 @@ while (q.size() > 1) {
 
 ---
 
-### 積木 4：`getline` ＋ `stringstream` ＋ `reverse`（整行拆單字與防換行殘留）
-* **白話記憶**：先用 `getline` 把整行含空白吞進 `line`，再倒進 `stringstream ss(line)` 這台「自動吐詞機」，用 `while (ss >> word)` 一次吐出一個單字；要倒著印就丟給 `reverse`，要去重照字母排就塞進 `set<string>`！
+### 積木 4：`getline` ＋ `istringstream` ＋ `reverse`（整行拆單字與防換行殘留）
+* **白話記憶**：先用 `getline` 把整行含空白吞進 `line`，再倒進 `istringstream sin(line)` 這台「自動吐詞機」，用 `while (sin >> word)` 一次吐出一個單字；要倒著印就丟給 `reverse`，要去重照字母排就塞進 `set<string>`！
 * **近年真題**：`UVa 483 Word Scramble`（2025-09 Q2）、`UVa 10815 Andy's First Dictionary`（2025-03 Q3）。
 
 ```cpp
 // 情境 A：整行拆單字並把每個單字反轉（UVa 483 核心）
 string line;
 while (getline(cin, line)) {
-    stringstream ss(line);                 // 把整行倒進吐詞機
+    istringstream sin(line);               // 把整行倒進吐詞機
     string word;
-    bool first = true;                     // 避開瘋狂程設禁字 open！
-    while (ss >> word) {                   // 自動跳過空白，一個字一個字吐
+    int pd = 0;                            // 避開瘋狂程設禁字 open！
+    while (sin >> word) {                  // 自動跳過空白，一個字一個字吐
         reverse(word.begin(), word.end()); // 單字前後顛倒
-        if (!first) cout << " ";
+        if (pd++) cout << " ";
         cout << word;
-        first = false;
     }
     cout << endl;
 }
 
 // 情境 B：整篇文章只留英文字母、轉小寫、去重按字典序印（UVa 10815 核心）
-// 把非字母的標點符號都改成空白 ' '，再整行丟進 stringstream 吐字塞進 set<string> dict！
+// 把非字母的標點符號都改成空白 ' '，再整行丟進 istringstream 吐字塞進 set<string> dict！
 ```
-* **地雷提醒**：① 只有在 `cin >> n` **後面馬上接 `getline`** 時，才要夾一行 **`cin.ignore(1000, '\n');`**；連續 `getline` 千萬別加！② 吐詞機 `ss >> word` 會自動吃掉多個連續空白，若題目要保留原本多個空白（如 `483` 嚴格測資）則改掃字元累積 `word`。
+* **地雷提醒**：① 只有在 `cin >> T;` **後面馬上接 `getline`** 時，才要先多寫一行 **`getline(cin, s);`** 吃掉殘留換行；連續 `getline` 千萬別多吃！② 吐詞機 `sin >> word` 會自動吃掉多個連續空白，若題目要保留原本多個空白（如 `483` 嚴格測資）則改掃字元累積 `word`。
 
 ---
 

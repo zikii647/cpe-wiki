@@ -2662,60 +2662,108 @@ int main() {
 
 const CPE_SNIPPETS = [
   {
-    title: '極簡起手式模板',
-    tags: 'main 標頭 起手式 template',
-    code: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n\t\n}`,
+    title: '極簡 4 行起手式（免 return 0）',
+    freq: '56 題',
+    tags: 'main 標頭 起手式 template bits long long ll',
+    code: `#include <bits/stdc++.h>\nusing namespace std;\n// typedef long long ll; // 數字超過 20 億時打開\n\nint main() {\n\t\n}`,
     cpprefPath: 'Input/output > iostream',
     cpprefUrl: 'https://en.cppreference.com/w/cpp/header/iostream'
   },
   {
-    title: '三大輸入外框（EOF / T組 / 0結束）',
-    tags: 'while cin eof 輸入 框架',
-    code: `// 1. 讀到檔尾 EOF\nint n;\nwhile (cin >> n) {\n}\n\n// 2. 先給 T 組\nint t; cin >> t;\nwhile (t--) {\n}\n\n// 3. 讀到 0 0 結束\nlong long a, b;\nwhile (cin >> a >> b && (a || b)) {\n}`,
+    title: '三大輸入外框（T組 / 結束訊號 / EOF）',
+    freq: '56 題',
+    tags: 'while cin eof t組 0結束 輸入 框架 cas',
+    code: `// 1. 先給 T 組（29 題最高頻；要印編號加 int cas = 1;）\nint T;\ncin >> T;\nwhile (T--) {\n}\n\n// 2. 讀到 0 或 0 0 結束（19 題）\nint n;\nwhile (cin >> n && n) {\n}\n\n// 3. 讀到檔尾 EOF（8 題）\nstring s;\nwhile (cin >> s) {\n}`,
     cpprefPath: 'Input/output > basic_istream > operator>>',
     cpprefUrl: 'https://en.cppreference.com/w/cpp/io/basic_istream/operator_gtgt'
   },
   {
-    title: '整行讀取 getline + 吃掉殘留換行',
-    tags: 'getline cin.ignore 字串 空白',
-    code: `int t;\ncin >> t;\ncin.ignore(1000, '\\n'); // 吃掉數字後面的換行符\nwhile (t--) {\n\tstring s;\n\tgetline(cin, s);\n}`,
-    cpprefPath: 'Strings > basic_string > getline',
-    cpprefUrl: 'https://en.cppreference.com/w/cpp/string/basic_string/getline'
+    title: '範圍迴圈 for (auto &x : v)',
+    freq: '18 題',
+    tags: 'auto range for 迴圈 讀入 巡覽',
+    code: `vector<int> a(n);\nfor (auto &v : a) cin >> v;\nfor (auto &c : s) {\n\t// 逐一處理每個字元 c\n}`,
+    cpprefPath: 'C++ language > Statements > Range-based for',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/language/range-for'
   },
   {
-    title: 'stringstream 用空白切單字／數字',
-    tags: 'stringstream sstream split 切字串',
-    code: `string line, word;\nwhile (getline(cin, line)) {\n\tstringstream ss(line);\n\twhile (ss >> word) {\n\t\t// 逐一處理每個 word\n\t}\n}`,
-    cpprefPath: 'Input/output > basic_stringstream',
-    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/basic_stringstream'
+    title: 'vector 置物櫃 ＋ push_back',
+    freq: '13 題',
+    tags: 'vector push_back 陣列 動態',
+    code: `vector<int> a(n); // 已知 n 格\nvector<int> ans;\nans.push_back(x);`,
+    cpprefPath: 'Containers > vector',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/container/vector'
   },
   {
-    title: 'vector 排序（升序 / 降序 / 自訂）',
-    tags: 'vector sort greater 自訂比較',
-    code: `vector<int> a(n);\nsort(a.begin(), a.end()); // 由小到大\nsort(a.begin(), a.end(), greater<int>()); // 由大到小`,
-    cpprefPath: 'Algorithms > Sorting > sort',
-    cpprefUrl: 'https://en.cppreference.com/w/cpp/algorithm/sort'
+    title: 'Case 編號 ＋ 組間空行（避禁字 open）',
+    freq: '9 題',
+    tags: 'case cas 空行 pd pe 輸出格式',
+    code: `int pd = 0, cas = 1;\nwhile (T--) {\n\tif (pd++) cout << endl; // 第 2 組起才先空一行\n\tcout << "Case " << cas++ << ": " << ans << endl;\n}`,
+    cpprefPath: 'Input/output > Manipulators > endl',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/manip/endl'
   },
   {
-    title: 'map 次數統計 + 巡覽',
-    tags: 'map 計數 count 字典 查表 iterator',
-    code: `map<string, int> mp;\nmp[key]++;\nif (mp.count(q)) cout << mp[q] << endl;\nfor (map<string, int>::iterator it = mp.begin(); it != mp.end(); it++) {\n\tcout << it->first << " " << it->second << endl;\n}`,
+    title: '拆位數（% 10 / 10）與進制短除法',
+    freq: '8 題',
+    tags: 'mod 10 拆位數 進制 base 負二進位',
+    code: `while (n > 0) {\n\tint d = n % 10; // 取個位數\n\tn /= 10;        // 砍個位數\n}`,
+    cpprefPath: 'C++ language > Expressions > Arithmetic operators',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/language/operator_arithmetic'
+  },
+  {
+    title: 'getline 吃換行 ＋ istringstream 拆詞',
+    freq: '7 題',
+    tags: 'getline istringstream sstream split 整行 空白 換行',
+    code: `int T;\ncin >> T;\nstring s;\ngetline(cin, s); // 吃掉 T 後面的殘留換行\nwhile (T--) {\n\tgetline(cin, s);\n\tistringstream sin(s);\n\tint x;\n\twhile (sin >> x) {\n\t\t// 逐一處理每個數字或單字\n\t}\n}`,
+    cpprefPath: 'Input/output > basic_istringstream',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/basic_istringstream'
+  },
+  {
+    title: 'map 計數分組 ＋ 2D 防出界網格',
+    freq: '6 題',
+    tags: 'map 計數 count 2d 網格 棋盤 auto',
+    code: `map<char, int> m;\nfor (auto &c : s) m[c]++;\nfor (auto &kv : m) {\n\tcout << kv.first << " " << kv.second << endl;\n}\n\n// 2D 免檢查出界（如踩地雷 / 迷宮）\nmap<int, map<int, char>> g;`,
     cpprefPath: 'Containers > map',
     cpprefUrl: 'https://en.cppreference.com/w/cpp/container/map'
   },
   {
-    title: 'queue / stack 佇列與堆疊',
-    tags: 'queue stack front top pop push',
-    code: `queue<int> q;\nq.push(x); q.front(); q.pop();\n\nstack<char> st;\nst.push(c); st.top(); st.pop();`,
-    cpprefPath: 'Containers > queue',
-    cpprefUrl: 'https://en.cppreference.com/w/cpp/container/queue'
+    title: 'printf 補零與固定小數位（%02d / %.3lf）',
+    freq: '6 題',
+    tags: 'printf 補零 小數 格式化 double lf data',
+    code: `printf("%.3lf\\n", ans);            // 固定 3 位小數\nprintf("%02d:%02d\\n", h, m);       // 不滿 2 位自動補 0\nprintf("%d-%s-%02d\\n", y, s.data(), d); // string 需加 .data()`,
+    cpprefPath: 'Input/output > C-style I/O > printf',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/c/fprintf'
   },
   {
-    title: '小數位數 fixed + setprecision 與 __gcd',
-    tags: 'double fixed setprecision gcd 數學',
-    code: `cout << fixed << setprecision(3) << ans << endl;\nint g = __gcd(a, b);`,
-    cpprefPath: 'Input/output > Manipulators > setprecision',
-    cpprefUrl: 'https://en.cppreference.com/w/cpp/io/manip/setprecision'
+    title: 'sort 排序 ＋ reverse 降冪 ＋ 自訂 LESS',
+    freq: '6 題',
+    tags: 'sort reverse 降冪 自訂比較 less operator',
+    code: `sort(a.begin(), a.end());    // 由小到大\nreverse(a.begin(), a.end()); // 反轉即由大到小\n\n// 自訂比較函式：bool LESS(int a, int b) { return abs(a) < abs(b); }\n// sort(a.begin(), a.end(), LESS);`,
+    cpprefPath: 'Algorithms > Sorting > sort',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/algorithm/sort'
+  },
+  {
+    title: '.back() / .pop_back()（砍尾端空白・string 堆疊）',
+    freq: '5 題',
+    tags: 'back pop_back push_back stack 堆疊 括號 空白 pe',
+    code: `// 1. 砍掉行尾空白防 PE\nwhile (!s.empty() && s.back() == ' ') s.pop_back();\n\n// 2. 用 string 當 stack 做括號配對\nstring p;\np.push_back(c);\nif (!p.empty() && p.back() == '(') p.pop_back();`,
+    cpprefPath: 'Strings > basic_string > pop_back',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/string/basic_string/pop_back'
+  },
+  {
+    title: 'set 自動去重查重 ＋ string(n, c) 重複字元',
+    freq: '4 題',
+    tags: 'set count insert 去重 string 重複字元',
+    code: `set<int> seen;\nseen.insert(x);\nif (seen.count(x)) { /* 已存在 */ }\n\nstring pad = string(n, ' '); // 產生 n 個空白`,
+    cpprefPath: 'Containers > set',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/container/set'
+  },
+  {
+    title: '進階：next_permutation / queue / priority_queue / gcd',
+    freq: '1~2 題',
+    tags: 'next_permutation queue bfs priority_queue gcd 排列 佇列 堆積',
+    code: `// 1. 不重複字典序全排列（先 sort 再 do-while）\nsort(s.begin(), s.end());\ndo { cout << s << endl; } while (next_permutation(s.begin(), s.end()));\n\n// 2. queue 先進先出（發牌 / BFS）\nqueue<int> Q; Q.push(x); Q.front(); Q.pop();\n\n// 3. 2 行遞迴 gcd\n// int gcd(int a, int b) { return b ? gcd(b, a % b) : a; }`,
+    cpprefPath: 'Algorithms > next_permutation',
+    cpprefUrl: 'https://en.cppreference.com/w/cpp/algorithm/next_permutation'
   }
 ];
 
@@ -4326,7 +4374,7 @@ function renderCheatDrawerBody() {
   const itemsHtml = list.length ? list.map((it, idx) => `
     <div class="snippet-card">
       <div class="snippet-top">
-        <span class="snippet-title">${escapeHtml(it.title)}</span>
+        <span class="snippet-title">${escapeHtml(it.title)}${it.freq ? ` <span class="tag" style="margin-left:4px;font-size:11px;vertical-align:middle;">${escapeHtml(it.freq)}</span>` : ''}</span>
         <div style="display:flex;gap:5px;">
           <button class="bot-qbtn" onclick="copySnippet(${idx})">複製</button>
           ${wsCurrentCode ? `<button class="bot-qbtn" onclick="insertSnippet(${idx})">插入編輯區</button>` : ''}

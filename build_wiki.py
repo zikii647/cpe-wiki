@@ -115,12 +115,12 @@ def render_inline_math(s: str) -> str:
 
 
 CPP_KEYWORDS = {
-    "int", "long", "double", "float", "char", "bool", "void", "auto", "const", "size_t",
-    "string", "vector", "map", "set", "stack", "queue", "priority_queue", "pair", "stringstream",
-    "unordered_set", "unordered_map", "using", "namespace", "std",
+    "int", "long", "double", "float", "char", "bool", "void", "auto", "const", "size_t", "typedef", "struct",
+    "string", "vector", "map", "set", "stack", "queue", "priority_queue", "pair", "stringstream", "istringstream",
+    "unordered_set", "unordered_map", "using", "namespace", "std", "operator",
     "if", "else", "for", "while", "do", "break", "continue", "return", "true", "false",
-    "cin", "cout", "endl", "sort", "reverse", "abs", "llabs", "min", "max", "swap", "getline",
-    "next_permutation", "fixed", "setprecision", "setw", "isalpha", "isdigit", "islower", "isupper",
+    "cin", "cout", "endl", "printf", "hex", "sort", "reverse", "abs", "llabs", "min", "max", "swap", "getline",
+    "next_permutation", "fixed", "setprecision", "setw", "isalpha", "isdigit", "islower", "isupper", "isspace",
     "toupper", "tolower", "sqrt", "pow", "sin", "cos", "acos", "__gcd", "LLONG_MAX",
 }
 
@@ -796,6 +796,7 @@ def collect_data() -> dict:
                     ),
                 }
             )
+    concepts.sort(key=lambda x: (-len(x["related_problems"]), x["slug"]))
 
     history_stats = json.loads(HISTORY_STATS_PATH.read_text(encoding="utf-8")) if HISTORY_STATS_PATH.exists() else {}
     hist_by_code = history_stats.get("by_code", {})
