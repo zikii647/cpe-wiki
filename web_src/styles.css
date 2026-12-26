@@ -2346,7 +2346,7 @@
     background: var(--surface); color: var(--text);
     border-bottom: 1px solid var(--border);
     padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    position: relative;
+    position: relative; flex-shrink: 0;
   }
   .bot-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .bot-avatar-sm {
@@ -2419,10 +2419,15 @@
   .ai-settings {
     display: none; padding: 14px; background: var(--surface);
     border-top: 1px solid var(--border); font-size: 12.5px;
-    position: absolute; inset: 56px 0 0 0; z-index: 12;
-    overflow-y: auto;
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
   }
   .ai-settings.show { display: flex; flex-direction: column; gap: 10px; }
+  .bot-panel.settings-open .bot-body,
+  .bot-panel.settings-open .bot-quick,
+  .bot-panel.settings-open .bot-input-row,
+  .bot-panel:has(.ai-settings.show) .bot-body,
+  .bot-panel:has(.ai-settings.show) .bot-quick,
+  .bot-panel:has(.ai-settings.show) .bot-input-row { display: none; }
   .ai-set-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .ai-set-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .ai-set-title { font-weight: 700; font-size: 13.5px; letter-spacing: -0.01em; }
@@ -4350,7 +4355,6 @@
   [data-theme="glass"] .ide-tbtn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
   [data-theme="glass"] .ide-kbd-row { color: #a8aab9; }
   [data-theme="glass"] .btn:disabled { opacity: 0.56; }
-  [data-theme="glass"] .ai-settings { background: rgba(18, 19, 25, 0.98); }
   [data-theme="glass"] .btn-ghost { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.12); color: var(--text); }
   [data-theme="glass"] .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(129, 140, 248, 0.5); color: #fff; transform: translateY(-1px); }
   [data-theme="glass"] .btn:active { transform: translateY(0.5px); filter: none; }
@@ -4572,7 +4576,8 @@
     backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
   }
   [data-theme="glass"] .bot-head, [data-theme="glass"] .bot-quick, [data-theme="glass"] .bot-input-row,
-  [data-theme="glass"] .drawer-head, [data-theme="glass"] .ai-settings { background: transparent; }
+  [data-theme="glass"] .drawer-head { background: transparent; }
+  [data-theme="glass"] .ai-settings { background: rgba(18, 19, 25, 0.94); }
   [data-theme="glass"] .bot-body, [data-theme="glass"] .drawer-body { background: rgba(0, 0, 0, 0.22); }
   [data-theme="glass"] .bot-msg { background: rgba(255, 255, 255, 0.05); }
   [data-theme="glass"] .bot-msg.user { background: var(--grad); color: #fff; border-color: transparent; }

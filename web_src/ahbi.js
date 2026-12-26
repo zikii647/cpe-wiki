@@ -859,12 +859,22 @@ function aiUpdateMood() {
   }
 }
 
+let _botMsgSavedScroll = null;
 function aiToggleSettings(forceShow) {
   const box = document.getElementById('aiSettings');
-  const show = typeof forceShow === 'boolean' ? forceShow : !box.classList.contains('show');
+  const panel = document.getElementById('botPanel');
+  const msgs = document.getElementById('botMessages');
+  if (!box) return;
+  const wasShown = box.classList.contains('show');
+  const show = typeof forceShow === 'boolean' ? forceShow : !wasShown;
+  if (show && !wasShown && msgs) _botMsgSavedScroll = msgs.scrollTop;
   box.classList.toggle('show', show);
+  if (panel) panel.classList.toggle('settings-open', show);
   if (show) {
     aiSyncProviderUI(aiGetProvider(), aiGetModel(), aiGetThink());
+  } else if (wasShown && msgs && _botMsgSavedScroll !== null) {
+    msgs.scrollTop = _botMsgSavedScroll;
+    _botMsgSavedScroll = null;
   }
 }
 function aiToggleKeyVisible() {
@@ -895,7 +905,7 @@ function aiSaveSettings() {
     if (key) localStorage.setItem(cfg.keyStore, key);
     else localStorage.removeItem(cfg.keyStore);
   } catch (e) {}
-  document.getElementById('aiSettings').classList.remove('show');
+  aiToggleSettings(false);
   aiUpdateMood();
   addBotMsg(key
     ? `已啟用線上陪讀（${escapeHtml(cfg.name)} · ${escapeHtml(aiDisplayModel(model))}｜思考：${escapeHtml(aiThinkShortLabel(model, think))}），可以直接問題或貼程式碼抓 bug 🐾`
