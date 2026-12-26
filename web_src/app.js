@@ -5863,6 +5863,7 @@ function renderDrill() {
     setWorkspaceWide(true);
     wsDraftMode = 'drill';
     wsCurrentCode = c56.code;
+    wsShowPdf = false;
     wsUsedHint = drillReveal > 0;
     if (drillReveal >= 2) {
       wsMaxHintStage = 2;
@@ -5898,6 +5899,12 @@ function renderDrill() {
             ${renderSrsBadgeHtml(item.code, true)}
           </div>
           <h2 class="flash-title" style="margin:6px 0 10px;">${escapeHtml(item.title)}</h2>
+          <div class="ws-actions" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="pdfToggleBtn" onclick="togglePdfViewer('${escapeHtml(c56.code)}')">${UI_ICONS.file} 原題 PDF</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openPdfModal('${escapeHtml(c56.code)}')" title="以放大視窗預覽原題 PDF">${UI_ICONS.file} 放大檢視</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleExamDocsModal()" title="依本題主題列出相關 cppreference（快捷鍵 Alt+D）">${UI_ICONS.book} 考場文件</button>
+          </div>
+          <div id="pdfSlot"></div>
           <div class="flash-q">
             <div class="flash-q-label">題目一句話</div>
             ${(prob && prob.summary) || `主題 ${escapeHtml(item.catId)} ${escapeHtml(item.catName)} 經典題，建議直接在右側寫 C++ 並 Judge！`}
