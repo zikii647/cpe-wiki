@@ -226,8 +226,7 @@ function getExamShortMonth(dateStr) {
 function getExamDays(dateStr) {
   const target = dateStr || getNextUpcomingExam().date || DATA.exam_date;
   if (!target) return 0;
-  const exam = new Date(target + 'T18:00:00+08:00');
-  return Math.max(0, Math.ceil((exam - new Date()) / 86400000));
+  return Math.max(0, signedDaysBetween(todayStr(), target));
 }
 
 function getExamRegStatus(ex) {
@@ -1103,6 +1102,28 @@ function triggerImportMastery() {
 function getProblemBySlug(slug) {
   return (DATA.problems || []).find(x => x.slug === slug) || null;
 }
+function getProblemFlashBackHtml(prob) {
+  if (!prob) return '';
+  if (prob.flash_back) return prob.flash_back;
+  if (prob._flashBackCache) return prob._flashBackCache;
+  const rawHtml = String(prob.html || '');
+  if (!rawHtml) return '';
+  try {
+    const startIdx = rawHtml.search(/<h2[^>]*>\s*二、/);
+    if (startIdx >= 0) {
+      let slice = rawHtml.slice(startIdx);
+      const endIdx = slice.search(/<h2[^>]*>\s*四、/);
+      if (endIdx > 0) slice = slice.slice(0, endIdx);
+      slice = slice.replace(/<hr\s*\/?>\s*$/i, '').trim();
+      if (slice) {
+        prob._flashBackCache = slice;
+        return slice;
+      }
+    }
+  } catch (e) {}
+  prob._flashBackCache = rawHtml;
+  return rawHtml;
+}
 function findProblemSlugByUva(uva) {
   const u = String(uva);
   const c56 = (DATA.cpe56 && DATA.cpe56.problems || []).find(x => String(x.uva) === u && x.problem_slug);
@@ -1352,6 +1373,7 @@ function stopDrillTimerOnly() {
 
 function leaveWorkspace() {
   if (window.AhbiPet) window.AhbiPet.beforeAppRender();
+  document.body.classList.remove('ws-mobile-code-active');
   stopMockCountdownTicker();
   wsJudgeRunToken++;
   wsJudgeRunning = false;
@@ -2101,7 +2123,7 @@ function renderTodayTaskCard() {
         </div>
         <div class="today-hub-head-actions">
           ${pri ? `<button type="button" class="rec-swap-btn" onclick="cycleNextRecommendation()" title="換另一道推薦題目">${UI_ICONS.refresh} 換一題</button>` : ''}
-          <button type="button" class="today-task-link" onclick="openPacingCard()" title="前往地圖分頁查看完整配速計畫">配速計畫 →</button>
+          <button type="button" class="today-task-link" onclick="openPacingCard()" title="前往進度分頁查看完整配速計畫">配速計畫 →</button>
         </div>
       </div>
 
@@ -2261,11 +2283,10 @@ function renderHero() {
     <section class="hero-card">
       <div class="hero-grid">
         <div class="hero-left">
-          <div class="hero-eyebrow-row">
-            <div class="hero-eyebrow">2027 CPE 56 · PRACTICE WORKBENCH</div>
+          <div class="hero-top-row">
+            <p class="hero-greet">${timeGreeting()}</p>
             ${streakHtml}
           </div>
-          <p class="hero-greet">${timeGreeting()}</p>
           <div class="hero-actions">
             <button class="btn btn-ghost" onclick="drillSub='drill';switchTab('drill')">${UI_ICONS.target} 盲寫抽考</button>
             <button class="btn btn-ghost" onclick="openCheatDrawer()">${UI_ICONS.code} 語法小抄</button>
@@ -2607,11 +2628,11 @@ function renderProblems() {
     <div class="search-row">
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、主題、別名或解法（如 螞蟻棋盤、BFS、閏年）" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、主題、別名或語法" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
         <kbd class="search-kbd hide-mobile" aria-hidden="true">/</kbd>
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
-        <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">${UI_ICONS.map} 地圖</button>
+        <button type="button" class="view-seg-btn ${showingMap ? 'active' : ''}" data-view="map" onclick="switchCpe56View('map')">${UI_ICONS.map} 主題</button>
         <button type="button" class="view-seg-btn ${!showingMap ? 'active' : ''}" data-view="list" onclick="switchCpe56View('list')">${UI_ICONS.list} 列表</button>
       </div>
     </div>
@@ -4654,6 +4675,7 @@ function setWsMobilePane(pane) {
     wsMobileScrollPos[wsMobilePane] = window.scrollY || 0;
   }
   wsMobilePane = nextPane;
+  document.body.classList.toggle('ws-mobile-code-active', wsMobilePane === 'code');
   const grid = document.getElementById('wsGrid');
   if (grid) grid.setAttribute('data-mobile-pane', wsMobilePane);
   document.querySelectorAll('#wsPaneSwitch .ws-pane-btn').forEach(b => {
@@ -5092,6 +5114,7 @@ function openCpe56Problem(code, opts = {}) {
   wsShowYt = false;
   wsLastJudge = null;
   wsMobilePane = 'problem';
+  document.body.classList.remove('ws-mobile-code-active');
   wsMobileScrollPos = { problem: 0, code: 0 };
   wsFocusCode = false;
   wsResetTimer();
@@ -5133,7 +5156,7 @@ function openCpe56Problem(code, opts = {}) {
     <details class="hint-details" ontoggle="wsOnHintToggle(2, this.open)">
       <summary><span style="display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book} 階段 2｜解題精髓與參考程式碼</span><span class="hint-pill hint-pill-lock">展開後鎖定秒寫</span></summary>
       <div class="hint-body">
-        ${prob.flash_back || prob.html}
+        ${getProblemFlashBackHtml(prob)}
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost btn-sm" onclick="askAhbiQuiz('${escapeHtml(c56.code)}')">${UI_ICONS.sparkles} 看完了？請 Ahbi 出 1 題觀念小測驗</button>
         </div>
@@ -5760,7 +5783,7 @@ function renderDrillRevealHtml(prob, stage) {
   }
   return `
     <div class="flash-back" style="margin-top:14px;">
-      ${(prob && (prob.flash_back || prob.html)) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「查看題目詳情 ↗」看原題 PDF 與解答影片！</div>'}
+      ${getProblemFlashBackHtml(prob) || '<div class="empty" style="padding:14px;">此題尚未撰寫個人筆記，點「查看題目詳情 ↗」看原題 PDF 與解答影片！</div>'}
     </div>
   `;
 }
@@ -5789,11 +5812,15 @@ function setDrillReveal(stage) {
 
 function renderDrill() {
   const mockLive = isMockExamActive();
-  const subBar = renderSubTabsHtml('盲寫與模擬考模式', `
-    <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';stopFlashCountdown();renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
-    <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';flashTimerCardKey='';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
-    <button type="button" class="sub-tab ${drillSub === 'mock' ? 'active' : ''}" onclick="drillSub='mock';stopFlashCountdown();renderDrill()">${UI_ICONS.clock} 限時模擬考${mockLive ? '<span class="mock-live-dot" aria-label="進行中"></span>' : ''}</button>
-  `);
+  document.body.classList.remove('ws-mobile-code-active');
+  const subBar = `
+    <h1 class="tab-page-title">實戰演練</h1>
+    ${renderSubTabsHtml('盲寫與模擬考模式', `
+      <button type="button" class="sub-tab ${drillSub === 'drill' ? 'active' : ''}" onclick="drillSub='drill';stopFlashCountdown();renderDrill()">${UI_ICONS.target} 盲寫抽考與輪巡</button>
+      <button type="button" class="sub-tab ${drillSub === 'flash' ? 'active' : ''}" onclick="drillSub='flash';flashTimerCardKey='';renderDrill()">${UI_ICONS.layers} 10 秒快刷閃卡</button>
+      <button type="button" class="sub-tab ${drillSub === 'mock' ? 'active' : ''}" onclick="drillSub='mock';stopFlashCountdown();renderDrill()">${UI_ICONS.clock} 限時模擬考${mockLive ? '<span class="mock-live-dot" aria-label="進行中"></span>' : ''}</button>
+    `)}
+  `;
 
   if (drillSub === 'mock') {
     setWorkspaceWide(false);
@@ -6000,11 +6027,7 @@ function renderDrill() {
     </div>
     ${mainAreaHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
-      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：今日到期複習 → 忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練（右側預設空白起手式，不影響工作台草稿）</span>
-      <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" onclick="exportMasteryJson()">${UI_ICONS.download} 匯出備份 JSON</button>
-        <button class="btn btn-ghost btn-sm" onclick="triggerImportMastery()">${UI_ICONS.upload} 匯入還原</button>
-      </div>
+      <span style="font-size:12.5px;color:var(--muted);">輪巡優先序：今日到期複習 → 忘了重練 → 卡一下 → 尚未盲寫 → 最久沒練（進度備份與還原位於右上「設定」）</span>
     </div>
   `;
   if (item && c56) {
@@ -6785,7 +6808,7 @@ function renderFlashContent(subBar) {
     </div>
     ${srsBadge ? `<div class="drill-srs-strip" style="margin-bottom:8px;">${srsBadge}</div>` : ''}
     <div class="flash-back" onclick="event.stopPropagation()">
-      ${p.flash_back || p.html}
+      ${getProblemFlashBackHtml(p)}
       <div class="mastery-bar" style="margin-top:14px;padding-top:12px;">
         <span style="font-size:12.5px;color:var(--muted);">快刷自評（同步盲寫熟練度）：</span>
         <div class="mastery-btns">
@@ -7774,8 +7797,8 @@ function renderRoadmap() {
   }
 
   document.getElementById('app').innerHTML = `
-    <h1 class="tab-page-title">練功地圖</h1>
-    ${renderSubTabsHtml('練功地圖分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join(''))}
+    <h1 class="tab-page-title">進度與統計</h1>
+    ${renderSubTabsHtml('進度與統計分類', subs.map(([k, lbl]) => `<button type="button" class="sub-tab ${roadSub === k ? 'active' : ''}" onclick="roadSub='${k}';renderRoadmap()">${lbl}</button>`).join(''))}
     ${body}
   `;
   initSubTabsHints();
@@ -10573,7 +10596,8 @@ function toggleTopClockPop(e) {
 
 function updateTopClockUi() {
   const wrap = document.getElementById('topClockWrap');
-  if (wrap) wrap.hidden = false;
+  if (!wrap) return;
+  wrap.hidden = false;
   renderTopClockNow();
   scheduleTopClockTick();
 }

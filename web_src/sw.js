@@ -1,6 +1,5 @@
 const CACHE_NAME = 'cpe56-pwa-__PWA_CACHE_VERSION__';
 const PRECACHE_URLS = [
-  './',
   './index.html',
   './privacy.html',
   './manifest.webmanifest',
@@ -29,7 +28,6 @@ self.addEventListener('install', event => {
           )
         )
       )
-      .then(() => self.skipWaiting())
   );
 });
 

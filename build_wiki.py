@@ -706,28 +706,29 @@ def extract_summary(body: str) -> str:
 
 
 def extract_flash_and_skeleton(body: str) -> tuple[str, str, bool, str]:
-    """抽取閃卡背面（解題重點＋極簡 AC 碼）、盲寫專用的「中文註解骨架」，以及純淨原始程式碼 `raw_code`。"""
-    parts: list[str] = []
-    m_ess = re.search(r"##\s*二、[^\n]*\n(.*?)(?=\n---|\n##\s*三、)", body, re.S)
-    if m_ess:
-        parts.append("<h3>解題重點</h3>" + md_to_html(m_ess.group(1).strip(), hide_first_h1=False))
-
+    """抽取盲寫專用的「中文註解骨架」與純淨原始程式碼 `raw_code`（閃卡背面改由前端自 `html` 按需擷取，避免重複塞入 ~480 KB HTML）。"""
     m_code = re.search(r"```(?:cpp|c\+\+)\n(.*?)```", body, re.S)
     skeleton_html = ""
     has_comments = False
     raw_code = ""
     if m_code:
         raw_code = m_code.group(1).strip("\n")
-        full_block, has_comments = render_code_block(
+        _, has_comments = render_code_block(
             raw_code, "cpp", allow_modes=True, default_mode="full", label="極簡 AC 程式碼"
         )
-        parts.append(full_block)
         if has_comments:
             skeleton_html, _ = render_code_block(
                 raw_code, "cpp", allow_modes=False, default_mode="skeleton",
                 label="中文註解骨架（照步驟盲寫）", skeleton_only=True
             )
-    return "\n".join(parts), skeleton_html, has_comments, raw_code
+    return "", skeleton_html, has_comments, raw_code
+
+
+def minify_css_safe(css: str) -> str:
+    """安全輕量壓縮 CSS：移除區塊註解、行首尾多餘空白與空白行，不改動屬性值內空白以確保 calc() 與內容零風險。"""
+    no_comments = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    lines = [ln.strip() for ln in no_comments.splitlines()]
+    return "\n".join(ln for ln in lines if ln)
 
 
 def collect_data() -> dict:
@@ -971,7 +972,7 @@ def build() -> Path:
     )
 
     tpl = (WEB_SRC_DIR / "template.html").read_text(encoding="utf-8")
-    css = (WEB_SRC_DIR / "styles.css").read_text(encoding="utf-8")
+    css = minify_css_safe((WEB_SRC_DIR / "styles.css").read_text(encoding="utf-8"))
     js = (
         (WEB_SRC_DIR / "app.js").read_text(encoding="utf-8")
         + "\n\n"

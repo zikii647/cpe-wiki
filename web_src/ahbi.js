@@ -144,12 +144,9 @@ function botApplyDock(resetDrag) {
     panel.style.bottom = '';
   }
   const pref = botGetSidePref();
-  const isWide = window.innerWidth >= 980;
-  const inWs = location.hash.startsWith('#cpe56/');
   let wantLeft = false;
   if (pref === 'left') wantLeft = true;
-  else if (pref === 'right') wantLeft = false;
-  else wantLeft = isWide && inWs;
+  else wantLeft = false;
 
   if (!panel.classList.contains('dragged')) {
     panel.classList.toggle('dock-left', wantLeft);
@@ -855,10 +852,10 @@ function aiUpdateMood() {
     const t = aiResolveThink(m, aiGetThink());
     const tTag = t === 'auto' ? '' : ` · 思考:${AI_THINK_LABELS[t] || t}`;
     if (mood) mood.textContent = aiDisplayModel(m) + tTag;
-    if (inp) inp.placeholder = '問 Ahbi CPE 56 題目、語法，或貼程式碼抓 bug（Shift+Enter 換行）';
+    if (inp) inp.placeholder = '問 CPE 56 題目、語法，或貼程式碼抓 bug';
   } else {
     if (mood) mood.textContent = '離線查詢模式';
-    if (inp) inp.placeholder = '輸入題號、中文關鍵字（如 螞蟻棋盤、BFS）或 地雷／提示';
+    if (inp) inp.placeholder = '輸入題號、關鍵字或「地雷／提示」';
   }
 }
 
