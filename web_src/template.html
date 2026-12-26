@@ -91,7 +91,7 @@
 <!-- 黏性頂部列 -->
 <header class="topbar">
   <div class="top-inner">
-    <div class="brand" onclick="switchTab('problems')" title="回到題庫">
+    <div class="brand" role="button" tabindex="0" onclick="switchTab('problems')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('problems');}" title="回到題庫">
       <button type="button" class="brand-badge" onclick="event.stopPropagation();toggleBot()" aria-label="開啟 Ahbi 陪讀" title="問 Ahbi">
         <img src="ahbi.jpg" alt="Ahbi">
       </button>
@@ -169,8 +169,8 @@
           <div class="settings-section settings-footer-actions">
             <button type="button" class="settings-action-btn" onclick="reopenWelcomeCard()">新手引導</button>
             <button type="button" class="settings-action-btn" onclick="openKbdModal()">快捷鍵 (?)</button>
-            <button type="button" class="settings-action-btn" onclick="openFeedbackModal()">💬 給作者回饋</button>
-            <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">☕ 支持作者</button>
+            <button type="button" class="settings-action-btn" onclick="openFeedbackModal()">給作者回饋</button>
+            <button type="button" class="settings-action-btn settings-support-btn" onclick="openSupportModal()">支持作者</button>
           </div>
         </div>
       </div>
@@ -199,7 +199,7 @@
       <span aria-hidden="true">·</span>
       <a class="footer-link" href="https://github.com/zikii647/cpe-wiki/issues/new" target="_blank" rel="noopener noreferrer">回報勘誤</a>
       <span aria-hidden="true">·</span>
-      <button type="button" class="footer-link footer-support-btn" onclick="openSupportModal()">☕ 請作者與 Ahbi 喝杯咖啡</button>
+      <button type="button" class="footer-link footer-support-btn" onclick="openSupportModal()">請作者與 Ahbi 喝杯咖啡</button>
     </span>
   </div>
   <div id="footerGoal">檢定場次：2027-03-23（二）· 2027-05-25（二）</div>
@@ -287,9 +287,7 @@
         <span class="ai-set-title">AI 陪讀設定</span>
         <span class="ai-set-status" id="aiSetStatus"><span class="ai-set-status-dot"></span><span>離線模式</span></span>
       </div>
-      <button class="ai-set-close" type="button" onclick="aiToggleSettings(false)" aria-label="關閉設定" title="關閉設定">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
+      <button class="ai-set-close" type="button" onclick="aiToggleSettings(false)" aria-label="返回對話" title="返回對話">← 返回對話</button>
     </div>
 
     <input type="hidden" id="aiProviderSel" value="gemini">
@@ -532,7 +530,7 @@
 <div class="pwa-modal-backdrop" id="supportModalBackdrop" onclick="closeSupportModal()"></div>
 <section class="pwa-modal support-modal" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle" hidden>
   <div class="pwa-modal-head">
-    <h3 class="pwa-modal-title" id="supportModalTitle">☕ 請作者與 Ahbi 喝杯咖啡</h3>
+    <h3 class="pwa-modal-title" id="supportModalTitle">請作者與 Ahbi 喝杯咖啡</h3>
     <button type="button" class="bot-icon-btn" onclick="closeSupportModal()" aria-label="關閉">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
@@ -562,7 +560,7 @@
 <div class="pwa-modal-backdrop" id="feedbackModalBackdrop" onclick="closeFeedbackModal()"></div>
 <section class="pwa-modal feedback-modal" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle" hidden>
   <div class="pwa-modal-head">
-    <h3 class="pwa-modal-title" id="feedbackModalTitle">💬 給作者回饋</h3>
+    <h3 class="pwa-modal-title" id="feedbackModalTitle">給作者回饋</h3>
     <div class="feedback-head-right">
       <div class="settings-seg feedback-owner-tabs" id="feedbackOwnerTabs" hidden role="tablist" aria-label="回饋檢視模式">
         <button type="button" class="settings-seg-btn active" id="fbTabForm" onclick="switchFeedbackTab('form')" role="tab" aria-selected="true">表單</button>

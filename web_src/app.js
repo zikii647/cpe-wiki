@@ -1222,7 +1222,6 @@ function setSettingsMenuOpen(open) {
 }
 function toggleSettingsMenu(e) {
   if (e && e.stopPropagation) e.stopPropagation();
-  if (typeof setTopClockPopOpen === 'function') setTopClockPopOpen(false);
   const menu = document.getElementById('settingsMenu');
   if (!menu) return;
   setSettingsMenuOpen(menu.hidden);
@@ -1276,13 +1275,6 @@ document.addEventListener('keydown', e => {
   const pwa = document.getElementById('pwaModal');
   if (isModalOpen(pwa) && typeof closePwaGuideModal === 'function') {
     closePwaGuideModal();
-    return;
-  }
-  const clockPop = document.getElementById('topClockPop');
-  if (clockPop && !clockPop.hidden && typeof setTopClockPopOpen === 'function') {
-    setTopClockPopOpen(false);
-    const btn = document.getElementById('topClockBtn');
-    if (btn && typeof btn.focus === 'function') btn.focus();
     return;
   }
   const menu = document.getElementById('settingsMenu');
@@ -1348,10 +1340,10 @@ function updateHeaderProgress() {
 
 const TAB_TITLES = {
   problems: '題庫',
-  drill: '盲寫',
+  drill: '實戰演練',
   concepts: '概念積木',
   cheat: 'CPE 速查',
-  roadmap: '練功地圖',
+  roadmap: '進度與統計',
 };
 
 function setNavActive(tab) {
@@ -2097,8 +2089,7 @@ function renderTodayTaskCard() {
             <div class="today-hub-rec-meta">
               <span class="rec-badge is-${escapeHtml(pri.badgeTone || 'accent')}">${escapeHtml(pri.badge)}</span>
               <span class="card-id">#${String(p.order).padStart(2,'0')} · ${cEsc} · UVa ${escapeHtml(p.uva)}</span>
-              ${difficultyBadgeHtml(p.difficulty)}
-              ${masteryDotHtml(p.uva)}
+              <span class="today-hub-rec-status">${difficultyBadgeHtml(p.difficulty)}${masteryDotHtml(p.uva)}</span>
             </div>
             <div class="today-hub-rec-title">${escapeHtml(p.title)}</div>
             <div class="today-hub-rec-sub">${escapeHtml(metaParts.join(' · '))}</div>
@@ -2628,7 +2619,7 @@ function renderProblems() {
     <div class="search-row">
       <div class="search-wrap">
         <span class="search-ico">${SEARCH_SVG}</span>
-        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、主題、別名或語法" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
+        <input class="search-box" id="probSearchInput" type="search" placeholder="搜尋題號、關鍵字" value="${escapeHtml(searchQuery)}" oninput="onSearch(this.value)">
         <kbd class="search-kbd hide-mobile" aria-hidden="true">/</kbd>
       </div>
       <div class="view-seg" role="group" aria-label="檢視模式">
@@ -7114,7 +7105,7 @@ function renderCheat() {
   initSubTabsHints();
 }
 
-// ===== 分頁 5：進度（2027 考期 + 14 主題熱力地圖 + 歷屆統計） =====
+// ===== 分頁 5：進度（2027 考期 + 14 主題進度熱力圖 + 歷屆統計） =====
 function renderSampleFriendsLeaderboard(c56, cloudEnabled) {
   const probs = (c56 && c56.problems) || [];
   const total = probs.length || DATA.total_count || 56;
@@ -7681,7 +7672,7 @@ function renderAnalyticsTeaserBar() {
 function renderRoadmap() {
   const st = getCpe56ProgressStats();
   const subs = [
-    ['cpe56_map', `14 主題熱力地圖 (${st.acCount}/${st.totalCount})`],
+    ['cpe56_map', `14 主題進度熱力圖 (${st.acCount}/${st.totalCount})`],
     ['analytics', `${UI_ICONS.chart} 錯因弱點分析`],
     ['history', '歷屆出題次數統計'],
     ['friends', `${UI_ICONS.users} 朋友排行榜`],
@@ -10524,102 +10515,6 @@ function setLofiVolume(val) {
 // 僅還原狀態與 UI，不自動播放音樂
 loadLofiState();
 updateLofiUi();
-
-// ===== 頂部列即時時鐘（常駐顯示；hover/點擊顯示日期與星期） =====
-const TOP_CLOCK_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-let topClockTickHandle = null;
-
-function pad2(n) {
-  return String(n).padStart(2, '0');
-}
-
-function renderTopClockNow() {
-  const now = new Date();
-  const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-  const hhmmss = `${hhmm}:${pad2(now.getSeconds())}`;
-  const wk = TOP_CLOCK_WEEKDAYS[now.getDay()];
-  const fullDate = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · 星期${wk}`;
-  const tipDate = `${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())}（${wk}）${hhmm}`;
-
-  const timeEl = document.getElementById('topClockTime');
-  if (timeEl && timeEl.textContent !== hhmm) timeEl.textContent = hhmm;
-
-  const btnEl = document.getElementById('topClockBtn');
-  if (btnEl && btnEl.title !== tipDate) btnEl.title = tipDate;
-
-  const popEl = document.getElementById('topClockPop');
-  if (popEl && !popEl.hidden) {
-    const popTime = document.getElementById('topClockPopTime');
-    const popDate = document.getElementById('topClockPopDate');
-    if (popTime) popTime.textContent = hhmmss;
-    if (popDate) popDate.textContent = fullDate;
-  }
-}
-
-function scheduleTopClockTick() {
-  if (topClockTickHandle) {
-    clearTimeout(topClockTickHandle);
-    topClockTickHandle = null;
-  }
-  const popEl = document.getElementById('topClockPop');
-  const popOpen = !!(popEl && !popEl.hidden);
-  const now = new Date();
-  const delay = popOpen
-    ? (1000 - now.getMilliseconds()) + 20
-    : ((60 - now.getSeconds()) * 1000 - now.getMilliseconds()) + 50;
-  topClockTickHandle = setTimeout(() => {
-    renderTopClockNow();
-    scheduleTopClockTick();
-  }, Math.max(250, delay));
-}
-
-function setTopClockPopOpen(open) {
-  const pop = document.getElementById('topClockPop');
-  const btn = document.getElementById('topClockBtn');
-  if (!pop || !btn) return;
-  pop.hidden = !open;
-  btn.classList.toggle('is-open', !!open);
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (open) renderTopClockNow();
-  scheduleTopClockTick();
-}
-
-function toggleTopClockPop(e) {
-  if (e && e.stopPropagation) e.stopPropagation();
-  const pop = document.getElementById('topClockPop');
-  if (!pop) return;
-  if (pop.hidden && typeof setSettingsMenuOpen === 'function') {
-    setSettingsMenuOpen(false);
-  }
-  setTopClockPopOpen(pop.hidden);
-}
-
-function updateTopClockUi() {
-  const wrap = document.getElementById('topClockWrap');
-  if (!wrap) return;
-  wrap.hidden = false;
-  renderTopClockNow();
-  scheduleTopClockTick();
-}
-
-document.addEventListener('click', e => {
-  const wrap = document.getElementById('topClockWrap');
-  const pop = document.getElementById('topClockPop');
-  if (!wrap || !pop || pop.hidden) return;
-  if (!wrap.contains(e.target)) {
-    setTopClockPopOpen(false);
-  }
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    renderTopClockNow();
-    scheduleTopClockTick();
-  }
-});
-
-try { localStorage.removeItem('cpe_top_clock_v1'); } catch (e) {}
-updateTopClockUi();
 
 document.addEventListener('keydown', e => {
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;

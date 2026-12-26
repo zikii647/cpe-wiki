@@ -261,7 +261,7 @@ function botAction(act) {
     const checkAc = typeof isCpe56Ac === 'function' ? isCpe56Ac : (x => x.state === 'ac');
     const todo = c56.find(p => !checkAc(p));
     if (!todo) {
-      addBotMsg('CPE 56 已經全部 AC 了！到盲寫分頁維持紅黃燈複習即可 🐾');
+      addBotMsg('CPE 56 已經全部 AC 了！到實戰分頁維持紅黃燈複習即可 🐾');
       return;
     }
     addBotMsg(
@@ -317,7 +317,7 @@ function botAction(act) {
       `<strong>工作台速覽：</strong><br>` +
       `• <strong>題庫</strong>：56 題分 14 主題，站內看片＋即時判題。<br>` +
       `• <strong>雲端 Judge</strong>：免安裝直接編譯判題，支援公開與隱藏邊界測資。<br>` +
-      `• <strong>盲寫</strong>：註解骨架半提示、計時與 JSON 備份。`,
+      `• <strong>實戰</strong>：盲寫抽考（註解骨架半提示）、10 秒閃卡與限時模擬考。`,
       [
         { label: '切換配色', fn: () => cycleTheme() },
         { label: '開始盲寫抽考', fn: () => { drillSub = 'drill'; switchTab('drill'); } }
@@ -346,7 +346,7 @@ function botSubmit(e) {
     return;
   }
   if (ql.includes('盲寫') || ql.includes('抽考') || ql.includes('輪巡')) {
-    addBotMsg('盲寫抽考與 10 秒閃卡都在「盲寫」分頁裡！', [
+    addBotMsg('盲寫抽考、10 秒閃卡與限時模擬考都在「實戰」分頁裡！', [
       { label: '打開盲寫抽考', fn: () => { drillSub = 'drill'; switchTab('drill'); } }
     ]);
     return;
@@ -366,7 +366,7 @@ function botSubmit(e) {
     addBotMsg(
       `2027 CPE 56 目前 AC <strong>${st.acCount}/${st.totalCount} 題（${st.pct}%）</strong>，距 3 月場約 <strong>${days} 天</strong>。<br>${examsText}`,
       [
-        { label: '14 主題熱力地圖', fn: () => { roadSub = 'cpe56_map'; switchTab('roadmap'); } },
+        { label: '14 主題進度熱力圖', fn: () => { roadSub = 'cpe56_map'; switchTab('roadmap'); } },
         { label: '考場須知與日程', fn: () => { cheatSub = 'exam'; switchTab('cheat'); } }
       ]
     );
